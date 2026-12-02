@@ -25,6 +25,9 @@ const receiptPath = 'quality/maintenance/batches/dhu-five-reviewed-20261202/fiel
 describe('five 2027 English engineering masters at Donghua', () => {
   it('adds five distinct English master identities while preserving all existing records and ledgers', async () => {
     const before = reviewedCatalogueAt(review.baseline.gitCommit)
+    // Compare preservation at publication, before subsequent catalogue maintenance.
+    const releaseCommit = '03ad207a620e54c1b0b3d83275df3941d768a7d3'
+    const published = reviewedCatalogueAt(releaseCommit)
     expect(await catalogSha256(before)).toBe(review.inputCatalogSha256)
     expect(review.baseline.coverage).toMatchObject({ currentProgramCount: 0, rawProgramCount: 4 })
     expect(ids).toHaveLength(5)
@@ -33,12 +36,12 @@ describe('five 2027 English engineering masters at Donghua', () => {
     expect(before.programs.filter(p => p.universityId === school && p.degreeLevel === 'master')
       .every(p => !p.teachingLanguages.includes('English'))).toBe(true)
     for (const name of ['programs', 'admissionCycles', 'sources', 'universities', 'cities', 'scholarships'] as const) {
-      expect(bundle[name].slice(0, before[name].length)).toEqual(before[name])
+      expect(published[name].slice(0, before[name].length)).toEqual(before[name])
     }
     for (const name of ['identity-acceptances', 'field-verifications']) {
       const old = reviewedDataAt(review.baseline.gitCommit, name).entries
-      const now = name === 'identity-acceptances' ? readIdentityAcceptances() : readFieldVerifications()
-      expect(now.slice(0, old.length)).toEqual(old)
+      const released = reviewedDataAt(releaseCommit, name).entries
+      expect(released.slice(0, old.length)).toEqual(old)
     }
     const snapshot = getPublicCatalogSnapshot(bundle, day)
     for (const view of [snapshot.directory, snapshot.current]) {
