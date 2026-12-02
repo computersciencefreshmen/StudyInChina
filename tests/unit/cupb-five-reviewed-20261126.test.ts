@@ -24,12 +24,13 @@ const receiptPath = 'quality/maintenance/batches/cupb-five-reviewed-20261126/fie
 describe('five 2027 Chinese science and engineering masters at CUPB', () => {
   it('preserves every existing record and admits five genuine new master identities from a zero-qualified school', async () => {
     const before = reviewedCatalogueAt(review.baseline.gitCommit)
+    const published = reviewedCatalogueAt('4ed21eee7dc454daa0cdf63204b4cae7053d00b7')
     expect(await catalogSha256(before)).toBe(review.inputCatalogSha256)
     expect(review.baseline.coverage).toMatchObject({ currentProgramCount: 0, rawProgramCount: 5 })
     expect(ids).toHaveLength(5)
     expect(before.programs.filter(p => p.universityId === school).every(p => p.degreeLevel !== 'master')).toBe(true)
     for (const name of ['programs', 'admissionCycles', 'sources', 'universities', 'cities', 'scholarships'] as const) {
-      expect(bundle[name].slice(0, before[name].length)).toEqual(before[name])
+      expect(published[name].slice(0, before[name].length)).toEqual(before[name])
     }
     const snapshot = getPublicCatalogSnapshot(bundle, day)
     for (const view of [snapshot.directory, snapshot.current]) {

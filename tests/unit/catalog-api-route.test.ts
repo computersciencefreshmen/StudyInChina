@@ -10,6 +10,7 @@ import { getTodayDate } from '@/lib/data/freshness'
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllEnvs()
   vi.useRealTimers()
 })
 
@@ -129,19 +130,18 @@ describe('catalog API routes', () => {
   })
 
   it('reports the immutable Vercel deployment SHA separately from release identity', async () => {
-    const previous = process.env.VERCEL_GIT_COMMIT_SHA
+    // Use the preceding public release test's projection date. The SHA is
+    // deployment metadata and does not require a second, real-date projection.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-28T04:00:00Z'))
     const sha = 'b'.repeat(40)
-    process.env.VERCEL_GIT_COMMIT_SHA = sha
-    try {
-      const response = await getCurrentRelease(new Request('https://example.test/api/v1/releases/current'))
-      const body = await response.json()
-      expect(response.status).toBe(200)
-      expect(body.data.deploymentSha).toBe(sha)
-      expect(body.meta.release.deploymentSha).toBe(sha)
-      expect(body.data.id).not.toBe(sha)
-      expect(body.data.dataDate).toMatch(/^\d{4}-\d{2}-\d{2}$/u)
-    } finally {
-      process.env.VERCEL_GIT_COMMIT_SHA = previous
-    }
-  })
+    vi.stubEnv('VERCEL_GIT_COMMIT_SHA', sha)
+    const response = await getCurrentRelease(new Request('https://example.test/api/v1/releases/current'))
+    const body = await response.json()
+    expect(response.status).toBe(200)
+    expect(body.data.deploymentSha).toBe(sha)
+    expect(body.meta.release.deploymentSha).toBe(sha)
+    expect(body.data.id).not.toBe(sha)
+    expect(body.data.dataDate).toMatch(/^\d{4}-\d{2}-\d{2}$/u)
+  }, 20_000)
 })

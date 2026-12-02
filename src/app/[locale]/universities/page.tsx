@@ -3,9 +3,12 @@ import { UniversityExplorerV2 } from '@/components/features/UniversityExplorerV2
 import { PageHero } from '@/components/ui'
 import { getMessages } from '@/i18n/messages'
 import { getCatalogRepository } from '@/lib/catalog'
+import { getCatalogData } from '@/lib/data/load'
+import { getTodayDate } from '@/lib/data/freshness'
 import {
   parseUniversityCatalogFilters,
   queryUniversityCatalogRepository,
+  queryUniversitiesByUnifiedProgramCount,
   withUnifiedUniversityProgramCounts,
   type UniversityCatalogSearchParams,
 } from '@/lib/university-catalog'
@@ -42,11 +45,19 @@ export default async function UniversitiesPage({
   if (!locale) notFound()
   const messages = getMessages(locale)
   const filters = parseUniversityCatalogFilters(await searchParams)
-  const [catalog, counts] = await Promise.all([
-    queryUniversityCatalogRepository(getCatalogRepository(), filters),
-    getUnifiedUniversityProgramCounts(),
-  ])
-  const result = withUnifiedUniversityProgramCounts(catalog, counts)
+  const result = await (async () => {
+    if (filters.sort === 'programs-desc') {
+      const today = getTodayDate()
+      const data = await getCatalogData()
+      const counts = await getUnifiedUniversityProgramCounts(today, data)
+      return queryUniversitiesByUnifiedProgramCount(data, filters, counts, today)
+    }
+    const [catalog, counts] = await Promise.all([
+      queryUniversityCatalogRepository(getCatalogRepository(), filters),
+      getUnifiedUniversityProgramCounts(),
+    ])
+    return withUnifiedUniversityProgramCounts(catalog, counts)
+  })()
   const coverageLabel = {
     zh: '查看非军校双一流高校数据表',
     en: 'View non-military Double First-Class coverage',

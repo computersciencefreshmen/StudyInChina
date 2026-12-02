@@ -57,9 +57,9 @@ function universityNameIndex(universities: University[]) {
 }
 export function collectedDegree(value = ''): DegreeLevel | undefined {
   const key = normalizeProgramIdentity(value).replaceAll(' ', '')
-  if (['bachelor', 'bachelors', 'bachelordegree', 'undergraduate', 'bsc', 'ba', 'beng'].includes(key)) return 'bachelor'
-  if (['master', 'masters', 'masterdegree', 'postgraduate', 'msc', 'ma', 'mba'].includes(key)) return 'master'
-  if (['doctor', 'doctorate', 'doctoral', 'phd', 'phddegree'].includes(key)) return 'doctorate'
+  if (['bachelor', 'bachelors', 'bachelordegree', 'bachelorsdegree', 'undergraduate', 'bsc', 'ba', 'beng'].includes(key)) return 'bachelor'
+  if (['master', 'masters', 'masterdegree', 'mastersdegree', 'postgraduate', 'msc', 'ma', 'mba'].includes(key)) return 'master'
+  if (['doctor', 'doctordegree', 'doctorate', 'doctoral', 'phd', 'phddegree'].includes(key)) return 'doctorate'
   if (['language', 'chineselanguage', 'chineselanguageprogram'].includes(key)) return 'language'
   if (['foundation', 'preparatory', 'preparatorycourse'].includes(key)) return 'foundation'
   if (['nondegree', 'nondegreeprogram', 'other'].includes(key)) return 'other'

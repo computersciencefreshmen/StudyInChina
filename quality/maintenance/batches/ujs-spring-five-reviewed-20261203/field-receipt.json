@@ -1,0 +1,595 @@
+{
+  "format": "studyinchina.field-import-receipt",
+  "formatVersion": 1,
+  "batchId": "ujs-spring-five-reviewed-20261203",
+  "batchSha256": "f699de637c61f37e6befe376014340cde680d137280ab1493526765652d027a7",
+  "inputCatalogSha256": "82a5b66801c21a1d11e29f43e878fc871f20ac080fe8b30d7bc0188eb28b7440",
+  "outputCatalogSha256": "5143a295aa168be2faad5d407333002359ce27b93bcd5a6386d9f826230f9942",
+  "acceptedAt": "2026-12-02T16:35:27.000Z",
+  "accepted": [
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:program-jiangsu-university-management-science-and-engineering-master",
+      "recordId": "program-jiangsu-university-management-science-and-engineering-master",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:program-jiangsu-university-accounting-master",
+      "recordId": "program-jiangsu-university-accounting-master",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:program-jiangsu-university-statistics-master",
+      "recordId": "program-jiangsu-university-statistics-master",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:program-jiangsu-university-applied-economics-master",
+      "recordId": "program-jiangsu-university-applied-economics-master",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:program-jiangsu-university-business-administration-master",
+      "recordId": "program-jiangsu-university-business-administration-master",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:cycle-ujs-business-administration-master-english-2027-spring",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:cycle-ujs-accounting-master-english-2027-spring",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:cycle-ujs-statistics-master-english-2027-spring",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "ujs-spring-five-reviewed-20261203:cycle-ujs-applied-economics-master-english-2027-spring",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    }
+  ],
+  "fieldBindings": [
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-management-science-and-engineering-master",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "224ba38694d9301859e976ca38a276b6d25449d8180e32a861e21db72bd9fbb0"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-management-science-and-engineering-master",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "23d77bf1b2b3d88f1da86dd8d5c4cb956453b2ad37a72ec95d53c8727cdd5d81"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "opensOn",
+      "verificationSha256": "d305487d4db884c74e28769b0404ce25407db9f4e39a46d3a16c0e9ab0eb01d5"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "closesOn",
+      "verificationSha256": "c303d8057e1065018930e78c879806ea7e34263b3bd905b0c8568a5fcc3fe090"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "a23accf17cd8b7fd7550f0ef0bca5510a307477a4ed5140595f8812e7d8f2bbd"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "be6183f20c26c6e01b42d44158e189162b14c040dd921c7126de24b32ec279aa"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "134ddbb2b87eeb30186254c61181ad38955ac57f2cf64bddc80d1263834f0fb4"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "eligibility",
+      "verificationSha256": "9eda06927d0a2c0a77e0100b315b0e06a7414b16365e3681296bb7cc93b447b7"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "c9daa6f7becbc2e885d1ac1239b3975da9fc6650ebd296d2a66bf2e0a02aa0b6"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "99406d344c4109b65e03e34c9ed65c243788a8623b848705563fd9744804243c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "230e344218547fb70816bf28ebdc12011b575402f922816faff03131e889aa1c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "e7ee3be70bc36887c7cd7b4883e0b52cebce63f3e22e515d6fd5db67eee155da"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "5d90c92db5839df6fa34a654546168e9d5e81d57ea0cf17823ce07fe8360ae97"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "93f34c224524f4c50015776f9badca23da05e36df0f532053868b432ee9a2e3c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-management-science-and-engineering-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "1d5d2c9916147cb049298f84838e7f73125a71a5face819dbc00088aa291c31d"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-business-administration-master",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "ae52da0687db8c8de65b4e6e90ea36d66e554d457472cbf20b26fd3b14cd8b39"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-business-administration-master",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "622ec0214c8a1c3df3a6729c4992e672ded76cc5561b99fbc154d4c88ac522dc"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "opensOn",
+      "verificationSha256": "50eb1a02c68b71b3b69e49434dab45911f5c4d60917cb67070d452a8936677a0"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "closesOn",
+      "verificationSha256": "38ccdcb00fdbe0d69299c5863da39fe095b3a27fb87992203422d71410289723"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "247ec0bb5d1ee33726f808b8d68038a3c7020d0f844da918820b709143db6a6c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "df02b86204023bf2654fa3ea6ea70aef2e248220ff71a5939b5b7d3e34bf122b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "dbe5ea06718ce98d34876cc6593d3a50ce6c11a54a5ac75b525c2e865b585a0a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "eligibility",
+      "verificationSha256": "9dbce6cacfc5b3caec25135249f09709e72c0f55843fea7045310ae2034af3ca"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "a10f6349386a0abe6983a8d4a6ec33d91774cfa8ad94e6895ffe89dfe6585f4d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "da376f367a7fff5010571353f777b7bf774919f416193b55bb085b862e81a39f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "84a3583dbc7244bc6432883e54afb5740f15093043ab5cc3c6e09e064da65ec6"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "319f8fb9732cc2b9754f520fbfd7530cd7eb727fac8caf972ad0bec1633faea1"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "19fbf9bc00809c8bf4e69fff5b520d1be9472fadab294191a1b1911f863a8763"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "1d8d853751d209a6374b57f297c90c40395b4f66ec78108e9f2486410618042e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-business-administration-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "5090c9de98a7a496f4cc681a857793905924d8e5225d216f45b6fbb4a61d1001"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-accounting-master",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "fb576670d32a3a3b4db0280b0d4d752466296f232703ffd358b194c9d12a3484"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-accounting-master",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "101320a07ebf04cd59d5f562ec2c1dc8ae9e69da942845612db07435147404be"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "opensOn",
+      "verificationSha256": "59b43c6ba12825d407021f665b1063856f5e7cf81ad7b02311d16ee847263def"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "closesOn",
+      "verificationSha256": "c05e53de074f57440ba35e26b37270ab0890cbf2a963289c3718d8bdc60f020f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "50e489f6f95f392147cc27a1d5f4ae77ba5330efdf43b27bd19c21e6d8015042"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "5cb2ac8d76b0d8f10fba01240b1603d11cc37870d3dd9756e189d58615ffedbd"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "d2c86b558885b68b8e852ccbbd8ad2e04754cbc60ef29125dfe9f370ff54c6d7"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "eligibility",
+      "verificationSha256": "74c3991b2d696f14540cf0be66119bf212659f1a49bec6b964e3cc716c6aadcc"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "33fb6ad9bd7a72dce55468ed79f6c94ae0b818deca11c9f439d93cb61573a8ab"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "aab7754578a50c753d853c8e21831334e3c88573b6878474869256971670bb94"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "734d77a01145f93ad7af360ea245c544abe936b7fad16e4c747a29a080452bb3"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "94b4bfa6f24419aded21bd14f1cd07ab4fc1a6fb6ce82db4f6a785779ef6ece9"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "9b70112ea8682d8f31bd44ba03ad068fcbe7b92d8a39d4366fc178b2471fbd3c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "7e3d0c27b8673e5b285b1836440222ae67dd69fb4cf2fdaba903d91a99bc5804"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-accounting-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "2e2afa06d795748bbfe9f6870a71630d41f82691b3ee74535f0efed4fc2ac7c2"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-statistics-master",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "76d26c3768ff4cb62f6e3eded7d869e247d6c5355d19f0e0d331ddefcc9704b8"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-statistics-master",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "76a50d8875035201b779e7f46ac2c61fbfc337758148832edbd8e04338dbf5b8"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "opensOn",
+      "verificationSha256": "a4314b8c85c640a2932df638634088ba55e60c5425189234f7c7251ea216dd2a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "closesOn",
+      "verificationSha256": "8367f5f3553dc94ee82d97b8f7cf0ab730948db26ba5633415abc94bccb7608d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "a0e24020dd3c216eae012b3098c2fc67cd1089dc3de59f1f05e0e58839c84e8f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "422308b6110e9983be530fd71301236981148a57c9ac8315da6a82ca0a8f4c34"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "69f4f4bf8f0fdb7cad8d24d56bf942af0b7613bba9e280fd58135f4c2228f44b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "eligibility",
+      "verificationSha256": "f3e5b67080d887c0a26478cd3394030eeb693d3b40a032ea91c03fad83abc419"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "9100cd9a16ae3d3028c7a216dca13ca8a299f3177cb163c8bc60407bbf7cc809"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "1529f62e6b0b76d995593a8f338b15cab6e1320fe70665271018449a6122e41a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "b38c4522d22678237ad70f51c1ccc3f258e1db1355faeb23ac23dc626df285ae"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "2faa6b072a7218b30191980858499bf7146f9c2975edf06c4abfa2fea741fbcb"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "e2d2b8b51cb2e215eb37e10f53dd9885cb979895feca9ba9e5ebea28ee361205"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "4460e7b82849dc9567ac1aba7a9b373dbc34bc4d793a2f405e46b4567731ec18"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-statistics-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "f1db04a3079c9e071a168fdd59d9cb0a4e670cd0b067999324faf5f8f2b5ba61"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-applied-economics-master",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "5fcec7399768ea63dd1948ec2d01f4323d25093ef91a9ede82293a3e0c1dc529"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-jiangsu-university-applied-economics-master",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "51f7973b4b03ead50d86643689f9e2fc146df4a15a7905c541fbabc884c008fe"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "opensOn",
+      "verificationSha256": "832c2c6295a83e2cb650d1c9eddf5a9326791652c926b88822979a2fccd8de46"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "closesOn",
+      "verificationSha256": "f97eeb07ef24dbbf52cf6bca25e499ad1b6f8d38ee9011a1ac04671e344d5ad6"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "5894bbce93a1630cb91fc778276f4de3360ced7fb9e6045e622ff645b7da34a4"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "a25e6544f65cecda47c45b519d6027b4a72814e8fd17fc0befd0fb349b934d2c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "b90dffa29c3a5f43c65532f9901c2f8e5730c4403a9445792ea0f78a0a2548b8"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "eligibility",
+      "verificationSha256": "6f9488976f681d1908ae01ef8799f0138a05e1b5b1defb192b1b1af21a5dcfac"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "fd7dc56afb6f499728d6de63b416b66a08a8dc7bf54f111f3bd39c2a273e4552"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "5ed430959f775175e25b58869670451b2c35cb8ed69ef1b7c6066401404c168b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "d9679221faf3bd84faa568d1e419632612fd1188db217b981230a185d13f3d78"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "cfb1ac848dfa34543278cebf719c3c4206ef5270e84b81d494a0bc88b51f0e6f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "096cf4df72e74e3b50c0c5d9a2f9149d7f383564c27647f3373a3d9b5a317ea0"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "0d2964aaba24fd8883e39c465de64f0d02d1394c2d94e8331d88d73bc2441957"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-ujs-applied-economics-master-english-2027-spring",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "7a0630f276337b720fbe81a5ec595a0d7c2b177a623e389a0e8247b038fde86e"
+    }
+  ],
+  "held": [
+    {
+      "scope": "automatic passport, equivalent qualification, discretionary age, English-waiver adjudication",
+      "reason": "Source-specific clauses remain visible in annual notes and both official references; not promoted into definitive automatic decisions."
+    }
+  ],
+  "sha256": "04e22c9233ff01f5176479a5fe43cafe7ff1c2e14a67f5ab9b4da1156c5b2b72"
+}

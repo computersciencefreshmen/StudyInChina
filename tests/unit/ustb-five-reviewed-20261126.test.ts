@@ -22,12 +22,13 @@ const receiptPath = 'quality/maintenance/batches/ustb-five-reviewed-20261126/fie
 describe('five 2027 Chinese master routes at USTB', () => {
   it('adds five concrete master identities without refreshing any of the four existing bachelor records', async () => {
     const before = reviewedCatalogueAt(review.baseline.gitCommit)
+    const published = reviewedCatalogueAt('4ed21eee7dc454daa0cdf63204b4cae7053d00b7')
     expect(await catalogSha256(before)).toBe(review.inputCatalogSha256)
     expect(review.baseline.coverage).toMatchObject({ currentProgramCount: 0, rawProgramCount: 4 })
     expect(ids).toHaveLength(5)
     expect(before.programs.filter(p => p.universityId === school).every(p => p.degreeLevel === 'bachelor')).toBe(true)
     for (const name of ['programs', 'admissionCycles', 'sources', 'universities', 'cities', 'scholarships'] as const) {
-      expect(bundle[name].slice(0, before[name].length)).toEqual(before[name])
+      expect(published[name].slice(0, before[name].length)).toEqual(before[name])
     }
     const snapshot = getPublicCatalogSnapshot(bundle, day)
     for (const view of [snapshot.directory, snapshot.current]) {

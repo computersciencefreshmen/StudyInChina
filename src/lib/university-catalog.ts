@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto'
 import { normalizeProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/lib/data/rankings'
-import type { Region } from '@/lib/data/types'
+import type { DataBundle, Region } from '@/lib/data/types'
+import { institutionProgramCount, selectInstitutionListItems } from '@/lib/catalog/institution-selection'
 import {
+  decodeJsonListCursor,
+  encodeJsonListCursor,
   readCatalogListCursorPageIndex,
   validatedCatalogCursorHistory,
 } from '@/lib/catalog/list-cursor'
@@ -63,9 +67,54 @@ export function withUnifiedUniversityProgramCounts(
   counts: ReadonlyMap<string, number>,
 ): UniversityCatalogResult {
   return { ...result, items: result.items.map(item => {
-    const count = counts.get(item.institution.id) ?? 0
-    return { ...item, programCount: Number.isSafeInteger(count) && count >= 0 ? count : 0 }
+    return { ...item, programCount: institutionProgramCount(counts, item.institution.id) }
   }) }
+}
+
+const directoryHashes = new WeakMap<DataBundle, string>()
+
+/** The source-inclusive count must determine the whole order before slicing a page.
+ * Use the already loaded strict directory/count snapshot; no repository replay or
+ * extra feed request. Other sort orders keep their existing repository path. */
+export function queryUniversitiesByUnifiedProgramCount(
+  data: DataBundle,
+  filters: UniversityCatalogFilters,
+  counts: ReadonlyMap<string, number>,
+  today: string,
+): UniversityCatalogResult {
+  const { items, cities: cityOptions } = selectInstitutionListItems(
+    data, { ...repositoryInstitutionQuery(filters, undefined), today }, today, counts,
+  )
+
+  let directoryHash = Object.isFrozen(data) ? directoryHashes.get(data) : undefined
+  if (!directoryHash) {
+    directoryHash = createHash('sha256').update(JSON.stringify(data)).digest('hex')
+    if (Object.isFrozen(data)) directoryHashes.set(data, directoryHash)
+  }
+  // A new feed count generation changes page boundaries even when official data
+  // did not change. Bind both generations so old links cannot skip/duplicate rows.
+  const fingerprint = createHash('sha256').update(JSON.stringify([
+    'unified-university-program-count-v1', directoryHash, today, filters.query,
+    filters.city, filters.region, filters.discipline, filters.sort,
+    rankingFilterKeys.map(key => filters[key] ?? ''),
+    data.universities.map(item => [item.id, institutionProgramCount(counts, item.id)]),
+  ])).digest('hex')
+  let cursor = filters.cursor
+  let page = 1
+  if (cursor && readCatalogListCursorPageIndex(cursor, 'institutions') !== null) {
+    try { page = decodeJsonListCursor(cursor, 'institutions', fingerprint) }
+    catch { cursor = '' }
+  } else cursor = ''
+  const pageCount = Math.max(1, Math.ceil(items.length / UNIVERSITY_CATALOG_PAGE_SIZE))
+  if (page > pageCount) { cursor = ''; page = 1 }
+  const history = cursor ? validatedCatalogCursorHistory(cursor, filters.cursorHistory, page) : []
+  return {
+    items: items.slice((page - 1) * UNIVERSITY_CATALOG_PAGE_SIZE, page * UNIVERSITY_CATALOG_PAGE_SIZE),
+    filters: { ...filters, page, cursor, cursorHistory: history,
+      nextCursor: page < pageCount ? encodeJsonListCursor('institutions', fingerprint, page + 1) : undefined },
+    total: items.length, totalExact: true, page, pageCount,
+    pageSize: UNIVERSITY_CATALOG_PAGE_SIZE, cityOptions,
+  }
 }
 
 function first(value: string | string[] | undefined): string {

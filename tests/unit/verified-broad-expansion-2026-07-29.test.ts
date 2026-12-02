@@ -7,6 +7,7 @@ import admissionCycles from '../../content/data/admission-cycles.json'
 import scholarships from '../../content/data/scholarships.json'
 import { bundleSchema } from '@/lib/data/schema'
 import { selectPublishedData } from '@/lib/data/publication'
+import { reviewedDataAt } from './reviewed-release-snapshot'
 
 const data = bundleSchema.parse({
   sources,
@@ -19,6 +20,10 @@ const data = bundleSchema.parse({
 const published = selectPublishedData(data, '2026-10-19')
 const auditedPrograms = data.programs.filter(
   (program) => program.status === 'verified' || program.status === 'stale',
+)
+const julyProgramIds = new Set(
+  (reviewedDataAt('c71ec9752a94bf3768cc104230c2c33e1f9c4a9d', 'programs') as Array<{ id: string }>)
+    .map(program => program.id),
 )
 
 const priorityCoverage = new Map([
@@ -52,7 +57,7 @@ describe('verified broad university expansion on 2026-07-29', () => {
       (program) => program.id === 'program-tsinghua-university-schwarzman-scholars-master-of-global-affairs-master',
     )).toBe(true)
 
-    for (const program of tsinghuaPrograms) {
+    for (const program of tsinghuaPrograms.filter(program => julyProgramIds.has(program.id))) {
       expect(program.name.en).toBeTruthy()
       expect(program.name.zh).toBeTruthy()
       if (program.name.ru !== undefined) expect(program.name.ru.trim()).not.toBe('')
@@ -136,11 +141,12 @@ describe('verified broad university expansion on 2026-07-29', () => {
   it('keeps historical priority fact records multilingual and tied to an exact official source', () => {
     const priorityIds = new Set(priorityCoverage.keys())
     const priorityPrograms = auditedPrograms.filter(
-      // Later directory identities retain only names actually supplied by the
-      // official source; this historical bilingual fact batch has a different
-      // contract and must not force invented translations into new identities.
-      (program) => priorityIds.has(program.universityId) && program.verificationScope !== 'identity',
+      // New fact records can also preserve a single source-language name.
+      // The July release defines the set covered by this bilingual guarantee.
+      (program) => julyProgramIds.has(program.id) && priorityIds.has(program.universityId)
+        && program.verificationScope !== 'identity',
     )
+    expect(priorityPrograms.length).toBeGreaterThan(0)
 
     for (const program of priorityPrograms) {
       expect(program.name.en, `${program.id}: en`).toBeTruthy()
