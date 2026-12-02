@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import review from '../../quality/maintenance/batches/ujs-spring-five-reviewed-20261203/review.json'
 import archive from '../../quality/maintenance/batches/ujs-spring-five-reviewed-20261203/archive-receipt.json'
 import receipt from '../../quality/maintenance/batches/ujs-spring-five-reviewed-20261203/identity-receipt.json'
+import fieldReceipt from '../../quality/maintenance/batches/ujs-spring-five-reviewed-20261203/field-receipt.json'
 import { loadMaintenanceBundle } from '../../scripts/maintenance/build-scope'
 import { validateDirectory } from '../../scripts/quality/validate-directory'
 import { getPublicCatalogSnapshot } from '@/lib/catalog/public-snapshot'
@@ -14,6 +15,7 @@ import { reviewedCatalogueAt } from './reviewed-release-snapshot'
 
 const day = '2026-12-03', bundle = loadMaintenanceBundle(process.cwd())
 const ids = Object.keys(review.programmeEvidence), oldId = 'program-jiangsu-university-business-administration-master'
+const cycleIds = new Set(fieldReceipt.accepted.map(item => item.recordId).filter(id => id.startsWith('cycle-')))
 const path = 'quality/maintenance/batches/ujs-spring-five-reviewed-20261203/field-receipt.json'
 
 describe('five Jiangsu English Spring 2027 master scopes', () => {
@@ -42,7 +44,8 @@ describe('five Jiangsu English Spring 2027 master scopes', () => {
     }
     const directory = getPublicCatalogSnapshot(bundle, day).directory
     expect(directory.programs.filter(p => ids.includes(p.id))).toHaveLength(5)
-    const cycles = directory.admissionCycles.filter(c => ids.includes(c.programId))
+    const cycles = directory.admissionCycles.filter(c => cycleIds.has(c.id))
+    expect(cycleIds.size).toBe(5)
     expect(cycles).toHaveLength(5)
     for (const c of cycles) {
       expect(c).toMatchObject({ academicYear: '2027', intake: 'spring', teachingLanguage: 'English', opensOn: '2026-11-01',
@@ -56,11 +59,11 @@ describe('five Jiangsu English Spring 2027 master scopes', () => {
 
   it('keeps strict score OR, conflicting document scopes and supervisor sequence visible without automatic eligibility decisions', () => {
     const directory = getPublicCatalogSnapshot(bundle, day).directory
-    const matches = studentMatchCatalog(directory, 'en', day).filter(r => ids.includes(r.id))
+    const matches = studentMatchCatalog(directory, 'en', day).filter(r => cycleIds.has(r.cycleId))
     expect(matches).toHaveLength(5)
     expect(review.commonEvidence.supervisorSequence.quote).toContain('first, the academic review')
     expect(review.commonEvidence.supervisorSequence.quote).toContain('second, the student')
-    for (const c of directory.admissionCycles.filter(c => ids.includes(c.programId))) {
+    for (const c of directory.admissionCycles.filter(c => cycleIds.has(c.id))) {
       const minimum = c.languageRequirements![0].minimum!
       expect(minimum).toContain('above 6.0 OR TOEFL score above 80 OR Duolingo English Test score above 100')
       expect(minimum).not.toMatch(/at least 6|HSK|CSCA|waiver/iu)
