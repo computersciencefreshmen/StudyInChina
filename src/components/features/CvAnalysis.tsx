@@ -1,0 +1,84 @@
+'use client'
+
+import Script from 'next/script'
+import { useEffect, useRef, useState } from 'react'
+import type { LaunchLocale } from '@/i18n/config'
+import { cvFeatureCopy } from '@/i18n/student-match'
+import { CV_EXCERPT_MAX, stripCvContacts } from '@/lib/cv-profile'
+import type { StudentProfile } from '@/lib/student-matching'
+import { Button } from '@/components/ui'
+
+type Turnstile = {
+  render(element: HTMLElement, options: { sitekey: string; callback(token: string): void; 'expired-callback'(): void }): string
+  remove(id: string): void
+  reset(id: string): void
+}
+
+const widgetApi = () => (window as Window & { turnstile?: Turnstile }).turnstile
+
+export function CvAnalysis({ locale, siteKey, initialExcerpt, onProfile }: {
+  locale: LaunchLocale; siteKey: string; initialExcerpt: string; onProfile: (profile: Partial<StudentProfile>) => void
+}) {
+  const t = cvFeatureCopy(locale)
+  const [excerpt, setExcerpt] = useState(initialExcerpt), [consent, setConsent] = useState(false)
+  const [ready, setReady] = useState(false), [token, setToken] = useState('')
+  const [working, setWorking] = useState(false), [notice, setNotice] = useState('')
+  const container = useRef<HTMLDivElement>(null), widget = useRef<string>(null)
+  const active = useRef<AbortController>(null)
+  useEffect(() => {
+    const api = widgetApi()
+    if (!ready || !consent || !container.current || !api) return
+    const id = api.render(container.current, {
+      sitekey: siteKey, callback: setToken, 'expired-callback': () => setToken(''),
+    })
+    widget.current = id
+    return () => { widget.current = null; api.remove(id) }
+  }, [ready, consent, siteKey])
+  useEffect(() => () => active.current?.abort(), [])
+
+  async function analyze() {
+    const safeExcerpt = stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX).trim()
+    if (!consent || !token || !safeExcerpt || active.current) return
+    const request = new AbortController()
+    active.current = request
+    setWorking(true)
+    setNotice('')
+    try {
+      const response = await fetch('/api/cv-analysis', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: request.signal,
+        body: JSON.stringify({ excerpt: safeExcerpt, consent, turnstileToken: token }),
+      })
+      if (!response.ok) throw new Error('cv_analysis_unavailable')
+      const { profile } = await response.json() as { profile: { education: string | null; field: string | null } }
+      onProfile({ ...(profile.education ? { education: profile.education } : {}), ...(profile.field ? { field: profile.field } : {}) })
+      setNotice(t.checkSuggestions)
+    } catch {
+      if (!request.signal.aborted) setNotice(t.manualFallback)
+    } finally {
+      if (!request.signal.aborted) {
+        active.current = null
+        setWorking(false)
+        setToken('')
+        setConsent(false)
+        if (widget.current !== null) widgetApi()?.reset(widget.current)
+      }
+    }
+  }
+
+  return <details>
+    <summary>{t.ai}</summary>
+    <div className="form-stack">
+      <label className="field">{t.excerpt}<textarea rows={5} maxLength={CV_EXCERPT_MAX}
+        value={excerpt} disabled={working} onChange={event => { setExcerpt(event.target.value); setConsent(false); setToken('') }}
+        onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
+      <label className="checkbox-field"><input type="checkbox" checked={consent} disabled={working}
+        onChange={event => { setToken(''); setConsent(event.target.checked) }} /><span>{t.consent}</span></label>
+      {consent && <>
+        <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" onReady={() => setReady(true)} />
+        <div ref={container} />
+      </>}
+      <Button type="button" disabled={!consent || !token || !excerpt.trim()} isLoading={working} onClick={() => void analyze()}>{t.analyze}</Button>
+      {notice && <p role="status">{notice}</p>}
+    </div>
+  </details>
+}

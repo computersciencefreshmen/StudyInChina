@@ -1,0 +1,35 @@
+import { cvAnalysisRequest, interpretCv } from '@/lib/cv-minimax'
+import { stripCvContacts } from '@/lib/cv-profile'
+import { consumeFeedbackRateLimit, getClientIp, hashClientIp, isAllowedFeedbackOrigin, readFeedbackJson, verifyTurnstileToken } from '@/lib/feedback'
+
+export const runtime = 'nodejs'
+export const maxDuration = 30
+
+const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+
+export async function POST(request: Request) {
+  const reply = (body: object, status: number, extraHeaders: Record<string, string> = {}) =>
+    Response.json(body, { status, headers: { ...headers, ...extraHeaders } })
+  if (!isAllowedFeedbackOrigin(request.headers.get('origin'), request.url)) return reply({ error: 'forbidden' }, 403)
+
+  const key = process.env.CV_MINIMAX_API_KEY?.trim()
+  if (!key || !process.env.TURNSTILE_SECRET_KEY) return reply({ error: 'unavailable' }, 503)
+
+  const parsed = cvAnalysisRequest.safeParse(await readFeedbackJson(request).catch(() => null))
+  if (!parsed.success) return reply({ error: 'invalid_request' }, 400)
+  const excerpt = stripCvContacts(parsed.data.excerpt).trim()
+  if (!excerpt) return reply({ error: 'invalid_request' }, 400)
+  try {
+    const valid = await verifyTurnstileToken(parsed.data.turnstileToken, process.env.TURNSTILE_SECRET_KEY)
+    if (!valid) return reply({ error: 'forbidden' }, 403)
+    const client = hashClientIp(getClientIp(request.headers), process.env.RATE_LIMIT_SALT ?? '')
+    const observer = await consumeFeedbackRateLimit(`cv-analysis:${client}`)
+    if (!observer.allowed) return reply({ error: 'rate_limited' }, 429, { 'Retry-After': String(observer.retryAfterSeconds) })
+    const capacity = await consumeFeedbackRateLimit('cv-analysis:global', { limit: 30 })
+    if (!capacity.allowed) return reply({ error: 'rate_limited' }, 429, { 'Retry-After': String(capacity.retryAfterSeconds) })
+    const profile = await interpretCv(excerpt, key, process.env.CV_MINIMAX_MODEL?.trim() || 'MiniMax-M3')
+    return reply({ profile }, 200)
+  } catch {
+    return reply({ error: 'unavailable' }, 503)
+  }
+}

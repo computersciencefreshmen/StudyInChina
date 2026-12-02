@@ -191,7 +191,7 @@ export function queryUnifiedProgramData(data: DataBundle, captured: ThirdPartyPr
     ...data,
     programs: data.programs.filter(program => currentScholarships.some(scholarship => scholarshipAppliesToProgram(scholarship, program))),
   } : data
-  const reviewedMatches = new Set(selectProgramCatalogItems(reviewedData, effectiveFilters, today).map(item => item.program.id))
+  const reviewedMatches = new Map(selectProgramCatalogItems(reviewedData, effectiveFilters, today).map(item => [item.program.id, item]))
   let sourceConditionsUnknown = 0
   const queryTokens = normalizeProgramIdentity(effectiveFilters.query).split(' ').filter(Boolean)
   const matching = combined.items.filter(item => {
@@ -199,7 +199,7 @@ export function queryUnifiedProgramData(data: DataBundle, captured: ThirdPartyPr
     const result = matchesCollected(item, effectiveFilters, data, today, queryTokens)
     if (result === 'unknown') sourceConditionsUnknown++
     return result === true
-  })
+  }).map(item => 'collected' in item ? item : { ...item, ...reviewedMatches.get(item.program.id)! })
   if (filters.sort === 'name') matching.sort((a, b) => title(a).localeCompare(title(b), 'en') || unifiedProgramSlug(a).localeCompare(unifiedProgramSlug(b)))
   else if (filters.sort !== 'default') {
     const reviewedOrder = new Map(selectProgramCatalogItems(reviewedData, effectiveFilters, today).map((item, index) => [item.program.id, index]))

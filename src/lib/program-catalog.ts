@@ -27,7 +27,7 @@ const DEGREE_LEVELS = new Set<DegreeLevel>([
   'other',
 ])
 const TEACHING_LANGUAGES = new Set(['Chinese', 'English', 'Bilingual'])
-const APPLICATION_STATES = new Set(['open', 'upcoming', 'closed', 'not-announced'])
+const APPLICATION_STATES = new Set(['open', 'upcoming', 'closed', 'rolling', 'dates-published', 'not-announced'])
 const INTAKES = new Set(['spring', 'autumn', 'other'])
 const TUITION_FILTERS = new Set([
   'known',
@@ -261,12 +261,15 @@ export function selectProgramCatalogItems(
     if (!university) return []
     const city = citiesById.get(university.cityId)
     const programCycles = cyclesByProgram.get(program.id) || []
-    const trackCycles = programCycles.filter(item => !filters.language || !item.teachingLanguage || item.teachingLanguage === filters.language)
-    const cycle = selectAdmissionCycle(trackCycles, program.id, today)
-    const scopedCycles = programCycles.some(item => item.teachingLanguage || item.applicationRound)
+    // Bilingual is a catalogue choice for both actual languages, not a cycle language.
+    // Separate Chinese/English tracks cannot supply one bilingual intake's facts.
+    const trackCycles = programCycles.filter(item => !filters.language || !item.teachingLanguage
+      || filters.language !== 'Bilingual' && item.teachingLanguage === filters.language)
     const cycleFiltersMatch = (item: AdmissionCycle | undefined) => (!filters.intake || item?.intake === filters.intake)
       && (!filters.applicationState || ((program.status === 'verified' || 'discovery' in program && hasCurrentDirectoryCycleDates(item, today)) && matchesApplicationState(item, filters.applicationState, today)))
       && (!filters.tuition || ((program.status === 'verified' || 'discovery' in program && hasCurrentDirectoryTuition(item, today)) && matchesTuition(item, filters.tuition)))
+    const matchingCycles = trackCycles.filter(cycleFiltersMatch)
+    const cycle = selectAdmissionCycle(matchingCycles, program.id, today)
 
     const matches = includesQuery([
       program.name,
@@ -278,12 +281,15 @@ export function selectProgramCatalogItems(
     ], filters.query)
       && (!filters.degree || program.degreeLevel === filters.degree)
       && (!filters.discipline || ((!('discovery' in program) || hasCurrentDirectoryField(program, 'discipline', today)) && classifyProgramField(program) === filters.discipline))
-      && (!filters.language || ((!('discovery' in program) || hasCurrentDirectoryField(program, 'teachingLanguages', today)) && program.teachingLanguages.includes(filters.language)))
+      && (!filters.language || ((!('discovery' in program) || hasCurrentDirectoryField(program, 'teachingLanguages', today))
+        && (filters.language === 'Bilingual'
+          ? ['Chinese', 'English'].every(language => program.teachingLanguages.includes(language))
+          : program.teachingLanguages.includes(filters.language))))
       && (!filters.institution
         || university.slug === filters.institution
         || university.id === filters.institution)
       && (!filters.city || city?.slug === filters.city || city?.id === filters.city)
-      && (scopedCycles ? trackCycles.some(cycleFiltersMatch) : cycleFiltersMatch(cycle))
+      && (matchingCycles.length > 0 || (!programCycles.length && cycleFiltersMatch(undefined)))
 
     return matches && matchesUniversityRankings(university, filters, today) ? [{ program, university, cycle }] : []
   })

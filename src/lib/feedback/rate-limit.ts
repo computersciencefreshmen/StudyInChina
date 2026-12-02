@@ -19,7 +19,7 @@ export class MemoryFeedbackRateLimiter {
 
   constructor(private readonly now: () => number = Date.now) {}
 
-  consume(key: string): RateLimitResult {
+  consume(key: string, limit = FEEDBACK_RATE_LIMIT): RateLimitResult {
     const currentTime = this.now()
     let entry = this.entries.get(key)
 
@@ -43,8 +43,8 @@ export class MemoryFeedbackRateLimiter {
 
     entry.count += 1
     return {
-      allowed: entry.count <= FEEDBACK_RATE_LIMIT,
-      remaining: Math.max(0, FEEDBACK_RATE_LIMIT - entry.count),
+      allowed: entry.count <= limit,
+      remaining: Math.max(0, limit - entry.count),
       retryAfterSeconds: Math.max(
         1,
         Math.ceil((entry.expiresAt - currentTime) / 1_000),
@@ -63,6 +63,7 @@ type RateLimitEnvironment = Pick<
 type RateLimitOptions = {
   environment?: RateLimitEnvironment
   fetcher?: typeof fetch
+  limit?: number
 }
 
 type UpstashPipelineResult = Array<{ result?: unknown; error?: string }>
@@ -73,6 +74,7 @@ export async function consumeFeedbackRateLimit(
 ): Promise<RateLimitResult> {
   const environment = options.environment ?? process.env
   const fetcher = options.fetcher ?? fetch
+  const limit = options.limit ?? FEEDBACK_RATE_LIMIT
   const redisUrl = environment.UPSTASH_REDIS_REST_URL?.replace(/\/+$/, '')
   const redisToken = environment.UPSTASH_REDIS_REST_TOKEN
 
@@ -80,7 +82,7 @@ export async function consumeFeedbackRateLimit(
     if (environment.NODE_ENV === 'production') {
       throw new Error('Distributed feedback rate limiting is not configured')
     }
-    return developmentLimiter.consume(hashedIp)
+    return developmentLimiter.consume(hashedIp, limit)
   }
 
   const controller = new AbortController()
@@ -123,8 +125,8 @@ export async function consumeFeedbackRateLimit(
     }
 
     return {
-      allowed: count <= FEEDBACK_RATE_LIMIT,
-      remaining: Math.max(0, FEEDBACK_RATE_LIMIT - count),
+      allowed: count <= limit,
+      remaining: Math.max(0, limit - count),
       retryAfterSeconds: ttl,
     }
   } finally {

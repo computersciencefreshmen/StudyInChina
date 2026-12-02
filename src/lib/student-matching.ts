@@ -1,9 +1,14 @@
-export type StudentProfile = { education: string; language: string; budget: string; intake: string }
+import type { ApplicationState } from './data/admission'
+
+export type StudentProfile = { education: string; language: string; budget: string; intake: string; degree?: string; field?: string }
 export type MatchSignal<T> = { value: T; url: string } | null
 export type MatchOpportunity = {
   id: string; slug: string; cycleId: string; name: string; university: string; year: string; track: string; round: string
   education: MatchSignal<string[]>; language: MatchSignal<string[]>; budget: MatchSignal<number>; intake: MatchSignal<string>
   languageConditions: MatchSignal<string[]>
+  degree?: MatchSignal<string>
+  field?: MatchSignal<string>
+  applicationState?: ApplicationState
 }
 export type MatchReason = { key: keyof StudentProfile; state: 'met' | 'conflict' | 'unknown'; url?: string }
 
@@ -31,14 +36,20 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
   add('language', row.language ? row.language.value.includes(profile.language) : null)
   add('budget', !row.budget || !/^\d{1,9}$/.test(profile.budget) ? null : row.budget.value <= Number(profile.budget))
   add('intake', row.intake ? row.intake.value === profile.intake : null)
+  add('degree', row.degree ? row.degree.value === profile.degree : null)
+  add('field', row.field ? row.field.value === profile.field : null)
   return reasons
 }
 
 export function shortlist(profile: StudentProfile, rows: MatchOpportunity[], includeConflicts = false) {
-  const ranked = rows.map(row => ({ row, reasons: matchOpportunity(profile, row) }))
+  const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
+    : row.applicationState === 'upcoming' ? 1 : 2
+  const ranked = rows.filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
+    .map(row => ({ row, reasons: matchOpportunity(profile, row) }))
     .filter(({ reasons }) => reasons.length && (includeConflicts ? reasons.some(reason => reason.state === 'conflict') :
       !reasons.some(reason => reason.state === 'conflict') && reasons.some(reason => reason.state === 'met')))
     .sort((a, b) => b.reasons.filter(r => r.state === 'met').length - a.reasons.filter(r => r.state === 'met').length
+      || readiness(a.row) - readiness(b.row)
       || a.row.name.localeCompare(b.row.name) || a.row.cycleId.localeCompare(b.row.cycleId))
   const selected = new Set<string>()
   return ranked.filter(({ row }) => {

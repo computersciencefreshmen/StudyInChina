@@ -102,6 +102,8 @@ export function ProgramExplorerV2({
     { value: 'open', label: messages.common.openNow },
     { value: 'upcoming', label: messages.programs.upcoming },
     { value: 'closed', label: messages.programs.applicationsClosed },
+    { value: 'rolling', label: messages.programs.rolling },
+    { value: 'dates-published', label: messages.programs.datePublished },
     { value: 'not-announced', label: messages.programs.notAnnounced },
   ]
   const tuitionOptions: SelectOption[] = [
@@ -242,10 +244,7 @@ export function ProgramExplorerV2({
         <label htmlFor="program-status">{messages.programs.statusFilter}</label>
         <RoundedSelect id="program-status" name="applicationState" defaultValue={filters.applicationState}>
           <option value="">{messages.common.all}</option>
-          <option value="open">{messages.common.openNow}</option>
-          <option value="upcoming">{messages.programs.upcoming}</option>
-          <option value="closed">{messages.programs.applicationsClosed}</option>
-          <option value="not-announced">{messages.programs.notAnnounced}</option>
+          {statusOptions.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}
         </RoundedSelect>
       </div>
       <div className="field">

@@ -25,3 +25,26 @@ export function studentMatchCopy(locale: LaunchLocale) {
   return { title, education, secondary, budget, cv, submit, met, unknown, conflict, empty, note, noFields, reading, prefilled,
     fileErrors: { unsupported, legacyWord, tooLarge, protectedPdf, noText, unreadable } }
 }
+
+const cvFeatures = {
+  en: ['Free shortlist of up to five programs', 'Target degree', 'Field of study', 'Optional MiniMax CV analysis', 'Academic excerpt to share', 'I have removed identifying details and agree to send this excerpt to MiniMax for profile suggestions.', 'Analyze excerpt', 'Check the suggested study field and qualification before matching.', 'Analysis is currently unavailable. You can complete the profile below.', 'Get application support', 'Request a quote for personalized school selection or application essay guidance. The shortlist is free.', 'Application writing support', 'Personalized school selection'],
+  zh: ['免费获取最多 5 个匹配项目', '目标学位', '意向专业方向', '用 MiniMax 解读简历片段', '将发送的学业摘要，可编辑', '我已移除身份和联系方式，同意将此摘要发给 MiniMax 生成背景建议。', '解读摘要', '请核对建议的学业方向和学历，再匹配项目。', '暂时无法解读简历。可以继续手动填写下方条件。', '需要申请顾问协助？', '可咨询文书指导或定制选校并获取报价。项目推荐免费。', '咨询文书指导', '咨询定制选校'],
+  ru: ['Бесплатный подбор до пяти программ', 'Желаемая степень', 'Направление обучения', 'Анализ резюме через MiniMax', 'Академический фрагмент для отправки', 'Я удалил(а) личные данные и согласен(на) отправить этот фрагмент в MiniMax.', 'Анализировать', 'Проверьте предложенные степень и направление.', 'Анализ недоступен. Заполните профиль вручную.', 'Помощь с поступлением', 'Запросите стоимость помощи с эссе или индивидуального подбора вузов. Список программ бесплатный.', 'Помощь с эссе', 'Индивидуальный подбор вузов'],
+  de: ['Kostenlose Auswahl von bis zu fünf Studiengängen', 'Angestrebter Abschluss', 'Studienfach', 'Optionaler Lebenslaufcheck mit MiniMax', 'Auszug zur Freigabe', 'Ich habe personenbezogene Angaben entfernt und stimme der Übermittlung des Auszugs an MiniMax zu.', 'Auszug analysieren', 'Prüfen Sie den vorgeschlagenen Abschluss und das Studienfach.', 'Die Analyse ist nicht verfügbar. Sie können das Profil selbst ausfüllen.', 'Hilfe bei der Bewerbung', 'Fragen Sie nach einem Angebot für Bewerbungsessays oder individuelle Hochschulwahl. Die Programmauswahl ist kostenlos.', 'Hilfe mit Bewerbungsessays', 'Individuelle Hochschulwahl'],
+  fr: ['Sélection gratuite de cinq programmes au maximum', 'Diplôme visé', 'Domaine d’études', 'Analyse facultative du CV avec MiniMax', 'Extrait académique à partager', 'J’ai retiré les données identifiantes et j’accepte d’envoyer cet extrait à MiniMax.', 'Analyser l’extrait', 'Vérifiez le diplôme et le domaine proposés avant de chercher.', 'L’analyse est indisponible. Vous pouvez remplir le profil manuellement.', 'Accompagnement à la candidature', 'Demandez un devis pour vos textes de candidature ou votre choix d’universités. La sélection est gratuite.', 'Aide à la rédaction', 'Choix personnalisé des universités'],
+  es: ['Selección gratuita de hasta cinco programas', 'Título deseado', 'Área de estudio', 'Análisis opcional del CV con MiniMax', 'Extracto académico para compartir', 'He retirado los datos identificativos y acepto enviar este extracto a MiniMax.', 'Analizar extracto', 'Revisa el título y el área sugeridos antes de buscar.', 'El análisis no está disponible. Puedes completar el perfil a mano.', 'Apoyo para la solicitud', 'Solicita un presupuesto para redactar tu candidatura o elegir universidades. La selección de programas es gratuita.', 'Ayuda con la redacción', 'Selección personalizada de universidades'],
+} as const satisfies Record<LaunchLocale, readonly string[]>
+
+export function cvFeatureCopy(locale: LaunchLocale) {
+  const [free, degree, field, ai, excerpt, consent, analyze, checkSuggestions, manualFallback, serviceHeading, serviceDetail, writing, selection] = cvFeatures[locale]
+  const [requestsUnavailable, requestConsent, requestSubmit, requestSent] = {
+    en: ['Consultation requests will open soon.', 'I agree to be contacted about this request. I will keep private documents out of the message.', 'Request a quote', 'Your request was sent privately.'],
+    zh: ['咨询预约暂未开放。', '我同意接收有关本次咨询的回复，并且不会在留言中提交敏感文件。', '提交咨询并询价', '咨询请求已私密发送。'],
+    ru: ['Запросы на консультацию пока недоступны.', 'Я согласен(на) получить ответ и не отправляю конфиденциальные документы.', 'Запросить стоимость', 'Ваш запрос отправлен конфиденциально.'],
+    de: ['Beratungsanfragen sind noch nicht verfügbar.', 'Ich stimme einer Antwort zu und füge keine vertraulichen Unterlagen bei.', 'Angebot anfragen', 'Ihre Anfrage wurde vertraulich versendet.'],
+    fr: ['Les demandes de consultation ne sont pas encore ouvertes.', 'J’accepte de recevoir une réponse et je ne joins aucun document confidentiel.', 'Demander un devis', 'Votre demande a été envoyée en privé.'],
+    es: ['Las solicitudes de asesoría aún no están disponibles.', 'Acepto recibir una respuesta y no adjunto documentos confidenciales.', 'Solicitar presupuesto', 'Tu solicitud se ha enviado de forma privada.'],
+  }[locale]
+  return { free, degree, field, ai, excerpt, consent, analyze, checkSuggestions, manualFallback, serviceHeading, serviceDetail,
+    writing, selection, requestsUnavailable, requestConsent, requestSubmit, requestSent }
+}

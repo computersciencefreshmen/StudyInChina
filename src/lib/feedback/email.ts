@@ -12,6 +12,8 @@ const categoryLabels: Record<FeedbackRequest['category'], string> = {
   'broken-link': 'Broken link',
   'suggest-program': 'Program suggestion',
   'program-inquiry': 'Program inquiry',
+  'application-writing': 'Application writing inquiry',
+  'school-selection': 'Personalized school selection inquiry',
   other: 'Other feedback',
 }
 

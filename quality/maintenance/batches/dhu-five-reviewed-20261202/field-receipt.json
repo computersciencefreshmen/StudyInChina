@@ -1,0 +1,605 @@
+{
+  "format": "studyinchina.field-import-receipt",
+  "formatVersion": 1,
+  "batchId": "dhu-five-reviewed-20261202",
+  "batchSha256": "46434d102e81e4a57dee2d6493f2c56320eea70dac384c51890ff2e37914985f",
+  "inputCatalogSha256": "61d715e080f430a6ed87a88e5fb1c57c730ceea54e22f87b0d390ba5256c7a5f",
+  "outputCatalogSha256": "82a5b66801c21a1d11e29f43e878fc871f20ac080fe8b30d7bc0188eb28b7440",
+  "acceptedAt": "2026-12-02T15:34:20.457Z",
+  "accepted": [
+    {
+      "proposalId": "dhu-five-reviewed-20261202:program-dhu-biomedical-engineering-master-english",
+      "recordId": "program-dhu-biomedical-engineering-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:program-dhu-computer-science-and-technology-master-english",
+      "recordId": "program-dhu-computer-science-and-technology-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:program-dhu-electrical-engineering-master-english",
+      "recordId": "program-dhu-electrical-engineering-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:program-dhu-information-and-communication-engineering-master-english",
+      "recordId": "program-dhu-information-and-communication-engineering-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:program-dhu-environmental-engineering-master-english",
+      "recordId": "program-dhu-environmental-engineering-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    },
+    {
+      "proposalId": "dhu-five-reviewed-20261202:cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny"
+      ]
+    }
+  ],
+  "fieldBindings": [
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-biomedical-engineering-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "c27655021df2125b6cb51b59cf79fc305f2588fbcc4265ecc258a267eabfd3c7"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-biomedical-engineering-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "b4d6611ea8d027d4f0e68c240bf9560a82a97a2240d9ee495ea2f2ce7da17f60"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-biomedical-engineering-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "3a3dd2f2cb1bacf765ca70c8959049452389b27ea2f02eec3068021f5ac0ace5"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-biomedical-engineering-master-english",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "443dc815dff56eb7e621b28d74272627f2fb13b4e0ad941f2789ee0956cc75e6"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-computer-science-and-technology-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "69883212a32f1ae0a1e97b18b74d272582f7c13986082637de4fe89fb89d0a97"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-computer-science-and-technology-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "d94049c4d766920728dc2f72592b180bb9c2906968386abb57d014531b29a070"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-computer-science-and-technology-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "c34714a54e47e78ad7e4baf74d786b61f68f26a590794f37cd26ab358e897074"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-computer-science-and-technology-master-english",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "1a34a94ac6223a0583626b9c8e6edd2c6a4761b6f4a175633b4a358e77636430"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-electrical-engineering-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "144365b055ceafcb3812e91f10d852aedb21a9641a8fa6310d773e7f0cc8f8f0"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-electrical-engineering-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "9020cd1b7e51afeba0b3ee1875a3c0affba5dd64472ea0bce8e760fd801a3d20"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-electrical-engineering-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "72da5135371a507587f763666368cba776430b04c1db1f904a948b7e8d9d2fea"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-electrical-engineering-master-english",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "6455db802607ec9e1f508cb1c538cf79f43e798a869146822f4e20f3b6c4540a"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-information-and-communication-engineering-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "6a2b2b9f7fbb2071cefa625176807f71909382fb858f93c4a4b8adf3bbf7b890"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-information-and-communication-engineering-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "23db84a577f63e521cdca3d1ac22533e3e64c5a2d999fab02c15e45311a54fef"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-information-and-communication-engineering-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "c7b3af425e57ebb3900029bc9b200472e46ef534797de09b642c66db9684d0da"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-information-and-communication-engineering-master-english",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "c2c7e860a1c2bc27fb4c108109566b758128c5db78da248d6aba469a87e02e72"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-environmental-engineering-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "e0a02dd9e147f9d42bffa1a5c366d8496f10001afa60126d5809ae6118409897"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-environmental-engineering-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "73a54abcccb4e68131f06275f6e5b623392fc2fb3b149fe0d7a856aea902d3ba"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-environmental-engineering-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "133e74ae078829e84dbf1a274b3bb48a73444442b8de4d5e54d51c4b9f1d6442"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-dhu-environmental-engineering-master-english",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "7c218db76529dcee8d7fd390767a515f8339cf256225d92c8341b643634c6561"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "93c442c6ea02a14f00ed21aebcfd67a12d3a1e9291862a99353aa963f72534fa"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "b06aba3fa207dcbf610368bf3fb510b76698c762b6cad5dfc968d7b05e91a9cf"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "519fa26f424258eb7dfd1e94d96dfa3b2e20d3188563c1e01debdc9393e90781"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "ebc661ad5a192c6e45cbaadef802cb81b1ba00302ad1f0f1dd8593c0f717d687"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "f2418ca5e32349176cd267a83365b6d8d65b50d54cdce7a4e029bee26c7aece5"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "cab57da92f58a108622ed5726713b3da5b30c3686e60918274f887aeec90da47"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "a21d8221694ffa9c23d9fed58ffdf74fca800704f4ea7ce93ca001e7b251a096"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "e92e717db62108265c12d5cb6110c4b2eb0b62b5ef9d56cc1dbb3cbe296f60dc"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "a96dfc0f903296bedea126ba016ddbd4b358f2287a3e145bcba0652fcbe6f562"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "7c5f35e3ff7520d05940721aa7e568a0fd238bf4ce3e94538a1e9341250c1c6b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-biomedical-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "b09a3e4e370ce38bf5d0fd4695826680d6eb6502eb2966181cf7988f3ff4bb56"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "8296ecc761a18a2df270dfd2eb5111364492b905f92586cb65b8c97e6c52c5a3"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "010d6d2a2f09834a4eb9e957bd679a997ef30959edeeae951370d2a5282b3327"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "c9b35edd84e99867ad377c0f26320c8b5bb0b86a4f997f345e0a38594afd715a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "985c013330271b5e81dc07f55e9d65b823d028e8d7e1e37d23498e2a61426b31"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "fa9769e9f7d49944f1c0e224732f864edd6a01bb40b103f2f5c7ad716a6c3c38"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "49a7ddf89ff0e6ca777ca0c7fec450ca12ac0b7b26b93cc0380630c186cc5985"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "679640afc9c744f908ee72a46df03aacd5fb836eeba3e65f3c3e6325bb5d0e8b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "19b51d1123f3f60446537c6513274394e431cd5ccbf874e16a1fb4b12af135ce"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "96625a61de6107f810df582f3bc8ad85a7415d7468dbfa8eecd596ad1ab0786d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "c7f6700f9c7448f034de09aac350390a408c4b61a7713e2fb8c7ad2501a8e515"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-computer-science-and-technology-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "035ce6b1168bf501a76044bb9d2a7e63b72e39116a449885d962c0a84a1f49d4"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "69c6c98c69da76976f7cd98fc3bb523920260ce17a2d79c42ff61b183b461c71"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "b870963913e428d9b26009ea9c3fae4ef90acee7eb59219a09e26682f43a0545"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "0676fea25f3aea3ce0f279d8fc214f2c88a61f0b95c4f55f6570c43d0ee6e63b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "a847c1a20bf92a690e42ea6ed6360025254792384b00230ec1d45cbc50a62948"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "378550432bab071ff258fd9e1cb2b3ec3b3de556005eb7d37cdcbf4399864235"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "924587452b9528005de8875d21bac00baf6079411efaaef64c99df1e6c60e878"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "8c6765b92417ce1dbff08c4866cfdd193e322a582e1e33ca94486383e4f8c3ef"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "62e85fd53c112bacf02f38f8a98b6f797f35a684dbf9d947ef4aab85c65d2e55"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "18f36c7b52eca55ce64616d038ddaff5657a19d4be6da9d68a8a1a96ab188ee5"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "bde27f817438fc4f973ffef6eaf81150ae04acc14171e93c1d8a95fb68a2d440"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-electrical-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "e79a045bf5f7e11738845023b99389b76219f68e1f45a17be14878ee4d43fe16"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "5bb6ac47f3d50209cf79d7b81d518d5bc0cbe7f5fc4d6a0fe0b8818ae32361b0"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "492c78f0101a85438c68b02941ef41775f8fe89a2281ef073e1bf2bf24cbaf88"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "061d4b5dd07ba324330018044c5f18614ac4e90738c6b4fc6805e45f12f7cec7"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "9d7d7ac327f59aec3b28b87dc51a4d77b5c472a31731e7ddd266541acd55ff9a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "703799a3857df1caff28ec6675ebf37a74b984a5c09db64c8d98c9ec69d8e2c0"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "7140adf14883882e4c93f40fae44be16ff78287b2f25781cfab356d189ea667e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "3ac48e9b6109ee152fd101bbd02ec15c93c841e8b6d8706411a39d0d313205b3"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "d975614480c32a9e1b4ff43f93015d87d50cd402b04a72acdbbb03ff9c2cf96d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "f4c09075c94fa582dfc20e3f82a8a4a9378def346a7db3ce4e1f43b703af304f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "0f2a899526f75c6ff51dffe08ae24b5501db6885f85e15175fa56954670c45cb"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-information-and-communication-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "7e526ef4ae3fb632c28ef5c62a40de5cf29864d2452754b6efd48d4dd8ac56e2"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "134968aad30d38e99ed0c586bf7d24fb2c0555029a8acae91c4c11bc976f7103"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "c2e563713ed58018eb7cdbf7db6d33b95e63287f64c0bf52ac4b23716f0c859e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "b29912d9c7903982c4c48e7def83b6cbd1621d629324a34a8ec0ae499566c590"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "598b092320a56a662babbedaa1494522240ab5dbd8d903ad7826a24e95870e88"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "4a2d791340297e9c469987175211caaef44959160654bc9f71a42161c7d6dbc9"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "aaf5016118e25efdb0c4ad4d9031cf0c0892a6956aea78f72b84ae6da6d29987"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "0cc3d86b7b3a1f1330aea0755c21c2af3a673ed957eadc67f4813f6eef6fb43e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "a272c1bccb5e7d0c261d93c7d7076012767d8fb4be83f4fe246884db562cf935"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "f6c9f8bf1991f7c34af5cf9028382643e55347efd32f709f9c0b2f1fcb935ebc"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "2f5e313bea785bd5a6d74c627b0862ee19e515fff45a9673caa865732ffe096d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-dhu-environmental-engineering-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "25aa8c6e831dd00c6ba2bc5cbc07919c657cde00e9c13655e519dd35de07a71a"
+    }
+  ],
+  "held": [
+    {
+      "scope": "automatic age, certificate/document cutoff-day and English-medium-exemption adjudication",
+      "reason": "Literal bilingual boundaries are visible in notes; matching receives only confirmed score thresholds/common qualification, no automatic acceptance or refusal of exact cutoff-day documents."
+    }
+  ],
+  "sha256": "d6bd186a2ae346f515bf97f6d0344711242b676a3a323af74d5fa3ae380e8b51"
+}

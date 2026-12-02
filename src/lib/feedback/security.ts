@@ -79,3 +79,15 @@ export function hashClientIp(ip: string, salt: string): string {
 
   return createHmac('sha256', salt).update(ip).digest('hex')
 }
+
+export function feedbackChallengeSiteKey() {
+  const env = process.env
+  if (!env.TURNSTILE_SECRET_KEY || (env.RATE_LIMIT_SALT?.length ?? 0) < 32) return undefined
+  if (env.NODE_ENV === 'production' && (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN)) return undefined
+  return env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+}
+
+export function feedbackDeliverySiteKey() {
+  return process.env.RESEND_API_KEY && process.env.RESEND_FROM && process.env.CONTACT_RECIPIENT
+    ? feedbackChallengeSiteKey() : undefined
+}
