@@ -1,0 +1,59 @@
+{
+  "format": "studyinchina.identity-import-receipt",
+  "formatVersion": 1,
+  "importMethod": "codex-independent-official-source-audit",
+  "acceptedAt": "2026-12-02T16:35:27.000Z",
+  "inputCatalogSha256": "82a5b66801c21a1d11e29f43e878fc871f20ac080fe8b30d7bc0188eb28b7440",
+  "outputCatalogSha256": "8058c4d25f5ef0a1a42b0ffb235976040102bdd5b8766588f95998b350a31a85",
+  "reviewPath": "quality/maintenance/batches/ujs-spring-five-reviewed-20261203/review.json",
+  "reviewSha256": "d5dcbf2eb2cfefca9f096b73f3b20a8084595fb40f52de8c66d42dab4b6d3bb1",
+  "accepted": [
+    {
+      "recordId": "program-jiangsu-university-management-science-and-engineering-master",
+      "action": "created",
+      "verifiedName": {
+        "en": "Management Science and Engineering"
+      },
+      "verifiedSourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+      "identitySha256": "320e4bf0d335b24b6a8e46302ccb6e356ba8cbbb71050946d5eab84c3261014e"
+    },
+    {
+      "recordId": "program-jiangsu-university-business-administration-master",
+      "action": "identity_accepted",
+      "verifiedName": {
+        "en": "Business Administration"
+      },
+      "verifiedSourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+      "identitySha256": "19b98bc72fd17d3fc68cdc1cefed48bb8c63de8547375d87e3e326fe590422fa"
+    },
+    {
+      "recordId": "program-jiangsu-university-accounting-master",
+      "action": "created",
+      "verifiedName": {
+        "en": "Accounting"
+      },
+      "verifiedSourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+      "identitySha256": "75a47e0edec0910b598a6607535ff5d4420bffbf8a1b034c0bba11cb5657cf38"
+    },
+    {
+      "recordId": "program-jiangsu-university-statistics-master",
+      "action": "created",
+      "verifiedName": {
+        "en": "Statistics"
+      },
+      "verifiedSourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+      "identitySha256": "1520f37b203aff8fb32fa14abe21ea3092314f3bb436f3f34149969af1c54cc7"
+    },
+    {
+      "recordId": "program-jiangsu-university-applied-economics-master",
+      "action": "created",
+      "verifiedName": {
+        "en": "Applied Economics"
+      },
+      "verifiedSourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+      "identitySha256": "76f09cbfe07dee16f34f67a4325828c6151d27312b054097ade65e45945ba619"
+    }
+  ],
+  "held": [],
+  "sha256": "dee4aa0c7c93fdacde7532814e86666e50ffb4565c1a5ae227432ac9b003e942"
+}

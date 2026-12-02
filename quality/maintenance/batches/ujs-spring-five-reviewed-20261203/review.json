@@ -1,0 +1,1251 @@
+{
+  "format": "studyinchina.official-multischool-review",
+  "version": 1,
+  "evaluatedAt": "2026-12-02T16:35:27.000Z",
+  "reviewer": "codex-ai-independent-official-source-review:ujs-spring-five-reviewed-20261203",
+  "reviewMethod": "Codex AI/tool manual official programme HTML, central master clauses and original annual raster PDF visual reading; independent harvest source peer; not Henry personal sign-off; no model calls.",
+  "baseline": {
+    "gitCommit": "03ad207a620e54c1b0b3d83275df3941d768a7d3",
+    "liveProbePerformed": false,
+    "collectionLengths": {
+      "sources": 3153,
+      "cities": 65,
+      "universities": 305,
+      "programs": 2472,
+      "admissionCycles": 1820,
+      "scholarships": 436
+    }
+  },
+  "inputCatalogSha256": "82a5b66801c21a1d11e29f43e878fc871f20ac080fe8b30d7bc0188eb28b7440",
+  "outputCatalogSha256": "8058c4d25f5ef0a1a42b0ffb235976040102bdd5b8766588f95998b350a31a85",
+  "sourcePacketSha256": "6bc8cd784785f616d0efad5582adc8402b1194eba48ae2d5463b598841ce18d5",
+  "sourcePeerSha256": "4b2ec81ebb2ea00f4525aab4370f4b7712046f6f78e2c52f08351f65fcbc8254",
+  "sources": [
+    {
+      "id": "ujs-brochure",
+      "url": "https://oec.ujs.edu.cn/pdf/2027jiangsudaxuelaihualiuxueshengzhaoshengzheyeyingwenban.pdf",
+      "finalUrl": "https://oec.ujs.edu.cn/pdf/2027jiangsudaxuelaihualiuxueshengzhaoshengzheyeyingwenban.pdf",
+      "file": "raw/ujs-brochure.pdf",
+      "startedAt": "2026-12-02T15:44:28.218Z",
+      "capturedAt": "2026-12-02T15:44:46.425Z",
+      "httpStatus": 200,
+      "status": "captured",
+      "standardTLS": true,
+      "maxBytes": 8388608,
+      "bytes": 7123284,
+      "sha256": "12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9",
+      "preservedFromPrivateCapture": "D:\\学过的课程\\github_profile_work\\StudyInChina\\.codex-patches\\expansion-20261202-private\\low-tuition-discovery\\raw\\ujs-brochure.pdf",
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9.pdf"
+    },
+    {
+      "id": "ujs-programmes",
+      "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master.htm",
+      "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master.htm",
+      "file": "raw/ujs-programmes.html",
+      "startedAt": "2026-12-02T15:44:46.437Z",
+      "capturedAt": "2026-12-02T15:44:48.568Z",
+      "httpStatus": 200,
+      "status": "captured",
+      "standardTLS": true,
+      "maxBytes": 8388608,
+      "bytes": 114110,
+      "sha256": "98c1279855affc689cbe9eeb9c251b9014a40050e4e048ddc35a4f580b05fd97",
+      "preservedFromPrivateCapture": "D:\\学过的课程\\github_profile_work\\StudyInChina\\.codex-patches\\expansion-20261202-private\\low-tuition-discovery\\raw\\ujs-programmes.html",
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/98c1279855affc689cbe9eeb9c251b9014a40050e4e048ddc35a4f580b05fd97.html"
+    },
+    {
+      "id": "ujs-eligibility",
+      "url": "https://oec.ujs.edu.cn/en/ADMISSIONS/Eligibility_and_Requirements.htm",
+      "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Eligibility_and_Requirements.htm",
+      "file": "raw/ujs-eligibility.html",
+      "startedAt": "2026-12-02T15:44:48.568Z",
+      "capturedAt": "2026-12-02T15:44:50.097Z",
+      "httpStatus": 200,
+      "status": "captured",
+      "standardTLS": true,
+      "maxBytes": 8388608,
+      "bytes": 34455,
+      "sha256": "a4f984d3925e386654a7c57c6b2c8ac6d43c50798c74f88a1787e40a036c5d9a",
+      "preservedFromPrivateCapture": "D:\\学过的课程\\github_profile_work\\StudyInChina\\.codex-patches\\expansion-20261202-private\\low-tuition-discovery\\raw\\ujs-eligibility.html",
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/a4f984d3925e386654a7c57c6b2c8ac6d43c50798c74f88a1787e40a036c5d9a.html"
+    },
+    {
+      "id": "ujs-dates",
+      "url": "https://oec.ujs.edu.cn/en/ADMISSIONS/Dates_and_Deadlines.htm",
+      "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Dates_and_Deadlines.htm",
+      "file": "raw/ujs-dates.html",
+      "startedAt": "2026-12-02T15:44:50.098Z",
+      "capturedAt": "2026-12-02T15:44:51.658Z",
+      "httpStatus": 200,
+      "status": "captured",
+      "standardTLS": true,
+      "maxBytes": 8388608,
+      "bytes": 27412,
+      "sha256": "2691da0c4742ff83cc5f765cf0b1dd01f49db7d8cab4647b7666f0749ca8a0d5",
+      "preservedFromPrivateCapture": "D:\\学过的课程\\github_profile_work\\StudyInChina\\.codex-patches\\expansion-20261202-private\\low-tuition-discovery\\raw\\ujs-dates.html",
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/2691da0c4742ff83cc5f765cf0b1dd01f49db7d8cab4647b7666f0749ca8a0d5.html"
+    },
+    {
+      "id": "ujs-2027-school-notice",
+      "url": "https://phy.ujs.edu.cn/info/2043/24942.htm",
+      "finalUrl": "https://phy.ujs.edu.cn/info/2043/24942.htm",
+      "file": "raw/ujs-2027-school-notice.html",
+      "startedAt": "2026-12-02T15:44:51.658Z",
+      "capturedAt": "2026-12-02T15:44:54.061Z",
+      "httpStatus": 200,
+      "status": "captured",
+      "standardTLS": true,
+      "maxBytes": 8388608,
+      "bytes": 39609,
+      "sha256": "0bc6be69fc281e45cdf996971695b2d5d56cac8db541be2c2fd8e73a05ea8db0",
+      "preservedFromPrivateCapture": "D:\\学过的课程\\github_profile_work\\StudyInChina\\.codex-patches\\expansion-20261202-private\\low-tuition-discovery\\raw\\ujs-2027-school-notice.html",
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/0bc6be69fc281e45cdf996971695b2d5d56cac8db541be2c2fd8e73a05ea8db0.html"
+    },
+    {
+      "id": "programme-1",
+      "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+      "file": "raw/programme-1.html",
+      "httpStatus": 200,
+      "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+      "capturedAt": "2026-12-02T16:12:13.161Z",
+      "standardTLS": true,
+      "status": "captured",
+      "sha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+      "bytes": 36724,
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23.html"
+    },
+    {
+      "id": "programme-2",
+      "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+      "file": "raw/programme-2.html",
+      "httpStatus": 200,
+      "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+      "capturedAt": "2026-12-02T16:12:14.655Z",
+      "standardTLS": true,
+      "status": "captured",
+      "sha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+      "bytes": 37165,
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d.html"
+    },
+    {
+      "id": "programme-3",
+      "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+      "file": "raw/programme-3.html",
+      "httpStatus": 200,
+      "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+      "capturedAt": "2026-12-02T16:12:16.293Z",
+      "standardTLS": true,
+      "status": "captured",
+      "sha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+      "bytes": 36515,
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096.html"
+    },
+    {
+      "id": "programme-4",
+      "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+      "file": "raw/programme-4.html",
+      "httpStatus": 200,
+      "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+      "capturedAt": "2026-12-02T16:12:17.823Z",
+      "standardTLS": true,
+      "status": "captured",
+      "sha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+      "bytes": 39690,
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6.html"
+    },
+    {
+      "id": "programme-5",
+      "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+      "file": "raw/programme-5.html",
+      "httpStatus": 200,
+      "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+      "capturedAt": "2026-12-02T16:12:21.215Z",
+      "standardTLS": true,
+      "status": "captured",
+      "sha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+      "bytes": 37078,
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348.html"
+    },
+    {
+      "id": "brochure-index",
+      "url": "https://oec.ujs.edu.cn/en/ADMISSIONS/Prospectus_and_Brochures.htm",
+      "file": "raw/brochure-index.html",
+      "httpStatus": 200,
+      "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Prospectus_and_Brochures.htm",
+      "capturedAt": "2026-12-02T16:12:22.668Z",
+      "standardTLS": true,
+      "status": "captured",
+      "sha256": "47d8c42b4c99b1f8a15b86bfbbc772048ed98937f485094d73f75a0441d383d3",
+      "bytes": 29603,
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/47d8c42b4c99b1f8a15b86bfbbc772048ed98937f485094d73f75a0441d383d3.html"
+    },
+    {
+      "id": "application-procedure",
+      "url": "https://oec.ujs.edu.cn/en/ADMISSIONS/Application_Procedure.htm",
+      "file": "raw/application-procedure.html",
+      "httpStatus": 200,
+      "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Application_Procedure.htm",
+      "capturedAt": "2026-12-02T16:12:24.213Z",
+      "standardTLS": true,
+      "status": "captured",
+      "sha256": "949a8cafc2c0b4c1c3ec1ae3f31493c13bc9acb98b48b9d9111b757c823aba9b",
+      "bytes": 35468,
+      "objectKey": "official/ujs-spring-five-reviewed-20261203/949a8cafc2c0b4c1c3ec1ae3f31493c13bc9acb98b48b9d9111b757c823aba9b.html"
+    }
+  ],
+  "programmeEvidence": {
+    "program-jiangsu-university-management-science-and-engineering-master": {
+      "officialName": {
+        "en": "Management Science and Engineering"
+      },
+      "programmeUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+      "programmeSourceId": "programme-1",
+      "annual": {
+        "key": "p1-annual-programme",
+        "sourceId": "programme-1",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "rawSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "capturedAt": "2026-12-02T16:12:13.161Z",
+        "locator": "normalized-utf16:14663:14893",
+        "quote": "BASIC INFO Starting Time： Spring: Mar. 3-5, 2027 Autumn: Sep. 6-10, 2027 Duration：3 Years Teaching Medium：English or Chinese Qualification Awarded：Master Programs Application Deadline： Spring: Dec. 25, 2026 Autumn: June. 25, 2027 ",
+        "quoteSha256": "99da84646f0830be718888c336d5fe232d5da33c566227f68ad40384dbb4596b"
+      },
+      "entry": {
+        "key": "p1-entry",
+        "sourceId": "programme-1",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "rawSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "capturedAt": "2026-12-02T16:12:13.161Z",
+        "locator": "normalized-utf16:10377:10724",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. ",
+        "quoteSha256": "800fd81dd7f5ff710cda329e1338ac2d2d4e8fb54317330e71ace1664ee35baa"
+      },
+      "fees": {
+        "key": "p1-fees",
+        "sourceId": "programme-1",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "rawSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "capturedAt": "2026-12-02T16:12:13.161Z",
+        "locator": "normalized-utf16:11474:12629",
+        "quote": "FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) ",
+        "quoteSha256": "2a165bc08e3139e7355f97b3030410919224f6e0a772a46e53c3606e67e51d48"
+      },
+      "materials": {
+        "key": "p1-materials",
+        "sourceId": "programme-1",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "rawSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "capturedAt": "2026-12-02T16:12:13.161Z",
+        "locator": "normalized-utf16:12629:14663",
+        "quote": "APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "9004ef430552d39b255da986969570794873753e3ff157ab2bd7c6f824b767ae"
+      },
+      "completeProgrammeScope": {
+        "sourceId": "programme-1",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "rawSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "locator": "normalized-utf16:10377:14663",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. GRADUATE REQUIREMENTS Overseas students whose major language of instruction is Chinese should reach Level 5 of the International Chinese Language Proficiency Standard upon graduation. Overseas students whose teaching language is a foreign language should reach at least Level 3 of the International Chinese Language Proficiency Standard. The graduate students who have completed the courses and required parts as stipulated in the cultivation program within the prescribed study period, passed all the exams and the dissertation and met other requirements of the university for graduation will be granted graduation and issued the graduation certificate, and the degree certificate will be issued if they meet the requirements for degree conferment. FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "4a4991cc2ad547ae1f8752db83a1d307d3cf09e3ad7cf9b96ed8de135fcaac75"
+      },
+      "route": {
+        "key": "p1-secure-route",
+        "sourceId": "programme-1",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "rawSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "capturedAt": "2026-12-02T16:12:13.161Z",
+        "locator": "raw-utf16:6801:6821",
+        "quote": "https://ju.17gz.org/",
+        "quoteSha256": "65023dc160d3253047a4e24d2ff28e7a8ccbb833374511a0caf03c1f51ca28d8",
+        "htmlAnchorText": "Apply Now"
+      },
+      "identityAction": "created",
+      "previousRecordSha256": null
+    },
+    "program-jiangsu-university-business-administration-master": {
+      "officialName": {
+        "en": "Business Administration"
+      },
+      "programmeUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+      "programmeSourceId": "programme-2",
+      "annual": {
+        "key": "p2-annual-programme",
+        "sourceId": "programme-2",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "rawSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "capturedAt": "2026-12-02T16:12:14.655Z",
+        "locator": "normalized-utf16:14576:14806",
+        "quote": "BASIC INFO Starting Time： Spring: Mar. 3-5, 2027 Autumn: Sep. 6-10, 2027 Duration：3 Years Teaching Medium：English or Chinese Qualification Awarded：Master Programs Application Deadline： Spring: Dec. 25, 2026 Autumn: June. 25, 2027 ",
+        "quoteSha256": "99da84646f0830be718888c336d5fe232d5da33c566227f68ad40384dbb4596b"
+      },
+      "entry": {
+        "key": "p2-entry",
+        "sourceId": "programme-2",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "rawSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "capturedAt": "2026-12-02T16:12:14.655Z",
+        "locator": "normalized-utf16:10290:10637",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. ",
+        "quoteSha256": "800fd81dd7f5ff710cda329e1338ac2d2d4e8fb54317330e71ace1664ee35baa"
+      },
+      "fees": {
+        "key": "p2-fees",
+        "sourceId": "programme-2",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "rawSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "capturedAt": "2026-12-02T16:12:14.655Z",
+        "locator": "normalized-utf16:11387:12542",
+        "quote": "FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) ",
+        "quoteSha256": "2a165bc08e3139e7355f97b3030410919224f6e0a772a46e53c3606e67e51d48"
+      },
+      "materials": {
+        "key": "p2-materials",
+        "sourceId": "programme-2",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "rawSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "capturedAt": "2026-12-02T16:12:14.655Z",
+        "locator": "normalized-utf16:12542:14576",
+        "quote": "APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "9004ef430552d39b255da986969570794873753e3ff157ab2bd7c6f824b767ae"
+      },
+      "completeProgrammeScope": {
+        "sourceId": "programme-2",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "rawSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "locator": "normalized-utf16:10290:14576",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. GRADUATE REQUIREMENTS Overseas students whose major language of instruction is Chinese should reach Level 5 of the International Chinese Language Proficiency Standard upon graduation. Overseas students whose teaching language is a foreign language should reach at least Level 3 of the International Chinese Language Proficiency Standard. The graduate students who have completed the courses and required parts as stipulated in the cultivation program within the prescribed study period, passed all the exams and the dissertation and met other requirements of the university for graduation will be granted graduation and issued the graduation certificate, and the degree certificate will be issued if they meet the requirements for degree conferment. FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "4a4991cc2ad547ae1f8752db83a1d307d3cf09e3ad7cf9b96ed8de135fcaac75"
+      },
+      "route": {
+        "key": "p2-secure-route",
+        "sourceId": "programme-2",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "rawSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "capturedAt": "2026-12-02T16:12:14.655Z",
+        "locator": "raw-utf16:6779:6799",
+        "quote": "https://ju.17gz.org/",
+        "quoteSha256": "65023dc160d3253047a4e24d2ff28e7a8ccbb833374511a0caf03c1f51ca28d8",
+        "htmlAnchorText": "Apply Now"
+      },
+      "identityAction": "identity_accepted",
+      "previousRecordSha256": "098ce7f4deab08e89266ea8f3c66041a145f4cb644022305ae2f3ef51ba51d33"
+    },
+    "program-jiangsu-university-accounting-master": {
+      "officialName": {
+        "en": "Accounting"
+      },
+      "programmeUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+      "programmeSourceId": "programme-3",
+      "annual": {
+        "key": "p3-annual-programme",
+        "sourceId": "programme-3",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "rawSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "capturedAt": "2026-12-02T16:12:16.293Z",
+        "locator": "normalized-utf16:14519:14749",
+        "quote": "BASIC INFO Starting Time： Spring: Mar. 3-5, 2027 Autumn: Sep. 6-10, 2027 Duration：3 Years Teaching Medium：English or Chinese Qualification Awarded：Master Programs Application Deadline： Spring: Dec. 25, 2026 Autumn: June. 25, 2027 ",
+        "quoteSha256": "99da84646f0830be718888c336d5fe232d5da33c566227f68ad40384dbb4596b"
+      },
+      "entry": {
+        "key": "p3-entry",
+        "sourceId": "programme-3",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "rawSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "capturedAt": "2026-12-02T16:12:16.293Z",
+        "locator": "normalized-utf16:10233:10580",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. ",
+        "quoteSha256": "800fd81dd7f5ff710cda329e1338ac2d2d4e8fb54317330e71ace1664ee35baa"
+      },
+      "fees": {
+        "key": "p3-fees",
+        "sourceId": "programme-3",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "rawSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "capturedAt": "2026-12-02T16:12:16.293Z",
+        "locator": "normalized-utf16:11330:12485",
+        "quote": "FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) ",
+        "quoteSha256": "2a165bc08e3139e7355f97b3030410919224f6e0a772a46e53c3606e67e51d48"
+      },
+      "materials": {
+        "key": "p3-materials",
+        "sourceId": "programme-3",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "rawSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "capturedAt": "2026-12-02T16:12:16.293Z",
+        "locator": "normalized-utf16:12485:14519",
+        "quote": "APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "9004ef430552d39b255da986969570794873753e3ff157ab2bd7c6f824b767ae"
+      },
+      "completeProgrammeScope": {
+        "sourceId": "programme-3",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "rawSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "locator": "normalized-utf16:10233:14519",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. GRADUATE REQUIREMENTS Overseas students whose major language of instruction is Chinese should reach Level 5 of the International Chinese Language Proficiency Standard upon graduation. Overseas students whose teaching language is a foreign language should reach at least Level 3 of the International Chinese Language Proficiency Standard. The graduate students who have completed the courses and required parts as stipulated in the cultivation program within the prescribed study period, passed all the exams and the dissertation and met other requirements of the university for graduation will be granted graduation and issued the graduation certificate, and the degree certificate will be issued if they meet the requirements for degree conferment. FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "4a4991cc2ad547ae1f8752db83a1d307d3cf09e3ad7cf9b96ed8de135fcaac75"
+      },
+      "route": {
+        "key": "p3-secure-route",
+        "sourceId": "programme-3",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "rawSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "capturedAt": "2026-12-02T16:12:16.293Z",
+        "locator": "raw-utf16:6753:6773",
+        "quote": "https://ju.17gz.org/",
+        "quoteSha256": "65023dc160d3253047a4e24d2ff28e7a8ccbb833374511a0caf03c1f51ca28d8",
+        "htmlAnchorText": "Apply Now"
+      },
+      "identityAction": "created",
+      "previousRecordSha256": null
+    },
+    "program-jiangsu-university-statistics-master": {
+      "officialName": {
+        "en": "Statistics"
+      },
+      "programmeUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+      "programmeSourceId": "programme-4",
+      "annual": {
+        "key": "p4-annual-programme",
+        "sourceId": "programme-4",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "rawSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "capturedAt": "2026-12-02T16:12:17.823Z",
+        "locator": "normalized-utf16:16695:16925",
+        "quote": "BASIC INFO Starting Time： Spring: Mar. 3-5, 2027 Autumn: Sep. 6-10, 2027 Duration：3 Years Teaching Medium：English or Chinese Qualification Awarded：Master Programs Application Deadline： Spring: Dec. 25, 2026 Autumn: June. 25, 2027 ",
+        "quoteSha256": "99da84646f0830be718888c336d5fe232d5da33c566227f68ad40384dbb4596b"
+      },
+      "entry": {
+        "key": "p4-entry",
+        "sourceId": "programme-4",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "rawSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "capturedAt": "2026-12-02T16:12:17.823Z",
+        "locator": "normalized-utf16:12409:12756",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. ",
+        "quoteSha256": "800fd81dd7f5ff710cda329e1338ac2d2d4e8fb54317330e71ace1664ee35baa"
+      },
+      "fees": {
+        "key": "p4-fees",
+        "sourceId": "programme-4",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "rawSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "capturedAt": "2026-12-02T16:12:17.823Z",
+        "locator": "normalized-utf16:13506:14661",
+        "quote": "FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) ",
+        "quoteSha256": "2a165bc08e3139e7355f97b3030410919224f6e0a772a46e53c3606e67e51d48"
+      },
+      "materials": {
+        "key": "p4-materials",
+        "sourceId": "programme-4",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "rawSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "capturedAt": "2026-12-02T16:12:17.823Z",
+        "locator": "normalized-utf16:14661:16695",
+        "quote": "APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "9004ef430552d39b255da986969570794873753e3ff157ab2bd7c6f824b767ae"
+      },
+      "completeProgrammeScope": {
+        "sourceId": "programme-4",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "rawSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "locator": "normalized-utf16:12409:16695",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. GRADUATE REQUIREMENTS Overseas students whose major language of instruction is Chinese should reach Level 5 of the International Chinese Language Proficiency Standard upon graduation. Overseas students whose teaching language is a foreign language should reach at least Level 3 of the International Chinese Language Proficiency Standard. The graduate students who have completed the courses and required parts as stipulated in the cultivation program within the prescribed study period, passed all the exams and the dissertation and met other requirements of the university for graduation will be granted graduation and issued the graduation certificate, and the degree certificate will be issued if they meet the requirements for degree conferment. FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "4a4991cc2ad547ae1f8752db83a1d307d3cf09e3ad7cf9b96ed8de135fcaac75"
+      },
+      "route": {
+        "key": "p4-secure-route",
+        "sourceId": "programme-4",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "rawSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "capturedAt": "2026-12-02T16:12:17.823Z",
+        "locator": "raw-utf16:6753:6773",
+        "quote": "https://ju.17gz.org/",
+        "quoteSha256": "65023dc160d3253047a4e24d2ff28e7a8ccbb833374511a0caf03c1f51ca28d8",
+        "htmlAnchorText": "Apply Now"
+      },
+      "identityAction": "created",
+      "previousRecordSha256": null
+    },
+    "program-jiangsu-university-applied-economics-master": {
+      "officialName": {
+        "en": "Applied Economics"
+      },
+      "programmeUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+      "programmeSourceId": "programme-5",
+      "annual": {
+        "key": "p5-annual-programme",
+        "sourceId": "programme-5",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "rawSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "capturedAt": "2026-12-02T16:12:21.215Z",
+        "locator": "normalized-utf16:14674:14904",
+        "quote": "BASIC INFO Starting Time： Spring: Mar. 3-5, 2027 Autumn: Sep. 6-10, 2027 Duration：3 Years Teaching Medium：English or Chinese Qualification Awarded：Master Programs Application Deadline： Spring: Dec. 25, 2026 Autumn: June. 25, 2027 ",
+        "quoteSha256": "99da84646f0830be718888c336d5fe232d5da33c566227f68ad40384dbb4596b"
+      },
+      "entry": {
+        "key": "p5-entry",
+        "sourceId": "programme-5",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "rawSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "capturedAt": "2026-12-02T16:12:21.215Z",
+        "locator": "normalized-utf16:10388:10735",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. ",
+        "quoteSha256": "800fd81dd7f5ff710cda329e1338ac2d2d4e8fb54317330e71ace1664ee35baa"
+      },
+      "fees": {
+        "key": "p5-fees",
+        "sourceId": "programme-5",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "rawSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "capturedAt": "2026-12-02T16:12:21.215Z",
+        "locator": "normalized-utf16:11485:12640",
+        "quote": "FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) ",
+        "quoteSha256": "2a165bc08e3139e7355f97b3030410919224f6e0a772a46e53c3606e67e51d48"
+      },
+      "materials": {
+        "key": "p5-materials",
+        "sourceId": "programme-5",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "rawSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "capturedAt": "2026-12-02T16:12:21.215Z",
+        "locator": "normalized-utf16:12640:14674",
+        "quote": "APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "9004ef430552d39b255da986969570794873753e3ff157ab2bd7c6f824b767ae"
+      },
+      "completeProgrammeScope": {
+        "sourceId": "programme-5",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "rawSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "locator": "normalized-utf16:10388:14674",
+        "quote": "ENTRY REQUIREMENTS Academic Requirement: Bachelor Degree Score Requirement: Above 70% or B or equivalent Language Proficiency: HSK Requirement: Chinese-taught: HSK-Level 4 180 or above, HSKK 60 or above English Requirement: English-taught: IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. GRADUATE REQUIREMENTS Overseas students whose major language of instruction is Chinese should reach Level 5 of the International Chinese Language Proficiency Standard upon graduation. Overseas students whose teaching language is a foreign language should reach at least Level 3 of the International Chinese Language Proficiency Standard. The graduate students who have completed the courses and required parts as stipulated in the cultivation program within the prescribed study period, passed all the exams and the dissertation and met other requirements of the university for graduation will be granted graduation and issued the graduation certificate, and the degree certificate will be issued if they meet the requirements for degree conferment. FEE STRUCTURE Following expenses are for first year only Application Fees: CNY 200 Registration Fees: CNY 400 Physical Examination: CNY 550 (to be paid to Entry-Exit Inspection undefinedamp; Quarantine Bureau) Annual Expenses from first year to last year Tution fee: CNY 22,000 / year. JIANGSU UNIVERISTY PRESIDENTIAL SCHOLARSHIP: CNY 20,000 first year (Discount on Tuition). For master's degree programs, the scholarship will be renewed once a year after annual evaluation of the student's performance (awarded scholarship from second year may increase or decrease according to evaluation points). Accommodation: Double room: 4,900 RMB per academic year or 3,000 RMB per semester. The minimum stay period is one semester in principle. For international students who stay for less than one semester due to special circumstances, short-term rates apply: 490 RMB per student per month. Insurance: CNY 600 / year (to be paid to the life insurance company) Resident Permit: CNY 425 every time (to be paid to Public Security Bureau by candidate) Books: Flexible, about CNY 600 /year Living expenses: Approximately CNY 1,000 /month (Depends on personal budget) APPLICATION MATERIALS 1. Passport: A scanned copy of the passport cover and main page (valid until after September 30, 2026). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits. 2. Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level. 3. Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level. 4. CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences. 5. Research proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan. 6. Language Proficiency Proof: For applicants applying for Chinese-taught programs, the following language proficiency documents are required: Original HSK Level 4 Certificate (valid within the certification period) with a score of 180 points or above, Original HSKK Intermediate Certificate with a score of 60 points or above. Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100. 7. Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field. 8. Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months. 9. Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent. 10. A valid certificate of Non-cri... ",
+        "quoteSha256": "4a4991cc2ad547ae1f8752db83a1d307d3cf09e3ad7cf9b96ed8de135fcaac75"
+      },
+      "route": {
+        "key": "p5-secure-route",
+        "sourceId": "programme-5",
+        "url": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "rawSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "capturedAt": "2026-12-02T16:12:21.215Z",
+        "locator": "raw-utf16:6767:6787",
+        "quote": "https://ju.17gz.org/",
+        "quoteSha256": "65023dc160d3253047a4e24d2ff28e7a8ccbb833374511a0caf03c1f51ca28d8",
+        "htmlAnchorText": "Apply Now"
+      },
+      "identityAction": "created",
+      "previousRecordSha256": null
+    }
+  },
+  "commonEvidence": {
+    "annualYear": {
+      "key": "annual-year",
+      "sourceId": "ujs-brochure",
+      "url": "https://oec.ujs.edu.cn/pdf/2027jiangsudaxuelaihualiuxueshengzhaoshengzheyeyingwenban.pdf",
+      "rawSha256": "12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9",
+      "capturedAt": "2026-12-02T15:44:46.425Z",
+      "locator": "pdf-page:1:native-poppler-render:manual-visual-transcription",
+      "quote": "2027 Admissions Brochure for International Students",
+      "quoteSha256": "57d3f513a48e4b97e174e924b8eef4e60e3760ab24e386c16ede0ea1918e8a07",
+      "renderFile": "ujs-brochure-page1.png",
+      "renderSha256": "d7bf0125235020d2be85eaf465bdca86389652fceb7358b76cb4707be3be5e43",
+      "scope": "Explicit printed annual title, not inferred from filename or deadlines",
+      "method": "Codex visual reading of the unchanged official raster PDF, not generated/OCR text"
+    },
+    "annualSchedule": {
+      "key": "annual-schedule",
+      "sourceId": "ujs-brochure",
+      "url": "https://oec.ujs.edu.cn/pdf/2027jiangsudaxuelaihualiuxueshengzhaoshengzheyeyingwenban.pdf",
+      "rawSha256": "12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9",
+      "capturedAt": "2026-12-02T15:44:46.425Z",
+      "locator": "pdf-page:6:native-poppler-render:manual-visual-transcription",
+      "quote": "2027 Spring (Mar.) Intake: Application Starting Date:1st November,2026; Application Closing Date:25th December,2026; Registration Date:3rd-5th March,2027. 2027 Autumn (Sep.) Intake: Application Starting Date:1st April,2027; Application Closing Date:25th June,2027; Registration Date:6th-10th September,2027.",
+      "quoteSha256": "9f5dbe63caf79aea5cf882560558b6d1898a4123b1bd1bc782c6c68531c72811",
+      "renderFile": "ujs-brochure-page6.png",
+      "renderSha256": "d51c48cc7fb883d93abae5126e88f9a7f48d9606a6eeca0e597e032e17e3e0cb",
+      "scope": "Two distinct annual windows; springopen as of2026-12-03, autumnupcoming; registration is not invented as a single firstclass date",
+      "method": "Codex visual reading of the unchanged official raster PDF, not generated/OCR text"
+    },
+    "annualTuition": {
+      "key": "annual-tuition",
+      "sourceId": "ujs-brochure",
+      "url": "https://oec.ujs.edu.cn/pdf/2027jiangsudaxuelaihualiuxueshengzhaoshengzheyeyingwenban.pdf",
+      "rawSha256": "12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9",
+      "capturedAt": "2026-12-02T15:44:46.425Z",
+      "locator": "pdf-page:6:native-poppler-render:manual-visual-transcription",
+      "quote": "Tuition: in CNY / Academic Year. Master degree: Chinese Linguistics20,000; Social Science, Finance & Management22,000; Science & Engineering24,000; Pharmacy & Arts26,000; Medicine38,000.",
+      "quoteSha256": "0fa38bd47d46d8236739f1ab1619219ec5d48a8f08e624b57d6c54965e207c90",
+      "renderFile": "ujs-brochure-page6.png",
+      "renderSha256": "d51c48cc7fb883d93abae5126e88f9a7f48d9606a6eeca0e597e032e17e3e0cb",
+      "scope": "Selected5 are22,000 and each individual page independently repeats22,000/year; no scholarship deduction applied",
+      "method": "Codex visual reading of the unchanged official raster PDF, not generated/OCR text"
+    },
+    "centralEligibility": {
+      "key": "central-master-eligibility",
+      "sourceId": "ujs-eligibility",
+      "url": "https://oec.ujs.edu.cn/en/ADMISSIONS/Eligibility_and_Requirements.htm",
+      "rawSha256": "a4f984d3925e386654a7c57c6b2c8ac6d43c50798c74f88a1787e40a036c5d9a",
+      "capturedAt": "2026-12-02T15:44:50.097Z",
+      "locator": "normalized-utf16:8004:8601",
+      "quote": "For Master's Degree, Ph.D. Degree, and Senior Researchers1. Eligibility and Requirements:Non-Chinese citizens who are physically and mentally healthy, possess a strong academic background, willingly to comply with Chinese laws and university regulations, and respect the customs and habits of the Chinese people are eligible to apply.Master: Applicants should hold a bachelor's degree or its equivalent. Principally, an applicant's age should not exceed 30 years old.Ph.D.: Applicants should hold a master's degree or its equivalent. Principally, an applicant's age should not exceed 40 years old.",
+      "quoteSha256": "180b09a7cb651e65ce03e239956cfe19189f961d94911440e8263bcd6cc74874"
+    },
+    "centralMaterials": {
+      "key": "central-master-materials",
+      "sourceId": "ujs-eligibility",
+      "url": "https://oec.ujs.edu.cn/en/ADMISSIONS/Eligibility_and_Requirements.htm",
+      "rawSha256": "a4f984d3925e386654a7c57c6b2c8ac6d43c50798c74f88a1787e40a036c5d9a",
+      "capturedAt": "2026-12-02T15:44:50.097Z",
+      "locator": "normalized-utf16:8004:10598",
+      "quote": "For Master's Degree, Ph.D. Degree, and Senior Researchers1. Eligibility and Requirements:Non-Chinese citizens who are physically and mentally healthy, possess a strong academic background, willingly to comply with Chinese laws and university regulations, and respect the customs and habits of the Chinese people are eligible to apply.Master: Applicants should hold a bachelor's degree or its equivalent. Principally, an applicant's age should not exceed 30 years old.Ph.D.: Applicants should hold a master's degree or its equivalent. Principally, an applicant's age should not exceed 40 years old.2. Application Documents:(1) Passport: A scanned copy of the passport cover and main page (the passport must have a remaining validity of at least 6 months at the time of enrollment). Applicants with previous experiences in China should provide scans of all documents related to Chinese visas and residence permits.(2) Original or Notarized Degree Certificates: Original or notarized copies of all degree certificates starting from the undergraduate level.(3) Original or Notarized Transcripts: Transcripts for all courses taken starting from the undergraduate level.(4) CV: Include a chronological list of educational experiences from the undergraduate level onward. Applicants with previous educational experiences in China should include all study experiences.(5) Research Proposal: At least 800 words, include details about applicants' educational and work background, academic achievements, research plans, and personal development goals. Ph.D. applicants should also provide a detailed academic research plan.(6) Language Proficiency Certificate: Applicants for programs taught in English must provide copies of their IELTS, TOEFL, or Duolingo English Test scores. IELTS scores should be above 6.0, TOEFL scores should be above 80, or Duolingo scores should be above 100.Applicants for Chinese-taught programs must submit an HSK (Chinese Proficiency Test) certificate at the level required by the program.(7) Two Recommendation Letters: Either Chinese or English and signed by associate professors or professors in a relevant field.(8) Foreigner Physical Examination Form: Applicants must undergo a medical examination following the items listed in the form. The examination results are valid for 6 months.(9) Financial Statement: Either the family deposit certificate, property certificate or parent/guardian income certificate with a recommended minimum value of $5,000 USD or equivalent.(10) A valid certificate of Non-criminal Record.(11) List and Abstracts of Published Academic Papers.",
+      "quoteSha256": "a0caa825b6911c92bc4b51aa6665b44efeb6050a3bec4aae2ccd05b076b07300"
+    },
+    "supervisorSequence": {
+      "key": "academic-review-then-supervisor",
+      "sourceId": "application-procedure",
+      "url": "https://oec.ujs.edu.cn/en/ADMISSIONS/Application_Procedure.htm",
+      "rawSha256": "949a8cafc2c0b4c1c3ec1ae3f31493c13bc9acb98b48b9d9111b757c823aba9b",
+      "locator": "normalized-utf16:5607:6275",
+      "quote": "4. Initial Review: After initial review, applicants for undergraduate programs are required to participate in the \"China Scholastic Competency Assessment for Undergraduate Admission of International Students\" (CSCA Test), which is organized by the China Scholarship Council under the Ministry of Education of China, and submit their CSCA Transcript. The progression of the admission process for master's and phd students is conditional upon two sequential requirements: first, the academic review of materials by the academic school, and second, the student's acquisition of supervisor acceptance. Fulfillment of both is a prerequisite for advancing to the next stage.",
+      "quoteSha256": "db8947d621fb29c2a18487e2a37c9ecabc372bed4c1cffdc23c2401dbf66fd69"
+    }
+  },
+  "scopeDecisions": {
+    "academicYear": "2027",
+    "intake": "spring",
+    "teachingLanguage": "English",
+    "ordinaryAdmissionNotSelfFundedExclusive": true,
+    "programmeLanguageDualTrack": true,
+    "unknownPassportAndEquivalentNotAutomaticallyMatched": true,
+    "unknownEnglishWaiverNotInvented": true,
+    "undergraduateAndChineseTrackRequirementsNotTransferred": true,
+    "publicCaveatLocation": "Each annual applicationMaterials contains explicit source-scope notes as well as raw notes; this preserves visibility with a stale programme parent.",
+    "compositeMaterialsEvidence": "Central complete master materials, exact programme materials/passport wording, and sequential official procedure each bind the same materials value; no source precedence is invented."
+  },
+  "preservation": {
+    "newPrograms": 4,
+    "existingProgramIdsReused": 1,
+    "existingRecordEdits": "Business Administration sourceIds append only; every existing scalar/locale/audit/narrative and all other records preserved",
+    "newCycles": 5,
+    "newSources": 12,
+    "newIdentityAcceptances": 5,
+    "identityActions": {
+      "created": 4,
+      "identity_accepted": 1
+    },
+    "newFieldVerifications": 75,
+    "uniqueRecordFields": 65,
+    "existingIdentityAndFieldLedgerEntriesPreserved": true
+  },
+  "latestMainDedupe": [
+    {
+      "id": "program-jiangsu-university-management-science-and-engineering-master",
+      "action": "create",
+      "existingIds": []
+    },
+    {
+      "id": "program-jiangsu-university-business-administration-master",
+      "action": "reuse-existing-record",
+      "existingIds": [
+        "program-jiangsu-university-business-administration-master"
+      ]
+    },
+    {
+      "id": "program-jiangsu-university-accounting-master",
+      "action": "create",
+      "existingIds": []
+    },
+    {
+      "id": "program-jiangsu-university-statistics-master",
+      "action": "create",
+      "existingIds": []
+    },
+    {
+      "id": "program-jiangsu-university-applied-economics-master",
+      "action": "create",
+      "existingIds": []
+    }
+  ],
+  "cloudFeedDedupe": {
+    "sha256": "0d6e90ef7a31b2d462cea6c2457ccbbf9eb6a8e6aa377be83bec17acf032502b",
+    "receipt": {
+      "today": "2026-12-03",
+      "feedRevision": "87686deb595bbb699901933e66c32fb943aa3a42c601530da9771f06c6760113",
+      "schoolVisible": 370,
+      "rawSourceExactName": 370,
+      "matches": [
+        {
+          "id": "cucas-13011",
+          "names": [
+            "Business Administration"
+          ],
+          "degree": "bachelor",
+          "sourceUrl": "https://jsu.cucas.cn/program/Business-Administration-13011.html"
+        },
+        {
+          "id": "sicas-11148",
+          "names": [
+            "Statistics"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/11148/Statistics"
+        },
+        {
+          "id": "sicas-11149",
+          "names": [
+            "Statistics"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/11149/Statistics"
+        },
+        {
+          "id": "sicas-11512",
+          "names": [
+            "Management Science and Engineering"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/11512/Management-Science-and-Engineering"
+        },
+        {
+          "id": "sicas-11513",
+          "names": [
+            "Management Science and Engineering"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/11513/Management-Science-and-Engineering"
+        },
+        {
+          "id": "sicas-11628",
+          "names": [
+            "Management Science and Engineering"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/11628/Management-Science-and-Engineering"
+        },
+        {
+          "id": "sicas-11629",
+          "names": [
+            "Management Science and Engineering"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/11629/Management-Science-and-Engineering"
+        },
+        {
+          "id": "sicas-23436",
+          "names": [
+            "Business Administration"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/23436/Business-Administration"
+        },
+        {
+          "id": "sicas-23460",
+          "names": [
+            "Statistics"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/23460/Statistics"
+        },
+        {
+          "id": "sicas-23468",
+          "names": [
+            "Accounting"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/23468/Accounting"
+        },
+        {
+          "id": "sicas-27239",
+          "names": [
+            "Management Science and Engineering"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/27239/Management-Science-and-Engineering"
+        },
+        {
+          "id": "sicas-28734",
+          "names": [
+            "Applied Economics"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/28734/Applied-Economics"
+        },
+        {
+          "id": "sicas-29392",
+          "names": [
+            "Management Science and Engineering"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/29392/Management-Science-and-Engineering"
+        },
+        {
+          "id": "sicas-29801",
+          "names": [
+            "Accounting"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/29801/Accounting"
+        },
+        {
+          "id": "sicas-30028",
+          "names": [
+            "Business Administration"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/30028/Business-Administration"
+        },
+        {
+          "id": "sicas-30033",
+          "names": [
+            "Accounting"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/30033/Accounting"
+        },
+        {
+          "id": "sicas-9396",
+          "names": [
+            "Statistics"
+          ],
+          "sourceUrl": "https://www.sicas.com.cn/School/249/Jiangsu-University/9396/Statistics"
+        }
+      ],
+      "networkCalls": 0
+    },
+    "snapshotReceiptSha256": "4ca4b1b77bbe05e6740f24fe1c01961e5700dc8d20f8b707cd6f01f1ffc0fe04",
+    "snapshotReceipt": {
+      "checkedAt": "2026-12-02T16:32:47.851298+00:00",
+      "pinnedCommit": "54b25b336db3e7efe1aebd7f69c6e35f056251cb",
+      "manifestSha256": "82b690454a9eef808a51ec6c7ceec244e438b87349cc3a70999c9ea331757618",
+      "publicationRevision": "87686deb595bbb699901933e66c32fb943aa3a42c601530da9771f06c6760113",
+      "visibleCount": 23192,
+      "requests": 46,
+      "verifiedShards": 47,
+      "shards": [
+        {
+          "path": "indexes/48260421f6efc6b9630f12fbe9e42c5598d308ba6464ac18b6a1330fc00ff772.json",
+          "bytes": 433274,
+          "sha256": "48260421f6efc6b9630f12fbe9e42c5598d308ba6464ac18b6a1330fc00ff772",
+          "reused": true
+        },
+        {
+          "path": "indexes/cb93f443db6cbced192cd1a9cd5ce11b59a70f73ce01ec3f757e98eac6fcb955.json",
+          "bytes": 437674,
+          "sha256": "cb93f443db6cbced192cd1a9cd5ce11b59a70f73ce01ec3f757e98eac6fcb955",
+          "reused": true
+        },
+        {
+          "path": "indexes/155514337c3399cc0c9a3a9463f808df340591caa34d9f14636428481960b750.json",
+          "bytes": 420028,
+          "sha256": "155514337c3399cc0c9a3a9463f808df340591caa34d9f14636428481960b750",
+          "reused": false
+        },
+        {
+          "path": "indexes/ec1922154cd759d60b490bf70458bd11b7258c1ec33d4d40e255c8e301988a73.json",
+          "bytes": 420977,
+          "sha256": "ec1922154cd759d60b490bf70458bd11b7258c1ec33d4d40e255c8e301988a73",
+          "reused": false
+        },
+        {
+          "path": "indexes/5f55df04b8244b8f7da636313f12128dc189c6d9ca74d49079dde1bc56b188ca.json",
+          "bytes": 420584,
+          "sha256": "5f55df04b8244b8f7da636313f12128dc189c6d9ca74d49079dde1bc56b188ca",
+          "reused": false
+        },
+        {
+          "path": "indexes/3593d4f5bda2919d089249428565e932b9c729bdff68fd5528c1d08c18e29bbe.json",
+          "bytes": 419045,
+          "sha256": "3593d4f5bda2919d089249428565e932b9c729bdff68fd5528c1d08c18e29bbe",
+          "reused": false
+        },
+        {
+          "path": "indexes/722ef3619241d6885f17c9f37ea466db0cda80797dc438dc30a6999cc5aeda4d.json",
+          "bytes": 420630,
+          "sha256": "722ef3619241d6885f17c9f37ea466db0cda80797dc438dc30a6999cc5aeda4d",
+          "reused": false
+        },
+        {
+          "path": "indexes/571ad1acdae864465f4e524cc08a055c1afe997e4945c13b2882cae0f1b25713.json",
+          "bytes": 416349,
+          "sha256": "571ad1acdae864465f4e524cc08a055c1afe997e4945c13b2882cae0f1b25713",
+          "reused": false
+        },
+        {
+          "path": "indexes/57038f17ad53535f09370ef45d1763d27a88902ff019e7f73b36ae125f24b381.json",
+          "bytes": 419151,
+          "sha256": "57038f17ad53535f09370ef45d1763d27a88902ff019e7f73b36ae125f24b381",
+          "reused": false
+        },
+        {
+          "path": "indexes/2d7722a795923a5fa633bfacd1535e21cd3a323f24275e96069a5d52f9d15294.json",
+          "bytes": 427569,
+          "sha256": "2d7722a795923a5fa633bfacd1535e21cd3a323f24275e96069a5d52f9d15294",
+          "reused": false
+        },
+        {
+          "path": "indexes/c416527184e86ecf5a7741cf140f1832cd6316cfb06e8ffd84f3c488d7e8a620.json",
+          "bytes": 426368,
+          "sha256": "c416527184e86ecf5a7741cf140f1832cd6316cfb06e8ffd84f3c488d7e8a620",
+          "reused": false
+        },
+        {
+          "path": "indexes/8b4f97446e74785400c00209359e8208d9a9b947b675634fb94aba58bf34ceae.json",
+          "bytes": 424617,
+          "sha256": "8b4f97446e74785400c00209359e8208d9a9b947b675634fb94aba58bf34ceae",
+          "reused": false
+        },
+        {
+          "path": "indexes/96623b5029a93ee5cb57b934dc2a2b820dd3fd5da4409a42e122f53469bdc3d3.json",
+          "bytes": 421920,
+          "sha256": "96623b5029a93ee5cb57b934dc2a2b820dd3fd5da4409a42e122f53469bdc3d3",
+          "reused": false
+        },
+        {
+          "path": "indexes/6a27c7f066ec2f17154ea6f073e24e18283a64d9693c717b3576d13c5bd88718.json",
+          "bytes": 420111,
+          "sha256": "6a27c7f066ec2f17154ea6f073e24e18283a64d9693c717b3576d13c5bd88718",
+          "reused": false
+        },
+        {
+          "path": "indexes/964f9984b4aa8e1a251f615618c30062664ceec8e4288fac5170e6ff8f8f02c0.json",
+          "bytes": 414541,
+          "sha256": "964f9984b4aa8e1a251f615618c30062664ceec8e4288fac5170e6ff8f8f02c0",
+          "reused": false
+        },
+        {
+          "path": "indexes/930b02f17d43a299bd217473c130d8705f809f80ae6e75281fb3fc50f8b6aa0d.json",
+          "bytes": 415726,
+          "sha256": "930b02f17d43a299bd217473c130d8705f809f80ae6e75281fb3fc50f8b6aa0d",
+          "reused": false
+        },
+        {
+          "path": "indexes/140a64dab0517a5e13fb87ff1da17a80e35cfbe77108571f9d96e4c66bdcc897.json",
+          "bytes": 426590,
+          "sha256": "140a64dab0517a5e13fb87ff1da17a80e35cfbe77108571f9d96e4c66bdcc897",
+          "reused": false
+        },
+        {
+          "path": "indexes/75dc54d98231a6212e9fe23063426b97f0c05539374b1bce81d8cf3002528bc4.json",
+          "bytes": 421773,
+          "sha256": "75dc54d98231a6212e9fe23063426b97f0c05539374b1bce81d8cf3002528bc4",
+          "reused": false
+        },
+        {
+          "path": "indexes/74f2d9bd7a47977281781bbdcbd2cb6465764227cdd3bfeec3ecdf68f2b4dd94.json",
+          "bytes": 419595,
+          "sha256": "74f2d9bd7a47977281781bbdcbd2cb6465764227cdd3bfeec3ecdf68f2b4dd94",
+          "reused": false
+        },
+        {
+          "path": "indexes/0227d4a29ebc1940523d0a51bdd8b46029c8ad2adf02ed022934cd56b37e098a.json",
+          "bytes": 427545,
+          "sha256": "0227d4a29ebc1940523d0a51bdd8b46029c8ad2adf02ed022934cd56b37e098a",
+          "reused": false
+        },
+        {
+          "path": "indexes/bbff29f8ea2605c3b04c5865d7c020caabb30e70f8f808791bc7664095310f14.json",
+          "bytes": 428132,
+          "sha256": "bbff29f8ea2605c3b04c5865d7c020caabb30e70f8f808791bc7664095310f14",
+          "reused": false
+        },
+        {
+          "path": "indexes/6c58a5698f3a80f22b73b22ccb5e0ddc17429b93e93e9f125ada20406633e8b7.json",
+          "bytes": 424389,
+          "sha256": "6c58a5698f3a80f22b73b22ccb5e0ddc17429b93e93e9f125ada20406633e8b7",
+          "reused": false
+        },
+        {
+          "path": "indexes/9c88490ef6fd2e3268d6f2323881ab08c9a565ec883b1c53697e1a9fd482e8c2.json",
+          "bytes": 420123,
+          "sha256": "9c88490ef6fd2e3268d6f2323881ab08c9a565ec883b1c53697e1a9fd482e8c2",
+          "reused": false
+        },
+        {
+          "path": "indexes/1f8d269948e49f9260d80317d6fb00b9f0834bbbf4358d2a94e76c681c3349fa.json",
+          "bytes": 416582,
+          "sha256": "1f8d269948e49f9260d80317d6fb00b9f0834bbbf4358d2a94e76c681c3349fa",
+          "reused": false
+        },
+        {
+          "path": "indexes/215e6d8ae54b1bd2251ab08075113beeb9444a18ae8b1228a48794a9bbb6f664.json",
+          "bytes": 417496,
+          "sha256": "215e6d8ae54b1bd2251ab08075113beeb9444a18ae8b1228a48794a9bbb6f664",
+          "reused": false
+        },
+        {
+          "path": "indexes/8422a71bea427405b9e17962bddc60c2efd85d0fc6b97271ad969a40c967237e.json",
+          "bytes": 419569,
+          "sha256": "8422a71bea427405b9e17962bddc60c2efd85d0fc6b97271ad969a40c967237e",
+          "reused": false
+        },
+        {
+          "path": "indexes/bb418f9c01e0e4bd5b4a6752716de8f4e39aa5835e34cb1f87890a5bd7e1c5de.json",
+          "bytes": 417746,
+          "sha256": "bb418f9c01e0e4bd5b4a6752716de8f4e39aa5835e34cb1f87890a5bd7e1c5de",
+          "reused": false
+        },
+        {
+          "path": "indexes/69aaf29de355ba81731b146ee967889502cf0de5e0c4ce823a3cff062c897abf.json",
+          "bytes": 420848,
+          "sha256": "69aaf29de355ba81731b146ee967889502cf0de5e0c4ce823a3cff062c897abf",
+          "reused": false
+        },
+        {
+          "path": "indexes/fef4e3e605861c53bb339cca5706de9ea42f79ed5c64901a1e76ba6c20f4a9b5.json",
+          "bytes": 424005,
+          "sha256": "fef4e3e605861c53bb339cca5706de9ea42f79ed5c64901a1e76ba6c20f4a9b5",
+          "reused": false
+        },
+        {
+          "path": "indexes/f59a1b3d3f6e3f22f1c2b0bdb1d29f38403fc5f0b7a3a35c1a19dd4911e346bb.json",
+          "bytes": 419083,
+          "sha256": "f59a1b3d3f6e3f22f1c2b0bdb1d29f38403fc5f0b7a3a35c1a19dd4911e346bb",
+          "reused": false
+        },
+        {
+          "path": "indexes/193cf39d62cadbcd0b6971df0e47cb68edbdacebbcf67d9a878ee2cc9cb3e4f6.json",
+          "bytes": 411898,
+          "sha256": "193cf39d62cadbcd0b6971df0e47cb68edbdacebbcf67d9a878ee2cc9cb3e4f6",
+          "reused": false
+        },
+        {
+          "path": "indexes/5b0fcc4147158f909404d0f9486a0f2c50a17209b6f7c670671807e1b3b3fb56.json",
+          "bytes": 421811,
+          "sha256": "5b0fcc4147158f909404d0f9486a0f2c50a17209b6f7c670671807e1b3b3fb56",
+          "reused": false
+        },
+        {
+          "path": "indexes/b6394283be2def00e52cfa62412e30e4f79f79ace4ce93e77543c54c82bd01cd.json",
+          "bytes": 420324,
+          "sha256": "b6394283be2def00e52cfa62412e30e4f79f79ace4ce93e77543c54c82bd01cd",
+          "reused": false
+        },
+        {
+          "path": "indexes/39887e60562c8ca64c755f9d239571fc7703f5a8ca83bceaee7d9be8f1402bf8.json",
+          "bytes": 414588,
+          "sha256": "39887e60562c8ca64c755f9d239571fc7703f5a8ca83bceaee7d9be8f1402bf8",
+          "reused": false
+        },
+        {
+          "path": "indexes/d62b6f4e3715467d5d8c18f6614df9d46e16bf9a30391d7602525721c5f5e5d6.json",
+          "bytes": 414878,
+          "sha256": "d62b6f4e3715467d5d8c18f6614df9d46e16bf9a30391d7602525721c5f5e5d6",
+          "reused": false
+        },
+        {
+          "path": "indexes/df7d057dd49ddb8bccf95e4c9ca65da7d59edc866cc4bb5044fae92012d5ef40.json",
+          "bytes": 418922,
+          "sha256": "df7d057dd49ddb8bccf95e4c9ca65da7d59edc866cc4bb5044fae92012d5ef40",
+          "reused": false
+        },
+        {
+          "path": "indexes/7f2df935666bf6fcf8ddf5ccd0aeeb13b5f89626b57c2efd089807a61f57c2c0.json",
+          "bytes": 416391,
+          "sha256": "7f2df935666bf6fcf8ddf5ccd0aeeb13b5f89626b57c2efd089807a61f57c2c0",
+          "reused": false
+        },
+        {
+          "path": "indexes/33b0317e9ed2b4bcbf5d17ed1b2e3464ba52ba8178432d5f15ce1aecac1fcf6c.json",
+          "bytes": 425308,
+          "sha256": "33b0317e9ed2b4bcbf5d17ed1b2e3464ba52ba8178432d5f15ce1aecac1fcf6c",
+          "reused": false
+        },
+        {
+          "path": "indexes/b001be2120afb91b7b5cd71d1e296447777f852e25a044752c9ab3c5aab3401a.json",
+          "bytes": 418235,
+          "sha256": "b001be2120afb91b7b5cd71d1e296447777f852e25a044752c9ab3c5aab3401a",
+          "reused": false
+        },
+        {
+          "path": "indexes/a833d32683bb2596ceaa40547db105e24d53ffdf3c170a77d70b937d3bd19dac.json",
+          "bytes": 424099,
+          "sha256": "a833d32683bb2596ceaa40547db105e24d53ffdf3c170a77d70b937d3bd19dac",
+          "reused": false
+        },
+        {
+          "path": "indexes/cd1a85852f73d29d5063039e396b8256dcd41d43d2a5e6e78210d702003e8d8e.json",
+          "bytes": 421556,
+          "sha256": "cd1a85852f73d29d5063039e396b8256dcd41d43d2a5e6e78210d702003e8d8e",
+          "reused": false
+        },
+        {
+          "path": "indexes/92c73270f32028c8850435ea46623bb680f3fcc499341edbeb3f38c6f789e0c5.json",
+          "bytes": 420704,
+          "sha256": "92c73270f32028c8850435ea46623bb680f3fcc499341edbeb3f38c6f789e0c5",
+          "reused": false
+        },
+        {
+          "path": "indexes/1c08c1db2b6d2ea176717fc3318642d2d680f23500ba44be7c2091a1fe631f7b.json",
+          "bytes": 422947,
+          "sha256": "1c08c1db2b6d2ea176717fc3318642d2d680f23500ba44be7c2091a1fe631f7b",
+          "reused": false
+        },
+        {
+          "path": "indexes/d929449ca00b6ff90a7e173cc2eb511166fcde8bed17dd269ecb350f368af80c.json",
+          "bytes": 417872,
+          "sha256": "d929449ca00b6ff90a7e173cc2eb511166fcde8bed17dd269ecb350f368af80c",
+          "reused": false
+        },
+        {
+          "path": "indexes/2843d3a0dd014777bf2d7b0ae94020487d6e33ecf5c74d15a9a201b03a328372.json",
+          "bytes": 422822,
+          "sha256": "2843d3a0dd014777bf2d7b0ae94020487d6e33ecf5c74d15a9a201b03a328372",
+          "reused": false
+        },
+        {
+          "path": "indexes/cb237525b0933c077c89f757b6229c73d492d49b8cf0fe519c9ce9b5e53b12e4.json",
+          "bytes": 424296,
+          "sha256": "cb237525b0933c077c89f757b6229c73d492d49b8cf0fe519c9ce9b5e53b12e4",
+          "reused": false
+        },
+        {
+          "path": "indexes/9f12796b663a4c37c230a7878f490b4d2d68ebf73a28e42a7d495c977635d70e.json",
+          "bytes": 161427,
+          "sha256": "9f12796b663a4c37c230a7878f490b4d2d68ebf73a28e42a7d495c977635d70e",
+          "reused": false
+        }
+      ]
+    },
+    "preserveAllUnresolvedProviderAliases": true
+  },
+  "privateArchive": {
+    "status": "readback_verified",
+    "archiveReceiptPath": "quality/maintenance/batches/ujs-spring-five-reviewed-20261203/archive-receipt.json",
+    "archiveReceiptSha256": "80f51b741aaf0502aa94b7f7896456a5514f2c49e554563061c5a93e4300758d",
+    "objects": [
+      {
+        "id": "ujs-brochure",
+        "sourceUrl": "https://oec.ujs.edu.cn/pdf/2027jiangsudaxuelaihualiuxueshengzhaoshengzheyeyingwenban.pdf",
+        "finalUrl": "https://oec.ujs.edu.cn/pdf/2027jiangsudaxuelaihualiuxueshengzhaoshengzheyeyingwenban.pdf",
+        "key": "official/ujs-spring-five-reviewed-20261203/12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9.pdf",
+        "originalSha256": "12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9",
+        "readbackSha256": "12c3dc95ff372708cb3d1290ad31e2be38b7bcc24ea98a9356311276eedc61d9",
+        "originalBytes": 7123284,
+        "readbackBytes": 7123284,
+        "readbackAt": "2026-12-02T16:24:48.9730179Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ujs-programmes",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/98c1279855affc689cbe9eeb9c251b9014a40050e4e048ddc35a4f580b05fd97.html",
+        "originalSha256": "98c1279855affc689cbe9eeb9c251b9014a40050e4e048ddc35a4f580b05fd97",
+        "readbackSha256": "98c1279855affc689cbe9eeb9c251b9014a40050e4e048ddc35a4f580b05fd97",
+        "originalBytes": 114110,
+        "readbackBytes": 114110,
+        "readbackAt": "2026-12-02T16:24:52.5872375Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ujs-eligibility",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Eligibility_and_Requirements.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Eligibility_and_Requirements.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/a4f984d3925e386654a7c57c6b2c8ac6d43c50798c74f88a1787e40a036c5d9a.html",
+        "originalSha256": "a4f984d3925e386654a7c57c6b2c8ac6d43c50798c74f88a1787e40a036c5d9a",
+        "readbackSha256": "a4f984d3925e386654a7c57c6b2c8ac6d43c50798c74f88a1787e40a036c5d9a",
+        "originalBytes": 34455,
+        "readbackBytes": 34455,
+        "readbackAt": "2026-12-02T16:24:56.2459638Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ujs-dates",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Dates_and_Deadlines.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Dates_and_Deadlines.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/2691da0c4742ff83cc5f765cf0b1dd01f49db7d8cab4647b7666f0749ca8a0d5.html",
+        "originalSha256": "2691da0c4742ff83cc5f765cf0b1dd01f49db7d8cab4647b7666f0749ca8a0d5",
+        "readbackSha256": "2691da0c4742ff83cc5f765cf0b1dd01f49db7d8cab4647b7666f0749ca8a0d5",
+        "originalBytes": 27412,
+        "readbackBytes": 27412,
+        "readbackAt": "2026-12-02T16:24:59.8290399Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ujs-2027-school-notice",
+        "sourceUrl": "https://phy.ujs.edu.cn/info/2043/24942.htm",
+        "finalUrl": "https://phy.ujs.edu.cn/info/2043/24942.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/0bc6be69fc281e45cdf996971695b2d5d56cac8db541be2c2fd8e73a05ea8db0.html",
+        "originalSha256": "0bc6be69fc281e45cdf996971695b2d5d56cac8db541be2c2fd8e73a05ea8db0",
+        "readbackSha256": "0bc6be69fc281e45cdf996971695b2d5d56cac8db541be2c2fd8e73a05ea8db0",
+        "originalBytes": 39609,
+        "readbackBytes": 39609,
+        "readbackAt": "2026-12-02T16:25:04.4964220Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "programme-1",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Management_Science_and_Engineering.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23.html",
+        "originalSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "readbackSha256": "29e47e14b3c27a5620b92c5d4d2d7eba3ad75dc77d353fe020b46b44b952ef23",
+        "originalBytes": 36724,
+        "readbackBytes": 36724,
+        "readbackAt": "2026-12-02T16:25:08.3757385Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "programme-2",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Business_Administration.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d.html",
+        "originalSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "readbackSha256": "9195c63bbc02de081c451bec54cb2bb364d7144e714f4cd6eeb4c92884e8e69d",
+        "originalBytes": 37165,
+        "readbackBytes": 37165,
+        "readbackAt": "2026-12-02T16:25:12.8895569Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "programme-3",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096.html",
+        "originalSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "readbackSha256": "a0c5882181ed47132427e8e6e5cb43e8a2e2b56ce5c75cdc1cdf92a8482e1096",
+        "originalBytes": 36515,
+        "readbackBytes": 36515,
+        "readbackAt": "2026-12-02T16:25:16.6789260Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "programme-4",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Statistics.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6.html",
+        "originalSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "readbackSha256": "baf15009fb17e14dce3e1b2ac5dd058a3dd1085fc3a0fbff53eef4b4fc9a6df6",
+        "originalBytes": 39690,
+        "readbackBytes": 39690,
+        "readbackAt": "2026-12-02T16:25:20.5449897Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "programme-5",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Applied_Economics.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348.html",
+        "originalSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "readbackSha256": "c2700748ce991ee172afcb73635149310c29b8835e8a6f9e74b6552ebf162348",
+        "originalBytes": 37078,
+        "readbackBytes": 37078,
+        "readbackAt": "2026-12-02T16:25:27.3023236Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "brochure-index",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Prospectus_and_Brochures.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Prospectus_and_Brochures.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/47d8c42b4c99b1f8a15b86bfbbc772048ed98937f485094d73f75a0441d383d3.html",
+        "originalSha256": "47d8c42b4c99b1f8a15b86bfbbc772048ed98937f485094d73f75a0441d383d3",
+        "readbackSha256": "47d8c42b4c99b1f8a15b86bfbbc772048ed98937f485094d73f75a0441d383d3",
+        "originalBytes": 29603,
+        "readbackBytes": 29603,
+        "readbackAt": "2026-12-02T16:25:31.9435715Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "application-procedure",
+        "sourceUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Application_Procedure.htm",
+        "finalUrl": "https://oec.ujs.edu.cn/en/ADMISSIONS/Application_Procedure.htm",
+        "key": "official/ujs-spring-five-reviewed-20261203/949a8cafc2c0b4c1c3ec1ae3f31493c13bc9acb98b48b9d9111b757c823aba9b.html",
+        "originalSha256": "949a8cafc2c0b4c1c3ec1ae3f31493c13bc9acb98b48b9d9111b757c823aba9b",
+        "readbackSha256": "949a8cafc2c0b4c1c3ec1ae3f31493c13bc9acb98b48b9d9111b757c823aba9b",
+        "originalBytes": 35468,
+        "readbackBytes": 35468,
+        "readbackAt": "2026-12-02T16:25:36.0158007Z",
+        "status": "readback_verified"
+      }
+    ]
+  },
+  "held": [
+    {
+      "scope": "automatic passport, equivalent qualification, discretionary age, English-waiver adjudication",
+      "reason": "Source-specific clauses remain visible in annual notes and both official references; not promoted into definitive automatic decisions."
+    }
+  ]
+}
