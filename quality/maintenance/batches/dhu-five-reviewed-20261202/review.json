@@ -1,0 +1,884 @@
+{
+  "recheckEvidence": {
+    "previousReviewCommit": "ec19084a5a4adc4b2b0381978ee17e4925741fc5",
+    "freshOfficialRequests": 12,
+    "unchangedOriginalObjects": 7,
+    "changedHtmlObjects": 5,
+    "articleTextAndActualProgrammeLinksUnchanged": true,
+    "portalFreshEgoLiteObservation": true
+  },
+  "format": "studyinchina.official-multischool-review",
+  "version": 1,
+  "evaluatedAt": "2026-12-02T15:34:20.457Z",
+  "reviewer": "codex-ai-independent-official-source-review:dhu-five-reviewed-20261202",
+  "reviewMethod": "Codex AI/tool independent bilingual2027 HTML, original raster catalogue visual rows and actual linked native programmePDF first pages; source peer e2e_core_views; not Henry personal sign-off; no external model calls",
+  "baseline": {
+    "gitCommit": "4ed21eee7dc454daa0cdf63204b4cae7053d00b7",
+    "coverage": {
+      "universityId": "uni-donghua-university",
+      "rawProgramCount": 4,
+      "directoryProgramCount": 1,
+      "currentProgramCount": 0,
+      "minimumProgramCount": 5,
+      "gap": 5,
+      "coverageBand": "zero",
+      "countedProgramIds": [],
+      "directoryScholarshipCount": 0,
+      "currentScholarshipCount": 0,
+      "reviewAfter": null
+    },
+    "liveProbePerformed": false,
+    "preservedExistingSchoolRecordHashes": {
+      "program-donghua-university-fashion-design-and-engineering-master": "f65a3e5eeac7578ac9816cab02c0bedff71d214e1c752df818460a7f662a0422",
+      "program-donghua-university-management-science-and-engineering-master": "718e24335fb8cfec8027bb514e386bf1db18e9e83c01b21facd35746ca0d17b6",
+      "program-dhu-winter-chinese-2027": "f9885a67ce7ea162d1e586d680f0cd21a2037f1d8ed78d8d624f083a5a4eda7e",
+      "program-dhu-iclt-one-semester-spring-2027": "0d4e1169577ce5b8402a2b28a8dd559796ab521df561f91be63f762c0a23acf6"
+    },
+    "collectionLengths": {
+      "sources": 3141,
+      "cities": 65,
+      "universities": 305,
+      "programs": 2467,
+      "admissionCycles": 1815,
+      "scholarships": 436
+    }
+  },
+  "inputCatalogSha256": "61d715e080f430a6ed87a88e5fb1c57c730ceea54e22f87b0d390ba5256c7a5f",
+  "outputCatalogSha256": "82a5b66801c21a1d11e29f43e878fc871f20ac080fe8b30d7bc0188eb28b7440",
+  "sources": [
+    {
+      "id": "guide-en",
+      "url": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "finalUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "file": "raw/master-guide-en.html",
+      "bytes": 100695,
+      "sha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:29:40.345Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261202/e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292.html",
+      "title": "2027 Application Guide for Master's Degree Program",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:29:40.345Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:19:47.374Z",
+        "sha256": "914e4afa7567f85457c4f82573524276736e8bb3fc161cd77be6b6430a2dc062",
+        "bytes": 100695,
+        "identicalOriginalBytes": false
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "guide-cn",
+      "url": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "sourceUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "finalUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "file": "raw/master-guide-cn.html",
+      "bytes": 146247,
+      "sha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:29:42.473Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261126/91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e.html",
+      "title": "2027年硕士研究生项目申请指南",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:29:42.473Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:26:12.229Z",
+        "sha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+        "bytes": 146247,
+        "identicalOriginalBytes": true
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "catalogue-index",
+      "url": "https://english.dhu.edu.cn/2021/0618/c5219a291192/page.psp",
+      "sourceUrl": "https://english.dhu.edu.cn/2021/0618/c5219a291192/page.psp",
+      "finalUrl": "https://english.dhu.edu.cn/2021/0618/c5219a291192/page.psp",
+      "file": "raw/master-catalogue-index.html",
+      "bytes": 24258,
+      "sha256": "7e3d873f29cd71a5ea2399ba760b64bcada07e37ff54945f489cdd036cc66877",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:29:44.044Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261202/7e3d873f29cd71a5ea2399ba760b64bcada07e37ff54945f489cdd036cc66877.html",
+      "title": "2027 Master's Degree Programs & Key Application Information",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:29:44.044Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:22:06.494Z",
+        "sha256": "2d08be69a9306b0d3694e9e4a9ad0217485c14466b4fe598b12b983495652ef4",
+        "bytes": 24005,
+        "identicalOriginalBytes": false
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "catalogue",
+      "url": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+      "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+      "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+      "file": "raw/master-catalogue-2027.pdf",
+      "bytes": 3465983,
+      "sha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:29:54.801Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261126/6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e.pdf",
+      "title": "2027 Master's Degree Programs List & Key Application Information",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:29:54.801Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:22:13.934Z",
+        "sha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "bytes": 3465983,
+        "identicalOriginalBytes": true
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "english-programmes",
+      "url": "https://english.dhu.edu.cn/2016/1121/c5219a285016/page.psp",
+      "sourceUrl": "https://english.dhu.edu.cn/2016/1121/c5219a285016/page.psp",
+      "finalUrl": "https://english.dhu.edu.cn/2016/1121/c5219a285016/page.psp",
+      "file": "raw/master-english-programmes.html",
+      "bytes": 38142,
+      "sha256": "f5b798a47407f86c79043f46bcd9812e044638a79da0f7aa305ec78b9a80f95c",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:29:56.902Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261202/f5b798a47407f86c79043f46bcd9812e044638a79da0f7aa305ec78b9a80f95c.html",
+      "title": "2027 English-taught Master’s Degree Programs",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:29:56.902Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:22:15.660Z",
+        "sha256": "4c2ee08c5d44a0643f530d246e974fbf0afab5fcda43189954627b18bbf4ce07",
+        "bytes": 38323,
+        "identicalOriginalBytes": false
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "supervisor-intention",
+      "url": "https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm",
+      "sourceUrl": "https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm",
+      "finalUrl": "https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm",
+      "file": "raw/supervisor-intention.html",
+      "bytes": 31844,
+      "sha256": "14b117a432387a7bb6115d7fa016a4f408987d7b030cd7684d59b54849bc1708",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:29:58.483Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261202/14b117a432387a7bb6115d7fa016a4f408987d7b030cd7684d59b54849bc1708.html",
+      "title": "2027 Apply for the Supervision Intention Letter (SIL-M)",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:29:58.483Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:22:48.674Z",
+        "sha256": "5f9e949513b5e8409ab809f7b3da631b0be5a2d310a188ce96f94036e107590b",
+        "bytes": 32025,
+        "identicalOriginalBytes": false
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "portal",
+      "url": "https://admissions.dhu.edu.cn/",
+      "sourceUrl": "https://admissions.dhu.edu.cn/",
+      "finalUrl": "https://admissions.dhu.edu.cn/",
+      "file": "raw/portal.html",
+      "bytes": 42303,
+      "sha256": "82d0835168600d2384a144d12626209f3a9437744afe8b3d59b3e70fe7ef5630",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:30:00.322Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261202/82d0835168600d2384a144d12626209f3a9437744afe8b3d59b3e70fe7ef5630.html",
+      "title": "留学生管理系统",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:30:00.322Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:19:47.190Z",
+        "sha256": "4404311459ac07434a6ec1b4ac2386824b9afb2af3a287d53c2c4a560bf06314",
+        "bytes": 42303,
+        "identicalOriginalBytes": false
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "detail-biomedical",
+      "url": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/43e6e890-f487-4a54-8e6a-f8497d1ead69.pdf",
+      "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/43e6e890-f487-4a54-8e6a-f8497d1ead69.pdf",
+      "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/43e6e890-f487-4a54-8e6a-f8497d1ead69.pdf",
+      "file": "raw/detail-biomedical.pdf",
+      "bytes": 875948,
+      "sha256": "b04a6163816cd5abd4261fcc3576207596ffeae0d822bdf14f486be9d302e8f7",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:30:05.847Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261126/b04a6163816cd5abd4261fcc3576207596ffeae0d822bdf14f486be9d302e8f7.pdf",
+      "title": "Donghua English-taught master programme description — biomedical",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:30:05.847Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:25:34.855Z",
+        "sha256": "b04a6163816cd5abd4261fcc3576207596ffeae0d822bdf14f486be9d302e8f7",
+        "bytes": 875948,
+        "identicalOriginalBytes": true
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "detail-computer",
+      "url": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/3fb142f3-aba7-4c27-b741-9ec39ba36c52.pdf",
+      "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/3fb142f3-aba7-4c27-b741-9ec39ba36c52.pdf",
+      "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/3fb142f3-aba7-4c27-b741-9ec39ba36c52.pdf",
+      "file": "raw/detail-computer.pdf",
+      "bytes": 855290,
+      "sha256": "b71e11711de3549c2aeb3193836eb9dd56a4a258f9620c5df5dabd154b3dab40",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:30:11.247Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261126/b71e11711de3549c2aeb3193836eb9dd56a4a258f9620c5df5dabd154b3dab40.pdf",
+      "title": "Donghua English-taught master programme description — computer",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:30:11.247Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:25:40.011Z",
+        "sha256": "b71e11711de3549c2aeb3193836eb9dd56a4a258f9620c5df5dabd154b3dab40",
+        "bytes": 855290,
+        "identicalOriginalBytes": true
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "detail-electrical",
+      "url": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/1f5849b4-8412-43b9-9ac2-54102965a006.pdf",
+      "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/1f5849b4-8412-43b9-9ac2-54102965a006.pdf",
+      "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/1f5849b4-8412-43b9-9ac2-54102965a006.pdf",
+      "file": "raw/detail-electrical.pdf",
+      "bytes": 532296,
+      "sha256": "653a6325ad5ac29fe8b89566f1e70a95ccdddef3f08e85e04a0893b7d8e8a6cb",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:30:16.481Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261126/653a6325ad5ac29fe8b89566f1e70a95ccdddef3f08e85e04a0893b7d8e8a6cb.pdf",
+      "title": "Donghua English-taught master programme description — electrical",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:30:16.481Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:25:43.178Z",
+        "sha256": "653a6325ad5ac29fe8b89566f1e70a95ccdddef3f08e85e04a0893b7d8e8a6cb",
+        "bytes": 532296,
+        "identicalOriginalBytes": true
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "detail-information",
+      "url": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/ed40e241-1994-42fb-9403-f899c5de27bf.pdf",
+      "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/ed40e241-1994-42fb-9403-f899c5de27bf.pdf",
+      "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/ed40e241-1994-42fb-9403-f899c5de27bf.pdf",
+      "file": "raw/detail-information.pdf",
+      "bytes": 458795,
+      "sha256": "436aef26c6cb313870e4506479b094f8a4ef3d45e6983d33ac01211bb9e385bf",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:30:19.918Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261126/436aef26c6cb313870e4506479b094f8a4ef3d45e6983d33ac01211bb9e385bf.pdf",
+      "title": "Donghua English-taught master programme description — information",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:30:19.918Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:25:46.376Z",
+        "sha256": "436aef26c6cb313870e4506479b094f8a4ef3d45e6983d33ac01211bb9e385bf",
+        "bytes": 458795,
+        "identicalOriginalBytes": true
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    },
+    {
+      "id": "detail-environmental",
+      "url": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/0d207fb7-2c74-461f-95cc-5953c7c6b69c.pdf",
+      "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/0d207fb7-2c74-461f-95cc-5953c7c6b69c.pdf",
+      "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/0d207fb7-2c74-461f-95cc-5953c7c6b69c.pdf",
+      "file": "raw/detail-environmental.pdf",
+      "bytes": 658305,
+      "sha256": "ddd69f1406dc23a6ef89a4bfa976f6baf2ce9b7efef164f4874694502c8ce8d7",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-02T15:30:25.021Z",
+      "standardTLS": true,
+      "bodyRepresentation": "curl --compressed decoded response entity body; original source body preserved",
+      "objectKey": "official/dhu-five-reviewed-20261126/ddd69f1406dc23a6ef89a4bfa976f6baf2ce9b7efef164f4874694502c8ce8d7.pdf",
+      "title": "Donghua English-taught master programme description — environmental",
+      "outcome": "captured",
+      "capturedAt": "2026-12-02T15:30:25.021Z",
+      "recheckedFrom": {
+        "capturedAt": "2026-11-26T14:25:49.730Z",
+        "sha256": "ddd69f1406dc23a6ef89a4bfa976f6baf2ce9b7efef164f4874694502c8ce8d7",
+        "bytes": 658305,
+        "identicalOriginalBytes": true
+      },
+      "responseBodyMeaning": "Decoded HTTP response entity, curl --compressed; standard TLS"
+    }
+  ],
+  "programmeEvidence": {
+    "program-dhu-biomedical-engineering-master-english": {
+      "name": {
+        "en": "Biomedical Engineering",
+        "zh": "生物医学工程"
+      },
+      "detailSourceId": "detail-biomedical",
+      "detailPage": 1,
+      "detailProof": {
+        "sourceId": "detail-biomedical",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/43e6e890-f487-4a54-8e6a-f8497d1ead69.pdf",
+        "rawSha256": "b04a6163816cd5abd4261fcc3576207596ffeae0d822bdf14f486be9d302e8f7",
+        "locator": "normalized-utf16:0:614",
+        "quote": "DONGHUA UNIVERSITY ENGLISH-TAUGHT MASTER’S DEGREE PROGRAMS College of Biological Science and Medical Engineering NAME OF THE PROGRAM Biomedical Engineering 生物医学工程 RESEARCH DIRECTIONS: Based on the first-level discipline of Biomedical Engineering, the discipline/research directions cover biomaterials, tissue engineering, micro and nanomedicine, as well as all the other self-designed areas of the College of Biological Science and Medical Engineering. 研究生培养方案基于生物医学工程一级学科，其学科/研究方向涵盖生物材料、组织工程、 微纳医学以及其它生物与医学工程学院自设所有方向。 TYPE OF THE DEGREE: Academic Degree DEGREE CONFERRED: Master of Engineering SCHOOLING: 3 years ",
+        "quoteSha256": "47f145d972d1e2cd2a6c5abc19cb45274657590aa29264be670f923217127799"
+      },
+      "annualCataloguePage": 2,
+      "annualDataRow": 5,
+      "annualProof": {
+        "sourceId": "catalogue",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+        "rawSha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "locator": "pdf-page:2:data-row:5:native-render:manual-transcription",
+        "quote": "2027 Master's Degree Programs List. Intake: September. General duration: 2–3 years. Biomedical Engineering / 生物医学工程; English; Songjiang; Apply for Self-funded Study: no more than the age of 40; May 31; application fee CNY800; tuition (academic year) CNY40,000; IELTS Academic 6.0 / TOEFL iBT80; Supervision Intention Letter: Not Mandatory.",
+        "transcriptionMethod": "Codex independent visual reading of official raster PDF; original column scopes and merged cells retained; not OCR/model authority",
+        "renderedPageFile": "master-catalogue-2.png",
+        "renderedPageSha256": "1a473d51dccedf436729129a29e4f37f3ae071c5f3dad6994d7b1488bc187c70"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 36,
+      "generalAnnualDurationMonths": [
+        24,
+        36
+      ],
+      "qualification": "Academic Master of Engineering",
+      "faculty": {
+        "en": "College of Biological Science and Medical Engineering",
+        "zh": "生物与医学工程学院"
+      },
+      "supervisionIntentionLetterRequired": false,
+      "specificYearBinding": "2027 English-taught master HTML page actual anchor to this exact programme PDF; brochure itself has no independent annual-year claim"
+    },
+    "program-dhu-computer-science-and-technology-master-english": {
+      "name": {
+        "en": "Computer Science and Technology",
+        "zh": "计算机科学与技术"
+      },
+      "detailSourceId": "detail-computer",
+      "detailPage": 1,
+      "detailProof": {
+        "sourceId": "detail-computer",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/3fb142f3-aba7-4c27-b741-9ec39ba36c52.pdf",
+        "rawSha256": "b71e11711de3549c2aeb3193836eb9dd56a4a258f9620c5df5dabd154b3dab40",
+        "locator": "normalized-utf16:0:445",
+        "quote": "DONGHUA UNIVERSITY ENGLISH-TAUGHT MASTER’S DEGREE PROGRAMS School of Information and Intelligent Science NAME OF THE PROGRAM Computer Science and Technology 计算机科学与技术 RESEARCH DIRECTIONS:  Data Engineering 数据工程  Image Processing and Pattern Recognition 图像处理与模式识别  Computer Network and Information Security 计算机网络与信息安全  Distributed Systems 分布式计算机系统 TYPE OF THE DEGREE: Academic Degree DEGREE CONFERRED: Master of Engineering SCHOOLING: 3 years ",
+        "quoteSha256": "1b8c0b5021749168cfdb5e4644201dbcc9ef12d18a85cd12bae358697de57c02"
+      },
+      "annualCataloguePage": 2,
+      "annualDataRow": 11,
+      "annualProof": {
+        "sourceId": "catalogue",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+        "rawSha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "locator": "pdf-page:2:data-row:11:native-render:manual-transcription",
+        "quote": "2027 Master's Degree Programs List. Intake: September. General duration: 2–3 years. Computer Science & Technology / 计算机科学与技术; English; Songjiang; Apply for Self-funded Study: no more than the age of 40; May 31; application fee CNY800; tuition (academic year) CNY40,000; IELTS Academic 6.0 / TOEFL iBT80; Supervision Intention Letter: √.",
+        "transcriptionMethod": "Codex independent visual reading of official raster PDF; original column scopes and merged cells retained; not OCR/model authority",
+        "renderedPageFile": "master-catalogue-2.png",
+        "renderedPageSha256": "1a473d51dccedf436729129a29e4f37f3ae071c5f3dad6994d7b1488bc187c70"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 36,
+      "generalAnnualDurationMonths": [
+        24,
+        36
+      ],
+      "qualification": "Academic Master of Engineering",
+      "faculty": {
+        "en": "School of Information and Intelligent Science",
+        "zh": "信息与智能科学学院"
+      },
+      "supervisionIntentionLetterRequired": true,
+      "specificYearBinding": "2027 English-taught master HTML page actual anchor to this exact programme PDF; brochure itself has no independent annual-year claim"
+    },
+    "program-dhu-electrical-engineering-master-english": {
+      "name": {
+        "en": "Electrical Engineering",
+        "zh": "电气工程"
+      },
+      "detailSourceId": "detail-electrical",
+      "detailPage": 1,
+      "detailProof": {
+        "sourceId": "detail-electrical",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/1f5849b4-8412-43b9-9ac2-54102965a006.pdf",
+        "rawSha256": "653a6325ad5ac29fe8b89566f1e70a95ccdddef3f08e85e04a0893b7d8e8a6cb",
+        "locator": "normalized-utf16:0:445",
+        "quote": "DONGHUA UNIVERSITY ENGLISH-TAUGHT MASTER’S DEGREE PROGRAMS School of Information and Intelligent Science NAME OF THE PROGRAM Electrical Engineering 电气工程 RESEARCH DIRECTIONS:  Power Systems and Intelligent Control 电力系统与智能控制  Power Electronics and Textile Electrical Systems 电力电子与纺织电气系统  Theory and New Technology of Electrical Engineering 电工理论与新技术 TYPE OF THE DEGREE: Academic Degree DEGREE CONFERRED: Master of Engineering SCHOOLING: 3 years ",
+        "quoteSha256": "a286ffba2e90fd9642bc71213054833bffe9cb9a5bdbe34f3805be639d81f31c"
+      },
+      "annualCataloguePage": 2,
+      "annualDataRow": 15,
+      "annualProof": {
+        "sourceId": "catalogue",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+        "rawSha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "locator": "pdf-page:2:data-row:15:native-render:manual-transcription",
+        "quote": "2027 Master's Degree Programs List. Intake: September. General duration: 2–3 years. Electrical Engineering / 电气工程; English; Songjiang; Apply for Self-funded Study: no more than the age of 40; May 31; application fee CNY800; tuition (academic year) CNY40,000; IELTS Academic 6.0 / TOEFL iBT80; Supervision Intention Letter: √.",
+        "transcriptionMethod": "Codex independent visual reading of official raster PDF; original column scopes and merged cells retained; not OCR/model authority",
+        "renderedPageFile": "master-catalogue-2.png",
+        "renderedPageSha256": "1a473d51dccedf436729129a29e4f37f3ae071c5f3dad6994d7b1488bc187c70"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 36,
+      "generalAnnualDurationMonths": [
+        24,
+        36
+      ],
+      "qualification": "Academic Master of Engineering",
+      "faculty": {
+        "en": "School of Information and Intelligent Science",
+        "zh": "信息与智能科学学院"
+      },
+      "supervisionIntentionLetterRequired": true,
+      "specificYearBinding": "2027 English-taught master HTML page actual anchor to this exact programme PDF; brochure itself has no independent annual-year claim"
+    },
+    "program-dhu-information-and-communication-engineering-master-english": {
+      "name": {
+        "en": "Information and Communication Engineering",
+        "zh": "信息与通信工程"
+      },
+      "detailSourceId": "detail-information",
+      "detailPage": 1,
+      "detailProof": {
+        "sourceId": "detail-information",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/ed40e241-1994-42fb-9403-f899c5de27bf.pdf",
+        "rawSha256": "436aef26c6cb313870e4506479b094f8a4ef3d45e6983d33ac01211bb9e385bf",
+        "locator": "normalized-utf16:0:544",
+        "quote": "DONGHUA UNIVERSITY ENGLISH-TAUGHT MASTER’S DEGREE PROGRAMS School of Information and Intelligent Science NAME OF THE PROGRAM Information and Communication Engineering 信息与通信工程 RESEARCH DIRECTIONS:  Communication Network and Intelligent Internet of things 通信网络与智能物联网  Wireless Communication and Intelligent Information Processing 无线通信与智能信息 处理  Image Communication and Network Security 图像通信与网络安全  Data Science and Artificial Intelligence 数据科学与人工智能 TYPE OF THE DEGREE: Academic Degree DEGREE CONFERRED: Master of Engineering SCHOOLING: 3 years ",
+        "quoteSha256": "370a1e0407bc4754f0bc5229adce4f3dc6b6a455fc74fb2cb2b9e3a39a792a3f"
+      },
+      "annualCataloguePage": 2,
+      "annualDataRow": 17,
+      "annualProof": {
+        "sourceId": "catalogue",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+        "rawSha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "locator": "pdf-page:2:data-row:17:native-render:manual-transcription",
+        "quote": "2027 Master's Degree Programs List. Intake: September. General duration: 2–3 years. Information & Communication Engineering / 信息与通信工程; English; Songjiang; Apply for Self-funded Study: no more than the age of 40; May 31; application fee CNY800; tuition (academic year) CNY40,000; IELTS Academic 6.0 / TOEFL iBT80; Supervision Intention Letter: √.",
+        "transcriptionMethod": "Codex independent visual reading of official raster PDF; original column scopes and merged cells retained; not OCR/model authority",
+        "renderedPageFile": "master-catalogue-2.png",
+        "renderedPageSha256": "1a473d51dccedf436729129a29e4f37f3ae071c5f3dad6994d7b1488bc187c70"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 36,
+      "generalAnnualDurationMonths": [
+        24,
+        36
+      ],
+      "qualification": "Academic Master of Engineering",
+      "faculty": {
+        "en": "School of Information and Intelligent Science",
+        "zh": "信息与智能科学学院"
+      },
+      "supervisionIntentionLetterRequired": true,
+      "specificYearBinding": "2027 English-taught master HTML page actual anchor to this exact programme PDF; brochure itself has no independent annual-year claim"
+    },
+    "program-dhu-environmental-engineering-master-english": {
+      "name": {
+        "en": "Environmental Engineering",
+        "zh": "环境工程"
+      },
+      "detailSourceId": "detail-environmental",
+      "detailPage": 1,
+      "detailProof": {
+        "sourceId": "detail-environmental",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/0d207fb7-2c74-461f-95cc-5953c7c6b69c.pdf",
+        "rawSha256": "ddd69f1406dc23a6ef89a4bfa976f6baf2ce9b7efef164f4874694502c8ce8d7",
+        "locator": "normalized-utf16:0:619",
+        "quote": "DONGHUA UNIVERSITY ENGLISH-TAUGHT MASTER’S DEGREE PROGRAMS College of Environmental Science and Engineering NAME OF THE PROGRAM Environmental Engineering 环境工程 RESEARCH DIRECTIONS:  Water Pollution Control  Clean Production and Comprehensive Resource Utilization  Environmental Biotechnology and Technology  Environmentally Friendly Materials  Environmental Monitoring, Assessment, and Planning Management  Analysis and Control of Atmospheric Environmental Pollution  Water Environment and Water Resources Utilization TYPE OF THE DEGREE: Academic Degree DEGREE CONFERRED: Master of Engineering SCHOOLING: 3 years ",
+        "quoteSha256": "d40e2cd4293824e94b3cbf44a520bb0714cfc4b3809fa0604df77d40bf6ffdfc"
+      },
+      "annualCataloguePage": 2,
+      "annualDataRow": 21,
+      "annualProof": {
+        "sourceId": "catalogue",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+        "rawSha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "locator": "pdf-page:2:data-row:21:native-render:manual-transcription",
+        "quote": "2027 Master's Degree Programs List. Intake: September. General duration: 2–3 years. Environmental Engineering / 环境工程; English; Songjiang; Apply for Self-funded Study: no more than the age of 40; May 31; application fee CNY800; tuition (academic year) CNY40,000; IELTS Academic 6.0 / TOEFL iBT80; Supervision Intention Letter: √.",
+        "transcriptionMethod": "Codex independent visual reading of official raster PDF; original column scopes and merged cells retained; not OCR/model authority",
+        "renderedPageFile": "master-catalogue-2.png",
+        "renderedPageSha256": "1a473d51dccedf436729129a29e4f37f3ae071c5f3dad6994d7b1488bc187c70"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 36,
+      "generalAnnualDurationMonths": [
+        24,
+        36
+      ],
+      "qualification": "Academic Master of Engineering",
+      "faculty": {
+        "en": "College of Environmental Science and Engineering",
+        "zh": "环境科学与工程学院"
+      },
+      "supervisionIntentionLetterRequired": true,
+      "specificYearBinding": "2027 English-taught master HTML page actual anchor to this exact programme PDF; brochure itself has no independent annual-year claim"
+    }
+  },
+  "annualYearEvidence": {
+    "sourceId": "guide-en",
+    "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+    "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+    "locator": "normalized-utf16:1170:1220",
+    "quote": "2027 Application Guide for Master's Degree Program",
+    "quoteSha256": "b3cadad3132efd1a3d59ba6ee3ecf6380f38a13d20138cd0fe4e59346b7e30a4"
+  },
+  "commonEvidence": {
+    "year": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:1170:1220",
+      "quote": "2027 Application Guide for Master's Degree Program",
+      "quoteSha256": "b3cadad3132efd1a3d59ba6ee3ecf6380f38a13d20138cd0fe4e59346b7e30a4"
+    },
+    "yearCN": {
+      "sourceId": "guide-cn",
+      "sourceUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "rawSha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+      "locator": "normalized-utf16:1042:1058",
+      "quote": "2027年硕士研究生项目申请指南",
+      "quoteSha256": "69e50f6f476697cc2a8e16e3cae7b48c04b688704b52233c0c5313049529c49b"
+    },
+    "generalDuration": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:1284:1351",
+      "quote": "Lenght of Schooling: 2 ~ 3 years Autumn Intake Only: September 2027",
+      "quoteSha256": "0983e97860c7dfdeb902f528e24af3361af22bfadfb1c02de34301fe7f570111"
+    },
+    "eligibility": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:1351:2069",
+      "quote": "Application Eligibility:1. Non-Chinese citizens with a valid ordinary foreign passport, in good physical and mental health.2. Sufficient financial resources; no criminal record.3. Age requirements:(1) Applicants for entrance scholarships: under 35 years old.(2) Self-funded applicants: under 40 years old.4. Educational background: hold a bachelor's degree or equivalent qualification.5. Language proficiency requirements:(1) For Chinese-taught programs: Chinese proficiency must reach a level equivalent to HSK Level 5 (with a minimum score of 210) or above. Higher scores are preferred.(2) For English-taught programs: English proficiency must reach IELTS (Academic) 6.0 or TOEFL iBT 80. Higher scores are preferred.",
+      "quoteSha256": "5b28c05d8fc431bdd651d33ab183a2a03c203372a0dced4a605f347383f66a61"
+    },
+    "eligibilityCN": {
+      "sourceId": "guide-cn",
+      "sourceUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "rawSha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+      "locator": "normalized-utf16:1132:1341",
+      "quote": "申请资格1. 非中国籍公民，持有效的普通护照，身心健康2. 具有一定的经济能力；无犯罪记录3. 年龄要求：（1）入学奖学金申请者：不超过35周岁（2）自费学习申请者：不超过40周岁4. 学历背景：具有学士学位或同等学历5. 入学语言能力：（1）中文授课项目：中文能力须达至相当于HSK五级（至少210分）或以上的水平，越高越好（2）英文授课项目：英文能力须达至雅思（学术类）6.0分或托福IBT 80分水平，越高越好 ",
+      "quoteSha256": "7e32d5aa20872e809def03604efad0525f6093e6356080dc5c87cc030bf92cd7"
+    },
+    "deadlines": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:2069:2410",
+      "quote": "Application Deadline:1. For applications with the entrance scholarships:(1) January 31, 2027: Applicants will have a better chance of being selected for the Chinese Government Scholarship \"High-Level Postgraduate Program\" (CGS- Category B).(2) April 15, 2027: CGS-Category A, CGS-Category B, SGS.2. For self-funded applications: May 31, 2027",
+      "quoteSha256": "4809258c1a59af940cc7d28766e3d6ccea7ad4aad20041f9ba2ef321eb58cd91"
+    },
+    "routeAndOpening": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:2410:3486",
+      "quote": "Application Steps:Online Application System: https://admissions.dhu.edu.cn/Available from: December 1, 2026Step 1: Click the link, complete registration, log in to your account, fill in personal and academic information, upload application materials, and pay the application fee online (CNY 800). Ensure your application status is \"Submitted\". Step 1 must be completed before the application deadline.(1) For first-time users, please register first. If you have registered at DHU before, please log in directly to apply. Do not register a new account again.(2) Applicants can only apply for one program major. Please research and determine your intended major in advance.(3) The application fee is required for all types of entrance scholarships and self-funded applications. Applications will be invalid if the fee is not paid as required. The application fee is non-refundable once paid.(4) CGS-Category A and CGS-Category B/SGS cannot be selected simultaneously. CGS-Category B and SGS will be chosen as \"CGS-Category Type B or SGS\" when filling in the \"Source of Funding\".",
+      "quoteSha256": "772c027ab232d3fb04a936743594499cb41d4329e29037358ad1e864cfed9c3b"
+    },
+    "datesCN": {
+      "sourceId": "guide-cn",
+      "sourceUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "rawSha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+      "locator": "normalized-utf16:1341:1811",
+      "quote": "申请截止日期申请入学奖学金支持的学习: 2027年1月31日 更有机会参加中国政府奖学金“高水平研究生项目（CGS-B类）”的评审2027年4月15日 CGS-A类、CGS-B类，SGS申请自费学习: 2027年5月31日 申请方式和步骤在线申请： https://admissions.dhu.edu.cn/开放日期：2026年12月1日Step 1：打开链接，完成注册，登录你的账户后，填写个人和学习信息、上传申请材料、在线支付报名费（800元人民币），确保你的申请处于“已提交”状态。此步骤需要在申请截止日期前完成。（1）首次使用请先注册。如以前注册过，请直接登录并申请，勿重新注册。（2）只能选择申请一个专业，请提前了解并确定好自己的专业意向。（3）所有类型的入学奖学金和自费学习申请都须支付报名费。未按学校要求支付，申请无效。报名费一旦支付，概不退回。（4）奖学金的CGS-A类和CGS-B类/SGS不可同时选择。奖学金的CGS-B类和SGS需在线填写“经费来源”时，选择“CGS-Category Type B or SGS“。",
+      "quoteSha256": "cbe722c0d4ed2369633a759c18e909bfc98bcd21ad13df8db04eb60b750f2ec1"
+    },
+    "language": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:7028:8753",
+      "quote": "3. Language Proficiency Certificates(1) For Chinese-taught programs: a minimum HSK Level 5 Certificate (score ≥210) & provide HSKK score.① The test date on the certificate must be on or after September 1, 2025.② Applicants whose previous degree program was conducted entirely in Chinese may be exempted from submitting an HSK certificate but must provide a certificate issued and officially stamped/signed by the home university confirming that all courses and teaching activities were conducted in Chinese.③ Applicants who graduated from a fully Chinese-taught previous degree program before September 1, 2025, must submit the above required HSK Level 5 certificate and HSKK score.(2) For English-taught programs: IELTS (Academic) overall score of 6.0 or above, or TOEFL iBT score of 80 or above.① The test date on the score report must be on or after September 1, 2025.② Applicants whose previous degree program was conducted entirely in English may be exempted from submitting IELTS or TOEFL scores but must provide a certificate issued and officially stamped/signed by the home university confirming that all courses and teaching activities were conducted in English.③Applicants who graduated from a fully English-taught previous degree program before September 1, 2025, must submit the required IELTS or TOEFL score report.* If notified by Donghua University via email to take a language test or interview during the \"Under Review\" stage, applicants should respond and participate as scheduled. The results will serve as an important reference for the university's decision. Admitted students must provide the original language certificate for verification during the registration and enrollment in the coming September.",
+      "quoteSha256": "f515d71bfa5028c656c2ca9d3bf290ece298a02989b838250bc28e949d439821"
+    },
+    "languageCN": {
+      "sourceId": "guide-cn",
+      "sourceUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "rawSha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+      "locator": "normalized-utf16:2737:3212",
+      "quote": "三、 语言能力证明1、申请中文授课项目: 最低HSK五级（至少210分）或以上的证书，提供HSKK成绩（1）该证书上的考试时间必须在2025年9月1日之后。（2）如果前一学历阶段所有课程和教学相关活动均为全中文进行的，申请者可免交HSK证书，但必须提供由前一就读院校盖章和/或签字的课程全中文授课的证明。（3）2025年9月1日前从全中文授课的前一学历学位毕业者，提交以上要求的HSK五级证书和HSKK成绩。2、申请英文授课项目：雅思（学术类）6.0分或以上，或托福IBT 80分或以上 （1）该成绩单上的考试时间必须在2025年9月1日之后。（2）如果前一学历阶段所有课程和教学相关活动均为全英文进行，申请者可免交雅思或托福成绩单，但必须提供由前一就读院校盖章和/或签字的课程全英文授课的证明。（3）2025年9月1日前从全英文授课的前一学历学位毕业者，提交以上要求的雅思或托福成绩单。* 若东华大学邮件通知“审核中”申请者参加语言测试或面试，请务必按时回应和参加。其结果会作为学校审核的重要参考。被录取者在开学报到时，需提供语言证书原件以备查验。",
+      "quoteSha256": "936aff8357f33bf7d839cf06d808ab2c24f49cead5ff5e6d794d3051c9acc438"
+    },
+    "materials": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:4696:13886",
+      "quote": "Application Materials and Specifications:* Uploaded documents must be color scans of the originals. All documents, except for the ID photo, should be submitted in PDF format.* Ensure all application documents are authentic, completed, with clear and undamaged text/layout. Applications will be invalid if documents are found to be falsified or forged.1. Passport (and Visa Pages)(1) Clear copy of the passport information page, including name, photo, date of birth, place of birth, passport issue and expiry dates.(2) Ordinary passport should be valid until after February 1, 2028. Do not change your passport from the time of application until enrollment (if admitted).(3) If you have previously been to China or are currently in China, submit copies of all relevant visa pages and entry stamp pages.2. Bachelor's Degree Diploma and Certificate of Graduation, and complete Undergraduate Transcripts (all semesters)(1) Must be original documents bearing the official stamp of the issuing institution or the signature of responsible officials.(2) When submitting transcripts, include an official explanation of its grading system.(3) If the original documents are not in Chinese or English, they must first be translated into Chinese or English, and then notarized. Upload the following: original document in original language, translated document and notarization document.(4) Applicants who are expected to graduate and obtain their Bachelor's Degree Diploma and Certificate of Graduation before the end of August 2027 must submit an official Pending Certificate issued by their home university, along with official transcripts for all completed semesters to date. The Pending Certificate must clearly state the expected graduation date (month). The official Bachelor's Degree Certificate, Diploma, and final complete transcripts must be submitted to Donghua University promptly upon receipt.(5) All admitted students must provide the original documents for verification during the registration and enrollment in the coming September. Students who receive a conditional offer based on a Pending Certificate or Provisional Graduation Certificate will have their admission and enrollment qualification canceled if they fail to obtain the official Bachelor's Degree Diploma and Certificate of Graduation before the end of August 2027.3. Language Proficiency Certificates(1) For Chinese-taught programs: a minimum HSK Level 5 Certificate (score ≥210) & provide HSKK score.① The test date on the certificate must be on or after September 1, 2025.② Applicants whose previous degree program was conducted entirely in Chinese may be exempted from submitting an HSK certificate but must provide a certificate issued and officially stamped/signed by the home university confirming that all courses and teaching activities were conducted in Chinese.③ Applicants who graduated from a fully Chinese-taught previous degree program before September 1, 2025, must submit the above required HSK Level 5 certificate and HSKK score.(2) For English-taught programs: IELTS (Academic) overall score of 6.0 or above, or TOEFL iBT score of 80 or above.① The test date on the score report must be on or after September 1, 2025.② Applicants whose previous degree program was conducted entirely in English may be exempted from submitting IELTS or TOEFL scores but must provide a certificate issued and officially stamped/signed by the home university confirming that all courses and teaching activities were conducted in English.③Applicants who graduated from a fully English-taught previous degree program before September 1, 2025, must submit the required IELTS or TOEFL score report.* If notified by Donghua University via email to take a language test or interview during the \"Under Review\" stage, applicants should respond and participate as scheduled. The results will serve as an important reference for the university's decision. Admitted students must provide the original language certificate for verification during the registration and enrollment in the coming September.4. Curriculum Vitae (CV)(1) Written in the teaching language of the applied DHU program.(2) Include personal information, self-assessment, hobbies, interests, strengths & advantages, and contact details.(3) Educational background: starting from high school, listed in reverse chronological order (most recent first), with dates precise to the month.(4) Work or internship experience (if any): listed in reverse chronological order, with dates precise to the month:①Must provide employment or internship certificates corresponding to the listed experiences, issued by the employer (company/institution/university), signed and stamped.②The certificate content must include position held, job responsibilities, start and end dates (precise to month), job performance, and contact person & information of the employer.(5) List relevant experiences up to the application submission date. There should be no unexplained gaps in the timeline. Even if there was no study or work during a period, state the actual situation.(6) Others (if any): research projects participated in or important conferences attended, description of achievements, publications (include paper abstract), professional qualifications and skill certificates, awards and honors received. Relevant documents can be merged into one PDF file and uploaded under \"Other Supplementary Documents\" session.5. Research Proposal(1) Written in the teaching language of the applied DHU program.(2) Content should include both a Research Plan and a Study Plan to demonstrate academic quality, research potential, and alignment with DHU's disciplines, faculty, and research resources.(3) The Research Plan should clearly elaborate on what you plan to research during the Master's program, why it is worth researching, and how you will conduct the research. Specific content includes research topic, objectives, background, literature review, current research status, methodology, expected outcomes, references, etc. For reference: https://mp.weixin.qq.com/s/ebttaZcGDKhgXyi1PTL9mg.(4) The Study Plan should outline your study plan for the Master's program, including how you will utilize time and resources to achieve academic and future career goals. Specific content includes academic background and research interests, learning objectives, research preparation and progression plan, future career planning, and specifically explains why you chose DHU, this specific program, and your prospective supervisor (if you have obtained a Supervision Intention Letter).6. Two Recommendation Letters(1) Written in English or Chinese, provided by two different referees familiar with your personal qualities, comprehensive abilities, and academic potential.① At least one must be from an academic referee, typically a professor, associate professor, or lecturer whose course you have taken or under whom you have completed a research project (e.g., thesis, research assistantship), evaluating your course performance, academic ability, research potential, personal qualities, or achievements.② If you have work experience, the other can be from your direct supervisor or project leader, evaluating your professional abilities and personal performance.(2) The recommendation letter must include the referee's name, work unit and department, position, handwritten signature, and contact information (email must be provided).(3) The recommendation letter must indicate the date signed by the referee, which should be on or after September 1, 2025.7. Supervision Intention Letter (SIL)For details, please check: https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm.8. Certificate of No Criminal ConvictionIssued by the local public security authority or relevant government department in the applicant's location. The issue date should be on or after November 1, 2026.9. Statement of Financial Support(1) Download from https://english.dhu.edu.cn/brochures/list.htm, to be filled out and signed by the applicant and the financial guarantor. The signing date should be on or after November 1, 2026.(2) Scholarship applicants must also have this form filled out and signed by a financial guarantor to ensure coverage of costs beyond the scholarship scope.10. Other Supplementary Documents (if any)Published papers and abstracts, other supporting materials that demonstrate personal abilities, advantages, or specialties, as well as professional qualifications and skill certificates, awards, honors, and scholarship certificates consistent with the CV description. Relevant documents can be merged into one PDF file before uploading. →Mandatory for Design Major Applications:1. Applicants for the Chinese-taught design major must upload a portfolio of recent original artwork online, including at least two hand-drawn pencil sketches, two hand-drawn color paintings, and a design portfolio related to the applied program direction.2. If notified by Donghua University via email to participate in an art examination or related interview (latest by June), applicants should respond and participate as scheduled. The results will serve as an important reference for the university's decision. ",
+      "quoteSha256": "788a48e0b65e8115e6385cd03c46394925919f3f260f55f9080391bb6fc1caa5"
+    },
+    "materialsCN": {
+      "sourceId": "guide-cn",
+      "sourceUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+      "rawSha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+      "locator": "normalized-utf16:2125:4711",
+      "quote": "申请材料及说明* 上传的电子版材料必须是原件的彩色扫描件。除个人证件照之外，其他材料以PDF格式提交。* 确保所有申请材料真实、完整，版面字迹清晰、无损。若存在材料篡改、伪造等情况，申请无效。 一、 护照（及签证页）1、清晰的护照页，包括：姓名、照片、出生日期、出生地、护照签发日和到期日。2、有效期在2028年2月1日之后的普通护照。从申请开始至入学（若被录取）期间，请勿更换护照。3、若曾有来华经历或目前正在中国，需提交所有相关的签证页和入境章页。二、本科学历学位证书、本科阶段所有年级/学期的成绩单1、须为有官方盖章或相关负责人签字的原件。2、提交成绩单时，附成绩评估标准说明。3、如果原件不是中文或英文，必须先翻译为中文或英文件，再进行公证。必须上传：原语言原件、翻译后原件及公证内容原件4、预计于2027年8月底之前毕业且能拿到正式本科学历学位证书的申请者，必须提交就读院校官方出具的预毕业证明，以及到目前为止已获得的所有学期的成绩单。预毕业证明上必须注明即将毕业以及拿到本科学历学位证书的月份。获得正式的本科学历学位证书和最终的成绩单后，须及时向东华大学提交。5、所有被录取者在9月开学报到时，需提供以上原件以备查验。因只能提交预毕业证明（pending）或临时毕业证明（provisional）而获得“有条件录取”的学生，若不能在2027年8月底之前拿到正式的学历学位证书，会被取消录取和入学资格，请谨慎申请。三、 语言能力证明1、申请中文授课项目: 最低HSK五级（至少210分）或以上的证书，提供HSKK成绩（1）该证书上的考试时间必须在2025年9月1日之后。（2）如果前一学历阶段所有课程和教学相关活动均为全中文进行的，申请者可免交HSK证书，但必须提供由前一就读院校盖章和/或签字的课程全中文授课的证明。（3）2025年9月1日前从全中文授课的前一学历学位毕业者，提交以上要求的HSK五级证书和HSKK成绩。2、申请英文授课项目：雅思（学术类）6.0分或以上，或托福IBT 80分或以上 （1）该成绩单上的考试时间必须在2025年9月1日之后。（2）如果前一学历阶段所有课程和教学相关活动均为全英文进行，申请者可免交雅思或托福成绩单，但必须提供由前一就读院校盖章和/或签字的课程全英文授课的证明。（3）2025年9月1日前从全英文授课的前一学历学位毕业者，提交以上要求的雅思或托福成绩单。* 若东华大学邮件通知“审核中”申请者参加语言测试或面试，请务必按时回应和参加。其结果会作为学校审核的重要参考。被录取者在开学报到时，需提供语言证书原件以备查验。四、 个人简历1、必须使用所申请项目的授课语言书写。2、内容包含个人基本信息、自我评价、兴趣爱好、特长与优势及联系方式等。3、教育背景：从高中阶段开始，按照由近及远顺序列出，时间必须精确到月份。4、工作或实习经历（如有）：按照由近及远顺序列出，时间必须精确到月份：（1）必须随CV附上所列经历的工作证明或实习证明，由提供任职处（公司/机构/院校）出具，并签字盖章。（2）证明内容必须包括担任职务、工作内容、任职期间起止日期（精确到月份）、工作表现、任职处联系人及联系方式。5、相关经历罗列至提交申请日期，不能出现时间断档。即使某时间段内没有学习或工作，也必须陈述实际情况。6、其他（如有）：参与的研究项目或重要会议、成果描述、论文发表情况（需附论文摘要）、专业资格和技能证书，曾获得的奖项和荣誉证书。可将相关材料PDF合并后，在“其他支撑材料”内上传。五、 研究计划书1、必须使用所申请项目的授课语言书写。2、内容包含“研究计划”和“学习计划”两部分，以展示你的学术素养、研究潜力，以及其内容与我校学科、师资和科研资源的契合度。3、“研究计划”需清晰阐述未来硕士阶段计划研究什么、为什么值得研究，以及将如何开展研究。具体内容包括研究题目、研究目的、研究背景、文献综述、研究现状、研究方法、预期结果、参考文献等部分组成。具体可参考: https://mp.weixin.qq.com/s/ebttaZcGDKhgXyi1PTL9mg。4、“学习计划”需展示未来硕士阶段的学习规划，包括如何利用时间和资源达成学术目标和未来职业目标。具体内容包括学术背景和研究兴趣，学习目标、研究准备与推进计划、未来职业规划，并重点说明为何选择我校、该项目，以及意向导师（若获得了导师意向函）。六、两封推荐信1、使用英文或中文书写，由了解你个人品质、综合能力和学术潜力的两位不同的推荐人出具：（1）至少有一封来自学术推荐人，通常是你修读过其课程、完成过研究项目（如毕业论文、助研）的教授、副教授或讲师，评价你的课程表现、学术能力、研究潜力、个人品质或成就等。（2）如果有工作经验，另一封可以来自你的直接主管或项目负责人，评价你的职业能力和为人表现等。2、推荐信落款处，必须有推荐人的姓名、工作单位和部门、职务、手写签名及联系方式（务必提供邮箱）。3、推荐信必须注明推荐人签字时间，且应在2025年9月1日之后。七、导师意向函详情请点击查看：https://iec.dhu.edu.cn/lxds/list.htm。八、 无犯罪记录证明申请者所在地的公安机关或相关政府部门签发，签发日期应为2026年11月1日之后。九、经济担保证明1、在 https://iec.dhu.edu.cn/admissionsdownload/list.htm下载，由申请者和经济担保人填写并签署。签署日期应为2026年11月1日之后。2、奖学金申请者也必须有经济担保人填写并签字，以确保即便在获得奖学金的情况下仍可承担超出资助范围的其他各项费用。十、其他支撑材料（如有）发表论文及摘要、其它能证明个人能力、优势或特长的支撑材料，以及与简历描述相符的专业资格和技能证书，曾获得的奖项和荣誉证书、奖励和奖学金证明等。可将相关材料PDF合并后再一并上传。 → 艺术设计类专业申请必须提交：1、申请中文授课的设计学专业，必须在线上传近期原创艺术作品电子版，至少包括两幅手绘铅笔素描、两幅手绘色彩画和与所申请专业方向相关的设计作品集。 2、东华大学邮件通知参加艺术考试或相关面试（最晚六月）时，请务必按时反馈和参加。其结果会作为学校审核的重要参考。 ",
+      "quoteSha256": "2e643677779976986502a3f7240412793266b1bfaf29ec765cd53f52dd8f0fdd"
+    },
+    "completeCommonRequirements": {
+      "sourceId": "guide-en",
+      "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+      "rawSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+      "locator": "normalized-utf16:1351:13886",
+      "quote": "Application Eligibility:1. Non-Chinese citizens with a valid ordinary foreign passport, in good physical and mental health.2. Sufficient financial resources; no criminal record.3. Age requirements:(1) Applicants for entrance scholarships: under 35 years old.(2) Self-funded applicants: under 40 years old.4. Educational background: hold a bachelor's degree or equivalent qualification.5. Language proficiency requirements:(1) For Chinese-taught programs: Chinese proficiency must reach a level equivalent to HSK Level 5 (with a minimum score of 210) or above. Higher scores are preferred.(2) For English-taught programs: English proficiency must reach IELTS (Academic) 6.0 or TOEFL iBT 80. Higher scores are preferred.Application Deadline:1. For applications with the entrance scholarships:(1) January 31, 2027: Applicants will have a better chance of being selected for the Chinese Government Scholarship \"High-Level Postgraduate Program\" (CGS- Category B).(2) April 15, 2027: CGS-Category A, CGS-Category B, SGS.2. For self-funded applications: May 31, 2027Application Steps:Online Application System: https://admissions.dhu.edu.cn/Available from: December 1, 2026Step 1: Click the link, complete registration, log in to your account, fill in personal and academic information, upload application materials, and pay the application fee online (CNY 800). Ensure your application status is \"Submitted\". Step 1 must be completed before the application deadline.(1) For first-time users, please register first. If you have registered at DHU before, please log in directly to apply. Do not register a new account again.(2) Applicants can only apply for one program major. Please research and determine your intended major in advance.(3) The application fee is required for all types of entrance scholarships and self-funded applications. Applications will be invalid if the fee is not paid as required. The application fee is non-refundable once paid.(4) CGS-Category A and CGS-Category B/SGS cannot be selected simultaneously. CGS-Category B and SGS will be chosen as \"CGS-Category Type B or SGS\" when filling in the \"Source of Funding\".Step 2: The \"Application Status\" in your online application system helps you track your application progress.Submitted: Application has been received by the university.To be Reviewed: Application has entered the processing procedure.--➽ Applicants should check their account regularly. If the status shows \"Returned\", the application must be handled and revised promptly.Returned: Application was returned to the applicant during processing.--➽Applicants should check the \"Remarks\" section, provide and update information or materials in accordance with the listed requirements within the specified time limit. Only after completing this step and clicking the \"Submit\" button can the school receive the updated application; or, complete the online application fee payment on time. If the status remains \"Returned\" without timely action from the applicant, the application will become invalid automatically.Under Review: Application has formally entered the university's review and evaluation process.--➽Applicants wait for the result. Check email frequently to avoid missing notifications from the university, such as Pre-admission Letter issuance, notifications about exam/interview or admission results, etc.Application Materials and Specifications:* Uploaded documents must be color scans of the originals. All documents, except for the ID photo, should be submitted in PDF format.* Ensure all application documents are authentic, completed, with clear and undamaged text/layout. Applications will be invalid if documents are found to be falsified or forged.1. Passport (and Visa Pages)(1) Clear copy of the passport information page, including name, photo, date of birth, place of birth, passport issue and expiry dates.(2) Ordinary passport should be valid until after February 1, 2028. Do not change your passport from the time of application until enrollment (if admitted).(3) If you have previously been to China or are currently in China, submit copies of all relevant visa pages and entry stamp pages.2. Bachelor's Degree Diploma and Certificate of Graduation, and complete Undergraduate Transcripts (all semesters)(1) Must be original documents bearing the official stamp of the issuing institution or the signature of responsible officials.(2) When submitting transcripts, include an official explanation of its grading system.(3) If the original documents are not in Chinese or English, they must first be translated into Chinese or English, and then notarized. Upload the following: original document in original language, translated document and notarization document.(4) Applicants who are expected to graduate and obtain their Bachelor's Degree Diploma and Certificate of Graduation before the end of August 2027 must submit an official Pending Certificate issued by their home university, along with official transcripts for all completed semesters to date. The Pending Certificate must clearly state the expected graduation date (month). The official Bachelor's Degree Certificate, Diploma, and final complete transcripts must be submitted to Donghua University promptly upon receipt.(5) All admitted students must provide the original documents for verification during the registration and enrollment in the coming September. Students who receive a conditional offer based on a Pending Certificate or Provisional Graduation Certificate will have their admission and enrollment qualification canceled if they fail to obtain the official Bachelor's Degree Diploma and Certificate of Graduation before the end of August 2027.3. Language Proficiency Certificates(1) For Chinese-taught programs: a minimum HSK Level 5 Certificate (score ≥210) & provide HSKK score.① The test date on the certificate must be on or after September 1, 2025.② Applicants whose previous degree program was conducted entirely in Chinese may be exempted from submitting an HSK certificate but must provide a certificate issued and officially stamped/signed by the home university confirming that all courses and teaching activities were conducted in Chinese.③ Applicants who graduated from a fully Chinese-taught previous degree program before September 1, 2025, must submit the above required HSK Level 5 certificate and HSKK score.(2) For English-taught programs: IELTS (Academic) overall score of 6.0 or above, or TOEFL iBT score of 80 or above.① The test date on the score report must be on or after September 1, 2025.② Applicants whose previous degree program was conducted entirely in English may be exempted from submitting IELTS or TOEFL scores but must provide a certificate issued and officially stamped/signed by the home university confirming that all courses and teaching activities were conducted in English.③Applicants who graduated from a fully English-taught previous degree program before September 1, 2025, must submit the required IELTS or TOEFL score report.* If notified by Donghua University via email to take a language test or interview during the \"Under Review\" stage, applicants should respond and participate as scheduled. The results will serve as an important reference for the university's decision. Admitted students must provide the original language certificate for verification during the registration and enrollment in the coming September.4. Curriculum Vitae (CV)(1) Written in the teaching language of the applied DHU program.(2) Include personal information, self-assessment, hobbies, interests, strengths & advantages, and contact details.(3) Educational background: starting from high school, listed in reverse chronological order (most recent first), with dates precise to the month.(4) Work or internship experience (if any): listed in reverse chronological order, with dates precise to the month:①Must provide employment or internship certificates corresponding to the listed experiences, issued by the employer (company/institution/university), signed and stamped.②The certificate content must include position held, job responsibilities, start and end dates (precise to month), job performance, and contact person & information of the employer.(5) List relevant experiences up to the application submission date. There should be no unexplained gaps in the timeline. Even if there was no study or work during a period, state the actual situation.(6) Others (if any): research projects participated in or important conferences attended, description of achievements, publications (include paper abstract), professional qualifications and skill certificates, awards and honors received. Relevant documents can be merged into one PDF file and uploaded under \"Other Supplementary Documents\" session.5. Research Proposal(1) Written in the teaching language of the applied DHU program.(2) Content should include both a Research Plan and a Study Plan to demonstrate academic quality, research potential, and alignment with DHU's disciplines, faculty, and research resources.(3) The Research Plan should clearly elaborate on what you plan to research during the Master's program, why it is worth researching, and how you will conduct the research. Specific content includes research topic, objectives, background, literature review, current research status, methodology, expected outcomes, references, etc. For reference: https://mp.weixin.qq.com/s/ebttaZcGDKhgXyi1PTL9mg.(4) The Study Plan should outline your study plan for the Master's program, including how you will utilize time and resources to achieve academic and future career goals. Specific content includes academic background and research interests, learning objectives, research preparation and progression plan, future career planning, and specifically explains why you chose DHU, this specific program, and your prospective supervisor (if you have obtained a Supervision Intention Letter).6. Two Recommendation Letters(1) Written in English or Chinese, provided by two different referees familiar with your personal qualities, comprehensive abilities, and academic potential.① At least one must be from an academic referee, typically a professor, associate professor, or lecturer whose course you have taken or under whom you have completed a research project (e.g., thesis, research assistantship), evaluating your course performance, academic ability, research potential, personal qualities, or achievements.② If you have work experience, the other can be from your direct supervisor or project leader, evaluating your professional abilities and personal performance.(2) The recommendation letter must include the referee's name, work unit and department, position, handwritten signature, and contact information (email must be provided).(3) The recommendation letter must indicate the date signed by the referee, which should be on or after September 1, 2025.7. Supervision Intention Letter (SIL)For details, please check: https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm.8. Certificate of No Criminal ConvictionIssued by the local public security authority or relevant government department in the applicant's location. The issue date should be on or after November 1, 2026.9. Statement of Financial Support(1) Download from https://english.dhu.edu.cn/brochures/list.htm, to be filled out and signed by the applicant and the financial guarantor. The signing date should be on or after November 1, 2026.(2) Scholarship applicants must also have this form filled out and signed by a financial guarantor to ensure coverage of costs beyond the scholarship scope.10. Other Supplementary Documents (if any)Published papers and abstracts, other supporting materials that demonstrate personal abilities, advantages, or specialties, as well as professional qualifications and skill certificates, awards, honors, and scholarship certificates consistent with the CV description. Relevant documents can be merged into one PDF file before uploading. →Mandatory for Design Major Applications:1. Applicants for the Chinese-taught design major must upload a portfolio of recent original artwork online, including at least two hand-drawn pencil sketches, two hand-drawn color paintings, and a design portfolio related to the applied program direction.2. If notified by Donghua University via email to participate in an art examination or related interview (latest by June), applicants should respond and participate as scheduled. The results will serve as an important reference for the university's decision. ",
+      "quoteSha256": "b0287275790739dbb6712cc9606871a5099c29cd63674946104c95e4d25a9357"
+    },
+    "sil": {
+      "sourceId": "supervisor-intention",
+      "sourceUrl": "https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm",
+      "rawSha256": "14b117a432387a7bb6115d7fa016a4f408987d7b030cd7684d59b54849bc1708",
+      "locator": "normalized-utf16:1320:3519",
+      "quote": "Supervision Intention Letter (SIL) signed by a Donghua University (DHU) supervisor is required as one of the application materials for most of the Master's degree program applications at DHU. Here we offer some tips on contacting your prospective supervisors to complete your postgraduate application more smoothly.STEPS:1. Read all guidance thoroughly, and familiarize yourself with the postgraduate research application process and deadline. Check the 2027 Master's Degree Programs & Key Application Information; make sure that you're qualified to apply and, DHU offers the program you're interested in. 2. Check the 2027 Research Directions & Faculties Information-M.pdf, and confirm if the research program you plan to apply for requires the Supervision Intention Letter. Use online translation tools if you need to read the Chinese content.3. Send Emails to DHU Professors: 1) With the information on the official website, you will find professors’ information, research directions and contact emails. 2) You are suggested to email the relevant documents that can prove your competence when contacting the professors, such as an introductory paragraph why you feel their expertise would be crucial to advance your intended research, your academic background, diploma or transcripts, CV, thesis, published articles, and a draft version of your research proposal you intend to use in your future study, etc. 3) Do write the email in the medium of instruction you apply for. Academics can receive many requests for supervision. It’s vital that you make your first impression count.4. If the professor has the intention to be your future supervisor, you should download the Supervision Intention Letter (SIL)-M 2027.pdf, fill it out, and sign it. Then give it to the professor for his/her signature. The date of the professor's signature should be after November 1st, 2026. Note: Supervision Intention Letter (SIL) is only used as one of the application materials required by DHU, but does not constitute an official acceptance or admission to the University. The university may adjust the supervisor according to the actual situation during the admissions review or after the freshman enrollment. ",
+      "quoteSha256": "809ee908c477f218be292c76b0959ee31c6239c08e3cc31d64836acad515c96d"
+    },
+    "englishProgrammeList": {
+      "sourceId": "english-programmes",
+      "sourceUrl": "https://english.dhu.edu.cn/2016/1121/c5219a285016/page.psp",
+      "rawSha256": "f5b798a47407f86c79043f46bcd9812e044638a79da0f7aa305ec78b9a80f95c",
+      "locator": "normalized-utf16:1248:1292",
+      "quote": "2027 English-taught Master’s Degree Programs",
+      "quoteSha256": "942c5262c4687cc532ef927f0ec1d343763b12937adc666e158b2e6189cf46e8"
+    }
+  },
+  "portalObservation": {
+    "checkedAt": "2026-12-02T15:30:02.522Z",
+    "browser": "Ego Lite",
+    "taskSpaceId": 2,
+    "url": "https://admissions.dhu.edu.cn/login?redirect=%2Findex",
+    "title": "留学生管理系统",
+    "snapshot": "[p1 \"留学生管理系统\" | space \"DHU official portal recheck Dec2\"(2): 1 managed, 0 untracked — p1* \"留学生管理系统\"]\nroot\n  container\n    navigation \"Breadcrumb\"\n      container\n        link\n          anchor [ref=1, url=javascript:;]\n            text \"中 文\"\n        text \"|\"\n      container\n        link\n          anchor [ref=2, url=javascript:;]\n            text \"English\"\n        text \"|\"\n      link\n        anchor [ref=3, url=javascript:;]\n          text \"한국어\"\n    form\n      heading\n        text \"Donghua University students online application system\"\n      container\n        textbox [ref=4, loc=css:input[placeholder=\"Username\"]]\n          text \"Username\"\n        svg_root\n      container\n        textbox [ref=5, loc=css:input[placeholder=\"Password\"]]\n          text \"Password\"\n        svg_root\n      container\n        container\n          textbox [ref=6, loc=css:input[placeholder=\"Input calculation result\"]]\n            text \"Input calculation result\"\n          svg_root\n        image\n      text \"Remember Me\"\n      container\n        button [ref=7, loc=role:button[name=\"Log in\"]]\n          text \"Log in\"\n        text \"Register Now\"\n        button [ref=8, loc=role:button[name=\"Reset the password\"]]\n          text \"Reset the password\"\n    text \"东华大学国际教育中心 地址:上海市延安西路1882号\"\n",
+    "tlsErrorsIgnored": false,
+    "actions": "Anonymous navigation and observation only; no credentials, registration, captcha action or form submission",
+    "renderedDomSha256": "e16a6f9a51ea4e63bb0cb06df4ec17ac603445b254aabb78430604668eaa556a",
+    "screenshotSha256": "5b5349ab29e00b344157232642d41ff815901f9deb2d3918d9985b8e5f7265c5",
+    "limitation": "Anonymous public login UI only; no authentication, registration submission or captcha action"
+  },
+  "scopeDecisions": {
+    "academicYearLiteral": "2027",
+    "yearNotInferredFromDeadline": true,
+    "teachingLanguage": "English",
+    "applicationTrack": "Self-funded master admission",
+    "opensOn": "2026-12-01",
+    "closesOn": "2027-05-31",
+    "intake": "September2027 expressly stated",
+    "expectedStateAtReview": "open",
+    "durationMonths": 36,
+    "durationGeneralRange": [
+      24,
+      36
+    ],
+    "specificDurationBasis": "Five exact PDF descriptions actually linked by2027 English-programme page each state3years; not inferred from generic range",
+    "fullTimeStatus": "not established",
+    "qualification": "Academic Master of Engineering",
+    "certificateDateBoundaryNeedsManualConfirmation": true,
+    "documentDateAutomaticMatching": false,
+    "structuredLanguageConditionsThresholdOnly": true,
+    "actualMatcher": "Teaching-language preference only; no exam-score/document-date/age/exemption adjudication",
+    "certificateBoundary": "CNafter2025-09-01 vsENon/after2025-09-01",
+    "referenceBoundary": "CNafter2025-09-01 vsENon/after2025-09-01",
+    "financialAndCriminalBoundary": "CNafter2026-11-01 vsENon/after2026-11-01",
+    "ageAutomaticMatching": false,
+    "ageBoundary": "CNnoOlderThan40/tableNoMoreThan40 vsENunder 40",
+    "scoreCondition": "IELTSAcademic≥6 OR TOEFLiBT≥80; no HSK/HSKK/CSCA imported",
+    "exemptionAutomaticMatching": false,
+    "supervisionIntentionLetter": "BioNotMandatory; other4required; signatureafter2026-11-01; intentionnotadmission",
+    "physicalExamImportedFromScholarshipScope": false,
+    "numericFinancialBalanceInvented": false
+  },
+  "preservation": {
+    "programsAdded": 5,
+    "cyclesAdded": 5,
+    "sourcesAdded": 12,
+    "fieldLeavesAdded": 75,
+    "existingRecordsMutated": 0
+  },
+  "held": [
+    {
+      "scope": "automatic age, certificate/document cutoff-day and English-medium-exemption adjudication",
+      "reason": "Literal bilingual boundaries are visible in notes; matching receives only confirmed score thresholds/common qualification, no automatic acceptance or refusal of exact cutoff-day documents."
+    }
+  ],
+  "privateArchive": {
+    "status": "readback_verified",
+    "archiveReceiptPath": "quality/maintenance/batches/dhu-five-reviewed-20261202/archive-receipt.json",
+    "archiveReceiptSha256": "fae8921c5cd876bf2f580245e633cd66ad3d547c80af3b5a465535eb5e091cae",
+    "objects": [
+      {
+        "id": "guide-en",
+        "sourceUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+        "finalUrl": "https://english.dhu.edu.cn/_t1264/2021/0823/c5365a285015/page.psp",
+        "key": "official/dhu-five-reviewed-20261202/e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292.html",
+        "originalSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+        "readbackSha256": "e4e3c2d5416df4219ec719b356f7e50a27132f0192ce27e1fa504fa01a279292",
+        "originalBytes": 100695,
+        "readbackBytes": 100695,
+        "readbackAt": "2026-12-02T15:32:51.3220298Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "guide-cn",
+        "sourceUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+        "finalUrl": "https://iec.dhu.edu.cn/2025/1112/c20532a368725/page.htm",
+        "key": "official/dhu-five-reviewed-20261126/91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e.html",
+        "originalSha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+        "readbackSha256": "91619496748dbc1387a2469b5113b9b0072283653146a5bf78db37eb56b2de9e",
+        "originalBytes": 146247,
+        "readbackBytes": 146247,
+        "readbackAt": "2026-11-26T14:40:35.4194303Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "catalogue-index",
+        "sourceUrl": "https://english.dhu.edu.cn/2021/0618/c5219a291192/page.psp",
+        "finalUrl": "https://english.dhu.edu.cn/2021/0618/c5219a291192/page.psp",
+        "key": "official/dhu-five-reviewed-20261202/7e3d873f29cd71a5ea2399ba760b64bcada07e37ff54945f489cdd036cc66877.html",
+        "originalSha256": "7e3d873f29cd71a5ea2399ba760b64bcada07e37ff54945f489cdd036cc66877",
+        "readbackSha256": "7e3d873f29cd71a5ea2399ba760b64bcada07e37ff54945f489cdd036cc66877",
+        "originalBytes": 24258,
+        "readbackBytes": 24258,
+        "readbackAt": "2026-12-02T15:32:56.5150233Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "catalogue",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+        "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/a5/42/c2b5b88f46d2ac20c9f56d58e355/b0f98831-1523-486e-9ad7-3099f79ae8d1.pdf",
+        "key": "official/dhu-five-reviewed-20261126/6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e.pdf",
+        "originalSha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "readbackSha256": "6137c268a11757f9fc17aeede04449175fc841d68812617db6e1851ea483dd8e",
+        "originalBytes": 3465983,
+        "readbackBytes": 3465983,
+        "readbackAt": "2026-11-26T14:40:51.6558232Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "english-programmes",
+        "sourceUrl": "https://english.dhu.edu.cn/2016/1121/c5219a285016/page.psp",
+        "finalUrl": "https://english.dhu.edu.cn/2016/1121/c5219a285016/page.psp",
+        "key": "official/dhu-five-reviewed-20261202/f5b798a47407f86c79043f46bcd9812e044638a79da0f7aa305ec78b9a80f95c.html",
+        "originalSha256": "f5b798a47407f86c79043f46bcd9812e044638a79da0f7aa305ec78b9a80f95c",
+        "readbackSha256": "f5b798a47407f86c79043f46bcd9812e044638a79da0f7aa305ec78b9a80f95c",
+        "originalBytes": 38142,
+        "readbackBytes": 38142,
+        "readbackAt": "2026-12-02T15:33:02.1638214Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "supervisor-intention",
+        "sourceUrl": "https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm",
+        "finalUrl": "https://english.dhu.edu.cn/2020/0130/c5219a303639/page.htm",
+        "key": "official/dhu-five-reviewed-20261202/14b117a432387a7bb6115d7fa016a4f408987d7b030cd7684d59b54849bc1708.html",
+        "originalSha256": "14b117a432387a7bb6115d7fa016a4f408987d7b030cd7684d59b54849bc1708",
+        "readbackSha256": "14b117a432387a7bb6115d7fa016a4f408987d7b030cd7684d59b54849bc1708",
+        "originalBytes": 31844,
+        "readbackBytes": 31844,
+        "readbackAt": "2026-12-02T15:33:07.8621540Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "portal",
+        "sourceUrl": "https://admissions.dhu.edu.cn/",
+        "finalUrl": "https://admissions.dhu.edu.cn/",
+        "key": "official/dhu-five-reviewed-20261202/82d0835168600d2384a144d12626209f3a9437744afe8b3d59b3e70fe7ef5630.html",
+        "originalSha256": "82d0835168600d2384a144d12626209f3a9437744afe8b3d59b3e70fe7ef5630",
+        "readbackSha256": "82d0835168600d2384a144d12626209f3a9437744afe8b3d59b3e70fe7ef5630",
+        "originalBytes": 42303,
+        "readbackBytes": 42303,
+        "readbackAt": "2026-12-02T15:33:14.0462446Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "detail-biomedical",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/43e6e890-f487-4a54-8e6a-f8497d1ead69.pdf",
+        "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/43e6e890-f487-4a54-8e6a-f8497d1ead69.pdf",
+        "key": "official/dhu-five-reviewed-20261126/b04a6163816cd5abd4261fcc3576207596ffeae0d822bdf14f486be9d302e8f7.pdf",
+        "originalSha256": "b04a6163816cd5abd4261fcc3576207596ffeae0d822bdf14f486be9d302e8f7",
+        "readbackSha256": "b04a6163816cd5abd4261fcc3576207596ffeae0d822bdf14f486be9d302e8f7",
+        "originalBytes": 875948,
+        "readbackBytes": 875948,
+        "readbackAt": "2026-11-26T14:41:22.4614517Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "detail-computer",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/3fb142f3-aba7-4c27-b741-9ec39ba36c52.pdf",
+        "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/3fb142f3-aba7-4c27-b741-9ec39ba36c52.pdf",
+        "key": "official/dhu-five-reviewed-20261126/b71e11711de3549c2aeb3193836eb9dd56a4a258f9620c5df5dabd154b3dab40.pdf",
+        "originalSha256": "b71e11711de3549c2aeb3193836eb9dd56a4a258f9620c5df5dabd154b3dab40",
+        "readbackSha256": "b71e11711de3549c2aeb3193836eb9dd56a4a258f9620c5df5dabd154b3dab40",
+        "originalBytes": 855290,
+        "readbackBytes": 855290,
+        "readbackAt": "2026-11-26T14:41:31.8517707Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "detail-electrical",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/1f5849b4-8412-43b9-9ac2-54102965a006.pdf",
+        "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/1f5849b4-8412-43b9-9ac2-54102965a006.pdf",
+        "key": "official/dhu-five-reviewed-20261126/653a6325ad5ac29fe8b89566f1e70a95ccdddef3f08e85e04a0893b7d8e8a6cb.pdf",
+        "originalSha256": "653a6325ad5ac29fe8b89566f1e70a95ccdddef3f08e85e04a0893b7d8e8a6cb",
+        "readbackSha256": "653a6325ad5ac29fe8b89566f1e70a95ccdddef3f08e85e04a0893b7d8e8a6cb",
+        "originalBytes": 532296,
+        "readbackBytes": 532296,
+        "readbackAt": "2026-11-26T14:41:41.0347342Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "detail-information",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/ed40e241-1994-42fb-9403-f899c5de27bf.pdf",
+        "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/ed40e241-1994-42fb-9403-f899c5de27bf.pdf",
+        "key": "official/dhu-five-reviewed-20261126/436aef26c6cb313870e4506479b094f8a4ef3d45e6983d33ac01211bb9e385bf.pdf",
+        "originalSha256": "436aef26c6cb313870e4506479b094f8a4ef3d45e6983d33ac01211bb9e385bf",
+        "readbackSha256": "436aef26c6cb313870e4506479b094f8a4ef3d45e6983d33ac01211bb9e385bf",
+        "originalBytes": 458795,
+        "readbackBytes": 458795,
+        "readbackAt": "2026-11-26T14:41:50.8435771Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "detail-environmental",
+        "sourceUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/0d207fb7-2c74-461f-95cc-5953c7c6b69c.pdf",
+        "finalUrl": "https://english.dhu.edu.cn/_upload/article/files/68/55/5cc4333143658bbcf66588e8efb8/0d207fb7-2c74-461f-95cc-5953c7c6b69c.pdf",
+        "key": "official/dhu-five-reviewed-20261126/ddd69f1406dc23a6ef89a4bfa976f6baf2ce9b7efef164f4874694502c8ce8d7.pdf",
+        "originalSha256": "ddd69f1406dc23a6ef89a4bfa976f6baf2ce9b7efef164f4874694502c8ce8d7",
+        "readbackSha256": "ddd69f1406dc23a6ef89a4bfa976f6baf2ce9b7efef164f4874694502c8ce8d7",
+        "originalBytes": 658305,
+        "readbackBytes": 658305,
+        "readbackAt": "2026-11-26T14:42:00.6368248Z",
+        "status": "readback_verified"
+      }
+    ]
+  }
+}

@@ -5,7 +5,7 @@ import programs from '../../content/data/programs.json'
 import scholarships from '../../content/data/scholarships.json'
 import sources from '../../content/data/sources.json'
 import universities from '../../content/data/universities.json'
-import type { DataBundle } from '@/lib/data/types'
+import type { AdmissionCycle, DataBundle } from '@/lib/data/types'
 import {
   parseProgramCatalogFilters,
   programCatalogHref,
@@ -61,6 +61,67 @@ function tuitionFixture(): DataBundle {
 }
 
 describe('server-side program catalogue', () => {
+  it('matches both actual languages without joining separate monolingual admission tracks', () => {
+    const fixture = tuitionFixture()
+    fixture.programs = fixture.programs.map((program, index) => ({ ...program,
+      teachingLanguages: index === 2 ? ['English'] : ['Chinese', 'English'] }))
+    fixture.admissionCycles = fixture.admissionCycles.flatMap<AdmissionCycle>((cycle, index) => index === 1 ? [
+      { ...cycle, id: `${cycle.id}-cn`, teachingLanguage: 'Chinese' as const,
+        opensOn: '2026-10-01', closesOn: '2027-05-31', dateStatus: 'published' as const },
+      { ...cycle, id: `${cycle.id}-en`, teachingLanguage: 'English' as const,
+        opensOn: '2027-01-01', closesOn: '2027-05-31', dateStatus: 'published' as const },
+    ] : [{ ...cycle, opensOn: null, closesOn: '2027-05-31', dateStatus: 'published' as const }])
+    const ids = (params: Record<string, string>) => queryProgramCatalog(fixture,
+      parseProgramCatalogFilters(params), '2026-12-02').items.map(item => item.program.id)
+
+    expect(ids({ language: 'Bilingual' })).toEqual(['tuition-program-1', 'tuition-program-4'])
+    expect(ids({ language: 'Bilingual', applicationState: 'dates-published' }))
+      .toEqual(['tuition-program-1', 'tuition-program-4'])
+    expect(ids({ language: 'Chinese', applicationState: 'open' })).toEqual(['tuition-program-2'])
+    expect(ids({ language: 'English', applicationState: 'open' })).toEqual([])
+    expect(ids({ language: 'English', applicationState: 'upcoming' })).toEqual(['tuition-program-2'])
+    const unconfirmed = { ...fixture, programs: [{ ...fixture.programs[0]!,
+      discovery: { currentFacts: false, currentFieldPaths: [] } }] }
+    expect(queryProgramCatalog(unconfirmed, parseProgramCatalogFilters({ language: 'Bilingual' }), '2026-12-02').total).toBe(0)
+  })
+
+  it('returns the same annual track that satisfies all selected cycle filters', () => {
+    const fixture = tuitionFixture()
+    const program = { ...fixture.programs[0]!, teachingLanguages: ['English'] }
+    const base = { ...fixture.admissionCycles[0]!, teachingLanguage: 'English' as const,
+      applicationRound: 'General', dateStatus: 'published' as const, tuitionStatus: 'confirmed' as const }
+    const spring: AdmissionCycle = { ...base, id: 'spring', intake: 'spring', opensOn: '2026-10-01',
+      closesOn: '2027-02-01', tuitionCny: 10000 }
+    const autumn: AdmissionCycle = { ...base, id: 'autumn', intake: 'autumn', opensOn: '2027-01-01',
+      closesOn: '2027-05-31', tuitionCny: 30000 }
+    fixture.programs = [program]
+    fixture.admissionCycles = [spring, autumn]
+    for (const params of [{ intake: 'autumn' }, { applicationState: 'upcoming' }, { tuition: '20000-40000' }]) {
+      const result = queryProgramCatalog(fixture, parseProgramCatalogFilters({ language: 'English', ...params }), '2026-12-02')
+      expect(result.items.map(item => item.cycle?.id)).toEqual(['autumn'])
+    }
+    expect(queryProgramCatalog(fixture, parseProgramCatalogFilters({ language: 'English',
+      intake: 'autumn', applicationState: 'open' }), '2026-12-02').total).toBe(0)
+  })
+
+  it('exposes distinct published-date and rolling filters while open continues to include rolling', () => {
+    const fixture = tuitionFixture()
+    fixture.admissionCycles = fixture.admissionCycles.map((cycle, index) => ({ ...cycle,
+      opensOn: index === 0 ? '2026-10-01' : null,
+      closesOn: index < 2 ? '2027-05-31' : null,
+      dateStatus: index < 2 ? 'published' : index === 2 ? 'rolling' : 'not-announced',
+    }))
+    const ids = (state: string) => queryProgramCatalog(fixture,
+      parseProgramCatalogFilters({ applicationState: state }), '2026-12-02').items.map(item => item.program.id)
+
+    expect(ids('dates-published')).toEqual(['tuition-program-2'])
+    expect(ids('rolling')).toEqual(['tuition-program-3'])
+    expect(ids('open')).toEqual(['tuition-program-1', 'tuition-program-3'])
+    expect(ids('not-announced')).toEqual(['tuition-program-4'])
+    expect(programCatalogHref('en', parseProgramCatalogFilters({ applicationState: 'dates-published' })))
+      .toContain('applicationState=dates-published')
+  })
+
   it('normalizes filters and returns only the requested 24-record page', () => {
     const filters = parseProgramCatalogFilters({ discipline: 'engineering', page: '1' })
     const result = queryProgramCatalog(data, filters, '2026-08-05')

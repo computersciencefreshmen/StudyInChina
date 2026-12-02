@@ -3,6 +3,8 @@ import type { LaunchLocale } from '@/i18n/config'
 import { localize } from './data/format'
 import { hasDetailedPublicProgram } from './data/public-program-quality'
 import { admissionIntakeYear } from './data/cycle-scope'
+import { classifyProgramField } from './data/fields'
+import { getApplicationState } from './data/admission'
 import type { AuditMeta, DataBundle } from './data/types'
 import type { DiscoveryMeta } from './data/discovery'
 import { isCurrentVerifiedRecord } from './data/freshness'
@@ -28,6 +30,9 @@ export function studentMatchCatalog(data: DataBundle, locale: LaunchLocale, toda
     const year = admissionIntakeYear(cycle.academicYear, cycle.intake)
     return [{ id: p.id, slug: p.slug, cycleId: cycle.id, name: localize(p.name, locale), university: localize(school.name, locale),
       year: cycle.academicYear, track: cycle.teachingLanguage || '', round: cycle.applicationRound || '',
+      degree: p.programUrl ? { value: p.degreeLevel, url: p.programUrl } : null,
+      field: p.programUrl ? { value: classifyProgramField(p), url: p.programUrl } : null,
+      applicationState: getApplicationState(cycle, today),
       languageConditions: languageConditions.length ? evidence(cycle.languageRequirements ? cycle : p, 'languageRequirements', languageConditions) : null,
       education: clauses.length ? cycle.eligibility ? evidence(cycle, 'eligibility', clauses)
         : evidence(p, p.details?.eligibility ? 'details.eligibility' : 'supplementaryDetails.eligibility', clauses) : null,

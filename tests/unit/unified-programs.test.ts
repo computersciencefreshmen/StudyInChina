@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { DataBundle, Program, Scholarship, University } from '@/lib/data/types'
+import type { AdmissionCycle, DataBundle, Program, Scholarship, University } from '@/lib/data/types'
 import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 import { combineProgramRecords, countUnifiedUniversityPrograms, queryUnifiedProgramData, unifiedProgramSlug } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters, programCatalogHref } from '@/lib/program-catalog'
+import { publicUnifiedProgram } from '@/lib/unified-program-public'
 
 const today = '2026-11-17'
 const audit = { status: 'verified' as const, verifiedAt: '2026-11-16', reviewAfter: '2027-11-17', sourceIds: ['official-source'] }
@@ -15,6 +16,26 @@ function captured(id: string, name: string, overrides: Partial<ThirdPartyProgram
 const filters = (values: Record<string, string> = {}) => parseProgramCatalogFilters(values)
 
 describe('one program catalogue', () => {
+  it('returns the filtered annual cycle in cards and the public API without replacing the cached default cycle', () => {
+    const spring: AdmissionCycle = { ...audit, id: 'spring', programId: reviewed.id, academicYear: '2027',
+      intake: 'spring', teachingLanguage: 'English', applicationRound: 'General', dateStatus: 'published',
+      opensOn: '2026-11-01', closesOn: '2027-02-01', tuitionCny: 10000, tuitionPeriod: 'academic-year',
+      tuitionStatus: 'confirmed', applicationFeeCny: 800 }
+    const autumn: AdmissionCycle = { ...spring, id: 'autumn', intake: 'autumn', opensOn: '2027-01-01',
+      closesOn: '2027-05-31', tuitionCny: 30000 }
+    const scoped = { ...data, admissionCycles: [spring, autumn] }
+    const combined = combineProgramRecords(scoped, [], today)
+    const selectedFilters: Record<string, string>[] = [{ intake: 'autumn' }, { applicationState: 'upcoming' }, { tuition: '20000-40000' }]
+    for (const values of selectedFilters) {
+      const result = queryUnifiedProgramData(scoped, [], filters({ language: 'English', ...values }), today, 'rev', combined)
+      expect(result.items).toHaveLength(1)
+      expect(result.items[0]).toMatchObject({ cycle: { id: 'autumn', tuitionCny: 30000 } })
+      expect(publicUnifiedProgram(result.items[0]!)).toMatchObject({ cycle: { id: 'autumn', intake: 'autumn' } })
+    }
+    expect(combined.items[0]).toMatchObject({ cycle: { id: 'spring', tuitionCny: 10000 } })
+    expect(queryUnifiedProgramData(scoped, [], filters({ intake: 'autumn', applicationState: 'open' }), today, 'rev', combined).total).toBe(0)
+  })
+
   it('searches the bound bilingual school name, quarantines test identities, and counts unknown budget evidence separately', () => {
     const bilingual = { ...data, universities: [{ ...university, name: { en: 'Alpha University', zh: '阿尔法大学' } }] }
     const rows = [captured('cucas-1', 'History'), captured('sicas-27165', 'Renamed'), captured('sicas-2', 'TEST 21')]

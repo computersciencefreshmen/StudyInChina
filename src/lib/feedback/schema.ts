@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { applicationServices } from '@/i18n/program-consultation'
 
 export const FEEDBACK_MESSAGE_MAX_LENGTH = 2_000
 export const FEEDBACK_BODY_MAX_BYTES = 16 * 1024
@@ -29,6 +30,7 @@ export const feedbackRequestSchema = z
       'broken-link',
       'suggest-program',
       'program-inquiry',
+      ...applicationServices,
       'other',
     ]),
     message: z
@@ -57,6 +59,9 @@ export const feedbackRequestSchema = z
   .strict()
   .refine(data => data.category !== 'program-inquiry' || Boolean(data.recordId && data.replyEmail), {
     message: 'A program inquiry needs the selected program and a reply address.',
+  })
+  .refine(data => !applicationServices.some(service => service === data.category) || Boolean(data.replyEmail), {
+    message: 'A service request needs a reply address.',
   })
 
 export type FeedbackRequest = z.infer<typeof feedbackRequestSchema>

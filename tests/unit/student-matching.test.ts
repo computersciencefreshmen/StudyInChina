@@ -50,4 +50,25 @@ describe('evidence-bound profile matching', () => {
     for (const change of [{ consent: false }, { recordId: undefined }, { replyEmail: undefined }])
       expect(feedbackRequestSchema.safeParse({ ...inquiry, ...change }).success).toBe(false)
   })
+  it('ranks open opportunities in the chosen discipline and degree, with at most five unique programmes', () => {
+    const choice = { ...profile, degree: 'master', field: 'arts-design' }
+    const options = Array.from({ length: 8 }, (_, i) => ({
+      ...row, id: `program-${i}`, cycleId: `cycle-${i}`, name: `Example ${i}`,
+      degree: fact('master'), field: fact('arts-design'), applicationState: 'upcoming' as const,
+    }))
+    const open = { ...options[7], applicationState: 'open' as const }
+    const matched = shortlist(choice, [...options, open, {
+      ...row, id: 'wrong', cycleId: 'wrong-cycle', degree: fact('bachelor'), field: fact('arts-design'),
+    }])
+    expect(matched).toHaveLength(5)
+    expect(matched[0].row).toEqual(open)
+    expect(new Set(matched.map(item => item.row.id)).size).toBe(5)
+    expect(matched.every(item => item.row.degree?.value === 'master')).toBe(true)
+  })
+  it('accepts a service quote request without a programme and still requires a reply address', () => {
+    const inquiry = { category: 'school-selection', message: 'I would like a quote.', pageUrl: 'https://example.test/en/contact',
+      replyEmail: 'student@example.com', consent: true, turnstileToken: 'test' }
+    expect(feedbackRequestSchema.safeParse(inquiry).success).toBe(true)
+    expect(feedbackRequestSchema.safeParse({ ...inquiry, replyEmail: undefined }).success).toBe(false)
+  })
 })

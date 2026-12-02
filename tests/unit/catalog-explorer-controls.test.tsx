@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
   CatalogFilterSummary,
@@ -50,6 +50,18 @@ function scholarshipResult(): ScholarshipCatalogResult {
 }
 
 describe('catalogue explorer controls', () => {
+  it.each(locales)('offers published dates and rolling admissions with localized labels in %s', (locale) => {
+    const messages = getMessages(locale)
+    const result = { ...programResult(), filters: parseProgramCatalogFilters({ applicationState: 'dates-published' }) }
+    const { container } = render(<ProgramExplorerV2 result={result} locale={locale} messages={messages} today="2026-12-02" />)
+    const status = screen.getByRole('combobox', { name: messages.programs.statusFilter })
+    expect(status).toHaveTextContent(messages.programs.datePublished)
+    expect(container.querySelector('select[name="applicationState"]')).toHaveValue('dates-published')
+    fireEvent.click(status)
+    expect(screen.getByRole('option', { name: messages.programs.datePublished })).toBeVisible()
+    expect(screen.getByRole('option', { name: messages.programs.rolling })).toBeVisible()
+  })
+
   it.each(locales)('shows all four ranking controls across all three catalogues in %s', (locale) => {
     const messages = getMessages(locale)
     const params = { qsRankMax: '100', theRankMax: '200', usNewsRankMax: 'ranked', arwuRankMax: 'unverified' }

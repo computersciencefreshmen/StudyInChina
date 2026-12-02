@@ -15,8 +15,7 @@ export function GET(request: Request) {
       const result = await queryUnifiedPrograms(parseProgramCatalogFilters(Object.fromEntries(params)), getTodayDate())
       return ok({ data: result.items.map(item => publicUnifiedProgram(item)), meta: { total: result.total, page: result.page, pageCount: result.pageCount, pageSize: result.pageSize, revision: result.revision, sourceConditionsUnknown: result.sourceConditionsUnknown } })
     }
-    const service = await getCatalogApiService()
-    return ok(service.listPrograms({
+    const filters = {
       ...rankingParams(params),
       q: stringParam(params, 'q'),
       institution: stringParam(params, 'institution'),
@@ -33,6 +32,7 @@ export function GET(request: Request) {
       scholarship: stringParam(params, 'scholarship'),
       cursor: stringParam(params, 'cursor', { maxLength: 1024 }),
       limit: integerParam(params, 'limit', { min: 1, max: 100 }),
-    }))
+    }
+    return ok((await getCatalogApiService()).listPrograms(filters))
   })
 }

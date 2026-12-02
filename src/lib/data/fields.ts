@@ -3,7 +3,7 @@ import type { Locale } from '@/i18n/config'
 import { findReviewedProgramTranslation, localize } from './format'
 import type { LocalizedText, Program } from './types'
 
-const PROGRAM_FIELD_KEYS = [
+export const PROGRAM_FIELD_KEYS = [
   'chinese-language',
   'computing-data',
   'engineering-technology',
