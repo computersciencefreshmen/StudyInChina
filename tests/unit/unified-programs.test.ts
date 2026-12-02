@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AdmissionCycle, DataBundle, Program, Scholarship, University } from '@/lib/data/types'
 import type { ThirdPartyProgram } from '@/lib/third-party-programs'
-import { combineProgramRecords, countUnifiedUniversityPrograms, queryUnifiedProgramData, unifiedProgramSlug } from '@/lib/unified-programs'
+import { collectedDegree, combineProgramRecords, countUnifiedUniversityPrograms, queryUnifiedProgramData, unifiedProgramSlug } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters, programCatalogHref } from '@/lib/program-catalog'
 import { publicUnifiedProgram } from '@/lib/unified-program-public'
 
@@ -16,6 +16,15 @@ function captured(id: string, name: string, overrides: Partial<ThirdPartyProgram
 const filters = (values: Record<string, string> = {}) => parseProgramCatalogFilters(values)
 
 describe('one program catalogue', () => {
+  it('recognizes the observed degree labels without promoting an associate degree', () => {
+    expect(collectedDegree("Bachelor's Degree")).toBe('bachelor')
+    expect(collectedDegree('Master’s Degree')).toBe('master')
+    expect(collectedDegree('Doctor Degree')).toBe('doctorate')
+    expect(collectedDegree('Associate Degree')).toBeUndefined()
+    const masters = captured('master-apostrophe', 'Environmental Engineering', { fields: { degree: 'Master’s Degree', language: 'English' } })
+    const result = queryUnifiedProgramData(data, [masters], filters({ degree: 'master', language: 'English' }), today, 'master-degrees')
+    expect(result.total).toBe(1)
+  })
   it('returns the filtered annual cycle in cards and the public API without replacing the cached default cycle', () => {
     const spring: AdmissionCycle = { ...audit, id: 'spring', programId: reviewed.id, academicYear: '2027',
       intake: 'spring', teachingLanguage: 'English', applicationRound: 'General', dateStatus: 'published',
