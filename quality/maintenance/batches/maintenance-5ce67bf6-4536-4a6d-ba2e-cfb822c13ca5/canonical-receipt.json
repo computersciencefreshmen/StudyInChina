@@ -1,0 +1,121 @@
+{
+  "format": "studyinchina.canonical-maintenance-receipt",
+  "formatVersion": 1,
+  "batchId": "maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5",
+  "batchSha256": "0866f3516e101479d175d14dc611665ca7800deb6d392ecb3a374f5c6f4db76e",
+  "scopeRegistrySha256": "1481aee8a203ca4819eb3ccca17b6a76824f2d1521d6afdb98aaf2075e4710a4",
+  "inputCatalogSha256": "e9c6c79320aa9ba1d1c180475c5a36e9626703f780ef2e528953fe1bc53088dc",
+  "outputCatalogSha256": "403eeeb5a9beb2120ac3d1bdb7dedc76e3658c2e6eb11fbeb8300615223e0c34",
+  "acceptedAt": "2026-12-03T18:31:56.080Z",
+  "acceptedProposalIds": [
+    "maintenance-220bafb21a6cb0493e7003cdd4c5c07276491dee7963068888c873a1ead87224",
+    "maintenance-2d5830f4a06f1f17cef960f558232a1ad9b3fb55bbae9379fcb0b51358cae7df",
+    "maintenance-2ef15a01a892f7e9ed2ad411b9cd5c03adb41d9dbf540091e5776286917632cc",
+    "maintenance-353298d3caea39454fcabd7b1abdeacc606278187d8d113105896b882c7d70c5",
+    "maintenance-5cd6ca63fa32d7e4d6f14a9be39939c610a74a4002af6d52373c0acdacfcb9b4",
+    "maintenance-602064be09edb8283a8564b8af14872433b2dee41bee25acccbe8e582caed345",
+    "maintenance-621294e9e215f34eefd3b1d108e4b95a8c82c638ceeeca2a0a0ce76cbfee771e",
+    "maintenance-6b5a6f6f6f223e5e1e7895d3490e4836cdb11aabdbe39092d4ceee945074cdab",
+    "maintenance-6cb64f691235f690b0d8a9cce787d99538e17031a26a7db2ffa0bcdc8929244f",
+    "maintenance-cd96b5123213b69e417b6dc2989b8869eb5e7d11a2d23e96ad3fd2add13aea3a",
+    "maintenance-d0c62b95bd16c85572e33f93be2b397d86df31c498e2350b12e31000f1410eca",
+    "maintenance-e043a1bdb046901937798d313b9d0b9c6e7ef93c3b1ba38412e57fb02fdd6809",
+    "maintenance-e4017cee434fa62169476050f70bb98532e9439cf2f48024479dca85958bc2b6",
+    "maintenance-field-3968eb30c331452132e0eb45137a619ba248bb4fb0c2813a8f3382bd77f5fafe",
+    "maintenance-field-55e754db32e354a9d629653559e8e67773e2b8425a9568399a4bdf54d9990b3e",
+    "maintenance-field-85ef19bf57174b4d66ceda56e7f7a5cb70250e0921cc800ddc15a67e6b7d15f7",
+    "maintenance-field-fe6ea823162aace7d985ee90437d4f7fda43555592328b5f4b6908df74a54d27",
+    "maintenance-scholarship-0547f26e649bce19cc85add66b881a2f7aa722556094a4b18e4bee9d936f0f71",
+    "maintenance-scholarship-1a94c8b414f6ccc442a675f9bd684efef9dddb26c782800ea01dd744dde98c19",
+    "maintenance-scholarship-1ff6dac38d26caa9736bdc2d48bc9121a5add7a97322bc2c7e5f6f6fb8fa47cc",
+    "maintenance-scholarship-2e09389e89a6b83645c60bff54095a133c7d26a5760fe11c0f7ddeafa11a5dbf",
+    "maintenance-scholarship-6eddb64a827fafbc643f1d6dfbc21300c8b2a17669706043092ca74a72501c8b",
+    "maintenance-scholarship-b1779fddc8a32a52cc4e522eaf52245f4197c202668311b302f7656b62b9e512",
+    "maintenance-scholarship-e32bd22a039ad879a7e9f4eaf19b3a3cd463b837a79a7d6c1d919d16f65b6a2f"
+  ],
+  "held": [
+    {
+      "proposalId": "maintenance-scholarship-aafb2fd3e50257c00b8ca9b384736adf57d3a1709ce8ea551ed70d45cb95d6a7",
+      "reason": "draft_or_archived_identity_requires_separate_promotion"
+    },
+    {
+      "proposalId": "maintenance-scholarship-b703e343daa0c3e7b5b1a2c27413ff374d1ad5ec23f1a6d91e36eab676102d4a",
+      "reason": "scholarship_provider_type_not_supported"
+    },
+    {
+      "proposalId": "maintenance-scholarship-3e574fa6afb266ce55002736f41bb0b45b8a8e8f10d68bf176110ac3c1a92cc2",
+      "reason": "scholarship_provider_type_not_supported"
+    },
+    {
+      "proposalId": "maintenance-scholarship-af3baf238df534761c6d16b4ce4a65dca5d2b0008090c556288e9d728e64ab64",
+      "reason": "scholarship_provider_type_not_supported"
+    },
+    {
+      "proposalId": "maintenance-field-682b0eec643b702dccd15b53abfdc58db2973e14354974b12532fdfd40cb26aa",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-e83961b74dd9b0583254f654d0e645b287adbb6a71adb74d225917be4d4eea6d",
+      "reason": "[\n  {\n    \"code\": \"custom\",\n    \"message\": \"Maximum duration must be at least the minimum duration\",\n    \"path\": [\n      \"programs\",\n      2079\n    ]\n  }\n]"
+    },
+    {
+      "proposalId": "maintenance-field-ceb6b98434723e12356254821b54647bea543c5d74013a6716634a9efc86797e",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-ae78ed84ca34796c52ac4d07a0bc9e69686b9cf255cde71462a614f6797ec207",
+      "reason": "evidence_quote_not_found"
+    },
+    {
+      "proposalId": "maintenance-field-eed64882f4c52c967e764991b71d0ff8a403dc1977b38b0670761bb0a78741e6",
+      "reason": "evidence_quote_not_found"
+    },
+    {
+      "proposalId": "maintenance-field-50de9241a9aa4cc794d7b70da2d30b85d840c2cefb62d3c3877aa2e1589007b0",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-5d8f874be92ef7cb4e7755de2abd3ac6b4e0a086dc3f5b4bc9c1a03b7589ca4b",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-90aade2df15245cc08032d3983f3a2c2c67fe115d72b975791b622ba34216ba3",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-9c3d2a0e80fe78d5dbd8619b91960c312635e9f00510f54238f4f3a07adb5d14",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-7c01a5278ea608c5e360935154b76d82d058a01e55a26d347787c3a5f0dae203",
+      "reason": "field_existing_same_value_preserved:applicationUrl"
+    },
+    {
+      "proposalId": "maintenance-3104af177e8bcea59c038dd46190edb8a60f9da0258160c88ee593edaa78e33c",
+      "reason": "possible_existing_program_title_variant_requires_review"
+    },
+    {
+      "proposalId": "maintenance-field-65d6481d91226c21cad86e82af85ddbda160d94fdf0dd27a93f4c9357c241ea5",
+      "reason": "field_human_review_requires_manual_change:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-83d48b036a911691d5e7d9e3d7c612525a74791945d0d297c4b09ef1017b98d0",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-e3a4d39ee9e9523dcab9c97722be1ee6e32c15ac2080a37049f1791cd1e7770f",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-fd6d2c6f7d635b7bd9b148af44854d484a73ed28b3e0115978e9a9b8f47c6390",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    }
+  ],
+  "identityReceiptSha256": "499d8eeab24b132108f446cc9685429f8e710a7b64a4e2daeb2a97dbacfc33db",
+  "scholarshipReceiptSha256": "2e5b7981321c7540eacda8617299893b23ed06ef253f1d406270ba25ec4e57b8",
+  "fieldReceiptSha256": "bd7f70351ae9fa1959cc9d9aa61537ae75521b12f61237f361232bced3d14e1f",
+  "cycleReceiptSha256": "790e172182567f92ca499b0418e45abb17defc53832f283193dacc8a287210e8",
+  "cycleFieldReceiptSha256": "f65cda75c7cdc5954964a4d4c165700b08c15fb63c78b9d14d0cc798e0a33077",
+  "unchangedProposalIds": [],
+  "sha256": "b64231c41588a60dc5796e8b8b21df6a4dec456d989e9e22d11c42f0756eb083"
+}
