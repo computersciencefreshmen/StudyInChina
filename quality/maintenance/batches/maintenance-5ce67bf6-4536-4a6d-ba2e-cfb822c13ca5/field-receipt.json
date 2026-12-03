@@ -1,0 +1,138 @@
+{
+  "format": "studyinchina.field-import-receipt",
+  "formatVersion": 1,
+  "batchId": "maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5",
+  "batchSha256": "0866f3516e101479d175d14dc611665ca7800deb6d392ecb3a374f5c6f4db76e",
+  "inputCatalogSha256": "e9c6c79320aa9ba1d1c180475c5a36e9626703f780ef2e528953fe1bc53088dc",
+  "outputCatalogSha256": "403eeeb5a9beb2120ac3d1bdb7dedc76e3658c2e6eb11fbeb8300615223e0c34",
+  "acceptedAt": "2026-12-03T17:46:06.277Z",
+  "accepted": [
+    {
+      "proposalId": "maintenance-field-85ef19bf57174b4d66ceda56e7f7a5cb70250e0921cc800ddc15a67e6b7d15f7",
+      "recordId": "scholarship-cedf94d298e06c6fd8f2da31",
+      "fieldPaths": [
+        "applicationUrl"
+      ]
+    },
+    {
+      "proposalId": "maintenance-field-3968eb30c331452132e0eb45137a619ba248bb4fb0c2813a8f3382bd77f5fafe",
+      "recordId": "program-6e75d4e1e94614d8721b9c07",
+      "fieldPaths": [
+        "durationMonths",
+        "durationMonthsMax"
+      ]
+    },
+    {
+      "proposalId": "maintenance-field-fe6ea823162aace7d985ee90437d4f7fda43555592328b5f4b6908df74a54d27",
+      "recordId": "program-9273f0b509fd63a89ece9f3c",
+      "fieldPaths": [
+        "durationMonths",
+        "durationMonthsMax"
+      ]
+    },
+    {
+      "proposalId": "maintenance-field-55e754db32e354a9d629653559e8e67773e2b8425a9568399a4bdf54d9990b3e",
+      "recordId": "scholarship-bd5049676d49ebbdef32f739",
+      "fieldPaths": [
+        "applicationUrl"
+      ]
+    }
+  ],
+  "fieldBindings": [
+    {
+      "entityType": "scholarship",
+      "recordId": "scholarship-cedf94d298e06c6fd8f2da31",
+      "fieldPath": "applicationUrl",
+      "verificationSha256": "c5c6c86216699b31f9ad6c00a7be9e606ae18d207f68c300f88b9062c4f938a6"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-6e75d4e1e94614d8721b9c07",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "e6a1c81c41b937cafbbc5f63952af0438e574c663c3db90320cb1470a0d21115"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-6e75d4e1e94614d8721b9c07",
+      "fieldPath": "durationMonthsMax",
+      "verificationSha256": "427783915afa2aeef6e157cacac4acc1f352e65ae734e72ffe370cc10a9e429a"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-9273f0b509fd63a89ece9f3c",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "1f3c2ba2a3323addce200ec40cc2e205facfbdbc3253e9d7279d8aec4ad7d7f3"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-9273f0b509fd63a89ece9f3c",
+      "fieldPath": "durationMonthsMax",
+      "verificationSha256": "14c59051a99bdf1f32343c2e52f61da656eaec481a0a138b5bef8ab3c25895af"
+    },
+    {
+      "entityType": "scholarship",
+      "recordId": "scholarship-bd5049676d49ebbdef32f739",
+      "fieldPath": "applicationUrl",
+      "verificationSha256": "03004b99f1d263936b4932db22206940bc041a562c9def25613a1a252326ddb9"
+    }
+  ],
+  "held": [
+    {
+      "proposalId": "maintenance-field-682b0eec643b702dccd15b53abfdc58db2973e14354974b12532fdfd40cb26aa",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-e83961b74dd9b0583254f654d0e645b287adbb6a71adb74d225917be4d4eea6d",
+      "reason": "[\n  {\n    \"code\": \"custom\",\n    \"message\": \"Maximum duration must be at least the minimum duration\",\n    \"path\": [\n      \"programs\",\n      2079\n    ]\n  }\n]"
+    },
+    {
+      "proposalId": "maintenance-field-ceb6b98434723e12356254821b54647bea543c5d74013a6716634a9efc86797e",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-ae78ed84ca34796c52ac4d07a0bc9e69686b9cf255cde71462a614f6797ec207",
+      "reason": "evidence_quote_not_found"
+    },
+    {
+      "proposalId": "maintenance-field-eed64882f4c52c967e764991b71d0ff8a403dc1977b38b0670761bb0a78741e6",
+      "reason": "evidence_quote_not_found"
+    },
+    {
+      "proposalId": "maintenance-field-50de9241a9aa4cc794d7b70da2d30b85d840c2cefb62d3c3877aa2e1589007b0",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-5d8f874be92ef7cb4e7755de2abd3ac6b4e0a086dc3f5b4bc9c1a03b7589ca4b",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-90aade2df15245cc08032d3983f3a2c2c67fe115d72b975791b622ba34216ba3",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-9c3d2a0e80fe78d5dbd8619b91960c312635e9f00510f54238f4f3a07adb5d14",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-7c01a5278ea608c5e360935154b76d82d058a01e55a26d347787c3a5f0dae203",
+      "reason": "field_existing_same_value_preserved:applicationUrl"
+    },
+    {
+      "proposalId": "maintenance-field-65d6481d91226c21cad86e82af85ddbda160d94fdf0dd27a93f4c9357c241ea5",
+      "reason": "field_human_review_requires_manual_change:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-83d48b036a911691d5e7d9e3d7c612525a74791945d0d297c4b09ef1017b98d0",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-e3a4d39ee9e9523dcab9c97722be1ee6e32c15ac2080a37049f1791cd1e7770f",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    },
+    {
+      "proposalId": "maintenance-field-fd6d2c6f7d635b7bd9b148af44854d484a73ed28b3e0115978e9a9b8f47c6390",
+      "reason": "field_existing_same_value_preserved:durationMonths"
+    }
+  ],
+  "sha256": "e62e0bbefadf9e207d6328b14a646d932fc1abea8f1f0d5252d2da177b13553f"
+}
