@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readQuotaSnapshot } from '../../workers/catalog-maintenance/src/quota-monitor-reader'
 import type { MaintenanceEnv } from '../../workers/catalog-maintenance/src/types'
 import { CLOUD_NOW } from '../fixtures/cloud-minimax'
-const env = () => ({ MINIMAX_MODEL: 'MiniMax-M3', MINIMAX_SUBSCRIPTION_KEY: 'test-only-subscription-not-a-real-key', MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic' }) as MaintenanceEnv
+const env = () => ({ MINIMAX_MODEL: 'MiniMax-M4', MINIMAX_SUBSCRIPTION_KEY: 'test-only-subscription-not-a-real-key', MINIMAX_ANTHROPIC_BASE: 'https://api.minimax.cn/anthropic' }) as MaintenanceEnv
 const quota = () => Response.json({ base_resp: { status_code: 0 }, model_remains: [{ model_name: 'general', current_interval_status: 1, current_interval_remaining_percent: 76, start_time: CLOUD_NOW - 3600000, end_time: CLOUD_NOW + 4 * 3600000, current_weekly_status: 3 }] })
 afterEach(() => vi.useRealTimers())
 describe('provider monitoring cache independent of paid admission', () => {
