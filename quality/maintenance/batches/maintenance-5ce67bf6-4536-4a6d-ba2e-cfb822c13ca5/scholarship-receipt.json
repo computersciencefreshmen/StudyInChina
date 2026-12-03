@@ -1,0 +1,75 @@
+{
+  "format": "studyinchina.scholarship-identity-import-receipt",
+  "formatVersion": 1,
+  "batchId": "maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5",
+  "batchSha256": "0866f3516e101479d175d14dc611665ca7800deb6d392ecb3a374f5c6f4db76e",
+  "scopeRegistrySha256": "1481aee8a203ca4819eb3ccca17b6a76824f2d1521d6afdb98aaf2075e4710a4",
+  "inputCatalogSha256": "e9c6c79320aa9ba1d1c180475c5a36e9626703f780ef2e528953fe1bc53088dc",
+  "beforeCatalogSha256": "e3b1d323e5525dfabb8e4d0fff95630295aaa0bcbd23055be56b5927cd9c5dda",
+  "outputCatalogSha256": "297a8f4a41c1646831116ad5ba40fab3bd1e5c143fc07fdd7c5434c8c2fac9c9",
+  "acceptedAt": "2026-12-03T18:58:07.871Z",
+  "accepted": [
+    {
+      "proposalId": "maintenance-scholarship-1a94c8b414f6ccc442a675f9bd684efef9dddb26c782800ea01dd744dde98c19",
+      "recordId": "scholarship-e22e07b47e8309cf9d6eb341",
+      "canonicalKey": "scholarship|uni-hainan-normal-university|province|name:海南省华文教育奖学金",
+      "action": "created"
+    },
+    {
+      "proposalId": "maintenance-scholarship-0547f26e649bce19cc85add66b881a2f7aa722556094a4b18e4bee9d936f0f71",
+      "recordId": "scholarship-d40918cc8df45aeaa6889f4d",
+      "canonicalKey": "scholarship|uni-hainan-normal-university|province|name:海南省政府国际学生奖学金",
+      "action": "identity_accepted"
+    },
+    {
+      "proposalId": "maintenance-scholarship-6eddb64a827fafbc643f1d6dfbc21300c8b2a17669706043092ca74a72501c8b",
+      "recordId": "scholarship-c5da32fa9fbe397752bc4689",
+      "canonicalKey": "scholarship|uni-sichuan-international-studies-university|university|name:四川外国语大学校长奖学金",
+      "action": "identity_accepted"
+    },
+    {
+      "proposalId": "maintenance-scholarship-e32bd22a039ad879a7e9f4eaf19b3a3cd463b837a79a7d6c1d919d16f65b6a2f",
+      "recordId": "scholarship-562053a16fe9d62ccf3b000a",
+      "canonicalKey": "scholarship|uni-sichuan-international-studies-university|csc|name:中国政府奖学金",
+      "action": "created"
+    },
+    {
+      "proposalId": "maintenance-scholarship-2e09389e89a6b83645c60bff54095a133c7d26a5760fe11c0f7ddeafa11a5dbf",
+      "recordId": "scholarship-1627642170955c546fe2d5db",
+      "canonicalKey": "scholarship|uni-sichuan-international-studies-university|city|name:重庆市人民政府外国留学生市长奖学金",
+      "action": "identity_accepted"
+    },
+    {
+      "proposalId": "maintenance-scholarship-b1779fddc8a32a52cc4e522eaf52245f4197c202668311b302f7656b62b9e512",
+      "recordId": "scholarship-c5da32fa9fbe397752bc4689",
+      "canonicalKey": "scholarship|uni-sichuan-international-studies-university|university|name:四川外国语大学校长奖学金",
+      "action": "identity_accepted"
+    },
+    {
+      "proposalId": "maintenance-scholarship-1ff6dac38d26caa9736bdc2d48bc9121a5add7a97322bc2c7e5f6f6fb8fa47cc",
+      "recordId": "scholarship-ab70c5417015c8c4ec97f63d",
+      "canonicalKey": "scholarship|uni-nanjing-university-of-chinese-medicine|province|name:留学江苏优秀学生奖学金",
+      "action": "created"
+    }
+  ],
+  "unchanged": [],
+  "held": [
+    {
+      "proposalId": "maintenance-scholarship-aafb2fd3e50257c00b8ca9b384736adf57d3a1709ce8ea551ed70d45cb95d6a7",
+      "reason": "draft_or_archived_identity_requires_separate_promotion"
+    },
+    {
+      "proposalId": "maintenance-scholarship-b703e343daa0c3e7b5b1a2c27413ff374d1ad5ec23f1a6d91e36eab676102d4a",
+      "reason": "scholarship_provider_type_not_supported"
+    },
+    {
+      "proposalId": "maintenance-scholarship-3e574fa6afb266ce55002736f41bb0b45b8a8e8f10d68bf176110ac3c1a92cc2",
+      "reason": "scholarship_provider_type_not_supported"
+    },
+    {
+      "proposalId": "maintenance-scholarship-af3baf238df534761c6d16b4ce4a65dca5d2b0008090c556288e9d728e64ab64",
+      "reason": "scholarship_provider_type_not_supported"
+    }
+  ],
+  "sha256": "00449134674cf3de1eac298dd77b47ebe4ef908f73147c48ed59ff3adde6bd8c"
+}
