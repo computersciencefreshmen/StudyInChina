@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildVerificationArguments, getVerificationCapabilities, parseVerificationRequest } from '../../src/lib/admin/verification'
+import { verificationOptionsSchema } from '../../src/lib/admin/executor-contract'
 import { catalogSnapshot, normalizeTokenUsage } from '../../src/lib/admin/snapshot'
 import type { DataBundle } from '../../src/lib/data/types'
 
@@ -11,7 +12,11 @@ describe('administrator verification scope and measurements', () => {
     expect(() => parseVerificationRequest({ collection: 'all', mode: 'sample', command: 'arbitrary' })).toThrow()
     expect(() => parseVerificationRequest({ collection: 'all', mode: 'sample', limit: 201 })).toThrow()
     expect(() => parseVerificationRequest({ collection: 'all', mode: 'sample', model: 'MiniMax-M3', effort: 'max' })).toThrow()
-    expect(buildVerificationArguments(parseVerificationRequest({ collection: 'programs', mode: 'sample', model: 'MiniMax-M3.1-Flash-Preview', effort: 'max' }), true)).toEqual(['--use-ccswitch', '--quota-guard', '--collection', 'programs', '--limit', '20', '--concurrency', '2', '--batch-size', '2', '--model', 'MiniMax-M3.1-Flash-Preview', '--thinking', 'adaptive', '--effort', 'max'])
+    expect(buildVerificationArguments(parseVerificationRequest({ collection: 'programs', mode: 'sample', model: 'MiniMax-M4', effort: 'medium' }), true)).toEqual(['--use-ccswitch', '--quota-guard', '--collection', 'programs', '--limit', '20', '--concurrency', '2', '--batch-size', '2', '--model', 'MiniMax-M4', '--thinking', 'adaptive', '--effort', 'medium'])
+    expect(buildVerificationArguments({ collection: 'all', mode: 'sample' }, false)).toEqual(['--quota-guard', '--limit', '20', '--concurrency', '2', '--batch-size', '2', '--model', 'MiniMax-M4', '--thinking', 'adaptive'])
+    const archived = verificationOptionsSchema.parse({ collection: 'all', mode: 'sample', model: 'MiniMax-M3.1-Flash-Preview', effort: 'max' })
+    expect(() => parseVerificationRequest(archived)).toThrow('New verification runs require MiniMax-M4')
+    expect(() => buildVerificationArguments(archived, true)).toThrow('New verification runs require MiniMax-M4')
   })
 
   it('requires local opt-in and disables subprocesses in managed cloud runtimes', () => {

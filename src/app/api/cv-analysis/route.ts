@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (!observer.allowed) return reply({ error: 'rate_limited' }, 429, { 'Retry-After': String(observer.retryAfterSeconds) })
     const capacity = await consumeFeedbackRateLimit('cv-analysis:global', { limit: 30 })
     if (!capacity.allowed) return reply({ error: 'rate_limited' }, 429, { 'Retry-After': String(capacity.retryAfterSeconds) })
-    const profile = await interpretCv(excerpt, key, process.env.CV_MINIMAX_MODEL?.trim() || 'MiniMax-M3')
+    const profile = await interpretCv(excerpt, key)
     return reply({ profile }, 200)
   } catch {
     return reply({ error: 'unavailable' }, 503)

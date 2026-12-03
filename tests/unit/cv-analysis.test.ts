@@ -11,6 +11,12 @@ vi.mock('@/lib/feedback', async importOriginal => ({
 }))
 
 const intakeCv = 'Name: Example Person\nEducation\nBachelor of Engineering, 2020-2024\nAwarded June 2024\nResearch project: robotics, contact test@example.test'
+const proposal = '{"education":"bachelor","field":"engineering-technology"}'
+const completedReply = (answer = proposal) => Response.json({
+  model: 'MiniMax-M4',
+  stop_reason: 'end_turn',
+  content: [{ type: 'thinking', thinking: 'Provider reasoning' }, { type: 'text', text: answer }],
+})
 const request = (body: object) => new Request('https://study.example.test/api/cv-analysis', {
   method: 'POST', headers: { Origin: 'https://study.example.test', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 })
@@ -30,15 +36,27 @@ describe('optional CV interpretation', () => {
   })
 
   it('only accepts two enum-backed editable fields and avoids re-sending direct contacts', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ content: [{ type: 'text',
-      text: '{"education":"bachelor","field":"engineering-technology"}' }] }))
-    expect(await interpretCv(intakeCv, 'synthetic-key', 'MiniMax-M3', fetcher)).toEqual({ education: 'bachelor', field: 'engineering-technology' })
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply())
+    expect(await interpretCv(intakeCv, 'synthetic-key', fetcher)).toEqual({ education: 'bachelor', field: 'engineering-technology' })
     const [url, init] = fetcher.mock.calls[0]
-    expect(url).toBe('https://api.minimaxi.com/anthropic/v1/messages')
+    expect(url).toBe('https://api.minimax.cn/anthropic/v1/messages')
     expect(init?.body).not.toMatch(/test@example.test|Example Person/u)
-    fetcher.mockResolvedValueOnce(Response.json({ content: [{ type: 'text',
-      text: '{"education":"bachelor","field":"unknown","admitted":true}' }] }))
-    await expect(interpretCv(intakeCv, 'synthetic-key', 'MiniMax-M3', fetcher)).rejects.toThrow()
+    const payload = JSON.parse(String(init?.body))
+    expect(payload).toMatchObject({ model: 'MiniMax-M4', output_config: { effort: 'low' }, max_tokens: 2_048 })
+    expect(payload).not.toHaveProperty('thinking')
+    fetcher.mockResolvedValueOnce(completedReply('{"education":"bachelor","field":"unknown","admitted":true}'))
+    await expect(interpretCv(intakeCv, 'synthetic-key', fetcher)).rejects.toThrow()
+  })
+
+  it.each([
+    ['MiniMax-M3', 'end_turn'],
+    ['MiniMax-M4', 'max_tokens'],
+  ])('does not use a %s response with stop reason %s', async (model, stop_reason) => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+      model, stop_reason, content: [{ type: 'text', text: proposal }],
+    }))
+    await expect(interpretCv(intakeCv, 'synthetic-key', fetcher)).rejects.toThrow('cv_provider_result_invalid')
+    expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
   it('requires consent and a valid challenge and never calls MiniMax when the shared cap is reached', async () => {
@@ -62,17 +80,18 @@ describe('optional CV interpretation', () => {
 
   it('returns only an editable academic proposal to a valid request', async () => {
     vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
+    vi.stubEnv('CV_MINIMAX_MODEL', 'MiniMax-M3')
     vi.stubEnv('TURNSTILE_SECRET_KEY', 'synthetic-turnstile')
     vi.stubEnv('RATE_LIMIT_SALT', 'u'.repeat(32))
     vi.mocked(verifyTurnstileToken).mockResolvedValue(true)
     vi.mocked(consumeFeedbackRateLimit).mockResolvedValue({ allowed: true, remaining: 1, retryAfterSeconds: 3600 })
-    const vendor = vi.fn().mockResolvedValue(Response.json({ content: [{ type: 'text',
-      text: '{"education":"bachelor","field":"engineering-technology"}' }] }))
+    const vendor = vi.fn().mockResolvedValue(completedReply())
     vi.stubGlobal('fetch', vendor)
     const reply = await POST(request({ excerpt: intakeCv, consent: true, turnstileToken: 'test' }))
     expect(reply.status).toBe(200)
     expect(reply.headers.get('Cache-Control')).toBe('no-store')
     expect(await reply.json()).toEqual({ profile: { education: 'bachelor', field: 'engineering-technology' } })
     expect(vendor).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(String(vendor.mock.calls[0][1].body)).model).toBe('MiniMax-M4')
   })
 })

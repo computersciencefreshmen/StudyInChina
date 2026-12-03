@@ -326,3 +326,14 @@ an orphan `advance_proposed` R2 object does not prove a committed change. When
 all 272 schools have actual first-inspection evidence, the canary becomes `[]`.
 This does not mark their official catalogues fully reconciled. The revision CAS
 and safety checks execute in one transaction, preserving a racing manual pause.
+
+
+## M4 request cutover
+
+New official-fact requests require `MINIMAX_MODEL=MiniMax-M4`; the tracked official Anthropic base is `https://api.minimax.cn/anthropic`. The wire uses adaptive thinking, low effort and a 16,384-token output ceiling, with no disabled-thinking or temperature parameter. Exact provider-reported model identity is mandatory. Truncated output is a permanent known failure; transport, model identity or incomplete response evidence remains unknown and cannot be replayed.
+
+Keep `MINIMAX_SUBSCRIPTION_KEY` secret and retain existing account, scope, control, quota, background-budget, concurrency and no-replay guards. A Worker code deployment must preserve the actual production vars and bindings, not replace them with this checked-in disabled template. Remove the old `MINIMAX_FLASH_CANARY` binding entirely; an empty value is also rejected, and an old canary cannot select Flash instead of M4. Code changes do not authorize deployment, changing control flags, clearing reservations or making provider calls.
+
+The compatible legacy Token Plan response has one valid `general` bucket. This shared-pool shape was independently confirmed for the M4-enabled account. An explicit `MiniMax-M4` bucket takes precedence: a malformed or duplicate explicit bucket never falls back to general. A real current finite five-hour window and finite weekly window or explicit unlimited-week status remain required. Incompatible newer M Plan week-only responses hold as unknown; no five-hour percentage or window is fabricated. The existing five-percent overflow margin and urgent-maintenance reserve remain unchanged.
+
+M4 requests carry a new version-2 profile hash and exact provider-request byte hash. Old completed results remain immutable cache results; unknown/send-started/non-retryable failures remain protected. A retryable old M3 or Flash failure cannot be retried under a new M4 profile. Legacy M3/Flash wire builders, the version-1 Flash validator, pinned manifests and historical model labels remain available strictly for historical validation and are not rewritten as M4. Migration accepts the additional M4 profile while preserving original request and receipt bytes.

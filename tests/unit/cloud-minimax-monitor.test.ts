@@ -66,6 +66,37 @@ function fixture(indexes = true) {
 }
 
 describe('read-only cloud MiniMax monitor', () => {
+  it('groups M4 by the actual attempt model without relabelling historical M3 or losing older model buckets', async () => {
+    const f = fixture()
+    try {
+      f.add('historical-m3', '2026-11-13T10:00:00.000Z', 'MiniMax-M3', 'completed', { input_tokens: 1000, output_tokens: 10 })
+      const currentModels = ['MiniMax-M2.7', 'MiniMax-M3.1-Flash', 'MiniMax-M3.1-Flash-Preview', 'unrecognized-model', 'MiniMax-M4']
+      currentModels.forEach((model, index) => f.add('current-' + index, new Date(CLOUD_NOW - 6000 + index * 1000).toISOString(), model, 'completed', { input_tokens: index + 1, output_tokens: 2 }))
+      const value = await readCloudLedger(f.env, cloudSnapshot().quota, CLOUD_NOW)
+      const today = value.periods.find(period => period.id === 'today')!
+      const recent = value.periods.find(period => period.id === 'recent-seven-days')!
+      expect(today.totals).toMatchObject({ attempts: 5, tokens: { input: 15, output: 10 } })
+      expect(today.models.find(model => model.model === 'MiniMax-M4')).toMatchObject({ attempts: 1, tokens: { input: 5, output: 2 } })
+      expect(today.models.some(model => model.model === 'MiniMax-M3')).toBe(false)
+      expect(recent.models).toHaveLength(6)
+      expect(recent.models.find(model => model.model === 'MiniMax-M3')).toMatchObject({ attempts: 1, tokens: { input: 1000 } })
+      expect(value.recentAttempts[0]).toMatchObject({ model: 'MiniMax-M4', startedAt: new Date(CLOUD_NOW - 2000).toISOString() })
+      expect(value.recentAttempts.at(-1)).toMatchObject({ model: 'MiniMax-M3', startedAt: '2026-11-13T10:00:00.000Z' })
+    } finally { f.db.close() }
+  })
+  it('uses a real weekly-only observation without inventing a five-hour window', async () => {
+    const f = fixture()
+    try {
+      const quota = { ...cloudSnapshot().quota, fiveHour: null, weekly: { unlimited: false, remainingPercent: 63,
+        startAt: new Date(CLOUD_NOW - 2 * 86400000).toISOString(), resetAt: new Date(CLOUD_NOW + 5 * 86400000).toISOString() } }
+      f.env.MAINTENANCE_MONITOR = { readQuota: async () => quota }
+      f.add('m4', new Date(CLOUD_NOW - 1000).toISOString(), 'MiniMax-M4', 'completed', { input_tokens: 10, output_tokens: 2 })
+      const value = cloudMiniMaxSchema.parse(await (await handleAdminMiniMaxMonitor(request(), f.env, CLOUD_NOW)).json())
+      expect(value.quota).toMatchObject({ state: 'fresh', fiveHour: null, weekly: { remainingPercent: 63 } })
+      expect(value.ledger?.periods.some(period => period.id === 'weekly')).toBe(true)
+      expect(value.ledger?.periods.some(period => period.id === 'five-hour')).toBe(false)
+    } finally { f.db.close() }
+  })
   it('authenticates before D1, R2 or RPC, supports only GET, and honors migration freeze', async () => {
     const f = fixture()
     try {

@@ -1,4 +1,4 @@
-import { cloudMiniMaxSchema, cloudLedgerSchema, cloudQuotaSchema, cloudRefillSchema, unknownCloudQuota, CLOUD_MONITOR_REFRESH_MS, type CloudLedger, type CloudQuotaSnapshot, type CloudRefillSnapshot } from '../../../src/lib/admin/cloud-minimax-contract'
+import { cloudMiniMaxSchema, cloudLedgerSchema, cloudQuotaSchema, cloudRefillSchema, cloudObservedModelSchema, unknownCloudQuota, CLOUD_MONITOR_REFRESH_MS, type CloudLedger, type CloudQuotaSnapshot, type CloudRefillSnapshot } from '../../../src/lib/admin/cloud-minimax-contract'
 import { coverageSnapshotSchema } from '../../catalog-maintenance/src/coverage'
 import { canonicalJson } from '../../../scripts/maintenance/contracts'
 import type { CatalogApiEnv } from './types'
@@ -6,7 +6,7 @@ import type { CatalogApiEnv } from './types'
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
 const iso = (now: number) => new Date(now).toISOString()
 const day = (now: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now))
-const safeModel = (value: string) => value === 'MiniMax-M3' || value === 'MiniMax-M3.1-Flash' || value === 'MiniMax-M3.1-Flash-Preview' ? value : 'other'
+const safeModel = (value: string) => { const parsed = cloudObservedModelSchema.safeParse(value); return parsed.success ? parsed.data : 'other' }
 const safeCode = (value: unknown) => typeof value === 'string' && /^[a-zA-Z0-9_:.-]{1,120}$/.test(value) ? value : null
 type Period = { id: CloudLedger['periods'][number]['id']; startAt: string; endAt: string }
 const tokenKeys = ['input', 'output', 'cacheRead', 'cacheWrite'] as const
@@ -20,7 +20,7 @@ export const CLOUD_USAGE_SQL = `WITH windows AS (SELECT json_extract(value,'$.id
   metrics AS NOT MATERIALIZED (SELECT *,COALESCE(${metric('input_tokens')},${metric('prompt_tokens')}) input,
     COALESCE(${metric('output_tokens')},${metric('completion_tokens')}) output,
     COALESCE(${metric('cache_read_input_tokens')},${metric('prompt_tokens_details.cached_tokens')}) cacheRead,${metric('cache_creation_input_tokens')} cacheWrite FROM attempts)
-  SELECT w.id,CASE WHEN a.model IN('MiniMax-M3','MiniMax-M3.1-Flash','MiniMax-M3.1-Flash-Preview') THEN a.model ELSE 'other' END model,COUNT(*) attempts,
+  SELECT w.id,CASE WHEN a.model IN('MiniMax-M2.7','MiniMax-M3','MiniMax-M3.1-Flash','MiniMax-M3.1-Flash-Preview','MiniMax-M4') THEN a.model ELSE 'other' END model,COUNT(*) attempts,
     SUM(a.status='completed') completed,SUM(a.status='unknown') unknown,SUM(a.status='known_failed') knownFailed,SUM(a.status='send_started') sendStarted,SUM(a.status='reserved') reserved,
     SUM(a.input) input,SUM(a.output) output,SUM(a.cacheRead) cacheRead,SUM(a.cacheWrite) cacheWrite,SUM(a.input IS NULL OR a.output IS NULL) unknownUsageAttempts
   FROM windows w CROSS JOIN metrics a ON a.started_at>=w.start_at AND a.started_at<=w.end_at GROUP BY w.id,2`

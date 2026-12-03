@@ -132,9 +132,9 @@ the bridge without `--telemetry-only`. This keeps credentials local and routes
 administrator start requests through the existing quota-protected provider.
 
 An explicit start while paused opens admission for that requested verification
-after configuration and process-identity checks succeed. Resume enables the
-continuous workload runner. Both local and online starts use the same typed
-controller. Command acknowledgement confirms execution dispatch; record counters,
+after configuration and process-identity checks succeed. The historical workload
+runner cannot resume the M4 verifier's model-specific run IDs. Both local and
+online starts use the same typed controller. Command acknowledgement confirms execution dispatch; record counters,
 model response receipts, and immutable usage receipts establish actual progress.
 
 Resume selects a prepared full, quota-guarded baseline whose input hash matches

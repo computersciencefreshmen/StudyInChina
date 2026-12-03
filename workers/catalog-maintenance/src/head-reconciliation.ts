@@ -1,3 +1,4 @@
+import { isM4Configured } from './model-profile'
 import manifest from '../../../content/maintenance/head-reconciliation-2026-11-10.v1.json'
 import { readExport } from './exports'
 import { control } from './repository'
@@ -62,7 +63,7 @@ export async function readMaintenanceControl(env: MaintenanceEnv) {
     && cfg.scope_sha256 === env.SCOPE_REGISTRY_SHA256 && await scopeUpgradeLineage(env, manifest.scopeRegistrySha256, cfg.scope_sha256))
   if (cfg && cfg.scope_sha256 !== manifest.scopeRegistrySha256 && !upgraded) throw new MaintenanceError('reconciliation_scope_lineage_unproven')
   return { format: 'studyinchina.maintenance-control' as const, control: cfg,
-    deployment: { maintenanceEnabled: env.MAINTENANCE_ENABLED === 'true', subscriptionConfigured: Boolean(env.MINIMAX_SUBSCRIPTION_KEY && env.MINIMAX_MODEL === 'MiniMax-M3'), guardRequired: gate.required, guardReady: gate.ready,
+    deployment: { maintenanceEnabled: env.MAINTENANCE_ENABLED === 'true', subscriptionConfigured: Boolean(env.MINIMAX_SUBSCRIPTION_KEY && isM4Configured(env)), guardRequired: gate.required, guardReady: gate.ready,
       scopeUpgradePending: env.SCOPE_REGISTRY_SHA256 !== manifest.scopeRegistrySha256 && !upgraded && !gate.ready }, reconciliation: {
     manifestSha256: manifest.sha256,
     scopeUpgrade: upgraded ? { previousScopeSha256: manifest.scopeRegistrySha256, nextScopeSha256: cfg!.scope_sha256, verified: true as const } : null,
@@ -125,7 +126,7 @@ export async function reconcileMaintenanceHead(env: MaintenanceEnv, value: unkno
       const advanced = saved.advance
       if (!advanced || cfg.input_catalog_sha256 !== manifest.newInputCatalogSha256 || cfg.targets_complete !== 1 || cfg.revision !== advanced.proof.reconciledRevision! + 1) throw new MaintenanceError('reconciliation_targets_or_revision_changed')
       const original = paused.proof.originalControl
-      if (original.models_enabled && (env.MAINTENANCE_ENABLED !== 'true' || !env.MINIMAX_SUBSCRIPTION_KEY || env.MINIMAX_MODEL !== 'MiniMax-M3')) throw new MaintenanceError('subscription_model_configuration_unavailable')
+      if (original.models_enabled && (env.MAINTENANCE_ENABLED !== 'true' || !env.MINIMAX_SUBSCRIPTION_KEY || !isM4Configured(env))) throw new MaintenanceError('subscription_model_configuration_unavailable')
       const proof = await stored({ ...advanced.proof, phase, createdAt: nowIso(), restoredRevision: cfg.revision + 1 })
       await archive(env, advanced); await archive(env, proof)
       await writePhase(env, proof, `EXISTS(SELECT 1 FROM maintenance_control WHERE singleton=1 AND revision=? AND input_catalog_sha256=? AND targets_complete=1 AND enabled=0 AND models_enabled=0 AND scope_sha256=? AND seed_sha256=? AND legacy_guard_sha256=? AND canary_json=?) AND ${fence} AND EXISTS(SELECT 1 FROM maintenance_target_refreshes WHERE input_catalog_sha256=? AND status='completed' AND refresh_sha256=? AND expected_count=? AND expected_count=(SELECT COUNT(*) FROM maintenance_record_targets WHERE active=1))`, [cfg.revision, manifest.newInputCatalogSha256, manifest.scopeRegistrySha256, manifest.seedSha256, manifest.legacyGuardSha256, cfg.canary_json, manifest.newInputCatalogSha256, manifest.targetUpload.sha256, manifest.targetUpload.targetCount], 'UPDATE maintenance_control SET enabled=?,models_enabled=?,revision=revision+1,updated_at=? WHERE singleton=1 AND revision=?', [original.enabled, original.models_enabled, proof.proof.createdAt, cfg.revision])

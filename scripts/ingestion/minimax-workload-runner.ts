@@ -9,7 +9,7 @@ import { fetchQuota, getCcSwitchQuotaConfig, type QuotaApiConfig, type QuotaStat
 import { authorizedCreditWindow, readPlanBillingSafety, type PlanBillingSafety } from './minimax-billing-safety'
 import { assertMiniMaxRunning, readManualControl } from './minimax-manual-control'
 import {
-  acquireSupervisorLock, atomicSupervisorJson, currentInputMatches, inspectSupervisorReadiness,
+  acquireSupervisorLock, assertLegacyVerifierCanResume, atomicSupervisorJson, currentInputMatches, inspectSupervisorReadiness,
   inspectVerifierActivity, loadAnchor, probeNativeProcess, receiptMatchesAnchor,
   type ProcessProbe, type RunReceipt, type SupervisorAnchor,
 } from './minimax-quota-supervisor'
@@ -432,6 +432,7 @@ export async function inspectWorkloadReadiness(root: string, runId: string, pros
 /** Durable outer orchestration; only the bounded, quota-guarded verifier makes model calls. */
 export async function runWorkloadRunner(options: { root: string; runId: string; pollMs?: number; keepAwake?: boolean }): Promise<void> {
   const root = resolve(options.root)
+  await assertLegacyVerifierCanResume(root)
   const anchor = await loadAnchor(root, options.runId)
   const directory = join(root, '.tmp', 'minimax-verification')
   const statePath = join(directory, 'workload-state.json')

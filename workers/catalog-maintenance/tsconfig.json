@@ -5,5 +5,5 @@
     "noEmit": true, "skipLibCheck": true, "types": ["node"],
     "paths": { "@/*": ["../../src/*"] }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "../../scripts/ingestion/tsinghua-jsdom.d.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "../shared/cloudflare-workers.d.ts", "../../scripts/ingestion/tsinghua-jsdom.d.ts"]
 }

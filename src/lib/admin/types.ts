@@ -1,9 +1,10 @@
 export const ADMIN_COLLECTIONS = ['all', 'universities', 'programs', 'admission-cycles', 'scholarships', 'cities', 'sources'] as const
 export type AdminCollection = typeof ADMIN_COLLECTIONS[number]
+export const MANUAL_VERIFICATION_MODEL = 'MiniMax-M4'
 export type VerificationRequest = {
   collection: AdminCollection; mode: 'sample' | 'full'; limit?: number
-  model?: 'configured' | 'MiniMax-M3' | 'MiniMax-M3.1-Flash-Preview'
-  effort?: 'default' | 'high' | 'xhigh' | 'max'
+  model?: 'configured' | typeof MANUAL_VERIFICATION_MODEL | 'MiniMax-M3' | 'MiniMax-M3.1-Flash-Preview'
+  effort?: 'default' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 }
 export type AdminSession = { configured: boolean; authenticated: boolean; expiresAt: string | null }
 export type TokenUsage = {

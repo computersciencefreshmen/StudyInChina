@@ -7,7 +7,7 @@ import { canonicalJson, loadProgramFeed } from '../ingestion/program-catalog-fee
 import { assertFeedCheckout } from '../ingestion/harvest-program-catalog.mjs'
 import { TRANSLATION_FIELDS, TRANSLATION_LOCALES, TRANSLATION_VERSION, translationKey, translationPath,
   programTranslationSource, protectTranslationText, restoreTranslationText, validateTranslationRecord } from '../../src/lib/program-translation-contract.ts'
-import { readTranslationQuota, translateMaskedBatch } from './minimax-translation-provider.ts'
+import { readTranslationQuota, translateMaskedBatch, TRANSLATION_MODEL } from './minimax-translation-provider.ts'
 import { pushCatalogCheckpoint } from '../ingestion/push-catalog-checkpoint.mjs'
 import { reviewTranslationBacklog, candidatePath } from './review-program-translations.mjs'
 import { needsEnglishTitle, publicOfficialTitles } from './official-title-records.ts'
@@ -129,10 +129,13 @@ export async function runProgramTranslations({ feedDir, records, maxCalls = 120,
   const aggregate = () => {
     for (const unit of units) if (unit.children && !completed.has(unit.key) && !rejectedAssemblies.has(unit.key) && unit.children.every(key => completed.has(key))) {
       const children = unit.children.map(key => completed.get(key))
+      const generated = children.filter(child => child.method === 'minimax')
       let result
       try {
-        result = record(unit, children.map(child => child.text).join(''), children.every(child => child.method === 'source') ? 'source' : 'minimax',
-          children.some(child => child.method === 'minimax') ? 'MiniMax-M3' : null)
+        // The reused chunks retain their original provenance records. Record the
+        // active model only if it contributed a chunk to the assembled candidate.
+        const model = generated.some(child => child.model === TRANSLATION_MODEL) ? TRANSLATION_MODEL : generated[0]?.model ?? null
+        result = record(unit, children.map(child => child.text).join(''), generated.length ? 'minimax' : 'source', model)
         if (!validateTranslationRecord(result, unit.source, unit.locale)) throw new Error('translation_validation_rejected')
       } catch { rejectedAssemblies.add(unit.key); summary.failedUnits++; continue }
       // Assembly validation can fail independently; storage failures must stop

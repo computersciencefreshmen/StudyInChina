@@ -34,9 +34,9 @@ ADMIN_LOCAL_VERIFICATION_ENABLED=true
 ADMIN_VERIFICATION_USE_CCSWITCH=true
 ```
 
-The CC Switch option reads only the current official MiniMax provider through the existing CLI. Alternatively leave it false and configure `MINIMAX_API_KEY`, `MINIMAX_API_URL`, and `MINIMAX_MODEL` on the server. Keys and provider configuration never appear in dashboard responses. A zero-call configuration audit runs before a launch; it validates configuration, but cannot prove account entitlement or live API availability.
+The CC Switch option reads the current official MiniMax provider. Alternatively leave it false and configure a local subscription credential as `MINIMAX_API_KEY` and the matching official `MINIMAX_API_URL`. A zero-call configuration audit runs before launch. The verifier checks the subscription quota with that credential before calling MiniMax.
 
-The start action accepts a collection, sample/full scope, model, and supported effort. Sample mode defaults to 20 records and allows 1–200. Full mode is explicit. M3.1 Flash supports adjustable effort; selecting M3 enables adaptive thinking without an effort parameter. The configured-model choice preserves the configured runner options. Existing running jobs are preserved, and an active process blocks another launch. The subprocess uses a fixed executable and argument array with no shell interpolation or user-provided paths.
+The start action accepts a collection, sample/full scope and reasoning effort. New comparisons use adaptive MiniMax-M4 with Low effort by default. Sample mode defaults to 20 records and allows 1–200. Full mode is explicit. An active process blocks another launch. The subprocess uses a fixed executable and a typed argument array.
 
 Vercel, Cloudflare Pages, and AWS Lambda cannot observe or start the CLI on your computer. They therefore disable local monitoring/launching, while the authenticated catalog overview still loads from the configured catalog repository. A deployed control surface requires an independently hosted authenticated executor before it can launch remote tasks. This implementation intentionally does not pretend that local files are cloud telemetry.
 

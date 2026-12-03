@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { buildTranslationUnits, runProgramTranslations, runTranslationCheckpoint, splitTranslationSource } from './run-program-translations.mjs'
+import { TRANSLATION_MODEL } from './minimax-translation-provider.ts'
 import { translationKey } from '../../src/lib/program-translation-contract.ts'
 import { candidatePath as translationPath } from './review-program-translations.mjs'
 
@@ -16,7 +17,7 @@ const fakeModel = calls => async ({ items, locale }) => {
   const prose = { zh: '请提交申请材料，并按规定提供证明。', en: 'Please submit the application documents and supporting evidence.',
     ru: 'Предоставьте документы для поступления и подтверждающие материалы.', de: 'Bitte reichen Sie die Bewerbungsunterlagen ein.',
     fr: 'Veuillez transmettre les documents de candidature.', es: 'Presente los documentos de solicitud.' }[locale]
-  return { model: 'MiniMax-M3', usage: { inputTokens: 100, outputTokens: 80 }, items: items.map(item => ({ key: item.key,
+  return { model: TRANSLATION_MODEL, usage: { inputTokens: 100, outputTokens: 80 }, items: items.map(item => ({ key: item.key,
     text: prose + ' ' + (item.text.match(/__SC_\d{6}__/g) || []).join(' ') })) }
 }
 const fixture = t => { const root = mkdtempSync(join(tmpdir(), 'sic-translation-')); t.after(() => rmSync(root, { recursive: true, force: true })); return root }
@@ -106,7 +107,7 @@ test('a mixed source translates the Chinese chunk and keeps its English portion 
     locales: ['en'], fields: ['requirements'],
     translate: async ({ items }) => {
       assert.deepEqual(items.map(item => item.text), [chinese])
-      return { model: 'MiniMax-M3', usage: { inputTokens: 60, outputTokens: 50 }, items: [{ key: items[0].key, text: translated }] }
+      return { model: TRANSLATION_MODEL, usage: { inputTokens: 60, outputTokens: 50 }, items: [{ key: items[0].key, text: translated }] }
     },
   })
   assert.equal(result.modelCalls, 1)
@@ -159,7 +160,7 @@ test('unknown or exhausted quota never starts a model call', async t => {
 })
 test('changed critical information is rejected instead of published', async t => {
   const root = fixture(t)
-  const result = await runProgramTranslations({ ...options(root), translate: async ({ items }) => ({ model: 'MiniMax-M3', usage: { inputTokens: 20, outputTokens: 20 },
+  const result = await runProgramTranslations({ ...options(root), translate: async ({ items }) => ({ model: TRANSLATION_MODEL, usage: { inputTokens: 20, outputTokens: 20 },
     items: items.map(item => ({ key: item.key, text: 'IELTS 4.0 is enough.' })) }) })
   assert.ok(result.failedUnits > 0); assert.equal(existsSync(join(root, translationPath(source, 'zh'))), false)
   assert.equal(result.inputTokens, 20); assert.equal(result.outputTokens, 20)
@@ -226,7 +227,7 @@ test('legacy quality-failed batch items receive only two isolated policy-upgrade
   const reject = async input => {
     calls.push(input)
     assert.equal(input.items.length, 1)
-    return { model: 'MiniMax-M3', usage: { inputTokens: 20, outputTokens: 10 }, items: [],
+    return { model: TRANSLATION_MODEL, usage: { inputTokens: 20, outputTokens: 10 }, items: [],
       rejectedItems: [{ key: input.items[0].key, code: 'translation_placeholder_mismatch' }] }
   }
   await runProgramTranslations({ ...options(root), now: () => clock, translate: reject })

@@ -6,7 +6,7 @@ import test from 'node:test'
 import { build } from 'esbuild'
 import { convertV4MiniflareOptions, Miniflare, Response as WorkerResponse } from 'miniflare'
 import { canonical, digest } from '../src/util'
-import { FLASH_MODEL } from '../src/flash-canary'
+import { M4_MODEL } from '../src/model-profile'
 import type { CapturedSnapshot } from '../src/capture'
 import { maintainedFieldPaths, type MaintenanceRecordTarget } from '../../../scripts/maintenance/field-contracts'
 import type { ModelRequest } from '../src/types'
@@ -66,8 +66,8 @@ for (const scenario of ['fresh', 'payload-primary', 'payload-review', 'historica
   const calls: Array<{ url: string; body: string }> = []
   const mf = new Miniflare(convertV4MiniflareOptions({ name: 'native-flash-canary-test', modules: true, script: bundled.outputFiles[0].text,
     compatibilityDate: '2026-09-18', host: '127.0.0.1', port: 0, cf: false, telemetry: { enabled: false },
-    bindings: { MAINTENANCE_ADMIN_TOKEN: admin, MINIMAX_SUBSCRIPTION_KEY: 'native-flash-fake-subscription-not-a-real-key', MINIMAX_MODEL: 'MiniMax-M3',
-      MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic', MAINTENANCE_ENABLED: 'true', MINIMAX_FLASH_CANARY: canonical(config), MINIMAX_CREDIT_FALLBACK_DISABLED: 'false',
+    bindings: { MAINTENANCE_ADMIN_TOKEN: admin, MINIMAX_SUBSCRIPTION_KEY: 'native-flash-fake-subscription-not-a-real-key', MINIMAX_MODEL: 'MiniMax-M4',
+      MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic', MAINTENANCE_ENABLED: 'true', ...(scenario === 'fresh' ? {} : { MINIMAX_FLASH_CANARY: canonical(config) }), MINIMAX_CREDIT_FALLBACK_DISABLED: 'false',
       // The production native-head guard remains unchanged; this isolated
       // transport fixture uses its existing explicit deployment opt-out.
       NATIVE_HEAD_RECONCILIATION_REQUIRED: 'false', SCOPE_REGISTRY_SHA256: scope },
@@ -79,7 +79,7 @@ for (const scenario of ['fresh', 'payload-primary', 'payload-review', 'historica
         return WorkerResponse.json({ base_resp: { status_code: 0 }, model_remains: [{ model_name: 'general', current_interval_status: 1,
           current_interval_remaining_percent: 80, start_time: now - hour, end_time: now + 4 * hour, current_weekly_status: 3 }] })
       }
-      if (request.url === 'https://api.minimaxi.com/anthropic/v1/messages') return WorkerResponse.json({ model: FLASH_MODEL, stop_reason: 'end_turn',
+      if (request.url === 'https://api.minimaxi.com/anthropic/v1/messages') return WorkerResponse.json({ model: M4_MODEL, stop_reason: 'end_turn',
         content: [{ type: 'thinking', thinking: 'test-only reasoning' }, { type: 'text', text: JSON.stringify({ records: [{ recordId: target.recordId, year: target.year, intake: target.intake,
           applicabilityQuote: 'International students applying to Computer Science.', scopeQuote: 'Autumn 2027 admissions.', patches: [{ fieldPath: 'closesOn', value: '2027-09-30', factStatus: 'known', quote: 'Application deadline: 2027-09-30.' }] }] }) }], usage: { input_tokens: 3, output_tokens: 7 } })
       return new WorkerResponse('unexpected test destination', { status: 500 })
@@ -122,29 +122,29 @@ for (const scenario of ['fresh', 'payload-primary', 'payload-review', 'historica
         .bind(oldKey, prior.attemptId, oldSourceId, oldRaw, 'primary', requestSha256, new Date().toISOString()).run()
       await post('/test/seed', { key: `request:${oldKey}`, value: prior })
       const response = await run(), result = await response.json() as { proposals: unknown[]; error: string }
-      assert.equal(response.status, 409); assert.equal(result.error, 'flash_canary_scope_has_history'); assert.deepEqual(result.proposals, [])
+      assert.equal(response.status, 409); assert.equal(result.error, 'subscription_configuration_invalid'); assert.deepEqual(result.proposals, [])
       assert.equal(calls.length, 0, 'neither quota nor model may be called for a historical semantic alias')
       assert.deepEqual(await (await post('/test/read', { key: `request:${oldKey}` })).json(), prior)
       assert.equal((await db.prepare('SELECT COUNT(*) n FROM maintenance_model_attempts').first<{ n: number }>())?.n, 1)
       assert.equal((await db.prepare('SELECT COUNT(*) n FROM maintenance_proposals').first<{ n: number }>())?.n, 0)
       return
     }
-    await t.test('native transaction list and field admission produce exactly two Flash attempts', async () => {
+    await t.test('native transaction list and field admission produce exactly two M4 attempts', async () => {
       const response = await run(), result = await response.json() as { proposals: unknown[]; held: unknown[] }
       assert.equal(response.status, 200, JSON.stringify(result)); assert.equal(result.proposals.length, 1); assert.deepEqual(result.held, [])
       assert.equal(calls.length, 4); const modelCalls = calls.filter(call => call.body)
       assert.equal(modelCalls.length, 2)
-      for (const call of modelCalls) { const wire = JSON.parse(call.body); assert.equal(wire.model, FLASH_MODEL); assert.deepEqual(wire.thinking, { type: 'adaptive' }); assert.deepEqual(wire.output_config, { effort: 'low' }); assert.equal(wire.temperature, undefined) }
+      for (const call of modelCalls) { const wire = JSON.parse(call.body); assert.equal(wire.model, M4_MODEL); assert.deepEqual(wire.thinking, { type: 'adaptive' }); assert.deepEqual(wire.output_config, { effort: 'low' }); assert.equal(wire.temperature, undefined) }
     })
     await t.test('real SQL and R2 preserve actual model/profile/body hashes and only independently quoted fields', async () => {
       const rows = (await db.prepare('SELECT model,status,quota_json,output_key FROM maintenance_model_attempts ORDER BY rowid').all<{ model: string; status: string; quota_json: string; output_key: string }>()).results
       const sent = calls.filter(call => call.body)
       assert.equal(rows.length, 2)
       for (let i = 0; i < rows.length; i++) {
-        assert.equal(rows[i].model, FLASH_MODEL); assert.equal(rows[i].status, 'completed')
+        assert.equal(rows[i].model, M4_MODEL); assert.equal(rows[i].status, 'completed')
         const profile = JSON.parse(rows[i].quota_json).modelProfile; assert.equal(profile.providerRequestSha256, await digest(sent[i].body))
         const artifact = JSON.parse(await (await bucket.get(rows[i].output_key))!.text())
-        assert.equal(artifact.modelProfile.responseModel, FLASH_MODEL); assert.equal(artifact.modelProfile.profileSha256, profile.profileSha256)
+        assert.equal(artifact.modelProfile.responseModel, M4_MODEL); assert.equal(artifact.modelProfile.profileSha256, profile.profileSha256)
       }
     })
     await t.test('a repeated normal job reuses both original reservations without quota or model requests', async () => {

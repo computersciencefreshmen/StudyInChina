@@ -89,7 +89,7 @@ async function runtimeFixture(options: { concurrency?: string } = {}) {
     compatibilityDate: '2026-09-18', host: '127.0.0.1', port: 0, cf: false, telemetry: { enabled: false },
     bindings: {
       MAINTENANCE_ADMIN_TOKEN: adminToken, MINIMAX_SUBSCRIPTION_KEY: subscriptionKey,
-      MINIMAX_MODEL: 'MiniMax-M3', MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic',
+      MINIMAX_MODEL: 'MiniMax-M4', MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic',
       MINIMAX_CREDIT_FALLBACK_DISABLED: 'false', MAINTENANCE_ENABLED: 'true',
       // Native reconciliation is independently tested. This isolated transport
       // fixture explicitly uses the supported deployment opt-out, without a fake
@@ -116,7 +116,7 @@ async function runtimeFixture(options: { concurrency?: string } = {}) {
         if (provider.modelWait) await provider.modelWait
         if (provider.modelRedirect) return new WorkerResponse(null, { status: provider.modelRedirect, headers: { location: provider.redirectLocation } })
         if (provider.modelBody !== null) return new WorkerResponse(provider.modelBody, { status: provider.modelStatus })
-        return WorkerResponse.json({ content: [{ type: 'text', text: '{"evidence":"test-only"}' }],
+        return WorkerResponse.json({ model: 'MiniMax-M4', content: [{ type: 'text', text: '{"evidence":"test-only"}' }],
           stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } })
       }
       // A redirect following regression is recorded and fails the assertions;
@@ -193,8 +193,8 @@ test('real workerd archives raw HTTP bytes and usage before known-invalid output
   try {
     const readArtifact = (key: string) => mf.dispatchFetch(`https://runtime.test/raw-artifact?key=${encodeURIComponent(key)}`)
     const cases = [
-      { body: JSON.stringify({ model: 'MiniMax-M3', content: [{ type: 'text', text: 'not JSON' }], stop_reason: 'end_turn', usage: { input_tokens: 12, output_tokens: 8 } }), code: 'model_output_invalid', status: 'known_failed' },
-      { body: JSON.stringify({ content: [{ type: 'text', text: '{"partial":true}' }], stop_reason: 'max_tokens', usage: { input_tokens: 12, output_tokens: 8192 } }), code: 'model_output_truncated', status: 'known_failed' },
+      { body: JSON.stringify({ model: 'MiniMax-M4', content: [{ type: 'text', text: 'not JSON' }], stop_reason: 'end_turn', usage: { input_tokens: 12, output_tokens: 8 } }), code: 'model_output_invalid', status: 'known_failed' },
+      { body: JSON.stringify({ model: 'MiniMax-M4', content: [{ type: 'text', text: '{"partial":true}' }], stop_reason: 'max_tokens', usage: { input_tokens: 12, output_tokens: 8192 } }), code: 'model_output_truncated', status: 'known_failed' },
       { body: '{', code: 'model_response_invalid', status: 'known_failed' },
       { body: '', code: 'model_response_invalid', status: 'known_failed' },
     ]
@@ -213,7 +213,7 @@ test('real workerd archives raw HTTP bytes and usage before known-invalid output
       const envelopeText = await envelope.text(); assert.equal(await digest(envelopeText), ref.sha256)
       const evidence = JSON.parse(envelopeText)
       assert.equal(evidence.attemptId, row?.attempt_id); assert.equal(evidence.httpStatus, 200); assert.equal(evidence.complete, true)
-      assert.equal(evidence.requestedModel, 'MiniMax-M3'); assert.equal(evidence.requestSha256, await digest(input.payload))
+      assert.equal(evidence.requestedModel, 'MiniMax-M4'); assert.equal(evidence.requestSha256, await digest(input.payload))
       assert.equal(envelopeText.includes(subscriptionKey), false)
       const repeated = await runModel(mf, input)
       assert.equal((await repeated.json() as { error: string }).error, 'prior_model_outcome_requires_review')
@@ -326,7 +326,7 @@ test('real workerd fetch admits supported manual requests and refuses credential
       assert.deepEqual(calls.slice(start).map(call => [call.url, call.method]), [[quotaUrl, 'GET'], [modelUrl, 'POST']])
       const post = calls.at(-1)!
       assert.equal(post.authorization, `Bearer ${subscriptionKey}`)
-      assert.equal(JSON.parse(post.body).model, 'MiniMax-M3')
+      assert.equal(JSON.parse(post.body).model, 'MiniMax-M4')
       const attempt = await db.prepare('SELECT status,output_key FROM maintenance_model_attempts WHERE reservation_key=?').bind(input.reservationKey).first()
       assert.equal(attempt?.status, 'completed')
       assert.equal(attempt?.output_key, result.artifactKey)

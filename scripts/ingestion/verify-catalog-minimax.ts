@@ -12,19 +12,21 @@ import { assertSafeSourceUrl, fetchWithValidatedRedirects } from '../../workers/
 import { isRobotsPathAllowed } from '../../workers/ingestion/src/robots'
 import { htmlToText, normalizeEvidenceText } from '../../workers/ingestion/src/rules'
 import { universitySchema } from '../../src/lib/data/schema'
-import { fetchQuota, getCcSwitchQuotaConfig, isCurrentQuotaWindow, type QuotaState } from './minimax-quota'
-import { assertSafePlanQuota, authorizedCreditWindow, readPlanBillingSafety, type PlanBillingSafety } from './minimax-billing-safety'
+import { fetchQuota, isCurrentQuotaWindow, quotaConfigForModelRequest, type QuotaState } from './minimax-quota'
+import { assertSafePlanQuota, authorizedCreditWindow, normalizePlanBillingSafety, type PlanBillingSafety } from './minimax-billing-safety'
 import { recordModelUsage } from './minimax-usage-ledger'
 import { assertMiniMaxRunning } from './minimax-manual-control'
 import { atomicJson } from './atomic-json'
+import { MANUAL_VERIFICATION_MODEL } from '../../src/lib/admin/types'
 
 const FILES = ['universities', 'programs', 'admission-cycles', 'scholarships', 'cities', 'sources'] as const
 const PROMPT_VERSION = 'catalog-comparison-v1.2'
 const USER_AGENT = 'StudyInChinaVerifier/1.0'
 const MAX_BYTES = 5 * 1024 * 1024
 const SOURCE_CHARS = 25_000
+const MODEL_SCOPED_RUN_IDS = true
 const API_HOSTS = new Set(['api.minimax.io', 'api.minimaxi.com', 'api.minimax.cn'])
-export const VERIFICATION_MODELS = ['MiniMax-M3.1-Flash-Preview', 'MiniMax-M3', 'MiniMax-M2.7', 'MiniMax-M2.7-highspeed'] as const
+export const VERIFICATION_MODELS = [MANUAL_VERIFICATION_MODEL, 'MiniMax-M3.1-Flash-Preview', 'MiniMax-M3', 'MiniMax-M2.7', 'MiniMax-M2.7-highspeed'] as const
 export const VERIFICATION_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
 type ModelEffort = typeof VERIFICATION_EFFORTS[number]
 type ModelThinking = 'adaptive' | 'disabled'
@@ -206,18 +208,22 @@ export function shouldReuseCheckpoint(result: RecordResult, task: Pick<Task, 'ta
 
 /** An explicit policy can admit existing credits, but cannot override an unknown or stale exhausted window. */
 export async function withMiniMaxQuota<T>(quota: QuotaState, request: (quota?: QuotaState) => Promise<T>, policy?: PlanBillingSafety, now = Date.now()): Promise<T> {
-  if (policy) {
+  // The new lane uses only the subscription. Historical credit authorizations remain scoped to legacy runs.
+  const billingPolicy = quota.model === MANUAL_VERIFICATION_MODEL ? normalizePlanBillingSafety(null) : policy
+  const unlimitedWeek = quota.model === MANUAL_VERIFICATION_MODEL && quota.weeklyUnlimited === true &&
+    quota.weekly.remainingPercent === null && quota.weekly.startAt === null && quota.weekly.resetAt === null && quota.weekly.resetInMs === null
+  if (billingPolicy) {
     const checked = Date.parse(quota.checkedAt)
     const freshWindow = (window: QuotaState['fiveHour'], period: 'fiveHour' | 'weekly') => {
       return isCurrentQuotaWindow(window, period, now) &&
         typeof window.remainingPercent === 'number' && Number.isFinite(window.remainingPercent) && window.remainingPercent >= 0 && window.remainingPercent <= 100
     }
     if (quota.pool !== 'general' || !Number.isFinite(checked) || checked > now || now - checked > 30_000 ||
-      !freshWindow(quota.fiveHour, 'fiveHour') || !freshWindow(quota.weekly, 'weekly')) throw new Error('MiniMax quota unknown')
-    assertSafePlanQuota(quota, policy)
-    if (authorizedCreditWindow(quota, policy, now)) return request(quota)
+      !freshWindow(quota.fiveHour, 'fiveHour') || (quota.weeklyUnlimited ? !unlimitedWeek : !freshWindow(quota.weekly, 'weekly'))) throw new Error('MiniMax quota unknown')
+    assertSafePlanQuota(quota, billingPolicy)
+    if (authorizedCreditWindow(quota, billingPolicy, now)) return request(quota)
   }
-  if (quota.state !== 'available' || !quota.canRun || !(Number(quota.fiveHour.remainingPercent) > 0) || !(Number(quota.weekly.remainingPercent) > 0)) {
+  if (quota.state !== 'available' || !quota.canRun || !(Number(quota.fiveHour.remainingPercent) > 0) || (!unlimitedWeek && !(Number(quota.weekly.remainingPercent) > 0))) {
     throw new Error(quota.state === 'exhausted' ? 'MiniMax quota exhausted' : 'MiniMax quota unknown')
   }
   return request(quota)
@@ -257,7 +263,7 @@ export function createMiniMaxQuotaCoordinator(queryQuota: () => Promise<QuotaSta
       if (blocked) throw blocked
       const { quota, policy } = await readQuota()
       if (blocked) throw blocked
-      const limit = (policy && authorizedCreditWindow(quota, policy)) || Number(quota.fiveHour.remainingPercent) <= 5 || Number(quota.weekly.remainingPercent) <= 5 ? 1 : maximumConcurrency
+      const limit = (policy && authorizedCreditWindow(quota, policy)) || Number(quota.fiveHour.remainingPercent) <= 5 || (!quota.weeklyUnlimited && Number(quota.weekly.remainingPercent) <= 5) ? 1 : maximumConcurrency
       if (activeRequests >= limit) {
         await new Promise<void>(done => { waiters.push(done) })
         continue // A completed request may have spent the remaining quota; query again.
@@ -308,17 +314,24 @@ export function applyModelOptions(api: ApiConfig, options: ModelOptions): ApiCon
   const model = options.model || api.model
   if (options.model && !(VERIFICATION_MODELS as readonly string[]).includes(options.model)) throw new Error('Unsupported verification model')
   if (options.effort && !(VERIFICATION_EFFORTS as readonly string[]).includes(options.effort)) throw new Error('Unsupported thinking effort')
-  if (options.effort && model !== 'MiniMax-M3.1-Flash-Preview') throw new Error('--effort is supported only by MiniMax-M3.1-Flash-Preview')
+  if (options.effort && model !== MANUAL_VERIFICATION_MODEL && model !== 'MiniMax-M3.1-Flash-Preview') throw new Error('--effort is supported only by MiniMax-M4 and MiniMax-M3.1-Flash-Preview')
   if (options.thinking && options.thinking !== 'adaptive' && options.thinking !== 'disabled') throw new Error('Unsupported thinking mode')
   if (options.thinking === 'disabled' && model !== 'MiniMax-M3') throw new Error('Thinking may be disabled only for MiniMax-M3')
   return { ...api, model, ...(options.effort ? { effort: options.effort } : {}), ...(options.thinking ? { thinking: options.thinking } : {}), requestedModelOptions: options }
 }
 
+export function applyManualVerificationOptions(api: ApiConfig, options: ModelOptions): ApiConfig {
+  if (options.model && options.model !== MANUAL_VERIFICATION_MODEL) throw new Error('New verification runs require MiniMax-M4')
+  return applyModelOptions(api, { ...options, model: MANUAL_VERIFICATION_MODEL, thinking: options.thinking ?? 'adaptive', effort: options.effort ?? 'low' })
+}
+
 /** Public execution identity excludes credentials and records provider defaults explicitly. */
 export function modelConfiguration(api: ApiConfig | null) {
   if (!api) return { model: null, effort: null, thinking: null, modelConfigSha256: null }
-  const effort = api.model === 'MiniMax-M3.1-Flash-Preview' ? api.effort || 'max' : null
-  const thinking = api.model === 'MiniMax-M3.1-Flash-Preview' ? 'adaptive' : api.thinking || (api.model === 'MiniMax-M3' && api.anthropic ? 'disabled' : 'adaptive')
+  const m4 = api.model === MANUAL_VERIFICATION_MODEL
+  const flash = api.model === 'MiniMax-M3.1-Flash-Preview'
+  const effort = m4 || flash ? api.effort ?? (m4 ? 'low' : 'max') : null
+  const thinking = m4 || flash ? 'adaptive' : api.thinking || (api.model === 'MiniMax-M3' && api.anthropic ? 'disabled' : 'adaptive')
   const identity = { model: api.model, effort, thinking, protocol: api.anthropic ? 'anthropic' : 'openai' }
   return { model: api.model, effort, thinking, modelConfigSha256: sha(JSON.stringify(identity)) }
 }
@@ -330,7 +343,8 @@ export function verificationRunId(inputSha256: string, api: ApiConfig | null, op
     if (!config.modelConfigSha256 || selection) throw new Error('An invocation requires a configured model and cannot replace a qualified recovery selection')
     return `${inputSha256.slice(0, 16)}-${invocationRunPrefix(config.modelConfigSha256, validId)}`
   }
-  return inputSha256.slice(0, 16) + ((selection || Object.keys(options).length) && config.modelConfigSha256 ? `-${config.modelConfigSha256.slice(0, 12)}` : '') + (selection ? `-r${selection.selectorSha256.slice(0, 12)}` : '')
+  const scopedModel = (MODEL_SCOPED_RUN_IDS && config.model === MANUAL_VERIFICATION_MODEL) || selection || Object.keys(options).length
+  return inputSha256.slice(0, 16) + (scopedModel && config.modelConfigSha256 ? `-${config.modelConfigSha256.slice(0, 12)}` : '') + (selection ? `-r${selection.selectorSha256.slice(0, 12)}` : '')
 }
 
 export function matchesModelConfiguration(result: RecordResult, api: ApiConfig | null, fetchOnly: boolean) {
@@ -338,12 +352,13 @@ export function matchesModelConfiguration(result: RecordResult, api: ApiConfig |
   if (result.model !== config.model) return false
   if (result.modelConfigSha256 !== undefined) return result.modelConfigSha256 === config.modelConfigSha256
   // Legacy receipts have no effort identity. Reuse them only with the unchanged legacy invocation.
-  return !Object.keys(api?.requestedModelOptions || {}).length
+  return config.model !== MANUAL_VERIFICATION_MODEL && !Object.keys(api?.requestedModelOptions || {}).length
 }
 
 export function buildComparisonRequest(api: ApiConfig, payload: string) {
   const effort = modelConfiguration(api).effort
-  const thinking = api.thinking ? { thinking: { type: api.thinking } } : {}
+  const mode = api.model === MANUAL_VERIFICATION_MODEL ? (api.anthropic ? 'adaptive' : undefined) : api.thinking
+  const thinking = mode ? { thinking: { type: mode } } : {}
   return api.anthropic
     ? { model: api.model, max_tokens: 16_384, system: INSTRUCTIONS, messages: [{ role: 'user', content: payload }], ...thinking, ...(effort ? { output_config: { effort } } : {}) }
     : { model: api.model, max_completion_tokens: 16_384, reasoning_split: true, messages: [{ role: 'system', content: INSTRUCTIONS }, { role: 'user', content: payload }], ...thinking, ...(effort ? { reasoning_effort: effort } : {}) }
@@ -482,7 +497,7 @@ function getCcSwitchConfig(): ApiConfig {
 async function retry<T>(action: () => Promise<T>, attempts = 3): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try { return await action() } catch (error) {
-      if (attempt + 1 >= attempts || (error instanceof Error && /HTTP (400|401|402|403|404)|MiniMax quota|MiniMax usage receipt|MiniMax manually paused|robots_|unsupported_|unsafe_/i.test(error.message))) throw error
+      if (attempt + 1 >= attempts || (error instanceof Error && /HTTP (400|401|402|403|404)|MiniMax quota|MiniMax usage receipt|MiniMax manually paused|MiniMax response model mismatch|MiniMax response did not complete|MiniMax transport outcome unknown|robots_|unsupported_|unsafe_/i.test(error.message))) throw error
       await pause(1_000 * 2 ** attempt)
     }
   }
@@ -613,13 +628,31 @@ export function validateComparisonOutput(output: unknown): { results: Array<{ ta
   return output as { results: Array<{ taskId: string; verdicts: unknown }> }
 }
 
+export function comparisonResponseText(api: ApiConfig, response: Record<string, unknown>): string {
+  const content = Array.isArray(response.content) ? response.content : []
+  const choice = (response.choices as Array<{ finish_reason?: unknown; message?: { content?: unknown } }> | undefined)?.[0]
+  if (api.model === MANUAL_VERIFICATION_MODEL) {
+    if (response.model !== api.model) throw new Error('MiniMax response model mismatch')
+    if (api.anthropic
+      ? response.type !== 'message' || response.stop_reason !== 'end_turn' || content.some(part => part?.type === 'tool_use')
+      : choice?.finish_reason !== 'stop') throw new Error('MiniMax response did not complete')
+  }
+  const raw = api.anthropic
+    ? content.filter(part => part?.type === 'text' && typeof part.text === 'string').map(part => part.text).join('')
+    : choice?.message?.content
+  if (typeof raw !== 'string' || !raw.trim()) throw new Error('MiniMax response had no text; generation may have exhausted its token limit')
+  return raw
+}
+
 export async function compareBatch(tasks: Task[], receipts: SourceReceipt[], api: ApiConfig, directory: string, inputSha256: string, guardedRequest: GuardedModelRequest | null = null, maximumAttempts = 3) {
+  if (api.model === MANUAL_VERIFICATION_MODEL && !guardedRequest) throw new Error('MiniMax quota unknown')
   const payload = JSON.stringify({
     promptVersion: PROMPT_VERSION,
     records: tasks.map(task => ({ taskId: task.taskId, record: task.record, claims: task.claims, allowedSourceIds: task.sourceIds })),
     sources: receipts.filter(receipt => receipt.status === 'captured').map(receipt => ({ sourceId: receipt.sourceId, url: receipt.finalUrl || receipt.url, checkedAt: receipt.checkedAt, sha256: receipt.sha256, truncated: receipt.truncated, SOURCE_TEXT: receipt.text })),
   })
   const attempt = async (quota?: QuotaState) => {
+    if (api.model === MANUAL_VERIFICATION_MODEL && quota?.model !== api.model) throw new Error('MiniMax quota unknown')
     await assertMiniMaxRunning(resolve(directory, '../../..'))
     // Start the timeout after admission to the model pool, and hold the slot through body parsing.
     const signal = AbortSignal.timeout(90_000)
@@ -646,7 +679,7 @@ export async function compareBatch(tasks: Task[], receipts: SourceReceipt[], api
     } catch {
       // A lost reply cannot prove the server did no work; retain an unknown attempt without private transport text.
       await saveUsage(null, null)
-      throw new Error('MiniMax transport failed')
+      throw new Error(api.model === MANUAL_VERIFICATION_MODEL ? 'MiniMax transport outcome unknown' : 'MiniMax transport failed')
     }
     let parsed: Record<string, unknown> | null = null
     let parseError: unknown
@@ -660,10 +693,7 @@ export async function compareBatch(tasks: Task[], receipts: SourceReceipt[], api
     if (!reply.ok) throw new Error(`MiniMax HTTP ${reply.status}`)
     if (parseError) throw parseError
     if (!parsed) throw new Error('MiniMax response schema invalid')
-    const raw = api.anthropic
-      ? (Array.isArray(parsed.content) ? parsed.content : []).filter((part: { type: string } | null) => part?.type === 'text').map((part: { text: string }) => part.text).join('')
-      : (parsed.choices as Array<{ message?: { content?: unknown } }> | undefined)?.[0]?.message?.content
-    if (typeof raw !== 'string' || !raw.trim()) throw new Error('MiniMax response had no text; generation may have exhausted its token limit')
+    const raw = comparisonResponseText(api, parsed)
     const output = validateComparisonOutput(parseMiniMaxResponseJson(raw.trim().replace(/^<think>[\s\S]*?<\/think>\s*/i, '').replace(/^```(?:json)?\s*|\s*```$/g, '')))
     return { output, usage: parsed.usage || null, attemptId, requestedAt, receivedAt }
   }
@@ -677,7 +707,7 @@ async function main() {
   const args = process.argv.slice(2)
   const option = (name: string, fallback: string) => args.includes(name) ? args[args.indexOf(name) + 1] || fallback : fallback
   if (args.includes('--help')) {
-    console.log('npm run minimax:verify -- --audit-config | --prepare | --report-only [--run <run-id>] | --fetch-only --limit 2 | --use-ccswitch --limit 2 | --use-ccswitch --all [--quota-guard] [--model MiniMax-M3.1-Flash-Preview] [--effort low|medium|high|xhigh|max] [--thinking adaptive|disabled] [--concurrency 2] [--batch-size 2] [--checkpoint-max-age-hours 24] [--collection programs] [--task-ids-file ids.json [--recovery-from <run-id> --retry-unconfirmed]] [--env-file .env.local]')
+    console.log('npm run minimax:verify -- --audit-config | --prepare | --report-only [--run <run-id>] | --fetch-only --limit 2 | --use-ccswitch --limit 2 | --use-ccswitch --all [--effort low|medium|high|xhigh|max] [--concurrency 2] [--batch-size 2] [--checkpoint-max-age-hours 24] [--collection programs] [--task-ids-file ids.json [--recovery-from <run-id> --retry-unconfirmed]] [--env-file .env.local]. New model runs use MiniMax-M4 and require current subscription quota.')
     return
   }
   const root = resolve(__dirname, '../..')
@@ -691,12 +721,11 @@ async function main() {
   if (args.includes('--fetch-only') && Object.keys(modelOptions).length) throw new Error('--fetch-only makes no model calls and cannot use model overrides')
   const configuredApi = args.includes('--report-only') ? null : args.includes('--use-ccswitch') ? getCcSwitchConfig() : getApiConfig(process.env)
   if (!configuredApi && Object.keys(modelOptions).length) throw new Error('Model overrides require a configured official MiniMax provider')
-  const api = configuredApi ? applyModelOptions(configuredApi, modelOptions) : null
+  const api = configuredApi && !args.includes('--fetch-only') ? applyManualVerificationOptions(configuredApi, modelOptions) : null
   if (invocationId && !api) throw new Error('--invocation-id requires a configured official MiniMax provider')
-  const quotaGuard = args.includes('--quota-guard')
-  if (quotaGuard && (!args.includes('--use-ccswitch') || args.includes('--fetch-only') || args.includes('--report-only'))) throw new Error('--quota-guard requires --use-ccswitch and a model run')
-  const quotaConfig = quotaGuard && !args.includes('--prepare') && !args.includes('--audit-config') ? getCcSwitchQuotaConfig() : null
-  if (quotaConfig && quotaConfig.providerId !== api?.providerId) throw new Error('MiniMax provider changed during configuration; restart to check its quota safely')
+  if (args.includes('--quota-guard') && (args.includes('--fetch-only') || args.includes('--report-only'))) throw new Error('--quota-guard requires a model run')
+  const quotaGuard = Boolean(api) || args.includes('--quota-guard')
+  const quotaConfig = api && !args.includes('--prepare') && !args.includes('--audit-config') ? quotaConfigForModelRequest(api) : null
   const executionConfig = modelConfiguration(args.includes('--fetch-only') ? null : api)
   if (args.includes('--audit-config')) {
     if (args.includes('--report-only') || args.includes('--fetch-only')) throw new Error('--audit-config cannot be combined with report-only or fetch-only')
@@ -776,7 +805,7 @@ async function main() {
     const quota = await fetchQuota(quotaConfig)
     await atomicJson(join(directory, 'quota.json'), quota)
     return quota
-  }, concurrency, () => readPlanBillingSafety(root)) : null
+  }, concurrency) : null
   if (args.includes('--report-only')) {
     const manifestPath = join(directory, 'manifest.json')
     const savedManifest = existsSync(manifestPath) ? JSON.parse(await readFile(manifestPath, 'utf8')) as VerificationManifest : null
@@ -791,6 +820,10 @@ async function main() {
     }
     console.log(JSON.stringify({ ...await writeReports(directory, inputSha256, results, tasks.length, selected.length, null, true), output: directory }))
     return
+  }
+  const existingManifest = join(directory, 'manifest.json')
+  if (!api && existsSync(existingManifest) && (JSON.parse(await readFile(existingManifest, 'utf8')) as VerificationManifest).model) {
+    throw new Error('Sources-only output would overwrite a saved model run. Inspect it with --report-only --run instead.')
   }
   await atomicJson(join(directory, 'manifest.json'), {
     schemaVersion: 3, inputSha256, promptVersion: PROMPT_VERSION, createdAt: new Date().toISOString(),
@@ -857,7 +890,7 @@ async function main() {
   if (quotaConfig) {
     const quota = await fetchQuota(quotaConfig)
     await atomicJson(join(directory, 'quota.json'), quota)
-    try { await withMiniMaxQuota(quota, async () => undefined, await readPlanBillingSafety(root)) } catch (error) { fatal = error instanceof Error ? error.message : 'MiniMax quota unknown' }
+    try { await withMiniMaxQuota(quota, async () => undefined) } catch (error) { fatal = error instanceof Error ? error.message : 'MiniMax quota unknown' }
   }
   await progress({ status: 'running', pid: process.pid, startedAt, selectedRecords: selected.length, completedRecords: results.length, inputSha256, model: api?.model || null })
   await runVerificationBatches(batches, concurrency, () => !fatal, async batch => {
@@ -875,7 +908,7 @@ async function main() {
           const issue = error instanceof Error ? error.message : 'minimax_failed'
           if (issue === 'MiniMax manually paused') { fatal = issue; return }
           issues.push(issue)
-          if (/MiniMax HTTP (400|401|402|403|404|429)|MiniMax quota|MiniMax usage receipt/.test(issue)) fatal = issue
+          if (/MiniMax HTTP (400|401|402|403|404|429)|MiniMax quota|MiniMax usage receipt|MiniMax response model mismatch/.test(issue)) fatal = issue
           if (selectionOptions.recoveryFrom && ++consecutiveRecoveryModelFailures >= 3) fatal = fatal || 'MiniMax recovery stopped after 3 consecutive model failures'
         }
       } else issues.push(fatal || (args.includes('--fetch-only') ? 'Capture only; no MiniMax call' : 'No readable official evidence; no MiniMax call'))

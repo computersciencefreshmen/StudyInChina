@@ -286,7 +286,7 @@ test('freeze drains an already paid model even after permit TTL, then exports it
   const f = fixture(), admission = new ModelAdmission({ storage: f.storage }, f.env, async input => {
     if (String(input).includes('token_plan')) return quotaResponse()
     modelCalls++; started(); await waiting
-    return Response.json({ content: [{ type: 'text', text: '{"paidResult":"preserved"}' }], stop_reason: 'end_turn' })
+    return Response.json({ model: 'MiniMax-M4', content: [{ type: 'text', text: '{"paidResult":"preserved"}' }], stop_reason: 'end_turn' })
   })
   f.env.MODEL_ADMISSION = { idFromName: name => name, get: () => ({ fetch: request => admission.fetch(request) }) }
   try {

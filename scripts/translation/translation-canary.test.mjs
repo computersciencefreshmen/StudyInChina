@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { canaryRecords, inspectCanary, matchesPublicSample } from './translation-canary.mjs'
 import { createHash } from 'node:crypto'
 import { buildTranslationUnits } from './run-program-translations.mjs'
-import { officialTitleSource, reviewBinding, translationConflict, translationScope, validatePublishedTranslation, REVIEW_MODEL, REVIEW_POLICY } from '../../src/lib/program-translation-review.ts'
+import { officialTitleSource, reviewBinding, translationConflict, translationScope, validatePublishedTranslation, LEGACY_REVIEW_MODEL, REVIEW_MODEL, REVIEW_POLICY } from '../../src/lib/program-translation-review.ts'
 import { translationKey } from '../../src/lib/program-translation-contract.ts'
 import { candidatePath, reviewTranslationBacklog } from './review-program-translations.mjs'
 import { CANARY_REVIEW_CONTRACT, manualCanaryRetryContext } from './translation-canary-contract.mjs'
@@ -154,6 +154,23 @@ test('automatic runs and invalid manual contexts cannot opt into legacy retries'
   }
   assert.equal(readFileSync(entries[0].journal, 'utf8'), original)
   assert.equal(existsSync(entries[0].retryJournal), false)
+})
+
+test('switching models preserves a pending legacy M3 canary retry', async t => {
+  const { entries, options, root } = retryFixture(t, canaryRecords(catalog).slice(0, 1))
+  const [entry] = entries
+  const legacyBinding = reviewBinding(entry.source, entry.text, entry.locale, entry.scope, LEGACY_REVIEW_MODEL)
+  const reservation = join(root, 'translations/review-reservations', REVIEW_POLICY, entry.locale, legacyBinding + '.json')
+  const retry = join(root, 'translations/review-retries', CANARY_REVIEW_CONTRACT, entry.locale, legacyBinding + '.json')
+  const original = JSON.stringify({ binding: legacyBinding, checkedAt: '2026-11-18T04:32:07.222Z', state: 'failed' }) + '\n'
+  mkdirSync(dirname(reservation), { recursive: true }); writeFileSync(reservation, original)
+  mkdirSync(dirname(retry), { recursive: true }); writeFileSync(retry, JSON.stringify({ state: 'unknown', binding: legacyBinding }))
+  const result = await reviewTranslationBacklog({ ...options, retryLegacyFailedCanary: true,
+    review: () => assert.fail('an unknown M3 retry must not be sent again by M4') })
+  assert.equal(result.unknown, 1)
+  assert.equal(result.modelCalls, 0)
+  assert.equal(existsSync(entry.retryJournal), false)
+  assert.equal(readFileSync(reservation, 'utf8'), original)
 })
 
 test('retry eligibility excludes all other states, new diagnostic failures, and changed pinned identities or sources', async t => {

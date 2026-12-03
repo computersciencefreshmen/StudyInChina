@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyModelOptions, buildClaims, buildComparisonRequest, buildRankingSources, getApiConfig, matchesModelConfiguration, modelConfiguration, parseMiniMaxResponseJson, parseModelOptions, runVerificationBatches, summarizeResults, validateComparisonOutput, validateVerdicts, verificationRunId, type ApiConfig, type RecordResult, type SourceReceipt } from '../../scripts/ingestion/verify-catalog-minimax'
+import { applyManualVerificationOptions, applyModelOptions, buildClaims, buildComparisonRequest, buildRankingSources, comparisonResponseText, getApiConfig, matchesModelConfiguration, modelConfiguration, parseMiniMaxResponseJson, parseModelOptions, runVerificationBatches, summarizeResults, validateComparisonOutput, validateVerdicts, verificationRunId, type ApiConfig, type RecordResult, type SourceReceipt } from '../../scripts/ingestion/verify-catalog-minimax'
 
 const source: SourceReceipt = {
   sourceId: 'official', url: 'https://example.edu/guide', checkedAt: '2026-09-29T00:00:00Z',
@@ -116,6 +116,30 @@ describe('MiniMax new-run model configuration', () => {
   const anthropic: ApiConfig = { model: 'MiniMax-M3', key: 'test-only-secret', endpoint: 'https://api.minimax.cn/anthropic/v1/messages', anthropic: true, providerId: 'test-provider' }
   const openai: ApiConfig = { ...anthropic, endpoint: 'https://api.minimax.cn/v1/chat/completions', anthropic: false }
   const checkpoint: RecordResult = { taskId: 'one', checkedAt: '2026-09-30T08:30:00Z', inputSha256: 'test', model: 'MiniMax-M3', status: 'review-required', sourceIds: [], issues: [], verdicts: [] }
+
+  it('uses adaptive M4 with Low for a new run and gives it distinct checkpoint identity', () => {
+    const api = applyManualVerificationOptions(anthropic, parseModelOptions([]))
+    expect(api).toMatchObject({ model: 'MiniMax-M4', thinking: 'adaptive', effort: 'low', providerId: anthropic.providerId })
+    expect(buildComparisonRequest(api, 'payload')).toMatchObject({ model: 'MiniMax-M4', thinking: { type: 'adaptive' }, output_config: { effort: 'low' } })
+    expect(verificationRunId('a'.repeat(64), api, {})).toMatch(/^a{16}-[a-f0-9]{12}$/)
+    expect(matchesModelConfiguration(checkpoint, api, false)).toBe(false)
+    expect(matchesModelConfiguration({ ...checkpoint, model: api.model }, api, false)).toBe(false)
+    expect(() => applyManualVerificationOptions(anthropic, { model: 'MiniMax-M3' })).toThrow('New verification runs require MiniMax-M4')
+    expect(() => applyManualVerificationOptions(anthropic, { thinking: 'disabled' })).toThrow('disabled')
+    const request = buildComparisonRequest(applyManualVerificationOptions(openai, { effort: 'medium' }), 'payload')
+    expect(request).toMatchObject({ model: 'MiniMax-M4', reasoning_effort: 'medium', reasoning_split: true })
+    expect(request).not.toHaveProperty('thinking')
+  })
+
+  it('only accepts complete M4 comparisons and reads answer text separately from reasoning', () => {
+    const api = applyManualVerificationOptions(anthropic, {})
+    const answer = { type: 'message', model: 'MiniMax-M4', stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: 'private' }, { type: 'text', text: '{"results":[]}' }] }
+    expect(comparisonResponseText(api, answer)).toBe('{"results":[]}')
+    expect(() => comparisonResponseText(api, { ...answer, model: 'MiniMax-M3' })).toThrow('model mismatch')
+    expect(() => comparisonResponseText(api, { ...answer, stop_reason: 'max_tokens' })).toThrow('did not complete')
+    expect(() => comparisonResponseText(api, { ...answer, content: [{ type: 'tool_use' }] })).toThrow('did not complete')
+    expect(comparisonResponseText({ ...api, anthropic: false }, { model: api.model, choices: [{ finish_reason: 'stop', message: { content: '{"results":[]}' } }] })).toBe('{"results":[]}')
+  })
 
   it('preserves provider choice and the exact legacy request defaults with no flags', () => {
     const api = applyModelOptions(anthropic, parseModelOptions([]))

@@ -54,7 +54,7 @@ test('lost model reply persists unknown before releasing capacity and never send
 })
 test('legacy snapshot reservation blocks same bytes independent of prompt, but permits new evidence',async()=>{
   let modelCalls=0
-  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();modelCalls++;return Response.json({content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
+  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();modelCalls++;return Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
   const input=seedInput(),request=await modelRequest();input.legacyGuards.entries.push({id:'old-scope',universityId:'uni-000',sourceId:request.sourceId,recordId:'old-record',fields:'*',state:'unknown',artifactSha256:'e'.repeat(64),reason:'historical ambiguous attempt',snapshotSha256:request.snapshotSha256} as never)
   await seed(fixture.env,input);await setControls(fixture.env,{expectedRevision:0,legacyGuardSha256:TEST_GUARDS,enabled:true,modelsEnabled:true,canaryUniversityIds:['uni-000']})
   fixture.db.sqlite.prepare('UPDATE maintenance_sources SET raw_sha256=?,canonical_sha256=?').run(request.snapshotSha256,'e'.repeat(64))
@@ -62,17 +62,17 @@ test('legacy snapshot reservation blocks same bytes independent of prompt, but p
   const changed={...request,snapshotSha256:'f'.repeat(64),reservationKey:await digest('new-evidence')};fixture.db.sqlite.prepare('UPDATE maintenance_sources SET raw_sha256=?,canonical_sha256=?').run(changed.snapshotSha256,'1'.repeat(64));assert.equal((await gateRequest(fixture.env,'/model/run',changed)).status,200);assert.equal(modelCalls,1);fixture.db.sqlite.close()
 })
 test('completed exact requests reuse immutable artifacts without consuming another model call',async()=>{
-  let calls=0;const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return Response.json({content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:5,output_tokens:2},stop_reason:'end_turn'})})
+  let calls=0;const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:5,output_tokens:2},stop_reason:'end_turn'})})
   await enabled(fixture);const input=await modelRequest();assert.equal((await gateRequest(fixture.env,'/model/run',input)).status,200);assert.equal((await (await gateRequest(fixture.env,'/model/run',input)).json()).reused,true);assert.equal(calls,1);fixture.db.sqlite.close()
 })
 test('definite provider429 retries after a durable cooldown and retains both attempt receipts',async()=>{
   let calls=0,time=Date.now();const originalClock=Date.now;Date.now=()=>time
-  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return calls===1?new Response('busy',{status:429,headers:{'retry-after':'60'}}):Response.json({content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
+  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return calls===1?new Response('busy',{status:429,headers:{'retry-after':'60'}}):Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
   try{await enabled(fixture);const request=await modelRequest();assert.equal((await gateRequest(fixture.env,'/model/run',request)).status,429);assert.equal((await gateRequest(fixture.env,'/model/run',request)).status,429);assert.equal(calls,1);time+=61000;assert.equal((await gateRequest(fixture.env,'/model/run',request)).status,200);assert.equal(calls,2);const rows=fixture.db.sqlite.prepare('SELECT status,error_code FROM maintenance_model_attempts ORDER BY started_at').all();assert.equal(rows.length,2);assert.equal(rows[0].status,'known_failed');assert.equal(rows[0].error_code,'model_http_429');assert.equal(rows[1].status,'completed')}finally{Date.now=originalClock;fixture.db.sqlite.close()}
 })
 test('a D1 daily-quota admission failure waits without reserving or sending a model',async()=>{
   let calls=0
-  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return Response.json({content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
+  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
   await enabled(fixture);const request=await modelRequest(),database=fixture.env.PIPELINE_DB
   fixture.env.PIPELINE_DB={prepare(){throw new Error('D1_ERROR 7500 daily read quota exceeded')},async batch(){throw new Error('D1_ERROR 7500')}}
   const response=await gateRequest(fixture.env,'/model/run',request),waiting=await response.json()
@@ -81,7 +81,7 @@ test('a D1 daily-quota admission failure waits without reserving or sending a mo
 })
 test('a definite pre-send persistence failure retries after cooldown without replaying a sent request',async()=>{
   let calls=0,time=Date.now(),failOnce=true;const originalClock=Date.now;Date.now=()=>time
-  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return Response.json({content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
+  const fixture=makeEnv(async input=>{if(String(input).includes('token_plan'))return quotaResponse();calls++;return Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:'{"programs":[]}'}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})})
   try{
     await enabled(fixture);const request=await modelRequest(),prepare=fixture.db.prepare.bind(fixture.db)
     fixture.db.prepare=sql=>{if(failOnce&&sql.startsWith('INSERT INTO maintenance_model_attempts')){failOnce=false;throw new Error('simulated failure before any provider send')}return prepare(sql)}
@@ -128,7 +128,7 @@ test('a later unchanged official capture renews only supported leaf evidence usi
   let time=Date.now(),calls=0;const originalClock=Date.now;Date.now=()=>time
   const sourceUrl='https://test.edu.cn/catalog',text='International students Spring 2027 Computer Science. Application deadline: December 10, 2026.'
   const fieldOutput={records:[{recordId:'cycle-one',year:'2026-2027',intake:'spring',applicabilityQuote:'International students Spring 2027 Computer Science.',scopeQuote:'Spring 2027',patches:[{fieldPath:'closesOn',value:'2026-12-10',factStatus:'known',quote:'December 10, 2026'}]}]}
-  const fetcher:typeof fetch=async input=>{const url=String(input);if(url.includes('token_plan'))return quotaResponse();if(url.includes('/anthropic/v1/messages')){calls++;return Response.json({content:[{type:'text',text:JSON.stringify(fieldOutput)}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})}if(url.endsWith('/robots.txt'))return new Response('User-agent: *\nAllow: /');return new Response(`<html><body>${text}</body></html>`,{headers:{'content-type':'text/html'}})}
+  const fetcher:typeof fetch=async input=>{const url=String(input);if(url.includes('token_plan'))return quotaResponse();if(url.includes('/anthropic/v1/messages')){calls++;return Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:JSON.stringify(fieldOutput)}],usage:{input_tokens:1,output_tokens:1},stop_reason:'end_turn'})}if(url.endsWith('/robots.txt'))return new Response('User-agent: *\nAllow: /');return new Response(`<html><body>${text}</body></html>`,{headers:{'content-type':'text/html'}})}
   const fixture=makeEnv(fetcher),sourceId=await digest(sourceUrl)
   try{
     await seed(fixture.env,{...seedInput(),recordTargets:[{recordId:'cycle-one',entityType:'admission-cycle',universityId:'uni-000',sourceIds:[sourceId],recordScopeSha256:'f'.repeat(64),identity:{name:{en:'Computer Science'},programId:'program-one'},year:'2026-2027',intake:'spring',fields:{closesOn:null,tuitionCny:9999},reviewAfter:'2026-10-24'}]})
@@ -143,7 +143,7 @@ test('real queue path captures official bytes, independently extracts, exports a
   const text='International students: Bachelor Computer Science programme.'
   let calls=0
   const output={programs:[{universityId:'uni-000',name:{en:'Computer Science'},degreeLevel:'bachelor',programType:'degree',programUrl:sourceUrl,evidence:{quote:text,locator:'document'},internationalEvidence:{quote:'International students',locator:'document'},fieldEvidence:[{fieldPath:'name.en',quote:'Computer Science',locator:'document'},{fieldPath:'degreeLevel',quote:'Bachelor',locator:'document'}]}]}
-  const fetcher:typeof fetch=async input=>{const url=String(input);if(url.includes('token_plan'))return quotaResponse();if(url.includes('/anthropic/v1/messages')){calls++;return Response.json({content:[{type:'text',text:JSON.stringify(output)}],usage:{input_tokens:10,output_tokens:20},stop_reason:'end_turn'})}if(url.endsWith('/robots.txt'))return new Response('User-agent: *\nAllow: /',{headers:{'content-type':'text/plain'}});return new Response(`<html><body>${text}</body></html>`,{headers:{'content-type':'text/html;charset=utf-8'}})}
+  const fetcher:typeof fetch=async input=>{const url=String(input);if(url.includes('token_plan'))return quotaResponse();if(url.includes('/anthropic/v1/messages')){calls++;return Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:JSON.stringify(output)}],usage:{input_tokens:10,output_tokens:20},stop_reason:'end_turn'})}if(url.endsWith('/robots.txt'))return new Response('User-agent: *\nAllow: /',{headers:{'content-type':'text/plain'}});return new Response(`<html><body>${text}</body></html>`,{headers:{'content-type':'text/html;charset=utf-8'}})}
   const fixture=makeEnv(fetcher);await enabled(fixture)
   // Avoid actual five-second waits by priming a robots observation; production
   // still enforces the inter-request gap and the durable host permit.

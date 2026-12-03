@@ -470,7 +470,7 @@ test('real provider quota freshness and maintenance reservation are evaluated af
   const original = globalThis.fetch, now = Date.now(), start = now - 3_600_000
   let calls = 0, remaining = 93, models = 1
   const cfg = { singleton: 1, scope_sha256: hash(1), input_catalog_sha256: hash(2), revision: 1, canary_json: '[]', enabled: 1, get models_enabled() { return models }, seed_complete: 1, targets_complete: 1 }
-  const env = { CONTINUOUS_REFILL_ENABLED: 'true', MAINTENANCE_ENABLED: 'true', MINIMAX_MODEL: 'MiniMax-M3', MINIMAX_SUBSCRIPTION_KEY: 'fake-test-only', SCOPE_REGISTRY_SHA256: hash(1),
+  const env = { CONTINUOUS_REFILL_ENABLED: 'true', MAINTENANCE_ENABLED: 'true', MINIMAX_MODEL: 'MiniMax-M4', MINIMAX_SUBSCRIPTION_KEY: 'fake-test-only', SCOPE_REGISTRY_SHA256: hash(1),
     SNAPSHOTS_BUCKET: { get: async () => null }, PIPELINE_DB: { prepare: (sql: string) => ({ first: async () => sql.includes('SELECT * FROM maintenance_control') ? cfg : { present: 1 }, bind() { return this } }) } } as unknown as RefillEnv
   globalThis.fetch = async input => {
     assert.equal(String(input), 'https://api.minimax.cn/v1/token_plan/remains'); calls++

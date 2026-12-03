@@ -6,7 +6,7 @@ import { canonical, digest, gateRequest } from '../src/util'
 import type { ModelRequest } from '../src/types'
 import { makeEnv, quotaResponse, seedInput, TEST_GUARDS } from './fixture'
 
-const good = { content: [{ type: 'text', text: '{"programs":[]}' }], stop_reason: 'end_turn', usage: { input_tokens: 11, output_tokens: 7 } }
+const good = { model: 'MiniMax-M4', content: [{ type: 'text', text: '{"programs":[]}' }], stop_reason: 'end_turn', usage: { input_tokens: 11, output_tokens: 7 } }
 async function setup(respond: () => Promise<Response> | Response) {
   let calls = 0
   const f = makeEnv(async input => { if (String(input).includes('token_plan')) return quotaResponse(); calls++; return respond() })
@@ -23,7 +23,7 @@ async function assertEvidence(f: Awaited<ReturnType<typeof setup>>, expected: Ui
   assert.equal(await digest(envelopeBytes), ref.sha256); assert.equal(envelopeBytes.length, ref.byteLength)
   const envelope = JSON.parse(new TextDecoder().decode(envelopeBytes))
   assert.equal(envelope.reservationKey, f.input.reservationKey); assert.equal(envelope.attemptId, f.row().attempt_id)
-  assert.equal(envelope.requestSha256, await digest(f.input.payload)); assert.equal(envelope.requestedModel, 'MiniMax-M3')
+  assert.equal(envelope.requestSha256, await digest(f.input.payload)); assert.equal(envelope.requestedModel, 'MiniMax-M4')
   assert.equal(envelope.sourceId, f.input.sourceId); assert.equal(envelope.snapshotSha256, f.input.snapshotSha256); assert.equal(envelope.pass, f.input.pass)
   assert.equal(envelope.complete, true); assert.deepEqual(envelope.body, ref.body)
   assert.deepEqual(f.bucket.objects.get(ref.body.objectKey), expected)

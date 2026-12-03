@@ -38,7 +38,7 @@ async function bundle() {
 test('real workerd/D1/R2: native conditional promotion, 171 exact cache adoptions and final event close intent only after last verification; no egress', { timeout: 120000 }, async () => {
   const data = await buildLegacyReconciliationFixture(), outbound: string[] = []
   const mf = new Miniflare(convertV4MiniflareOptions({ name: 'legacy-reconciliation-native', modules: true, script: await bundle(), compatibilityDate: '2026-09-18', host: '127.0.0.1', port: 0, cf: false, telemetry: { enabled: false },
-    bindings: { ...fixtureEnv, MAINTENANCE_ADMIN_TOKEN: admin, MINIMAX_MODEL: 'MiniMax-M3', MINIMAX_SUBSCRIPTION_KEY: 'test-no-real-key' },
+    bindings: { ...fixtureEnv, MAINTENANCE_ADMIN_TOKEN: admin, MINIMAX_MODEL: 'MiniMax-M4', MINIMAX_SUBSCRIPTION_KEY: 'test-no-real-key' },
     durableObjects: { MODEL_ADMISSION: { className: 'FixtureAdmission', useSQLite: true } }, d1Databases: { PIPELINE_DB: 'legacy-native-test' }, r2Buckets: { SNAPSHOTS_BUCKET: 'legacy-native-test-bucket' },
     outboundService: async request => { outbound.push(request.url); return new WorkerResponse('unexpected provider call', { status: 500 }) } }))
   const headers = { authorization: `Bearer ${admin}`, 'content-type': 'application/json' }

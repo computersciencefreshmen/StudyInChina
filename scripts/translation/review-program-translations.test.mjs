@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { candidatePath, reviewTranslationBacklog } from './review-program-translations.mjs'
 import { reviewTranslation, TranslationProviderError } from './minimax-translation-provider.ts'
 import { translationKey, restoreTranslationText, protectTranslationText, validateTranslationRecord } from '../../src/lib/program-translation-contract.ts'
-import { publicationPath, reviewBinding, translationConflict, translationScope, validatePublishedTranslation, REVIEW_POLICY } from '../../src/lib/program-translation-review.ts'
+import { publicationPath, reviewBinding, translationConflict, translationScope, validatePublishedTranslation, LEGACY_REVIEW_MODEL, REVIEW_MODEL, REVIEW_POLICY } from '../../src/lib/program-translation-review.ts'
 
 const source = 'Applicants must provide proof of IELTS 6.5 or a waiver for prior English study.'
 const text = '申请人须提交 IELTS 6.5 的证明，或提交因先前使用英语学习而获豁免的证明。'
@@ -16,7 +16,7 @@ const scope = translationScope(row, 'requirements'), locale = 'zh'
 const candidate = { schemaVersion: 1, version: 'v1', key: translationKey(source, locale),
   sourceHash: createHash('sha256').update(source).digest('hex'), targetLocale: locale, text, model: 'MiniMax-M3',
   method: 'minimax', factPolicy: 'literal-v2', validation: 'passed', translatedAt: '2026-11-18T00:00:00.000Z' }
-const pass = { verdict: 'PASS', model: 'MiniMax-M3', issue: null, sourceQuote: '', targetQuote: '', usage: { inputTokens: 60, outputTokens: 15 } }
+const pass = { verdict: 'PASS', model: REVIEW_MODEL, issue: null, sourceQuote: '', targetQuote: '', usage: { inputTokens: 60, outputTokens: 15 } }
 const proseRegressions = JSON.parse(readFileSync(new URL('../../tests/fixtures/program-translation-prose-regressions.json', import.meta.url), 'utf8'))
 const fixture = t => {
   const root = mkdtempSync(join(tmpdir(), 'translation-review-'))
@@ -53,7 +53,21 @@ test('published model text requires independent review for this source, target, 
     assert.equal(validatePublishedTranslation(approved, source, locale, changed), null)
   assert.equal(validatePublishedTranslation({ ...approved, text: text + '附加说明。' }, source, locale, scope), null)
   assert.equal(validatePublishedTranslation({ ...approved, review: { ...approved.review, policy: 'older' } }, source, locale, scope), null)
+  assert.equal(validatePublishedTranslation({ ...approved, review: { ...approved.review, model: LEGACY_REVIEW_MODEL } }, source, locale, scope), null)
+  assert.equal(validatePublishedTranslation({ ...approved, review: { ...approved.review, model: 'MiniMax-M5' } }, source, locale, scope), null)
   assert.equal((await reviewTranslationBacklog(options)).modelCalls, 0)
+})
+
+test('a valid archived M3 approval stays published without reserving M4 again', async t => {
+  const options = fixture(t), path = join(options.root, publicationPath(source, locale, scope))
+  const approval = { ...candidate, review: { policy: REVIEW_POLICY, model: LEGACY_REVIEW_MODEL, verdict: 'PASS', checkedAt: candidate.translatedAt,
+    binding: reviewBinding(source, text, locale, scope, LEGACY_REVIEW_MODEL) } }
+  mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(approval))
+  assert.ok(validatePublishedTranslation(approval, source, locale, scope))
+  const result = await reviewTranslationBacklog({ ...options, quota: () => assert.fail('an approved translation does not check quota'),
+    review: () => assert.fail('an approved translation does not buy review') })
+  assert.equal(result.modelCalls, 0)
+  assert.deepEqual(JSON.parse(readFileSync(path)), approval)
 })
 
 test('skips repeated English editing and source copies before reserving calls for an actual translation', async t => {
@@ -120,7 +134,7 @@ test('Chinese admission prose cannot retain the Non-Chinese condition even in a 
     const scoped = { ...scope, field }
     const record = { ...candidate, key: translationKey(original, locale), sourceHash: createHash('sha256').update(original).digest('hex'), text: leaked }
     const approved = { ...record, review: { policy: REVIEW_POLICY, model: 'MiniMax-M3', verdict: 'PASS', checkedAt: '2026-11-22T15:30:06.610Z',
-      binding: reviewBinding(original, leaked, locale, scoped) } }
+      binding: reviewBinding(original, leaked, locale, scoped, LEGACY_REVIEW_MODEL) } }
     assert.equal(translationConflict(original, leaked, locale, field), 'untranslated_condition')
     assert.equal(validatePublishedTranslation(approved, original, locale, scoped), null)
   }
@@ -143,13 +157,13 @@ test('six observed scope-bound PASS receipts cannot publish untranslated languag
   assert.equal(proseRegressions.cases.length, 6)
   for (const item of proseRegressions.cases) {
     assert.ok(validateTranslationRecord(item.approval, item.source, item.locale), item.id)
-    assert.equal(reviewBinding(item.source, item.approval.text, item.locale, item.scope), item.approval.review.binding)
+    assert.equal(reviewBinding(item.source, item.approval.text, item.locale, item.scope, item.approval.review.model), item.approval.review.binding)
     assert.equal(translationConflict(item.source, item.approval.text, item.locale, item.field), item.reason)
     assert.equal(validatePublishedTranslation(item.approval, item.source, item.locale, item.scope), null)
     const repaired = item.reason === 'scope'
       ? '申请人应拥有硕士学位毕业证书，学业表现优异且身体健康，并持有有效外国护照。'
       : '没有 HSK 报告者，若其他材料齐全，可先在 BSU 学习中文。取得相应汉语水平证书后，可在 BSU 就读。'
-    const nextRecord = { ...item.approval, text: repaired, factPolicy: 'literal-v2', review: { ...item.approval.review,
+    const nextRecord = { ...item.approval, text: repaired, factPolicy: 'literal-v2', review: { ...item.approval.review, model: REVIEW_MODEL,
       binding: reviewBinding(item.source, repaired, item.locale, item.scope) } }
     assert.ok(validatePublishedTranslation(nextRecord, item.source, item.locale, item.scope), 'a faithful newly reviewed replacement remains eligible')
   }
@@ -182,9 +196,11 @@ test('review provider receives only original, candidate and scope, and rejects u
     const call = () => reviewTranslation({ key: 'test-only', locale, scope, source, text, fetcher: async (_url, init) => {
       const body = JSON.parse(init.body)
       assert.match(body.system, /independent bilingual admissions reviewer/)
+      assert.equal(body.model, 'MiniMax-M4'); assert.equal(body.max_tokens, 8192)
+      assert.deepEqual(body.thinking, { type: 'adaptive' }); assert.deepEqual(body.output_config, { effort: 'medium' })
       assert.deepEqual(JSON.parse(body.messages[0].content), { targetLanguage: 'Chinese', scope, original: source, candidate: text })
       const verdict = { verdict: 'REVISE', issue: 'omission', sourceQuote: 'waiver', targetQuote: invalid ? 'invented' : '证明' }
-      return Response.json({ model: 'MiniMax-M3', type: 'message', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(verdict) }],
+      return Response.json({ model: REVIEW_MODEL, type: 'message', stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '{"verdict":"PASS"}' }, { type: 'text', text: JSON.stringify(verdict) }],
         usage: { input_tokens: 15, output_tokens: 5 } })
     } })
     if (invalid) await assert.rejects(call(), /translation_review_quote_invalid/)
@@ -287,8 +303,9 @@ test('unaccounted, not-sent, unknown, protocol, model, rate and admission failur
 
 test('existing terminal and unresolved journals remain byte-identical and cannot be retried by the clearer prompt', async t => {
   for (const state of ['failed', 'unknown', 'reserved', 'REVISE', 'BLOCK']) {
-    const options = fixture(t), path = join(options.root, 'translations/review-reservations', REVIEW_POLICY, locale, reviewBinding(source, text, locale, scope) + '.json')
-    const original = JSON.stringify({ state, binding: reviewBinding(source, text, locale, scope), checkedAt: '2026-11-18T04:32:07.222Z' }) + '\n'
+    const binding = reviewBinding(source, text, locale, scope, LEGACY_REVIEW_MODEL)
+    const options = fixture(t), path = join(options.root, 'translations/review-reservations', REVIEW_POLICY, locale, binding + '.json')
+    const original = JSON.stringify({ state, binding, checkedAt: '2026-11-18T04:32:07.222Z' }) + '\n'
     mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, original)
     const result = await reviewTranslationBacklog({ ...options, review: async () => { assert.fail('protected prior review was sent') } })
     assert.equal(result.modelCalls, 0); assert.equal(readFileSync(path, 'utf8'), original)
@@ -298,7 +315,7 @@ test('existing terminal and unresolved journals remain byte-identical and cannot
 
 test('review parser identifies the exact rejected contract check and preserves only known usage', async () => {
   const valid = { verdict: 'PASS', issue: null, sourceQuote: '', targetQuote: '' }
-  const message = item => ({ model: 'MiniMax-M3', type: 'message', stop_reason: 'end_turn',
+  const message = item => ({ model: REVIEW_MODEL, type: 'message', stop_reason: 'end_turn',
     content: [{ type: 'text', text: JSON.stringify(item) }], usage: { input_tokens: 375, output_tokens: 24 } })
   const cases = [
     [{ ...message(valid), type: 'other' }, 'translation_review_envelope_invalid', false],

@@ -1,3 +1,4 @@
+import { isM4Audit } from './model-profile'
 // Pure validators shared by the Worker and the private Node relay. They never
 // normalize stored values or interpret a held handoff as a model outcome.
 import { canonicalJson } from '../../../scripts/maintenance/contracts'
@@ -13,6 +14,7 @@ const invalid = (): never => { throw Error('legacy_offline_state_invalid') }
 const states = ['completed', 'known_failed', 'unknown', 'send_started']
 export type LegacyOfflineFence = Record<string, unknown> & { batchId: string; phase: string; tokenSha256: string; manifestSha256: string | null; rowsStarted?: boolean }
 function profile(v: unknown) {
+  if (isM4Audit(v)) return // New v2 profile; the legacy v1 Flash contract below is unchanged.
   if (!object(v) || !keys(v, ['version', 'model', 'thinking', 'effort', 'maxTokens', 'profileSha256', 'providerRequestSha256', 'canaryId', 'canaryManifestSha256', 'responseModel'], ['version', 'model', 'thinking', 'effort', 'maxTokens', 'profileSha256', 'providerRequestSha256', 'canaryId', 'canaryManifestSha256'])
     || v.version !== 1 || v.model !== 'MiniMax-M3.1-Flash' || !object(v.thinking) || !keys(v.thinking, ['type']) || v.thinking.type !== 'adaptive' || v.effort !== 'low' || v.maxTokens !== 8192
     || !hash(v.profileSha256) || !hash(v.providerRequestSha256) || !hash(v.canaryManifestSha256) || typeof v.canaryId !== 'string'

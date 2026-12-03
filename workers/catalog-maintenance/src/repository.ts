@@ -1,3 +1,4 @@
+import { isM4Configured } from './model-profile'
 import { readRuntimeModelDisposition, runtimeUnknownSummary } from './runtime-model-guards'
 import { normalizeAllowedHost, assertSafeSourceUrl } from '../../ingestion/src/security'
 import { maintenanceRecordTargetSchema } from '../../../scripts/maintenance/field-contracts'
@@ -141,7 +142,7 @@ export async function continueSeed(env:MaintenanceEnv,hash:string,enqueue=true) 
 export async function setControls(env: MaintenanceEnv, value: unknown, now = Date.now()) {
   const raw = record(value), old = await control(env)
   if (!old?.seed_complete || !raw || !Number.isSafeInteger(raw.expectedRevision) || raw.expectedRevision !== old.revision || typeof raw.enabled !== 'boolean' || typeof raw.modelsEnabled !== 'boolean' || raw.legacyGuardSha256 !== old.legacy_guard_sha256) throw new MaintenanceError('control_revision_or_guard_mismatch')
-  if (raw.modelsEnabled && (env.MAINTENANCE_ENABLED !== 'true' || !env.MINIMAX_SUBSCRIPTION_KEY || env.MINIMAX_MODEL !== 'MiniMax-M3')) throw new MaintenanceError('subscription_model_configuration_unavailable')
+  if (raw.modelsEnabled && (env.MAINTENANCE_ENABLED !== 'true' || !env.MINIMAX_SUBSCRIPTION_KEY || !isM4Configured(env))) throw new MaintenanceError('subscription_model_configuration_unavailable')
   if(raw.enabled&&env.SCOPE_REGISTRY_SHA256!==old.scope_sha256)throw new MaintenanceError('activation_requires_exact_scope_pin')
   const canary=raw.canaryUniversityIds===undefined?JSON.parse(old.canary_json) as string[]:raw.canaryUniversityIds===null?[]:raw.canaryUniversityIds
   if(!Array.isArray(canary)||canary.length>expectedScopeSchoolCount(env)||new Set(canary).size!==canary.length||canary.some(id=>typeof id!=='string'||!ID.test(id)))throw new MaintenanceError('invalid_canary_scope')

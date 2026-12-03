@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PlanBillingSafety } from '../../scripts/ingestion/minimax-billing-safety'
-import { normalizeQuota } from '../../scripts/ingestion/minimax-quota'
+import { normalizeQuota, quotaConfigForModelRequest } from '../../scripts/ingestion/minimax-quota'
 import { createMiniMaxQuotaCoordinator, withMiniMaxQuota } from '../../scripts/ingestion/verify-catalog-minimax'
 
 const now = Date.parse('2026-09-30T11:30:00Z')
@@ -19,6 +19,27 @@ function quota(fiveHour: number, weekly: number) {
 }
 
 describe('MiniMax model request quota gate', () => {
+  it('uses the request credential and requires a real M4 five-hour window with an explicit unlimited week', async () => {
+    const config = quotaConfigForModelRequest({ model: 'MiniMax-M4', endpoint: 'https://api.minimax.cn/anthropic/v1/messages', key: 'synthetic-key' })
+    expect(config.key).toBe('synthetic-key')
+    expect(JSON.stringify(config)).not.toContain('synthetic-key')
+    expect(config.endpoint).toBe('https://www.minimax.cn/v1/token_plan/remains')
+    const row = { model_name: 'general', start_time: Date.parse('2026-09-30T07:00:00Z'), end_time: Date.parse('2026-09-30T12:00:00Z'), current_interval_status: 1, current_interval_remaining_percent: 99, current_weekly_status: 3 }
+    const normalize = (...rows: unknown[]) => normalizeQuota({ base_resp: { status_code: 0 }, model_remains: rows }, config.model, now)
+    const send = vi.fn(async () => 'response')
+    const allowed = normalize(row, { model_name: 'unrelated' })
+    expect(allowed).toMatchObject({ state: 'available', weeklyUnlimited: true, weekly: { remainingPercent: null, startAt: null, resetAt: null } })
+    await expect(withMiniMaxQuota(allowed, send, planOnly, now)).resolves.toBe('response')
+    await expect(withMiniMaxQuota(normalize(row, { model_name: 'MiniMax-M4' }), send, planOnly, now)).rejects.toThrow('quota unknown')
+    await expect(withMiniMaxQuota(normalize({ ...row, start_time: null }), send, planOnly, now)).rejects.toThrow('quota unknown')
+    await expect(withMiniMaxQuota(normalize(row, { ...row, model_name: 'MiniMax-M4', current_interval_remaining_percent: 0, current_interval_status: 2 }), send, credits, now)).rejects.toThrow('quota exhausted')
+    const finiteWeek = { ...row, current_weekly_status: 1, current_weekly_remaining_percent: 5, weekly_start_time: Date.parse('2026-09-27T16:00:00Z'), weekly_end_time: Date.parse('2026-10-04T16:00:00Z') }
+    await expect(withMiniMaxQuota(normalize(finiteWeek), send, credits, now)).rejects.toThrow('credit_fallback_confirmation_required')
+    await expect(withMiniMaxQuota(normalize({ ...finiteWeek, current_weekly_status: 2, current_weekly_remaining_percent: 0 }), send, credits, now)).rejects.toThrow('quota exhausted')
+    const automaticCreditEnabled = { ...planOnly, creditFallbackDisabled: false, minimumRemainingPercent: 5 as const, source: 'unconfirmed' as const }
+    await expect(withMiniMaxQuota(normalize({ ...row, current_interval_remaining_percent: 5 }), send, automaticCreditEnabled, now)).rejects.toThrow('credit_fallback_confirmation_required')
+    expect(send).toHaveBeenCalledTimes(1)
+  })
   it('admits the terminal Shanghai window consistently for plan and authorized-credit calls', async () => {
     const terminalNow = Date.parse('2026-10-02T14:05:00Z')
     const terminal = { ...quota(100, 100), checkedAt: new Date(terminalNow).toISOString(),

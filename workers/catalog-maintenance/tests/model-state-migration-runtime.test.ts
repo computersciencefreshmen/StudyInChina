@@ -105,7 +105,7 @@ async function runtime(script: string, role: 'source' | 'target') {
     name: `model-state-migration-${role}`, modules: true, script, compatibilityDate: '2026-09-18',
     host: '127.0.0.1', port: 0, cf: false, telemetry: { enabled: false },
     bindings: { MAINTENANCE_ADMIN_TOKEN: admin, MINIMAX_SUBSCRIPTION_KEY: 'test-only-subscription-not-a-real-key',
-      MINIMAX_MODEL: 'MiniMax-M3', MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic', MAINTENANCE_ENABLED: 'false',
+      MINIMAX_MODEL: 'MiniMax-M4', MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic', MAINTENANCE_ENABLED: 'false',
       NATIVE_HEAD_RECONCILIATION_REQUIRED: 'false', SCOPE_REGISTRY_SHA256: scope,
       MODEL_STATE_MIGRATION_ID: migrationId, MODEL_STATE_MIGRATION_ROLE: role,
       MODEL_STATE_MIGRATION_SOURCE_ACCOUNT_ID: sourceAccountId, MODEL_STATE_MIGRATION_TARGET_ACCOUNT_ID: targetAccountId },
@@ -336,13 +336,15 @@ test('real workerd migrates private DO history across namespaces, verifies real 
       const object = await target!.bucket.get(body.artifactKey); assert.ok(object)
       assert.equal(await digest(await object.arrayBuffer()), body.artifactSha256)
     })
-    await t.test('unknown and crash reservations remain protected, and definite429 retains its cooldown', async () => {
+    await t.test('unknown and crash reservations remain protected, and old429 cannot change model profile', async () => {
       for (const key of ['2', '3']) {
         const replay = await post(target!.mf, '/test/model', input(key.repeat(64)))
         assert.equal(replay.status, 409); assert.equal((await replay.json() as { error: string }).error, 'prior_model_outcome_requires_review')
       }
       const waiting = await post(target!.mf, '/test/model', input('4'.repeat(64)))
-      assert.equal(waiting.status, 429); assert.equal((await waiting.json() as { error: string }).error, 'model_http_429')
+      assert.equal(waiting.status, 409); assert.equal((await waiting.json() as { error: string }).error, 'reservation_model_profile_conflict')
+      const saved = await (await post(target!.mf, '/test/read-private-state', {})).json() as { entries: Array<[string, unknown]> }
+      assert.deepEqual(new Map(saved.entries).get('request:' + '4'.repeat(64)), entries.find(entry => entry.key === 'request:' + '4'.repeat(64))!.value)
     })
     assert.deepEqual(source.outbound, []); assert.deepEqual(target.outbound, [])
     assert.equal((await target.db.prepare('SELECT COUNT(*) n FROM maintenance_model_attempts').first<{ n: number }>())?.n, 0)

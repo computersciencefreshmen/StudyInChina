@@ -179,7 +179,17 @@ export function buildVerifierLaunch(root: string) {
 export function verifierSourceConfiguration(source: string) {
   const promptVersion = /const PROMPT_VERSION = ['"]([^'"]+)['"]/.exec(source)?.[1] || null
   const sourceChars = Number(/const SOURCE_CHARS = ([\d_]+)/.exec(source)?.[1]?.replaceAll('_', ''))
-  return { promptVersion, sourceChars: Number.isSafeInteger(sourceChars) && sourceChars > 0 ? sourceChars : null, supportsResume: source.includes('--checkpoint-max-age-hours') && source.includes('--quota-guard') }
+  // The old supervisor owns bare input-hash IDs and cannot follow an M4-scoped replacement.
+  const scopesModelRuns = /^const MODEL_SCOPED_RUN_IDS\s*=\s*true\b/m.test(source)
+  return { promptVersion, sourceChars: Number.isSafeInteger(sourceChars) && sourceChars > 0 ? sourceChars : null, supportsResume: !scopesModelRuns && source.includes('--checkpoint-max-age-hours') && source.includes('--quota-guard') }
+}
+
+async function readVerifierSourceConfiguration(root: string) {
+  return verifierSourceConfiguration(await readFile(/* turbopackIgnore: true */ join(root, 'scripts', 'ingestion', 'verify-catalog-minimax.ts'), 'utf8'))
+}
+
+export async function assertLegacyVerifierCanResume(root: string): Promise<void> {
+  if (!(await readVerifierSourceConfiguration(root)).supportsResume) throw new Error('legacy_verifier_resume_unavailable')
 }
 
 export async function atomicSupervisorJson(path: string, value: unknown): Promise<void> {
@@ -373,7 +383,7 @@ export async function inspectSupervisorReadiness(root: string, runId: string) {
   const receiptState = await readBaselineReceipt(anchor)
   const receipt = receiptState.receipt
   const prepared = receiptState.kind === 'missing' && await preparedBaselineSafety(anchor)
-  const source = verifierSourceConfiguration(await readFile(/* turbopackIgnore: true */ join(anchor.root, 'scripts', 'ingestion', 'verify-catalog-minimax.ts'), 'utf8'))
+  const source = await readVerifierSourceConfiguration(anchor.root)
   const inputMatches = await currentInputMatches(anchor) && source.promptVersion === anchor.promptVersion && source.sourceChars === anchor.sourceChars
   let providerMatches = false
   try { providerMatches = quotaConfigMatches(getCcSwitchQuotaConfig(), anchor) } catch { /* Public readiness only; never expose credential errors. */ }
@@ -389,6 +399,7 @@ export async function inspectSupervisorReadiness(root: string, runId: string) {
 /** Windows local supervisor: finite baseline tasks, no time-based expiry and no success re-audit loop. */
 export async function runQuotaSupervisor(options: SupervisorOptions): Promise<void> {
   const root = resolve(options.root)
+  await assertLegacyVerifierCanResume(root)
   const anchor = await loadAnchor(root, options.runId)
   const stateDirectory = join(root, '.tmp', 'minimax-verification')
   const statePath = join(stateDirectory, 'supervisor-state.json')
@@ -493,8 +504,7 @@ export async function runQuotaSupervisor(options: SupervisorOptions): Promise<vo
         }
       }
       const dataMatches = await currentInputMatches(anchor)
-      const source = await readFile(/* turbopackIgnore: true */ join(root, 'scripts', 'ingestion', 'verify-catalog-minimax.ts'), 'utf8')
-      const sourceConfiguration = verifierSourceConfiguration(source)
+      const sourceConfiguration = await readVerifierSourceConfiguration(root)
       const inputMatches = dataMatches && sourceConfiguration.promptVersion === anchor.promptVersion && sourceConfiguration.sourceChars === anchor.sourceChars
       const supportsResume = sourceConfiguration.supportsResume
       if ((active === 'none' || clock.gapDetected) && providerMatches && inputMatches && supportsResume && cooldownUntil <= now && nextQuotaCheck <= now && inventory.completedRecords < anchor.totalRecords) {

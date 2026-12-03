@@ -4,12 +4,39 @@ import { AdminDashboard } from '@/components/admin/AdminDashboard'
 import { AdminWorkbench } from '@/components/admin/AdminWorkbench'
 import { MiniMaxAutomationPanel } from '@/components/admin/MiniMaxAutomationPanel'
 import { MiniMaxUsagePanel } from '@/components/admin/MiniMaxUsagePanel'
+import { MiniMaxContinuousPanel } from '@/components/admin/MiniMaxContinuousPanel'
+import { minimaxContinuousStatusSchema } from '@/lib/admin/minimax-continuous-contract'
+import { createAdminTelemetry } from '@/lib/admin/telemetry-contract'
 import type { AdminUsageLedger, ExecutorStatus, TokenLedgerTotals } from '@/lib/admin/types'
 import { adminSession, adminSnapshot } from '../fixtures/admin-workbench'
 
 const usage = (tokens = 0): TokenLedgerTotals => ({ attempts: 12, instrumentedAttempts: 10, historicalResponses: 2, unknownUsageAttempts: 1, reportedTokens: tokens, instrumentedReportedTokens: tokens - 1000, historicalReportedTokensLowerBound: 1000, inputTokens: tokens - 2000, uncachedInputTokens: tokens - 2500, outputTokens: 2000, cacheReadTokens: 400, cacheWriteTokens: 100, reasoningTokens: 300 })
 const ledger = (): AdminUsageLedger => ({ generatedAt: '2026-10-02T09:00:00Z', timezone: 'Asia/Shanghai', todayDay: '2026-10-02', dailyTarget: 144000000, totals: usage(15000000), daily: [{ ...usage(9000000), day: '2026-10-02' }, { ...usage(6000000), day: '2026-10-01' }], rejectedReceipts: 0, conflictingAttempts: 0 })
 const executor = (overrides: Partial<ExecutorStatus> = {}): ExecutorStatus => ({ executorId: 'main', observedAt: new Date().toISOString(), connected: true, desiredState: 'running', phase: 'baseline', reason: 'active_verifier', baselineRunId: '9dd414cb9cb419af', runnerAlive: true, supervisorAlive: true, activeVerifierCount: 1, controlAcknowledgedAt: null, pauseMayHaveInFlightRequest: false, creditFallbackAuthorized: true, policyReloadPending: true, keepAwake: true, quota: { state: 'available', checkedAt: '2026-10-02T09:00:00Z', fiveHourRemainingPercent: 44, weeklyRemainingPercent: 100, resetAt: '2026-10-02T12:00:00Z' }, latestCommand: null, ...overrides })
+
+describe('M4 continuous pipeline telemetry', () => {
+  it.each(['MiniMax-M4', 'MiniMax-M3', 'MiniMax-M3.1-Flash'])('renders the observed %s model independently from the current configured model', model => {
+    const now = Date.parse('2026-12-04T00:00:00Z'), current = model === 'MiniMax-M4'
+    const updatedAt = new Date(now - (current ? 0 : 600_000)).toISOString()
+    const status = minimaxContinuousStatusSchema.parse({ schemaVersion: 1, policyVersion: 'minimax-continuous-once-v1', model,
+      phase: 'idle', reason: 'heartbeat_ready', updatedAt, nextCheckAt: null, heartbeatId: null,
+      desiredState: 'running', active: false, reviewer: { completed: 0, failed: 0, consecutiveFailures: 0 },
+      fullRecord: { completed: 0, failed: 0, consecutiveFailures: 0, pending: 0, approvedPublications: 0 },
+      sources: { programsCaptured: 0, captures: 0, lastCapturedAt: null }, budgets: { candidateReviews: 0, fullRecords: 0, capturePrograms: 0 },
+      extractorConsecutiveFailures: null, usageLedgerPath: '.tmp/minimax-verification/usage-ledger.json',
+      sourceFactsInterpretedByCodex: false, paidReplayAllowed: false })
+    const telemetry = createAdminTelemetry([], 'MiniMax-M4', new Date(now).toISOString(), { continuousPipeline: status })
+    expect(telemetry.model.configured).toBe('MiniMax-M4')
+    expect(telemetry.continuousPipeline?.updatedAt).toBe(updatedAt)
+    render(<MiniMaxContinuousPanel status={telemetry.continuousPipeline!} now={now} />)
+    const panel = screen.getByRole('region', { name: '持续官网采集与独立复核' })
+    expect(within(panel).getByText(model)).toBeVisible()
+    if (!current) {
+      expect(within(panel).queryByText('MiniMax-M4')).toBeNull()
+      expect(panel).toHaveTextContent('上次观察 · 待更新')
+    }
+  })
+})
 const response = (value: unknown, status = 200) => ({ ok: status < 400, status, json: async () => value })
 class FakeEventSource {
   static instances: FakeEventSource[] = []
