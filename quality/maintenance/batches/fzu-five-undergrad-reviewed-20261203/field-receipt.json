@@ -1,0 +1,690 @@
+{
+  "format": "studyinchina.field-import-receipt",
+  "formatVersion": 1,
+  "batchId": "fzu-five-undergrad-reviewed-20261203",
+  "batchSha256": "03d5eaa9b994a503b9fd98a8be8e6ab3f78a85ee7f94e1b87bb05171a0d53c2e",
+  "inputCatalogSha256": "384b9b0ea74319f53e1d67dac5da9023cbf48dfcbeba69942b15d82821d874c2",
+  "outputCatalogSha256": "0f6fae8629959ec434465477f1bd4dda72444c5e77cb99f2f6d6631a79f9f5ea",
+  "acceptedAt": "2026-12-03T15:57:37.158Z",
+  "accepted": [
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:program-fzu-electrical-engineering-and-automation-bachelor-chinese",
+      "recordId": "program-fzu-electrical-engineering-and-automation-bachelor-chinese",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:program-fzu-mathematics-and-applied-mathematics-bachelor-chinese",
+      "recordId": "program-fzu-mathematics-and-applied-mathematics-bachelor-chinese",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese",
+      "recordId": "program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:program-fzu-chemical-engineering-and-technology-bachelor-chinese",
+      "recordId": "program-fzu-chemical-engineering-and-technology-bachelor-chinese",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:program-fzu-civil-engineering-bachelor-chinese",
+      "recordId": "program-fzu-civil-engineering-bachelor-chinese",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.qualification"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "fzu-five-undergrad-reviewed-20261203:cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPaths": [
+        "opensOn",
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    }
+  ],
+  "fieldBindings": [
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-electrical-engineering-and-automation-bachelor-chinese",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "b63e9db3be03ff93c4bfebf2b61d143fd26bc9550a8d8dc2da7048bdc8fda3e3"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-electrical-engineering-and-automation-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "0cb95e448030a4f4d6fa9a76082acd3184846b3eb871aa6c4c5c177c92cf4b2c"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-electrical-engineering-and-automation-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "035be8c5791d5c1f0045d3c0146b41e3a3f98c6ff7579b787b2eeaa62476f401"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-electrical-engineering-and-automation-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "3183aa01e03716da00bc972c4505d135a90777c345c5a32986275e71bee0edaa"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-electrical-engineering-and-automation-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "ed48d2a13f8061198bf37f72f5f815685822ef9f63ac48385d0f92e8d0e3118a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "d2e8f8720e5beda0cd9cb6f42a3068f8d83afcceadcd045f2632bdca4587dc3c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "25a57db0005fde76606f56ca78fe80bfbd6e224657752ea9ea27650108aadf7b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "2fbeb0be96d26a27839a6cd8d18d52247d808e44c99acf9d87c73545bb676b0c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "829f907a79b6f5a9dc61e232e935587e310feee8daaafdd97d0fce694986c99e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "8b5b7f757cbe7a14c3d313d5790c7edf974d8419fbe2f30e822cec53eff49f5c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "57126d4b11b034c40e8da8002d3bda28f95655debf8327fb445d0beff5514d2a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "442109bd741e507746b76a9c0db613fb9110477d51d694d0819af394b69cfe1b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "04c4d8849ff93c00b68ab5c63504f5fd045481dc4597e1376dbd2f825eab5f33"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "571ade3228900fb35e54965e3fd4f5cd2689b0c6f2c79a2b381b0be7dca0eccb"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "91e77dbe85aa596ef499d90b61f41e4f4a536bfb9d3245bf90ec10cfafffa87c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "0c7338ff4e11e9af2f4dd66122fa6b7f0ea4f419be56cf4a26fe9e0d9de6d087"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "b77cedbf11291b88144c49662a609666e9dc38ca30df035f8bc477584335c989"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-electrical-engineering-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "919af92c64ad573eab2ebc56490e32b041e31b526851cc4fbd66c04e93556335"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mathematics-and-applied-mathematics-bachelor-chinese",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "9977821e813e2293eb2b0d335f3f193eeda7295157f64437e06be8b18d352297"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mathematics-and-applied-mathematics-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "fe39c4a6268981d59d99aa15642d83b918c52739685910e5b5f95091e103b49f"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mathematics-and-applied-mathematics-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "cb46feb5fbed1e99cca3320089a3ed749f0a5b0fbb56148d72c262d8b2bc1dc5"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mathematics-and-applied-mathematics-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "4f8b196589e22254c94f278e7ab325bc0c0c9673655a6896a2881ae96736cb45"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mathematics-and-applied-mathematics-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "1acafa36c64e7e5402c4b96ca32f2d3e4132248be6aa7f99b9f835879f61de32"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "d61dc83515d5fcc40aa6a0eb7ab6b122d8b47b885270fda6e9bb3c1eb1740585"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "4aa08a2c59a44a10df7accbdd0645a65d9885ce913015e67bb5c40167c6ff1fd"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "4d9873d7bef32fd07a49d60822a6ec32d09ad67da9fa501ff51bf529e2bd4e98"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "45d278628522f7ecd6fa8baea4a485dd3a2a166a39c71d0f4dc324aabb3e4c3e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "4ea6eba0a8bcf91c8f37a9a446b52a9fd6d9e0c20cc0b99383c211dd94774b0e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "fe1cf5cea2e008d01e84e96ae39285d9c4cab0d7a4f717a8cdd0fd344d66f8eb"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "5475d67ea1ddb7040522baa78edf0f7b956b3b7f4fa5fd4ae84166bb20a14cd3"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "245d4d9c9dae53a55097165c93fe26fce1d7faf323e8c19558f517794835a590"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "711cb4a91f3f792f70bf2a96e6ee2acd31c45f241c0c62c4ad3fc12c20db0e4e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "a925d27c4077c30df52a9aa3b428c8ffbdf4cd25b173552f4f31fa5d9bf76a0d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "475c75bd46fd0bdd1632d46eaeda6aa361f1b614b76f4779cfe0ed70c8b64bf0"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "1acb02cfc202654eb2fd4c67c221bfc6d332aef929060df3ad4c4dd20807d603"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mathematics-and-applied-mathematics-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "b062a740ffe5220fb14b1a3674561c5a7cf6f6cb791d734260da38476d14173f"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "f25dc7c6f4b32aaf07452d6ded05f46f681758835d6db487a7035a36718dd5fe"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "b02122fbad6880c6d1e6a7cb3e3ac71e8b4a0941b782144a3705e3eda4d1661b"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "001bcae102849d7ab3a49ef778b837bd5e628f8e7fd816be6349e0bf28ce2295"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "90d1b56eac93df18ae88d5287bf07cb034da5600d4c716999ea23c488897da2c"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "eabf75ebe88f983f3b06c56698f8fe94c1c791dfa2d7ff1f30c09c68617d3ef6"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "da547fab5f5d6001e41e55a47d94aa442fea257bb68a07595a03f464995207ee"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "c6138f5a7c0663be4918a42038ec0e1e2fd918fe27f15222964384d87dd67a33"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "d4c308cac9f6c7eda14889b64708c3368b25f7ab954d3d7b2db0399b1cb1eae8"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "70db3fc2a7219b105113a9528e06e600527365cc09d583951fbea86a84c49d17"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "a770c502ec1af59e3dc6eab29bae6e4abef364ba83c7440059a1b63ce0ecb16f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "847183e5f5d02b6da03b9e6607fd1da1342678a7df0236ff9d541bf68e9f714c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "eaf68f269b8483630944b1c248c566de8a991a83aa1bed8fb19906c4d64a9931"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "3bfba91f4f3f453a92043b9849a1649980bbf57dffd7021d2cdaedc0c7564faf"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "e3c79c51d123441b717f855a5b331636c20bb0df5927cdb0f8f31ad659a23ad0"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "5768a5233cf23682ee9116790fb627923ca97dced147cc00962a42332420ea01"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "3874fc5242a2903046f3fb564acfbc488b63c22b584ffc92dbc464b4f139d607"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "078ae3e39c26f40e66e992150e96cb8c78034117c70cda0a45e560d8ca78ff0b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "ac0205d2e95bf7b1b5a9027c62a3fb9af1ded83e3e57cdb4246da5ce355c2a4d"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-chemical-engineering-and-technology-bachelor-chinese",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "72aae61e637d1fa1d3428e9b6954cc99d122defc98f0be9a33a3b4bf5fa73c59"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-chemical-engineering-and-technology-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "80b7c2e716d1d306b7815d24d7c68349a814b7b4a32dd89d0cce95ed8c6ace55"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-chemical-engineering-and-technology-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "136207773a0648b85458fe487faafb0e70fff56ca7aedbee7041ce9ff628457d"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-chemical-engineering-and-technology-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "1649ed109e9055919c837dcafd15e398dedf5b1da3beb4d4d957c28dc0572645"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-chemical-engineering-and-technology-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "b03d374b17d9658293daa6308751f717c67d9d25ba1e3b75b7908a6df492c598"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "a9d53d7632806d3ecd3b428e133fab1fa65e78eff2326e4d644f81d636a72183"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "fa4797ee1b0ba02116cc8bb4c9d8c0d2110605152c0ebe3890d6c645ecd13492"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "c89ae2c6a9db5a3f3ebdf010546f8c7d570c4ddeb8a0c00f2c60bbfa78ca75d2"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "fb61a4b224f635333386cde7aa93b95a722d19b93ed3c197b7e2b8d7a74f20e2"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "937d231853cc4afd199ae64724664e9c5608ad9401783415884d646e49241448"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "35bfd6677bdcf5403d97c7c2ea6f8346f6162f1c8a605cce7a37bc9ca8cc8736"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "cea1efeb53d5c5338fab665c27ba70481433aced25c108b6c448ed93c3346ac8"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "e87b374d0f4b5f2666673d9ef059b87590267b31c248ef16c1225c5d6e859a11"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "d85e3bea9a38ba9229cd9b8166391cc6b27c7c1308e94c800efb63a025a0bd13"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "d11ea8cff280c5bcab9b58420a61d6972c126d2ce0f55f1e6446ce99e6cbfba4"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "96fab4bf84be28bb68afb93297b31a8ba5344062e7fd6d6f012094351e0babea"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "1992fdc283dd35501e126adf0e73c6328c61313029dd0775d667ca2997769a17"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-chemical-engineering-and-technology-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "63e88f2df8cee5e249f4c7768f876e7af2527d637bbc5cd6279158dd055ba361"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-civil-engineering-bachelor-chinese",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "91b85a92b4d8771bb0ee9d7642932267ab00042ea3c434a4de49aa2f308fe51a"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-civil-engineering-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "301f00b686af3942a9c3ffe018c4ff605c2eb313c88de61bb07acd791a175728"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-civil-engineering-bachelor-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "aeceb50b5a31a39ed1ce73111829e609b88820b956718c392b271fbf56ee2679"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-civil-engineering-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "80ffd644c3a64ef49c372457013398b1c2abd3f7f805dc267803beba436fff0e"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-fzu-civil-engineering-bachelor-chinese",
+      "fieldPath": "supplementaryDetails.qualification",
+      "verificationSha256": "c7601114eb7718822f2d23386f39f2414830cf4ab27ec9eb76948e8e690b8d02"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "opensOn",
+      "verificationSha256": "997bf4dc85a007f6134a33c242e02becd5d90acd53d4596618ed6663d066801f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "25670d279bbe969446e52023e37d8ca3bd625ff60ad206fbeafbeccdc0383c82"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "7f4a7cf2bb6f70b286a8a7423b3650d1fe4a00ce4dfc07b64a35f7c7add6c55c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "59e1d83e64dce7421dae08b74f7c6c01452cb48efae0fda797acc6b691f0f62a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "615787db83e3e7770dffc3640ca3c7a184e2481705748f23c0b43ec15880a82b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "9a61b33e20d30004155e4bebb976994c5581dd5625052b750dd088cc655d0f73"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "a309b0949ee2c1f7fa5dbf8bfa93c2de9958dfd5f7ccefe4629891700b2e0fdf"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "ac5440ef398eb7d35d109570d9cd66c5e151696846b56269191ac269bf194bfb"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "de6ec117c5112fd027ecb033db76d618ae8c8ee7f9b0ed98b6bed39b2ff3823a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "32dd8e65a86cd7e1080a9e58839020f8bc66a653f5e1a2a0444f6d7dffb4964a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "a53f35ef43c055d5129dd3097a4bfb532a0654c19376d7291b5e78273d0fd293"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "8ff85504a94e372513569d4103bf0699637a3edebc42625123f3ec54c0af77d9"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-fzu-civil-engineering-bachelor-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "d5b23cfba3571ce4f5035bf7c8c8b5552b5ccc18223d0762050b8f1593bcf16c"
+    }
+  ],
+  "held": [
+    {
+      "scope": "Exact age/nationality boundary adjudication, passport expiry boundary, English personal-statement length measurement, exact registration day and postal postmark-versus-arrival rule",
+      "reason": "Preserve literal source text and individual school review; no definitive automated boundary decision or invented value."
+    }
+  ],
+  "sha256": "24e0887c93b365ff76ae1e1f90cac32ac53c6fb7b08247ad675ac49fe3219a0c"
+}

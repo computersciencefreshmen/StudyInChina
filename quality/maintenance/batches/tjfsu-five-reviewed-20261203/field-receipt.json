@@ -1,0 +1,599 @@
+{
+  "format": "studyinchina.field-import-receipt",
+  "formatVersion": 1,
+  "batchId": "tjfsu-five-reviewed-20261203",
+  "batchSha256": "24b2047d0f90aedd65f5b7f699f6aafce5590e00406983c1973e4ad3e8534051",
+  "inputCatalogSha256": "306d5b1cffd277a460bdf78d378b45bba80b2558387ae82d840bc296710375c3",
+  "outputCatalogSha256": "384b9b0ea74319f53e1d67dac5da9023cbf48dfcbeba69942b15d82821d874c2",
+  "acceptedAt": "2026-12-02T17:25:04.503Z",
+  "accepted": [
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:program-tjfsu-international-business-master-english",
+      "recordId": "program-tjfsu-international-business-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:program-tjfsu-english-language-and-literature-master-english",
+      "recordId": "program-tjfsu-english-language-and-literature-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:program-tjfsu-subject-teaching-english-master-english",
+      "recordId": "program-tjfsu-subject-teaching-english-master-english",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:program-tjfsu-diplomacy-master-chinese",
+      "recordId": "program-tjfsu-diplomacy-master-chinese",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:program-tjfsu-modern-educational-technology-master-chinese",
+      "recordId": "program-tjfsu-modern-educational-technology-master-chinese",
+      "fieldPaths": [
+        "teachingLanguages",
+        "durationMonths",
+        "supplementaryDetails.faculty"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPaths": [
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPaths": [
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPaths": [
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPaths": [
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    },
+    {
+      "proposalId": "tjfsu-five-reviewed-20261203:cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPaths": [
+        "closesOn",
+        "dateStatus",
+        "tuitionCny",
+        "tuitionPeriod",
+        "tuitionStatus",
+        "applicationFeeCny",
+        "applyUrl",
+        "languageRequirements",
+        "eligibility",
+        "applicationMaterials"
+      ]
+    }
+  ],
+  "fieldBindings": [
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-international-business-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "0cadc4b8ccfa6a07b64a9c74dd209dc4a91eff8a5b1501498c8b708390d98900"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-international-business-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "fce6d59b27ac2f509f8fed9c71b3607768131a64eff9504d46d4f8324ddb1045"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-international-business-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "d58753a361c933f296b7843d9d8eba63b7c28b34e274b64414cea35a9417f39c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "6c20e0f3757054af08f3efac5f2b469667b69646552829311240c614d1e0821b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "990eb1fd432b3fc899f213134dfde4829da4a960ae1b30bd35fcd88d2f817bc8"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "ae9efacce73c0f7b4880051b35bf4d192f93c6aba1d8617c6471ca3dc9eb0ae4"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "2592404bd8171ca858faccd2a4c3a24df781613bee7831e9980d17ac745e29b5"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "2e7a5766c79390610683ba994ad20ae63727bb3d6ab08e9ddba9adddcce297ab"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "b957a2fb18629b5918cc0473cb95e1fe28e18eaf36e4a5dd399d2782e12f6e0a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "d0973cf2c539d0e4adb5eba8a432270c8fea3603285b0bebcf829124616ca027"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "39a94cf16528510d7d72705824f4cf3d58cb565f10da4d8d4f7d1de3ab0e4824"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "f3e98923eb60dd646d7ee46b14019740f2723aa6a48b24ab2e6b47cfb90f05f9"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "338cc76989171fd9550498096985586e5bf64bdcf622ab7aef07a59f060e53b4"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "a7fbccd4a37cd648c13daf6d4d9c4d44ca912b861ee8beb72125dbc57529108e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-international-business-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "7112d0763d54effafa5983bb5c96d2989be02c5952c484843cb7e9a763604226"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-english-language-and-literature-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "e1cb761e6b9b5f6e2db780f70e529a6ea9fc6f08683341075b845e82ea96a086"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-english-language-and-literature-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "a41960a4e450dc1af3dfec861e89c52342b41bc49cd97671512da9d640003138"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-english-language-and-literature-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "79e14371060b076395768a6908f0ffd33de92ad4cf02ea5cbaeb419598b67c0e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "b37311f4c0d4050479937ec96a2e35238946a244ec1978903aac4ed724f87716"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "7c2997dae7f1ab28f3fef2bd543af3504b0c36756b350da4a735499d2402691b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "53f5e8755f27f41c889e3f67258179378e785f6619b7d860e3e9fd0ed8ef375c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "6ba9da70e6ce4c9cfb51b2dfd4501fe81d33204911997ada8b72c7017de7d5b9"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "e7bc80ffa6c1431055838481181cb32f3f34225dde8fd46bb706c1f4008aa511"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "20f1316eb366825481eb9af7dd402d0652e74512e6b3ceb00314841df4255670"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "a0d172e81e407fca435ae221c110eb9c1e9aeac4151a9fda8bdf4e89f018e454"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "6088d5aaf863af8010846f67f060c4044e802cce51bf6d6f7295ca904bd6fd92"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "0e7c02f8ea1362de542043462f9863655aa517b2f26bf7199eac29ec75cd125f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "15835d5ed31116d54f7006af45d0c56be7dd9c210dbac142645f0b108d52e4f7"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "166bc951bd28d86657a79fd3d3ab449928138b5e07951abd07d46bc8c7bf241b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-english-language-and-literature-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "2f32a4d9d116a3d32ce8b2ae653718cb8eb7c14c1c6c115c777855e9fbd99203"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-subject-teaching-english-master-english",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "717f88154a9662b124648376998ac0462eee4cba20a58c6027b94e1b6f49afc2"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-subject-teaching-english-master-english",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "cfc40a5bc1481e3bae3e83042aab6e391801fbdfb7daa3d1f622ee5a96abbfc4"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-subject-teaching-english-master-english",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "28cb1b9fe7acb4e0aeb9325dedbe33f9453a8d194d45b04c96a1ce6976d6c708"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "64dc703ff511ff437adbfcb7e225d9f7b49698e6990c21b2690966a24cfe1f3d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "5b8e532e1001afb042838965ebdfe652e26151bf04fae0d90c2c2ac6b987d7bc"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "4d1afcc527672b79c6fb5fead6a44c132e367c153159cda809d79b3194b26e91"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "cf8551dc26d0c3b679dbd73b250eaef3973faed7e9e95ba57e3100a6a89d914c"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "e70be545e2267e8715d46d2ed3f129eb67120ed7f4ac59ae17cca51b987a2e4e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "98aa930b335068e677a4333bd7db12fbac07c32e23feb21a036c6263c2464781"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "68364ea2db69223c784aac946f1e7e83d8fd114da5ddf9c2c17ec2d595e12afa"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "2fb74b111b2b7e5b76a3f57bc38dcc03d6df3d09b117ea5e12821a8615ff1fad"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "f48c5b7c2ea2f2a9608c23b1fd0af092cb26adb265322387003c7bcb255c4f40"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "aa7080934434bdc3b67b3710c4d82d384ef0778f7703e58abde659352037ca7a"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "8c715ab7696990415e9fce72f642abbccce08ca92d247752e08066632c8ec592"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-subject-teaching-english-master-english-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "4a717eb95e50e44f834a692fcc1ff68470bed87ff8ed5d6a7d41be533bb272bd"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-diplomacy-master-chinese",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "3d45bd427eabc68b99badc2d205b4821c5923a511011ec1804af49a37dc8a791"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-diplomacy-master-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "bb08201abf9107827e30ba6a3bffb9e67a32691a4cf629bc631269dce469b7e5"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-diplomacy-master-chinese",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "d43cae22fff4a2881ee478563fb01a243a660447ac698686e930707c617bf31b"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "7ccd3b7e4b5708ddfe51cacaa1be4f236e0236cdd1c10835f727c9393c21f719"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "36b3ee57364b9c5d312c2f49eed8cbec595908599ad54e155d860158a09ca454"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "6d1c2d1a536f07eee1e103a90b995690bb83e1b21df69065822bd1fce3d72405"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "202d82370e6fbd9ad17f335133e14ee22923fd62928359e77bcd65936d5612b9"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "88fac669977bb6a19415aa11a69dbc624867c31efc11f489b1239072f5cc7670"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "fcc14672b7028eb49d841008cc49c7f0dd7aa2433de57fefb04e3be682faeac0"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "ec021f520d7f217b78db785ac8481562d0aca4e871d2b853086dee3ba36e6849"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "7bb275568f845a95bac9c4db96f68a3e84dcffc6391b57e2422126672ba905be"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "dde9dab01bcc35da1c16a148626e584e6c4cddfb8a28881cbf8cb86fd2a83f3e"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "fab1ab94061410963bb63f438708f02f1997d294d30bd57b5729aa5fe86cb8df"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "2a8efab06d9d7665d09c713bcf3ec17ccdc3b3d550f15662707a0c73c513561f"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-diplomacy-master-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "1f001b7962d0b0eebf7601f369e22b31528bd1c68d6df30c053976ac21a85b68"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-modern-educational-technology-master-chinese",
+      "fieldPath": "teachingLanguages",
+      "verificationSha256": "0e2ee9145a3a565b5e7793c4e83ed93c8e211d8e636c6126c317d202af943ecf"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-modern-educational-technology-master-chinese",
+      "fieldPath": "durationMonths",
+      "verificationSha256": "c2b34b96fa9b8619ac3b5566114417b185d57a5e2bbf5f6f60dc2368c9dc3ccf"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-tjfsu-modern-educational-technology-master-chinese",
+      "fieldPath": "supplementaryDetails.faculty",
+      "verificationSha256": "e1f5848290d47d339b01acd53f40e62a57e89e80d497b30f32ec773860d85bb8"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "closesOn",
+      "verificationSha256": "d009b57665fce92a55507e8647957426b2c664884c97d9c9ad553564771b1696"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "dateStatus",
+      "verificationSha256": "de26b7d3673623d5dc1c355f34f5d6f7cb388052b4c21610fdb5c7b60c882489"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "tuitionCny",
+      "verificationSha256": "d4e8208c95e680bc7d5d4aacfdcd90091b8392c95b5465aa2886bf2f6e180ec8"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "tuitionPeriod",
+      "verificationSha256": "2ad752862032bd9fc1a84d79b9f80824da77b0320fb3bea9f2e22226d22c071d"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "tuitionStatus",
+      "verificationSha256": "8ccc14e962a40f71632f8b2ff89a50af6590a597f785c649bf1f0616c8ce0969"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "applicationFeeCny",
+      "verificationSha256": "99c1d6da3035cfa50925b3cb591e89219115ef86c38237ee99357e78cff8f235"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "applyUrl",
+      "verificationSha256": "f3c43bc9a43c58b06ee013e175b8b1f025fab678b33c8ddf8530958342ba9fa6"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "languageRequirements",
+      "verificationSha256": "c67eb0cafcd9f7ebf0a38d549e3e193c34feee9417acbd5f2e1c0b66d4d869cc"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "eligibility",
+      "verificationSha256": "168d0c1a79d9cac0a2c0e027109ca117278156776b73d09d649fdedd2c029857"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "a1a8679a28cf373adb54f5c464b4a10ec3744150a982bbd424f439578e0a26da"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "bb74841a277607bd9a376963915613bc00ba46bad9d6d74666575babfd2388b5"
+    },
+    {
+      "entityType": "admissionCycle",
+      "recordId": "cycle-tjfsu-modern-educational-technology-master-chinese-2027-self-funded",
+      "fieldPath": "applicationMaterials",
+      "verificationSha256": "d1ecfa6467cbab204d0ae3ffba816d445f46f9fabca62d63a88c524ab54bccaf"
+    }
+  ],
+  "held": [
+    {
+      "scope": "Exact35age, exact40000deposit, associate-professor-only references and pending-final-transcript timing",
+      "reason": "Both official clauses remain visible and source-linked in annual materials/notes; no definitive automatic boundary decision."
+    },
+    {
+      "scope": "Initial calendar opening, exact registration day, English certificate validity/exemptions and specific award/mode",
+      "reason": "Not established by reviewed sources; no value invented."
+    }
+  ],
+  "sha256": "d6235cf2d56142a13c7ceef54fe9dae1836a07a25a0c0ecab7a1c8b322ed6f85"
+}

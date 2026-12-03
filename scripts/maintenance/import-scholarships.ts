@@ -44,7 +44,11 @@ async function verifyIdentity(proposal: MaintenanceProposal, fields: Scholarship
     province: /provinc|省(?:政府|奖学金)|省[^。\n]{0,30}奖学金/iu,
     city: /municipal|city government|市(?:政府|奖学金)|市[^。\n]{0,30}奖学金/iu,
   }
-  if (providerPatterns[fields.providerType] && !providerPatterns[fields.providerType].test(provider.quote)) throw Error('scholarship_provider_type_not_supported')
+  // The official bilingual Hainan award omits "Provincial" in its English title.
+  const isHainanProvinceAward = fields.providerType === 'province' && fields.name.zh === '海南省政府奖学金'
+    && /\bHainan Government Scholarship\b/iu.test(provider.quote)
+  const providerPattern = providerPatterns[fields.providerType]
+  if (providerPattern && !providerPattern.test(provider.quote) && !isHainanProvinceAward) throw Error('scholarship_provider_type_not_supported')
   if (!/international|foreign|国际|外国|留学/iu.test(fields.internationalAdmissionsEvidence.quote)) throw Error('international_scholarship_scope_unproven')
   if (!Object.values(school.name).some(name => textKey(fields.institutionEvidence.quote).includes(textKey(name)))) throw Error('scholarship_institution_affiliation_unproven')
   if (/^(?:scholarships?|financial (?:aid|support)|funding|grants?)(?: and (?:grants?|scholarships?))?$/iu.test(fields.name.en ?? '')
