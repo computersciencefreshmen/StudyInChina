@@ -1,0 +1,756 @@
+{
+  "format": "studyinchina.official-multischool-review",
+  "version": 1,
+  "evaluatedAt": "2026-12-03T15:57:37.158Z",
+  "reviewer": "codex-ai-independent-official-source-review:fzu-five-undergrad-reviewed-20261203",
+  "reviewMethod": "Codex AI/tool independent original official Chinese HTML and native XLSX cell reading; independent peer source audit; not Henry personal signoff and no model API call.",
+  "baseline": {
+    "gitCommit": "dbdd8c792294be03c336e71419ff2d05e997098b",
+    "coverage": {
+      "universityId": "uni-fuzhou-university",
+      "rawProgramCount": 6,
+      "directoryProgramCount": 1,
+      "currentProgramCount": 0,
+      "minimumProgramCount": 5,
+      "gap": 5,
+      "coverageBand": "zero",
+      "countedProgramIds": [],
+      "directoryScholarshipCount": 0,
+      "currentScholarshipCount": 0,
+      "reviewAfter": null
+    },
+    "collectionLengths": {
+      "cities": 65,
+      "universities": 305,
+      "programs": 2481,
+      "admissionCycles": 1830,
+      "scholarships": 436,
+      "sources": 3174
+    },
+    "liveProbePerformed": false
+  },
+  "inputCatalogSha256": "384b9b0ea74319f53e1d67dac5da9023cbf48dfcbeba69942b15d82821d874c2",
+  "outputCatalogSha256": "0f6fae8629959ec434465477f1bd4dda72444c5e77cb99f2f6d6631a79f9f5ea",
+  "sources": [
+    {
+      "id": "ug2027-guide",
+      "url": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "file": "ug2027-guide.html",
+      "bytes": 59817,
+      "sha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "capturedAt": "2026-12-03T01:48:39.4258088+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1.html"
+    },
+    {
+      "id": "ug2027-catalogue-landing",
+      "url": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+      "file": "ug2027-catalogue-landing.html",
+      "bytes": 27033,
+      "sha256": "008bdbc3439a1d34229e8ae46e4f9011c339f5cee0bb6ddc4cf25b7285e805e2",
+      "capturedAt": "2026-12-03T01:48:39.7832548+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/008bdbc3439a1d34229e8ae46e4f9011c339f5cee0bb6ddc4cf25b7285e805e2.html"
+    },
+    {
+      "id": "ug2027-catalogue-workbook",
+      "url": "https://oce.fzu.edu.cn/system/_content/download.jsp?owner=2028312301&urltype=news.DownloadAttachUrl&wbfileid=18571625",
+      "file": "official-catalogue.xlsx",
+      "bytes": 10398,
+      "sha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+      "capturedAt": "2026-12-02T17:46:25.8492628Z",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636.xlsx"
+    },
+    {
+      "id": "ug2027-apply-form",
+      "url": "https://oce.fzu.edu.cn/info/1025/8016.htm",
+      "file": "ug2027-apply-form.html",
+      "bytes": 27135,
+      "sha256": "53fa30c14065866b0f483aca836cbdc9a5c3dac5bf38b83c193306935fef1cd7",
+      "capturedAt": "2026-12-03T01:48:40.1190109+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/53fa30c14065866b0f483aca836cbdc9a5c3dac5bf38b83c193306935fef1cd7.html"
+    },
+    {
+      "id": "ug-students-regulation",
+      "url": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+      "file": "ug-students-regulation.html",
+      "bytes": 34588,
+      "sha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+      "capturedAt": "2026-12-03T01:48:40.4688807+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306.html"
+    },
+    {
+      "id": "ug-electrical-engineering",
+      "url": "https://zsks.fzu.edu.cn/info/1022/1289.htm",
+      "file": "ug-electrical-engineering.html",
+      "bytes": 23288,
+      "sha256": "7137a34413818ec721928c18ef655aaee2174af051f1ac13e3b5068e77aa3e6f",
+      "capturedAt": "2026-12-03T01:48:40.8074218+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/7137a34413818ec721928c18ef655aaee2174af051f1ac13e3b5068e77aa3e6f.html"
+    },
+    {
+      "id": "ug-mathematics",
+      "url": "https://zsks.fzu.edu.cn/info/1041/1181.htm",
+      "file": "ug-mathematics.html",
+      "bytes": 20926,
+      "sha256": "28e816a58e41b84bfe4b399396dc5167f6909849207235bc74830c1c924a7582",
+      "capturedAt": "2026-12-03T01:48:41.1222736+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/28e816a58e41b84bfe4b399396dc5167f6909849207235bc74830c1c924a7582.html"
+    },
+    {
+      "id": "ug-mechanical-design",
+      "url": "https://zsks.fzu.edu.cn/xyzy/jxgcjzdhxy.htm",
+      "file": "ug-mechanical-design.html",
+      "bytes": 66090,
+      "sha256": "5588704392910e4fe527fde1a27eb087f9713b36583c1b0c4cceafd6bab76264",
+      "capturedAt": "2026-12-03T01:48:41.5301731+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/5588704392910e4fe527fde1a27eb087f9713b36583c1b0c4cceafd6bab76264.html"
+    },
+    {
+      "id": "ug-chemical-engineering",
+      "url": "https://zsks.fzu.edu.cn/info/1037/1197.htm",
+      "file": "ug-chemical-engineering.html",
+      "bytes": 23363,
+      "sha256": "b7cbb7f56dcda19b94c0063a38f17363a414c5228464a8a40fbeecdc68938e3f",
+      "capturedAt": "2026-12-03T01:48:41.8614087+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/b7cbb7f56dcda19b94c0063a38f17363a414c5228464a8a40fbeecdc68938e3f.html"
+    },
+    {
+      "id": "ug-civil-engineering",
+      "url": "https://zsks.fzu.edu.cn/info/1025/1270.htm",
+      "file": "ug-civil-engineering.html",
+      "bytes": 21149,
+      "sha256": "df2845f7b202021f91ba7af3d50a4bbcb0ef215f0a7cc22f22e7aaf403feeebd",
+      "capturedAt": "2026-12-03T01:48:42.2235844+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/fzu-undergrad-2027-20261203/df2845f7b202021f91ba7af3d50a4bbcb0ef215f0a7cc22f22e7aaf403feeebd.html"
+    }
+  ],
+  "programmeEvidence": {
+    "program-fzu-electrical-engineering-and-automation-bachelor-chinese": {
+      "officialName": {
+        "zh": "电气工程及其自动化"
+      },
+      "editorialEnglishName": "Electrical Engineering and Automation",
+      "degreeLevel": "bachelor",
+      "teachingLanguage": "Chinese",
+      "catalogue": {
+        "key": "catalogue-row-3",
+        "sourceId": "ug2027-catalogue-workbook",
+        "sourceUrl": "https://oce.fzu.edu.cn/system/_content/download.jsp?owner=2028312301&urltype=news.DownloadAttachUrl&wbfileid=18571625",
+        "snapshotSha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+        "locator": "xlsx:Sheet1!A1,A3:C3",
+        "quote": "2027年来华留学本科专业目录（不含汉语言专业）; 电气工程与自动化学院 | 电气工程及其自动化 | 理工",
+        "method": "Read-only typed openpyxl cell extraction of archived original XLSX; no workbook edit",
+        "quoteSha256": "4f1947be35d0a75541bf14270529d5253b1989a4bcd674f9545948d26a4468a8"
+      },
+      "standardDurationProof": {
+        "key": "specific-standard-duration-electrical-engineering-and-automation",
+        "sourceId": "ug-electrical-engineering",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1022/1289.htm",
+        "snapshotSha256": "7137a34413818ec721928c18ef655aaee2174af051f1ac13e3b5068e77aa3e6f",
+        "locator": "normalized-body-utf16:5274:5296",
+        "quote": "学制：4年 学位授予门类：授予工学学士学位 ",
+        "quoteSha256": "28c52c84ac66d3794611974f17d9dfb1ae76c0eee3c37ebd1126f03efacd85ed"
+      },
+      "internationalAcademicRule": {
+        "key": "international-bachelor-scope",
+        "sourceId": "ug-students-regulation",
+        "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+        "snapshotSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+        "locator": "normalized-body-utf16:2929:3055",
+        "quote": "第一条 凡被正式录取到我校全日制本科专业学习的外国留学生和港澳台侨学生，应当遵守学校的规章制度和纪律。其学籍管理，除本文件有专门规定之外，其他事宜均按《福州大学学生管理规定》执行。 第二条 外国留学生和港澳台侨学生的修业年限可以比普通本科生延长一年。 ",
+        "quoteSha256": "e197072f48a031af38f7d065ba9a7d05d2c41847b85da9dda6e157d2280dc216"
+      },
+      "generalAnnualDuration": {
+        "key": "general-duration-and-autumn",
+        "sourceId": "ug2027-guide",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+        "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+        "locator": "normalized-body-utf16:4529:4669",
+        "quote": "六、学制、学习期限与学位 （一）学制：按专业而定，一般为4-5年。 （二）学习年限：按学校相关规定执行 （三）入学时间：一般在9月份秋季入学。 学生在学校规定的学习年限内，修完培养方案规定内容，达到毕业要求，准予毕业，由学校颁发毕业证书。符合学位授予条件者，由学校颁发学位证书。 ",
+        "quoteSha256": "fe7fac27da902bd9f01e45c6bb818b9cd3e989ff2c461124d9af3faf7a824f02"
+      },
+      "primaryProgrammeUrl": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+      "detailUrl": "https://zsks.fzu.edu.cn/info/1022/1289.htm",
+      "durationMonths": 48,
+      "completionMaximumInvented": false
+    },
+    "program-fzu-mathematics-and-applied-mathematics-bachelor-chinese": {
+      "officialName": {
+        "zh": "数学与应用数学"
+      },
+      "editorialEnglishName": "Mathematics and Applied Mathematics",
+      "degreeLevel": "bachelor",
+      "teachingLanguage": "Chinese",
+      "catalogue": {
+        "key": "catalogue-row-4",
+        "sourceId": "ug2027-catalogue-workbook",
+        "sourceUrl": "https://oce.fzu.edu.cn/system/_content/download.jsp?owner=2028312301&urltype=news.DownloadAttachUrl&wbfileid=18571625",
+        "snapshotSha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+        "locator": "xlsx:Sheet1!A1,A4:C4",
+        "quote": "2027年来华留学本科专业目录（不含汉语言专业）; 数学与统计学院 | 数学与应用数学 | 理工",
+        "method": "Read-only typed openpyxl cell extraction of archived original XLSX; no workbook edit",
+        "quoteSha256": "ecd5d8433040ab16e0667d214bad9e77fafbe8d9003628103c42388f5528f392"
+      },
+      "standardDurationProof": {
+        "key": "specific-standard-duration-mathematics-and-applied-mathematics",
+        "sourceId": "ug-mathematics",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1041/1181.htm",
+        "snapshotSha256": "28e816a58e41b84bfe4b399396dc5167f6909849207235bc74830c1c924a7582",
+        "locator": "normalized-body-utf16:5267:5289",
+        "quote": "学制：4年 学位授予门类：授予理学学士学位 ",
+        "quoteSha256": "2651de69f507dbe86189d858fcf0651d5e019e3e589c1861287dd224489db6c0"
+      },
+      "internationalAcademicRule": {
+        "key": "international-bachelor-scope",
+        "sourceId": "ug-students-regulation",
+        "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+        "snapshotSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+        "locator": "normalized-body-utf16:2929:3055",
+        "quote": "第一条 凡被正式录取到我校全日制本科专业学习的外国留学生和港澳台侨学生，应当遵守学校的规章制度和纪律。其学籍管理，除本文件有专门规定之外，其他事宜均按《福州大学学生管理规定》执行。 第二条 外国留学生和港澳台侨学生的修业年限可以比普通本科生延长一年。 ",
+        "quoteSha256": "e197072f48a031af38f7d065ba9a7d05d2c41847b85da9dda6e157d2280dc216"
+      },
+      "generalAnnualDuration": {
+        "key": "general-duration-and-autumn",
+        "sourceId": "ug2027-guide",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+        "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+        "locator": "normalized-body-utf16:4529:4669",
+        "quote": "六、学制、学习期限与学位 （一）学制：按专业而定，一般为4-5年。 （二）学习年限：按学校相关规定执行 （三）入学时间：一般在9月份秋季入学。 学生在学校规定的学习年限内，修完培养方案规定内容，达到毕业要求，准予毕业，由学校颁发毕业证书。符合学位授予条件者，由学校颁发学位证书。 ",
+        "quoteSha256": "fe7fac27da902bd9f01e45c6bb818b9cd3e989ff2c461124d9af3faf7a824f02"
+      },
+      "primaryProgrammeUrl": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+      "detailUrl": "https://zsks.fzu.edu.cn/info/1041/1181.htm",
+      "durationMonths": 48,
+      "completionMaximumInvented": false
+    },
+    "program-fzu-mechanical-design-manufacturing-and-automation-bachelor-chinese": {
+      "officialName": {
+        "zh": "机械设计制造及其自动化"
+      },
+      "editorialEnglishName": "Mechanical Design, Manufacturing and Automation",
+      "degreeLevel": "bachelor",
+      "teachingLanguage": "Chinese",
+      "catalogue": {
+        "key": "catalogue-row-5",
+        "sourceId": "ug2027-catalogue-workbook",
+        "sourceUrl": "https://oce.fzu.edu.cn/system/_content/download.jsp?owner=2028312301&urltype=news.DownloadAttachUrl&wbfileid=18571625",
+        "snapshotSha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+        "locator": "xlsx:Sheet1!A1,A5:C5",
+        "quote": "2027年来华留学本科专业目录（不含汉语言专业）; 机械工程及自动化学院 | 机械设计制造及其自动化 | 理工",
+        "method": "Read-only typed openpyxl cell extraction of archived original XLSX; no workbook edit",
+        "quoteSha256": "22a0b54a78fcb604e77ae0aeb4013587cffe289bce9d8bc04a1718e5429fe4f3"
+      },
+      "standardDurationProof": {
+        "key": "specific-mechanical-standard-duration",
+        "sourceId": "ug-mechanical-design",
+        "sourceUrl": "https://zsks.fzu.edu.cn/xyzy/jxgcjzdhxy.htm",
+        "snapshotSha256": "5588704392910e4fe527fde1a27eb087f9713b36583c1b0c4cceafd6bab76264",
+        "locator": "normalized-body-utf16:9964:10000",
+        "quote": "机械设计制造及其自动化专业 学制：4年 学位授予门类：授予工学学士学位 ",
+        "quoteSha256": "8ed0e914844910668558d90be6dd42cbf658218e14e8ff2357f71f14bd79b043"
+      },
+      "internationalAcademicRule": {
+        "key": "international-bachelor-scope",
+        "sourceId": "ug-students-regulation",
+        "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+        "snapshotSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+        "locator": "normalized-body-utf16:2929:3055",
+        "quote": "第一条 凡被正式录取到我校全日制本科专业学习的外国留学生和港澳台侨学生，应当遵守学校的规章制度和纪律。其学籍管理，除本文件有专门规定之外，其他事宜均按《福州大学学生管理规定》执行。 第二条 外国留学生和港澳台侨学生的修业年限可以比普通本科生延长一年。 ",
+        "quoteSha256": "e197072f48a031af38f7d065ba9a7d05d2c41847b85da9dda6e157d2280dc216"
+      },
+      "generalAnnualDuration": {
+        "key": "general-duration-and-autumn",
+        "sourceId": "ug2027-guide",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+        "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+        "locator": "normalized-body-utf16:4529:4669",
+        "quote": "六、学制、学习期限与学位 （一）学制：按专业而定，一般为4-5年。 （二）学习年限：按学校相关规定执行 （三）入学时间：一般在9月份秋季入学。 学生在学校规定的学习年限内，修完培养方案规定内容，达到毕业要求，准予毕业，由学校颁发毕业证书。符合学位授予条件者，由学校颁发学位证书。 ",
+        "quoteSha256": "fe7fac27da902bd9f01e45c6bb818b9cd3e989ff2c461124d9af3faf7a824f02"
+      },
+      "primaryProgrammeUrl": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+      "detailUrl": "https://zsks.fzu.edu.cn/xyzy/jxgcjzdhxy.htm",
+      "durationMonths": 48,
+      "completionMaximumInvented": false
+    },
+    "program-fzu-chemical-engineering-and-technology-bachelor-chinese": {
+      "officialName": {
+        "zh": "化学工程与工艺"
+      },
+      "editorialEnglishName": "Chemical Engineering and Technology",
+      "degreeLevel": "bachelor",
+      "teachingLanguage": "Chinese",
+      "catalogue": {
+        "key": "catalogue-row-6",
+        "sourceId": "ug2027-catalogue-workbook",
+        "sourceUrl": "https://oce.fzu.edu.cn/system/_content/download.jsp?owner=2028312301&urltype=news.DownloadAttachUrl&wbfileid=18571625",
+        "snapshotSha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+        "locator": "xlsx:Sheet1!A1,A6:C6",
+        "quote": "2027年来华留学本科专业目录（不含汉语言专业）; 化工 | 化学工程与工艺 | 理工",
+        "method": "Read-only typed openpyxl cell extraction of archived original XLSX; no workbook edit",
+        "quoteSha256": "f4aa3670b12bd4efcd006e603d84989956f1d5ed791647a56ef1ce8ca3147265"
+      },
+      "standardDurationProof": {
+        "key": "specific-standard-duration-chemical-engineering-and-technology",
+        "sourceId": "ug-chemical-engineering",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1037/1197.htm",
+        "snapshotSha256": "b7cbb7f56dcda19b94c0063a38f17363a414c5228464a8a40fbeecdc68938e3f",
+        "locator": "normalized-body-utf16:5264:5286",
+        "quote": "学制：4年 学位授予门类：授予工学学士学位 ",
+        "quoteSha256": "28c52c84ac66d3794611974f17d9dfb1ae76c0eee3c37ebd1126f03efacd85ed"
+      },
+      "internationalAcademicRule": {
+        "key": "international-bachelor-scope",
+        "sourceId": "ug-students-regulation",
+        "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+        "snapshotSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+        "locator": "normalized-body-utf16:2929:3055",
+        "quote": "第一条 凡被正式录取到我校全日制本科专业学习的外国留学生和港澳台侨学生，应当遵守学校的规章制度和纪律。其学籍管理，除本文件有专门规定之外，其他事宜均按《福州大学学生管理规定》执行。 第二条 外国留学生和港澳台侨学生的修业年限可以比普通本科生延长一年。 ",
+        "quoteSha256": "e197072f48a031af38f7d065ba9a7d05d2c41847b85da9dda6e157d2280dc216"
+      },
+      "generalAnnualDuration": {
+        "key": "general-duration-and-autumn",
+        "sourceId": "ug2027-guide",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+        "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+        "locator": "normalized-body-utf16:4529:4669",
+        "quote": "六、学制、学习期限与学位 （一）学制：按专业而定，一般为4-5年。 （二）学习年限：按学校相关规定执行 （三）入学时间：一般在9月份秋季入学。 学生在学校规定的学习年限内，修完培养方案规定内容，达到毕业要求，准予毕业，由学校颁发毕业证书。符合学位授予条件者，由学校颁发学位证书。 ",
+        "quoteSha256": "fe7fac27da902bd9f01e45c6bb818b9cd3e989ff2c461124d9af3faf7a824f02"
+      },
+      "primaryProgrammeUrl": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+      "detailUrl": "https://zsks.fzu.edu.cn/info/1037/1197.htm",
+      "durationMonths": 48,
+      "completionMaximumInvented": false
+    },
+    "program-fzu-civil-engineering-bachelor-chinese": {
+      "officialName": {
+        "zh": "土木工程"
+      },
+      "editorialEnglishName": "Civil Engineering",
+      "degreeLevel": "bachelor",
+      "teachingLanguage": "Chinese",
+      "catalogue": {
+        "key": "catalogue-row-7",
+        "sourceId": "ug2027-catalogue-workbook",
+        "sourceUrl": "https://oce.fzu.edu.cn/system/_content/download.jsp?owner=2028312301&urltype=news.DownloadAttachUrl&wbfileid=18571625",
+        "snapshotSha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+        "locator": "xlsx:Sheet1!A1,A7:C7",
+        "quote": "2027年来华留学本科专业目录（不含汉语言专业）; 土木 | 土木工程 | 理工",
+        "method": "Read-only typed openpyxl cell extraction of archived original XLSX; no workbook edit",
+        "quoteSha256": "8509d24b67db975cbd56e778646b61e2123254337a5c588ae3f69ac031b8fa2d"
+      },
+      "standardDurationProof": {
+        "key": "specific-standard-duration-civil-engineering",
+        "sourceId": "ug-civil-engineering",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1025/1270.htm",
+        "snapshotSha256": "df2845f7b202021f91ba7af3d50a4bbcb0ef215f0a7cc22f22e7aaf403feeebd",
+        "locator": "normalized-body-utf16:5260:5282",
+        "quote": "学制：4年 学位授予门类：授予工学学士学位 ",
+        "quoteSha256": "28c52c84ac66d3794611974f17d9dfb1ae76c0eee3c37ebd1126f03efacd85ed"
+      },
+      "internationalAcademicRule": {
+        "key": "international-bachelor-scope",
+        "sourceId": "ug-students-regulation",
+        "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+        "snapshotSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+        "locator": "normalized-body-utf16:2929:3055",
+        "quote": "第一条 凡被正式录取到我校全日制本科专业学习的外国留学生和港澳台侨学生，应当遵守学校的规章制度和纪律。其学籍管理，除本文件有专门规定之外，其他事宜均按《福州大学学生管理规定》执行。 第二条 外国留学生和港澳台侨学生的修业年限可以比普通本科生延长一年。 ",
+        "quoteSha256": "e197072f48a031af38f7d065ba9a7d05d2c41847b85da9dda6e157d2280dc216"
+      },
+      "generalAnnualDuration": {
+        "key": "general-duration-and-autumn",
+        "sourceId": "ug2027-guide",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+        "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+        "locator": "normalized-body-utf16:4529:4669",
+        "quote": "六、学制、学习期限与学位 （一）学制：按专业而定，一般为4-5年。 （二）学习年限：按学校相关规定执行 （三）入学时间：一般在9月份秋季入学。 学生在学校规定的学习年限内，修完培养方案规定内容，达到毕业要求，准予毕业，由学校颁发毕业证书。符合学位授予条件者，由学校颁发学位证书。 ",
+        "quoteSha256": "fe7fac27da902bd9f01e45c6bb818b9cd3e989ff2c461124d9af3faf7a824f02"
+      },
+      "primaryProgrammeUrl": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+      "detailUrl": "https://zsks.fzu.edu.cn/info/1025/1270.htm",
+      "durationMonths": 48,
+      "completionMaximumInvented": false
+    }
+  },
+  "commonEvidence": {
+    "year": {
+      "key": "annual-guide-title",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:0:20",
+      "quote": "福州大学2027年来华留学本科生招生简章",
+      "quoteSha256": "2da2f6ddec5734d1ff0afd8ff1a6636858246e57dd898038a869843658c0a189"
+    },
+    "publication": {
+      "key": "guide-publication",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:1326:1341",
+      "quote": "发布时间：2026-12-01",
+      "quoteSha256": "e942c9a7356ee9d783d726f635dd7e237887216520d2b1126ee155c3dd9497fc"
+    },
+    "opening": {
+      "key": "publication-and-initial-opening",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:1326:2868",
+      "quote": "发布时间：2026-12-01 阅读次数: _showDynClicks(\"wbnews\", 2028312301, 8221) 福州大学(FUZHOU UNIVERSITY)是国家“双一流”建设高校、国家“211工程”重点建设大学、福建省人民政府与国家教育部共建高校。学校创建于1958年，现已发展成为一所以工为主、理工结合，理、工、医、经、管、文、法、艺、等多学科协调发展的重点大学。 学校设有27个学院与1家附属省立医院,13个学科进入ESI学科全球排名前1%，其中化学、工程学、材料科学进入ESI学科全球排名前1‰。现有本科生4万余人，硕、博士研究生2万余人。学校深入开展对外合作交流，与德国亚琛工业大学、美国加州大学戴维斯分校、新加坡国立大学、香港理工大学等境外50个国家、地区的140多所高校、科研机构和知名企业建立了合作关系。积极对接国家“一带一路”倡议，与马来西亚拉曼大学共建未来技术联合研究院，面向30余个国家招收来华留学生，是中国政府、福建省政府奖学金留学生接收院校。现有2个中外合作办学机构，3个中外合作办学项目，校园国际化氛围浓郁。 一、申请条件 （一）年龄在18-23周岁(截至2027年9月1日前)，身体健康。暂不接受2027年9月1日前未满18周岁者申请。 （二）对华友好，愿意遵守中国的法律、法规及福州大学校纪校规，尊重中国的社会公德和风俗习惯。 （三）持外国有效普通护照的非中国籍公民，境外无犯罪记录。 依据《中华人民共和国国籍法》第五条，父母双方或一方为中国公民并定居在外国，本人出生时即具有外国国籍的，不具有中国国籍。自2021年起，其申请作为国际学生进入我校本科阶段学习，除符合本招生简章报名资格外，还应持有有效的外国护照或国籍证明文件4年（含）以上，且最近4年（截至入学年度的4月30日前）之内有在外国实际居住2年以上的记录（一年中实际在外国居住满9个月可按一年计算，以入境和出境签章为准）。 中国大陆（内地）、台湾、香港、澳门居民在移民并获得外国国籍后申请作为国际学生进入我校本科阶段学习的，也应满足此项要求。 根据有关规定，外籍华人（含已加入外国国籍的原中国公民及其外国籍后裔、中国公民的外国籍后裔）应具有合法外籍人员身份方可办理居留许可并按外国留学生身份进行学籍注册。暂不接受无法确认外籍身份的人员申请。 （四）文凭要求 申请人应为应届高中毕业生或已获得高中毕业文凭。毕业文凭或预毕业证明上应有学校负责人签字或公章，并在学校所在国办理公证。高中阶段有中国境内外分段学习经历者，还需补充提供中国境内学校出具的就读证明与成绩单，学校负责人签字并加盖公章。 就读学校以及毕业文凭发放学校均须为学校所在国国民教育序列中合法正规举办的学校。入学报到时，申请人须提供毕业文凭及公证材料原件以备查验。 （五）入学语言要求 1.全部专业均为中文授课，不设英文授课专业。入学中文要求汉语水平考试五级证书180分以上（HSK5）。 请注意：汉语言专业招生简章及入学语言要求另行公布。 2.毕业于马来西亚华文独立中学（以中国驻马来西亚大使馆认证为准）毕业者，无需汉语水平证书。高中阶段以中文作为授课语言的申请者，可凭学校出具的授课语言证明做作为代替。 （六）来华留学本科入学学业水平测试（CSCA）成绩单 测试科目 具体要求 专业中文 必考；成绩60分以上为合格 数学 必考；成绩60分以上为合格 物理\\化学 理工类专业申请人至少选考物理、化学两门科目中的一门；任一门成绩60分以上为合格 备注：申请理工类专业者，CSCA数学、物理、化学三门科目中，任1门成绩80分以上，优先推荐奖学金资助。 二、申请时间 即日起至2027年5月10日，逾期不再接受申请。 ",
+      "quoteSha256": "9dbb8d21e0276f3249144c28df71dab943a9516793d0e7f36a7cb7128fa5032e"
+    },
+    "completeGuide": {
+      "key": "complete-admission-and-material-stages",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:1805:5755",
+      "quote": "一、申请条件 （一）年龄在18-23周岁(截至2027年9月1日前)，身体健康。暂不接受2027年9月1日前未满18周岁者申请。 （二）对华友好，愿意遵守中国的法律、法规及福州大学校纪校规，尊重中国的社会公德和风俗习惯。 （三）持外国有效普通护照的非中国籍公民，境外无犯罪记录。 依据《中华人民共和国国籍法》第五条，父母双方或一方为中国公民并定居在外国，本人出生时即具有外国国籍的，不具有中国国籍。自2021年起，其申请作为国际学生进入我校本科阶段学习，除符合本招生简章报名资格外，还应持有有效的外国护照或国籍证明文件4年（含）以上，且最近4年（截至入学年度的4月30日前）之内有在外国实际居住2年以上的记录（一年中实际在外国居住满9个月可按一年计算，以入境和出境签章为准）。 中国大陆（内地）、台湾、香港、澳门居民在移民并获得外国国籍后申请作为国际学生进入我校本科阶段学习的，也应满足此项要求。 根据有关规定，外籍华人（含已加入外国国籍的原中国公民及其外国籍后裔、中国公民的外国籍后裔）应具有合法外籍人员身份方可办理居留许可并按外国留学生身份进行学籍注册。暂不接受无法确认外籍身份的人员申请。 （四）文凭要求 申请人应为应届高中毕业生或已获得高中毕业文凭。毕业文凭或预毕业证明上应有学校负责人签字或公章，并在学校所在国办理公证。高中阶段有中国境内外分段学习经历者，还需补充提供中国境内学校出具的就读证明与成绩单，学校负责人签字并加盖公章。 就读学校以及毕业文凭发放学校均须为学校所在国国民教育序列中合法正规举办的学校。入学报到时，申请人须提供毕业文凭及公证材料原件以备查验。 （五）入学语言要求 1.全部专业均为中文授课，不设英文授课专业。入学中文要求汉语水平考试五级证书180分以上（HSK5）。 请注意：汉语言专业招生简章及入学语言要求另行公布。 2.毕业于马来西亚华文独立中学（以中国驻马来西亚大使馆认证为准）毕业者，无需汉语水平证书。高中阶段以中文作为授课语言的申请者，可凭学校出具的授课语言证明做作为代替。 （六）来华留学本科入学学业水平测试（CSCA）成绩单 测试科目 具体要求 专业中文 必考；成绩60分以上为合格 数学 必考；成绩60分以上为合格 物理\\化学 理工类专业申请人至少选考物理、化学两门科目中的一门；任一门成绩60分以上为合格 备注：申请理工类专业者，CSCA数学、物理、化学三门科目中，任1门成绩80分以上，优先推荐奖学金资助。 二、申请时间 即日起至2027年5月10日，逾期不再接受申请。 三、招生专业 专业目录详见：https://oce.fzu.edu.cn/info/1025/8017.htm 四、申请基本材料 （一）福州大学外国留学生入学申请表（同福建省政府外国留学生奖学金申请表），请至以下网页下载：https://oce.fzu.edu.cn/info/1025/8016.htm 请注意：申请表务必本人签字。无签字者，不具有申请资格。 （二）本人护照复印件，有效期应至2028年3月30日以后。 属于“申请条件”第三条者，须提交有效普通护照首页、出入境签章页、护照签发国出具的“出生证明”“入籍证明”等文件以及父母有效身份证件。外籍华人（含已加入外国国籍的原中国公民及其外国籍后裔、中国公民的外国籍后裔）的申请者，需提供入籍相关文件。 （三）近期彩色免冠证件照片3张。规格：二寸（3.5*5.3厘米），白色背景无边框，着深色衣服，头部占照片尺寸的2/3。纸质版相片需使用专门相片用纸（不可使用打印纸），在背面注明姓名。 请注意：电子版照片需发邮件至：faoadmission@fzu.edu.cn照片尺寸不低于320*240像素，高宽比为4：3，大小为100-500KB，邮件名称：国家+护照名字。 （四）经公证的高中毕业文凭或预毕业证明。 （五）经公证的高中期间学习成绩单扫描件。成绩单上应有学校公章。 （六）两封相关专业人士推荐信。用中文或英文书写，须包含推荐人姓名、单位、职务、联系方式等信息,并由推荐人本人签字或加盖推荐单位公章。 请注意：推荐信信息不全者或无签名者，推荐信无效，不具有申请资格。 （七）中文能力证明（参照申请条件中的“入学语言水平要求”） （八）个人陈述。用中文或英文书写，字数不少于800字，内容包括：个人简介、学习经历、来华学习目标和研究计划。其他语言撰写的个人陈述，需配中文或英文翻译。 （九）外国人体格检查记录，请至以下网页下载：https://oce.fzu.edu.cn/info/1025/8015.htm 请注意：缺项、未粘贴本人照片或照片上未盖骑缝章（覆盖照片下沿）、无医师和医院签字盖章的表格无效。体检结果有效期为6个月。 （十）无犯罪记录证明。通常应为提交申请之日前6 个月以内证明文件。申请前已在中国大陆学习超过6个月者，需提供中国出入境管理部门出具的无犯罪证明。 （十一）其他论文、获奖、科研成果、技能资格证书等文件以及参加文化体育交流活动的获证证明等。 请注意：申请厦门工艺美术学院者，须提供与申请专业相关的作品一份。 注意事项： 1、申请材料请统一用A4复印纸，一式两份，并按上述顺序一次性递交完整的报名材料。报名材料递交后不予退回，请自行备份。请勿将原件寄送至院校。 2、申请材料中涉及的各类表格、文书、证明等如为中英文以外文本，除原件复印件外，还需附经公证的中文或英文翻译件。 3、申请人必须对所提交材料的真实性和完整性负责。申请材料不实、缺漏者，我校概不予受理。 申请材料纸质版请在2027年5月10日前内邮寄到以下地址（正式申请以纸质版为准，邮件、传真、电话报名无效）： 中国福建省福州市闽侯上街学园路2号福州大学校友楼207室（邮编：350116） 联系人：赵老师 电话：0086-591-22869387 0086-591-22865231 传真：0086-591-22865232 电子邮件： faoadmission@fzu.edu.cn 五、选拔与录取 （一）申请资格审查。学校按国家来华留学教育相关规定审查申请材料是否完整有效。申请材料不完整或未经公证者，申请无效。 （二）基础学业审查。通过申请资格审查者，学校将组织专家对申请材料所体现的专业基础、学习能力、语言能力、跨文化交流能力等进行综合评定。必要时，可要求申请人进行视频远程面试或相关学术能力考试。 （三）正式录取。通过基础学业审查者，学校为其办理签证表与录取通知书。学校正式录取及奖学金结果预计约在2027年7月中旬通过邮件告知，请申请人保持电话、邮件畅通。 六、学制、学习期限与学位 （一）学制：按专业而定，一般为4-5年。 （二）学习年限：按学校相关规定执行 （三）入学时间：一般在9月份秋季入学。 学生在学校规定的学习年限内，修完培养方案规定内容，达到毕业要求，准予毕业，由学校颁发毕业证书。符合学位授予条件者，由学校颁发学位证书。 七、在华期间相关费用 （一）免收报名费，教材费自理。 （二）学费 按学年收费，以人民币收取。奖学金生学制期限内的学费由学校统一支付。自费生自理。 （1）人文经管法学类:14000元/学年（人民币） （2）理工建筑类：16000元/学年（人民币） （3）艺术类：21000元/学年（人民币） （三）其他费用 1.住宿费：统一安排留学生公寓双人间：3500元/学年（人民币），在学年初缴纳。奖学金生学制期限内的住宿费由学校统一支付。自费生自理。 2.生活补贴：奖学金生可按奖学金类别获得生活补贴。自费生所有生活费用自理。 根据福州地区消费水平，每月基础费用在1000元左右。建议所有新生来校报到前兑换等值3000元人民币，以便妥善安排初到中国的生活。 3.保险费：为了保障在华国际学生的人身安全，根据中国教育部规定，外国留学生必须按照规定参加外国留学生团体综合险。奖学金生保险费由学校统一支付，自费生自理。标准：800元人民币/人/年。 4.居留证件费用：留学生需按照中国出入境管理相关规定进行入校体检并申办居留证件后，方可在华合法居留。体检以及办理居留证件的费用约2000元人民币，由学生本人自理（含奖学金生）。 八、奖学金申请与评审 留学生可同步申请“福建省政府外国留学生奖学金”与“福州大学外国留学生奖学金”。学校将根据当年度奖学金名额情况及学业水平择优给予奖学金。 上述两项奖学金主要面向来闽攻读本科、硕士、博士的学历生。两奖待遇相同：学生免交学费、住宿费、保险费，学校提供生活补助。奖学金资助期限均为1年，次年年度评审通过者可继续获得下一学年奖学金资助；年度评审未通过者，将中止或取消奖学金资助。 未获得奖学金资助者，可自费来校学习。学生须在获得录取资格后补充提交来华学习经济担保以及在华经济担保人，以证明其可以负担来华留学期间的学习、生活、国际旅行等合理费用。 来华学习经济担保参照福建省政府外国留学生奖学金资助额度（等值3万元人民币），以银行固定存款证明扫描件为准。来华经济担保人限申请者父母或亲属，并提供相应的护照或身份证明扫描件。 九、入学报到与注册 被正式录取的申请人应持学生类签证（X VISA）入境，报到具体日期以录取通知书中时间为准。 新生报到时，需提交毕业文凭、成绩单、体检报告等原件进行资格复查。无法提供相关证书原件查验者，取消录取资格。申请材料有弄虚作假者，一经发现，取消录取资格。 经中国检验检疫部门体检发现怀孕或重大疾病无法正常学习的，学生可申请自行离境回国休养。如有特殊原因不能按时报到者，须以书面方式提前向我校请假，否则取消录取资格。 ",
+      "quoteSha256": "a9888fbc2156346e568f8672b19bc5b7c584e6f945058fff4f7ed412be2ade34"
+    },
+    "eligibility": {
+      "key": "full-eligibility-including-language-and-csca",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:1805:2836",
+      "quote": "一、申请条件 （一）年龄在18-23周岁(截至2027年9月1日前)，身体健康。暂不接受2027年9月1日前未满18周岁者申请。 （二）对华友好，愿意遵守中国的法律、法规及福州大学校纪校规，尊重中国的社会公德和风俗习惯。 （三）持外国有效普通护照的非中国籍公民，境外无犯罪记录。 依据《中华人民共和国国籍法》第五条，父母双方或一方为中国公民并定居在外国，本人出生时即具有外国国籍的，不具有中国国籍。自2021年起，其申请作为国际学生进入我校本科阶段学习，除符合本招生简章报名资格外，还应持有有效的外国护照或国籍证明文件4年（含）以上，且最近4年（截至入学年度的4月30日前）之内有在外国实际居住2年以上的记录（一年中实际在外国居住满9个月可按一年计算，以入境和出境签章为准）。 中国大陆（内地）、台湾、香港、澳门居民在移民并获得外国国籍后申请作为国际学生进入我校本科阶段学习的，也应满足此项要求。 根据有关规定，外籍华人（含已加入外国国籍的原中国公民及其外国籍后裔、中国公民的外国籍后裔）应具有合法外籍人员身份方可办理居留许可并按外国留学生身份进行学籍注册。暂不接受无法确认外籍身份的人员申请。 （四）文凭要求 申请人应为应届高中毕业生或已获得高中毕业文凭。毕业文凭或预毕业证明上应有学校负责人签字或公章，并在学校所在国办理公证。高中阶段有中国境内外分段学习经历者，还需补充提供中国境内学校出具的就读证明与成绩单，学校负责人签字并加盖公章。 就读学校以及毕业文凭发放学校均须为学校所在国国民教育序列中合法正规举办的学校。入学报到时，申请人须提供毕业文凭及公证材料原件以备查验。 （五）入学语言要求 1.全部专业均为中文授课，不设英文授课专业。入学中文要求汉语水平考试五级证书180分以上（HSK5）。 请注意：汉语言专业招生简章及入学语言要求另行公布。 2.毕业于马来西亚华文独立中学（以中国驻马来西亚大使馆认证为准）毕业者，无需汉语水平证书。高中阶段以中文作为授课语言的申请者，可凭学校出具的授课语言证明做作为代替。 （六）来华留学本科入学学业水平测试（CSCA）成绩单 测试科目 具体要求 专业中文 必考；成绩60分以上为合格 数学 必考；成绩60分以上为合格 物理\\化学 理工类专业申请人至少选考物理、化学两门科目中的一门；任一门成绩60分以上为合格 备注：申请理工类专业者，CSCA数学、物理、化学三门科目中，任1门成绩80分以上，优先推荐奖学金资助。 ",
+      "quoteSha256": "62f4807db4ce01785c13acf5670cff6b18bb47c0772d0baa51713ee315ea57c9"
+    },
+    "language": {
+      "key": "language-and-explicit-alternatives",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:2494:2665",
+      "quote": "（五）入学语言要求 1.全部专业均为中文授课，不设英文授课专业。入学中文要求汉语水平考试五级证书180分以上（HSK5）。 请注意：汉语言专业招生简章及入学语言要求另行公布。 2.毕业于马来西亚华文独立中学（以中国驻马来西亚大使馆认证为准）毕业者，无需汉语水平证书。高中阶段以中文作为授课语言的申请者，可凭学校出具的授课语言证明做作为代替。 ",
+      "quoteSha256": "0a2c2d68e94acf5e83c63b220eda7121708b5e21d69186fd2f6acce394fe38a6"
+    },
+    "csca": {
+      "key": "science-csca-and-scholarship-distinction",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:2665:2836",
+      "quote": "（六）来华留学本科入学学业水平测试（CSCA）成绩单 测试科目 具体要求 专业中文 必考；成绩60分以上为合格 数学 必考；成绩60分以上为合格 物理\\化学 理工类专业申请人至少选考物理、化学两门科目中的一门；任一门成绩60分以上为合格 备注：申请理工类专业者，CSCA数学、物理、化学三门科目中，任1门成绩80分以上，优先推荐奖学金资助。 ",
+      "quoteSha256": "376e87f54441b5d09fedd8468d5fd6725f4a7a2fe66fa8c165e70ad708b5ab58"
+    },
+    "calendar": {
+      "key": "calendar-immediate-to-may10",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:2836:2868",
+      "quote": "二、申请时间 即日起至2027年5月10日，逾期不再接受申请。 ",
+      "quoteSha256": "bd831909e81c854f07bad75a908e6aec07e4d44a9d10733f6864dbacd6c648fb"
+    },
+    "catalogueLink": {
+      "key": "actual-catalogue-reference",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:2868:2924",
+      "quote": "三、招生专业 专业目录详见：https://oce.fzu.edu.cn/info/1025/8017.htm ",
+      "quoteSha256": "3514a1f2aac5f9f051138dabc53e41478351d6b56df8ab63c19a15b1b9895c45"
+    },
+    "materials": {
+      "key": "full-materials-and-postal-submission",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:2924:4287",
+      "quote": "四、申请基本材料 （一）福州大学外国留学生入学申请表（同福建省政府外国留学生奖学金申请表），请至以下网页下载：https://oce.fzu.edu.cn/info/1025/8016.htm 请注意：申请表务必本人签字。无签字者，不具有申请资格。 （二）本人护照复印件，有效期应至2028年3月30日以后。 属于“申请条件”第三条者，须提交有效普通护照首页、出入境签章页、护照签发国出具的“出生证明”“入籍证明”等文件以及父母有效身份证件。外籍华人（含已加入外国国籍的原中国公民及其外国籍后裔、中国公民的外国籍后裔）的申请者，需提供入籍相关文件。 （三）近期彩色免冠证件照片3张。规格：二寸（3.5*5.3厘米），白色背景无边框，着深色衣服，头部占照片尺寸的2/3。纸质版相片需使用专门相片用纸（不可使用打印纸），在背面注明姓名。 请注意：电子版照片需发邮件至：faoadmission@fzu.edu.cn照片尺寸不低于320*240像素，高宽比为4：3，大小为100-500KB，邮件名称：国家+护照名字。 （四）经公证的高中毕业文凭或预毕业证明。 （五）经公证的高中期间学习成绩单扫描件。成绩单上应有学校公章。 （六）两封相关专业人士推荐信。用中文或英文书写，须包含推荐人姓名、单位、职务、联系方式等信息,并由推荐人本人签字或加盖推荐单位公章。 请注意：推荐信信息不全者或无签名者，推荐信无效，不具有申请资格。 （七）中文能力证明（参照申请条件中的“入学语言水平要求”） （八）个人陈述。用中文或英文书写，字数不少于800字，内容包括：个人简介、学习经历、来华学习目标和研究计划。其他语言撰写的个人陈述，需配中文或英文翻译。 （九）外国人体格检查记录，请至以下网页下载：https://oce.fzu.edu.cn/info/1025/8015.htm 请注意：缺项、未粘贴本人照片或照片上未盖骑缝章（覆盖照片下沿）、无医师和医院签字盖章的表格无效。体检结果有效期为6个月。 （十）无犯罪记录证明。通常应为提交申请之日前6 个月以内证明文件。申请前已在中国大陆学习超过6个月者，需提供中国出入境管理部门出具的无犯罪证明。 （十一）其他论文、获奖、科研成果、技能资格证书等文件以及参加文化体育交流活动的获证证明等。 请注意：申请厦门工艺美术学院者，须提供与申请专业相关的作品一份。 注意事项： 1、申请材料请统一用A4复印纸，一式两份，并按上述顺序一次性递交完整的报名材料。报名材料递交后不予退回，请自行备份。请勿将原件寄送至院校。 2、申请材料中涉及的各类表格、文书、证明等如为中英文以外文本，除原件复印件外，还需附经公证的中文或英文翻译件。 3、申请人必须对所提交材料的真实性和完整性负责。申请材料不实、缺漏者，我校概不予受理。 申请材料纸质版请在2027年5月10日前内邮寄到以下地址（正式申请以纸质版为准，邮件、传真、电话报名无效）： 中国福建省福州市闽侯上街学园路2号福州大学校友楼207室（邮编：350116） 联系人：赵老师 电话：0086-591-22869387 0086-591-22865231 传真：0086-591-22865232 电子邮件： faoadmission@fzu.edu.cn ",
+      "quoteSha256": "e1e27f655a84c30badf3aae2ea6c4a0b02176c7c2b2b0a24ca88d587de39053a"
+    },
+    "selection": {
+      "key": "selection-process",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:4287:4529",
+      "quote": "五、选拔与录取 （一）申请资格审查。学校按国家来华留学教育相关规定审查申请材料是否完整有效。申请材料不完整或未经公证者，申请无效。 （二）基础学业审查。通过申请资格审查者，学校将组织专家对申请材料所体现的专业基础、学习能力、语言能力、跨文化交流能力等进行综合评定。必要时，可要求申请人进行视频远程面试或相关学术能力考试。 （三）正式录取。通过基础学业审查者，学校为其办理签证表与录取通知书。学校正式录取及奖学金结果预计约在2027年7月中旬通过邮件告知，请申请人保持电话、邮件畅通。 ",
+      "quoteSha256": "e1c393b1982c8de44ff83ba39b62979f10d1cb6487edc034b147626180d446fa"
+    },
+    "duration": {
+      "key": "general-duration-and-autumn",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:4529:4669",
+      "quote": "六、学制、学习期限与学位 （一）学制：按专业而定，一般为4-5年。 （二）学习年限：按学校相关规定执行 （三）入学时间：一般在9月份秋季入学。 学生在学校规定的学习年限内，修完培养方案规定内容，达到毕业要求，准予毕业，由学校颁发毕业证书。符合学位授予条件者，由学校颁发学位证书。 ",
+      "quoteSha256": "fe7fac27da902bd9f01e45c6bb818b9cd3e989ff2c461124d9af3faf7a824f02"
+    },
+    "fees": {
+      "key": "complete-independent-fee-bases",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:4669:5175",
+      "quote": "七、在华期间相关费用 （一）免收报名费，教材费自理。 （二）学费 按学年收费，以人民币收取。奖学金生学制期限内的学费由学校统一支付。自费生自理。 （1）人文经管法学类:14000元/学年（人民币） （2）理工建筑类：16000元/学年（人民币） （3）艺术类：21000元/学年（人民币） （三）其他费用 1.住宿费：统一安排留学生公寓双人间：3500元/学年（人民币），在学年初缴纳。奖学金生学制期限内的住宿费由学校统一支付。自费生自理。 2.生活补贴：奖学金生可按奖学金类别获得生活补贴。自费生所有生活费用自理。 根据福州地区消费水平，每月基础费用在1000元左右。建议所有新生来校报到前兑换等值3000元人民币，以便妥善安排初到中国的生活。 3.保险费：为了保障在华国际学生的人身安全，根据中国教育部规定，外国留学生必须按照规定参加外国留学生团体综合险。奖学金生保险费由学校统一支付，自费生自理。标准：800元人民币/人/年。 4.居留证件费用：留学生需按照中国出入境管理相关规定进行入校体检并申办居留证件后，方可在华合法居留。体检以及办理居留证件的费用约2000元人民币，由学生本人自理（含奖学金生）。 ",
+      "quoteSha256": "906b5f6f785657076d45166ab8b1e522a101f516db7a1a90508a7421fe1d4f25"
+    },
+    "finance": {
+      "key": "post-admission-self-funded-evidence",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:5371:5542",
+      "quote": "未获得奖学金资助者，可自费来校学习。学生须在获得录取资格后补充提交来华学习经济担保以及在华经济担保人，以证明其可以负担来华留学期间的学习、生活、国际旅行等合理费用。 来华学习经济担保参照福建省政府外国留学生奖学金资助额度（等值3万元人民币），以银行固定存款证明扫描件为准。来华经济担保人限申请者父母或亲属，并提供相应的护照或身份证明扫描件。 ",
+      "quoteSha256": "e5c5dfc12ecec85b8614be4ea57f28f437f4f0f09e258f622106cc444efdea4c"
+    },
+    "registration": {
+      "key": "registration-originals",
+      "sourceId": "ug2027-guide",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+      "snapshotSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+      "locator": "normalized-body-utf16:5542:5755",
+      "quote": "九、入学报到与注册 被正式录取的申请人应持学生类签证（X VISA）入境，报到具体日期以录取通知书中时间为准。 新生报到时，需提交毕业文凭、成绩单、体检报告等原件进行资格复查。无法提供相关证书原件查验者，取消录取资格。申请材料有弄虚作假者，一经发现，取消录取资格。 经中国检验检疫部门体检发现怀孕或重大疾病无法正常学习的，学生可申请自行离境回国休养。如有特殊原因不能按时报到者，须以书面方式提前向我校请假，否则取消录取资格。 ",
+      "quoteSha256": "e36ea87d502e8d769621a9545fd28f980021d700fd0544c1166091a38d52754c"
+    },
+    "catalogueLanguage": {
+      "key": "all-catalogue-majors-chinese",
+      "sourceId": "ug2027-catalogue-landing",
+      "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+      "snapshotSha256": "008bdbc3439a1d34229e8ae46e4f9011c339f5cee0bb6ddc4cf25b7285e805e2",
+      "locator": "normalized-body-utf16:1371:1403",
+      "quote": "来华留学本科专业均为中文授课，无英文授课专业，具体专业请见附件。",
+      "quoteSha256": "1d5097d40f560ae8e619cd04d4c0d834776775dafa74b7254d98d17381f881c6"
+    },
+    "studentScope": {
+      "key": "international-bachelor-scope",
+      "sourceId": "ug-students-regulation",
+      "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+      "snapshotSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+      "locator": "normalized-body-utf16:2929:3055",
+      "quote": "第一条 凡被正式录取到我校全日制本科专业学习的外国留学生和港澳台侨学生，应当遵守学校的规章制度和纪律。其学籍管理，除本文件有专门规定之外，其他事宜均按《福州大学学生管理规定》执行。 第二条 外国留学生和港澳台侨学生的修业年限可以比普通本科生延长一年。 ",
+      "quoteSha256": "e197072f48a031af38f7d065ba9a7d05d2c41847b85da9dda6e157d2280dc216"
+    },
+    "academicRule": {
+      "key": "scope-and-course-exemption",
+      "sourceId": "ug-students-regulation",
+      "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+      "snapshotSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+      "locator": "normalized-body-utf16:2929:3243",
+      "quote": "第一条 凡被正式录取到我校全日制本科专业学习的外国留学生和港澳台侨学生，应当遵守学校的规章制度和纪律。其学籍管理，除本文件有专门规定之外，其他事宜均按《福州大学学生管理规定》执行。 第二条 外国留学生和港澳台侨学生的修业年限可以比普通本科生延长一年。 第三条 外国留学生和港澳台侨学生可申请免修思想政治类课程和军事教育课程（具体课程以福州大学本科培养方案为准）。开课学期初，由学生本人书面提出本学期拟免修课程的申请，经学生所在学院分管院长批准后，报教务处备案。 第四条 外国留学生可申请免修英语，但其汉语水平考试（HSK）成绩必须达到国家要求（文史类专业学生通过国家汉语五级水平考试，理工类专业学生通过国家汉语四级水平考试）。 ",
+      "quoteSha256": "328b30256d7cb5a0ab5d95f75e015efab9de0e70dc88989e04a4ddeef721bea3"
+    }
+  },
+  "cloudFeedDedupe": {
+    "sha256": "fe86a32629bc81ec6246e4bd187e62e9ae9f7661e784b23c2e63730c681fad2e",
+    "receipt": {
+      "commit": "73c4762d33de9bae3f8df7c2167aff015cf959fc",
+      "feedRevision": "1eb5425d8d399ae04599ab72c9d29e895ef56ef132904fe9999fef4f82a3c59c",
+      "verifiedShardCount": 47,
+      "allRecords": 23192,
+      "sourceSchoolRows": 6,
+      "exactNameMatches": []
+    },
+    "providerMergeOrDeletion": false
+  },
+  "scopeDecisions": {
+    "academicYear": "2027",
+    "intake": "autumn",
+    "intakeBasis": "The same 2027 guide expressly states general September autumn intake; 1 September age reference is not a registration date.",
+    "opensOn": "2026-12-01",
+    "openingBasis": "Actual 2026-12-01 publication timestamp and literal 即日起",
+    "closesOn": "2027-05-10",
+    "expectedApplicationState": "open",
+    "tuitionCny": 16000,
+    "tuitionPeriod": "academic-year",
+    "applicationFeeCny": 0,
+    "route": "paper-postal; guide URL carries instructions and address, no online submission claimed",
+    "csca": "Professional Chinese>=60 AND Mathematics>=60 AND (Physics>=60 OR Chemistry>=60)",
+    "scholarshipScore80NotGeneralMinimum": true,
+    "hskAlternativesDoNotWaiveCsca": true,
+    "hsk4AcademicCourseExemptionTransferredToAdmission": false,
+    "englishNamesEditorialOnly": true,
+    "standardDurationMonths": 48,
+    "generalGuideRange": "4–5 years varying by major",
+    "completionMaxOrFullTimeInferred": false,
+    "bankEvidenceStage": "After admission eligibility, if no scholarship: equivalent CNY30000 fixed deposit and in-China parent/relative guarantor",
+    "exactPostmarkArrivalRuleKnown": false,
+    "exactEnglishStatementWordMinimumKnown": false
+  },
+  "preservation": {
+    "programsAdded": 5,
+    "cyclesAdded": 5,
+    "sourcesAdded": 10,
+    "identityAcceptancesAdded": 5,
+    "fieldSourceObservationsAdded": 90,
+    "uniqueRecordFields": 70,
+    "existingRecordsMutated": 0,
+    "originalLedgerEntriesMutated": 0
+  },
+  "privateArchive": {
+    "status": "readback_verified",
+    "archiveReceiptPath": "quality/maintenance/batches/fzu-five-undergrad-reviewed-20261203/archive-receipt.json",
+    "archiveReceiptSha256": "5a9841db626affb2efeb7e44a27089d70a2c4c14a0784cce0c225d1cf59ba1a2",
+    "objects": [
+      {
+        "id": "ug2027-guide",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8221.htm",
+        "file": "ug2027-guide.html",
+        "key": "official/fzu-undergrad-2027-20261203/fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1.html",
+        "originalSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+        "readbackSha256": "fe9690c5bb16107f6810c6c289f3413f359ef1f717830d300c7e8300e29115c1",
+        "originalBytes": 59817,
+        "readbackBytes": 59817,
+        "capturedAt": "2026-12-03T01:48:39.4258088+08:00",
+        "readbackAt": "2026-12-02T17:51:01.5838568+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug2027-catalogue-landing",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8017.htm",
+        "file": "ug2027-catalogue-landing.html",
+        "key": "official/fzu-undergrad-2027-20261203/008bdbc3439a1d34229e8ae46e4f9011c339f5cee0bb6ddc4cf25b7285e805e2.html",
+        "originalSha256": "008bdbc3439a1d34229e8ae46e4f9011c339f5cee0bb6ddc4cf25b7285e805e2",
+        "readbackSha256": "008bdbc3439a1d34229e8ae46e4f9011c339f5cee0bb6ddc4cf25b7285e805e2",
+        "originalBytes": 27033,
+        "readbackBytes": 27033,
+        "capturedAt": "2026-12-03T01:48:39.7832548+08:00",
+        "readbackAt": "2026-12-02T17:51:05.5064811+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug2027-catalogue-workbook",
+        "sourceUrl": "https://oce.fzu.edu.cn/system/_content/download.jsp?owner=2028312301&urltype=news.DownloadAttachUrl&wbfileid=18571625",
+        "file": "official-catalogue.xlsx",
+        "key": "official/fzu-undergrad-2027-20261203/a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636.xlsx",
+        "originalSha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+        "readbackSha256": "a8782fca0ca986b8f618e96ada8438a89f009fb9a13c7c2a1e64d761d6766636",
+        "originalBytes": 10398,
+        "readbackBytes": 10398,
+        "capturedAt": "2026-12-02T17:46:25.8492628Z",
+        "readbackAt": "2026-12-02T17:51:36.1506493+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug2027-apply-form",
+        "sourceUrl": "https://oce.fzu.edu.cn/info/1025/8016.htm",
+        "file": "ug2027-apply-form.html",
+        "key": "official/fzu-undergrad-2027-20261203/53fa30c14065866b0f483aca836cbdc9a5c3dac5bf38b83c193306935fef1cd7.html",
+        "originalSha256": "53fa30c14065866b0f483aca836cbdc9a5c3dac5bf38b83c193306935fef1cd7",
+        "readbackSha256": "53fa30c14065866b0f483aca836cbdc9a5c3dac5bf38b83c193306935fef1cd7",
+        "originalBytes": 27135,
+        "readbackBytes": 27135,
+        "capturedAt": "2026-12-03T01:48:40.1190109+08:00",
+        "readbackAt": "2026-12-02T17:51:09.1145194+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug-students-regulation",
+        "sourceUrl": "https://jwch.fzu.edu.cn/info/1036/7698.htm",
+        "file": "ug-students-regulation.html",
+        "key": "official/fzu-undergrad-2027-20261203/246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306.html",
+        "originalSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+        "readbackSha256": "246361e44276b4778fa96ddc477a6864a23ded19e08efca4b1660028f5c53306",
+        "originalBytes": 34588,
+        "readbackBytes": 34588,
+        "capturedAt": "2026-12-03T01:48:40.4688807+08:00",
+        "readbackAt": "2026-12-02T17:51:13.1143580+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug-electrical-engineering",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1022/1289.htm",
+        "file": "ug-electrical-engineering.html",
+        "key": "official/fzu-undergrad-2027-20261203/7137a34413818ec721928c18ef655aaee2174af051f1ac13e3b5068e77aa3e6f.html",
+        "originalSha256": "7137a34413818ec721928c18ef655aaee2174af051f1ac13e3b5068e77aa3e6f",
+        "readbackSha256": "7137a34413818ec721928c18ef655aaee2174af051f1ac13e3b5068e77aa3e6f",
+        "originalBytes": 23288,
+        "readbackBytes": 23288,
+        "capturedAt": "2026-12-03T01:48:40.8074218+08:00",
+        "readbackAt": "2026-12-02T17:51:16.9279429+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug-mathematics",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1041/1181.htm",
+        "file": "ug-mathematics.html",
+        "key": "official/fzu-undergrad-2027-20261203/28e816a58e41b84bfe4b399396dc5167f6909849207235bc74830c1c924a7582.html",
+        "originalSha256": "28e816a58e41b84bfe4b399396dc5167f6909849207235bc74830c1c924a7582",
+        "readbackSha256": "28e816a58e41b84bfe4b399396dc5167f6909849207235bc74830c1c924a7582",
+        "originalBytes": 20926,
+        "readbackBytes": 20926,
+        "capturedAt": "2026-12-03T01:48:41.1222736+08:00",
+        "readbackAt": "2026-12-02T17:51:20.7845992+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug-mechanical-design",
+        "sourceUrl": "https://zsks.fzu.edu.cn/xyzy/jxgcjzdhxy.htm",
+        "file": "ug-mechanical-design.html",
+        "key": "official/fzu-undergrad-2027-20261203/5588704392910e4fe527fde1a27eb087f9713b36583c1b0c4cceafd6bab76264.html",
+        "originalSha256": "5588704392910e4fe527fde1a27eb087f9713b36583c1b0c4cceafd6bab76264",
+        "readbackSha256": "5588704392910e4fe527fde1a27eb087f9713b36583c1b0c4cceafd6bab76264",
+        "originalBytes": 66090,
+        "readbackBytes": 66090,
+        "capturedAt": "2026-12-03T01:48:41.5301731+08:00",
+        "readbackAt": "2026-12-02T17:51:24.4668835+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug-chemical-engineering",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1037/1197.htm",
+        "file": "ug-chemical-engineering.html",
+        "key": "official/fzu-undergrad-2027-20261203/b7cbb7f56dcda19b94c0063a38f17363a414c5228464a8a40fbeecdc68938e3f.html",
+        "originalSha256": "b7cbb7f56dcda19b94c0063a38f17363a414c5228464a8a40fbeecdc68938e3f",
+        "readbackSha256": "b7cbb7f56dcda19b94c0063a38f17363a414c5228464a8a40fbeecdc68938e3f",
+        "originalBytes": 23363,
+        "readbackBytes": 23363,
+        "capturedAt": "2026-12-03T01:48:41.8614087+08:00",
+        "readbackAt": "2026-12-02T17:51:28.5487717+00:00",
+        "status": "readback_verified"
+      },
+      {
+        "id": "ug-civil-engineering",
+        "sourceUrl": "https://zsks.fzu.edu.cn/info/1025/1270.htm",
+        "file": "ug-civil-engineering.html",
+        "key": "official/fzu-undergrad-2027-20261203/df2845f7b202021f91ba7af3d50a4bbcb0ef215f0a7cc22f22e7aaf403feeebd.html",
+        "originalSha256": "df2845f7b202021f91ba7af3d50a4bbcb0ef215f0a7cc22f22e7aaf403feeebd",
+        "readbackSha256": "df2845f7b202021f91ba7af3d50a4bbcb0ef215f0a7cc22f22e7aaf403feeebd",
+        "originalBytes": 21149,
+        "readbackBytes": 21149,
+        "capturedAt": "2026-12-03T01:48:42.2235844+08:00",
+        "readbackAt": "2026-12-02T17:51:32.2700042+00:00",
+        "status": "readback_verified"
+      }
+    ]
+  },
+  "held": [
+    {
+      "scope": "Exact age/nationality boundary adjudication, passport expiry boundary, English personal-statement length measurement, exact registration day and postal postmark-versus-arrival rule",
+      "reason": "Preserve literal source text and individual school review; no definitive automated boundary decision or invented value."
+    }
+  ]
+}
