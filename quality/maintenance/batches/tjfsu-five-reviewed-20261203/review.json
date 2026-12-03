@@ -1,0 +1,767 @@
+{
+  "format": "studyinchina.official-multischool-review",
+  "version": 1,
+  "evaluatedAt": "2026-12-02T17:25:04.503Z",
+  "reviewer": "codex-ai-independent-official-source-review:tjfsu-five-reviewed-20261203",
+  "reviewMethod": "Codex AI/tool independent bilingual HTML and original official handbook JPEG visual reading with exact row/merged-faculty scopes; not Henry personal sign-off; no model API call.",
+  "baseline": {
+    "gitCommit": "4585bab707834188cf153d93f4ef079cf23b9395",
+    "coverage": {
+      "universityId": "uni-tianjin-foreign-studies-university",
+      "rawProgramCount": 4,
+      "directoryProgramCount": 1,
+      "currentProgramCount": 0,
+      "minimumProgramCount": 5,
+      "gap": 5,
+      "coverageBand": "zero",
+      "countedProgramIds": [],
+      "directoryScholarshipCount": 0,
+      "currentScholarshipCount": 0,
+      "reviewAfter": null
+    },
+    "collectionLengths": {
+      "cities": 65,
+      "universities": 305,
+      "programs": 2476,
+      "admissionCycles": 1825,
+      "scholarships": 436,
+      "sources": 3165
+    },
+    "liveProbePerformed": false
+  },
+  "inputCatalogSha256": "306d5b1cffd277a460bdf78d378b45bba80b2558387ae82d840bc296710375c3",
+  "outputCatalogSha256": "384b9b0ea74319f53e1d67dac5da9023cbf48dfcbeba69942b15d82821d874c2",
+  "sources": [
+    {
+      "id": "tfsu-masters-2027-zh",
+      "url": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "finalUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "file": "tfsu-masters-2027-zh.html",
+      "bytes": 34814,
+      "sha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+      "capturedAt": "2026-12-02T17:06:39.609321+00:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e.html"
+    },
+    {
+      "id": "tfsu-masters-2027-en",
+      "url": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "finalUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "file": "tfsu-masters-2027-en.html",
+      "bytes": 36487,
+      "sha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+      "capturedAt": "2026-12-02T17:06:41.623129+00:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328.html"
+    },
+    {
+      "id": "tfsu-handbook-2027",
+      "url": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "finalUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "file": "tfsu-handbook-2027.html",
+      "bytes": 26957,
+      "sha256": "5e52d9c5635557d65b45571cdfe6d20abfe12a3305f067fde82a624a5e93e730",
+      "capturedAt": "2026-12-03T01:06:43.732018+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/5e52d9c5635557d65b45571cdfe6d20abfe12a3305f067fde82a624a5e93e730.html"
+    },
+    {
+      "id": "tfsu-handbook-cover",
+      "url": "https://isa.tjfsu.edu.cn/__local/3/E3/8B/1343ADA10CA796942DE5273D9F6_400905EA_320E8.jpeg",
+      "finalUrl": "https://isa.tjfsu.edu.cn/__local/3/E3/8B/1343ADA10CA796942DE5273D9F6_400905EA_320E8.jpeg",
+      "file": "handbook-01.jpg",
+      "bytes": 205032,
+      "sha256": "5d136809db8836f96d4c0657ad8c2a3abbf2a9b891347af4af761999fb23da22",
+      "capturedAt": "2026-12-02T17:14:48.3314644Z",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/5d136809db8836f96d4c0657ad8c2a3abbf2a9b891347af4af761999fb23da22.jpg"
+    },
+    {
+      "id": "tfsu-handbook-p08",
+      "url": "https://isa.tjfsu.edu.cn/__local/6/E0/B2/6C1A99AC8782B927A8E98870314_DB9F9AC7_2ECAC.jpeg",
+      "finalUrl": "https://isa.tjfsu.edu.cn/__local/6/E0/B2/6C1A99AC8782B927A8E98870314_DB9F9AC7_2ECAC.jpeg",
+      "file": "handbook-11.jpg",
+      "bytes": 191660,
+      "sha256": "71b0939d7521d680f7d5f2f9abbb9e82f68bcd7f6ca61a07a7f736c017b3cfcc",
+      "capturedAt": "2026-12-02T17:16:32.5585226Z",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/71b0939d7521d680f7d5f2f9abbb9e82f68bcd7f6ca61a07a7f736c017b3cfcc.jpeg",
+      "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "printedPage": 8
+    },
+    {
+      "id": "tfsu-handbook-p09",
+      "url": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+      "finalUrl": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+      "file": "handbook-12.jpg",
+      "bytes": 211924,
+      "sha256": "f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469",
+      "capturedAt": "2026-12-02T17:15:16.6165737Z",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469.jpeg",
+      "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "printedPage": 9
+    },
+    {
+      "id": "tfsu-handbook-p14",
+      "url": "https://isa.tjfsu.edu.cn/__local/8/51/FE/22AACD6C64D6922CA6DCE2466DC_EAF00CC3_3954A.jpeg",
+      "finalUrl": "https://isa.tjfsu.edu.cn/__local/8/51/FE/22AACD6C64D6922CA6DCE2466DC_EAF00CC3_3954A.jpeg",
+      "file": "handbook-17.jpg",
+      "bytes": 234826,
+      "sha256": "2140c1132b6aa14f98e995f8cdc735ffedcd6624bf9871d5ac0933a20b1beed1",
+      "capturedAt": "2026-12-02T17:15:19.3957881Z",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/2140c1132b6aa14f98e995f8cdc735ffedcd6624bf9871d5ac0933a20b1beed1.jpeg",
+      "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "printedPage": 14
+    },
+    {
+      "id": "tfsu-handbook-p15",
+      "url": "https://isa.tjfsu.edu.cn/__local/7/12/2B/A49D1660BBDCA85B6C9B3A1310F_7C80043D_4632E.jpeg",
+      "finalUrl": "https://isa.tjfsu.edu.cn/__local/7/12/2B/A49D1660BBDCA85B6C9B3A1310F_7C80043D_4632E.jpeg",
+      "file": "handbook-18.jpg",
+      "bytes": 287534,
+      "sha256": "01a0f64b36795c48364333b4f79e59bc1ca00f27691740e00ee9a6dc50ffc836",
+      "capturedAt": "2026-12-02T17:15:19.5444751Z",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/01a0f64b36795c48364333b4f79e59bc1ca00f27691740e00ee9a6dc50ffc836.jpeg",
+      "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "printedPage": 15
+    },
+    {
+      "id": "tfsu-application-portal",
+      "url": "https://tfsu.at0086.cn/StuApplication/Login.aspx",
+      "finalUrl": "https://tfsu.at0086.cn/StuApplication/Login.aspx",
+      "file": "tfsu-application-portal.html",
+      "bytes": 40200,
+      "sha256": "3a92c96cbfddc134fe9a0d7004da7bdf982cb79903bb21c3f835032e589d8258",
+      "capturedAt": "2026-12-03T01:18:16.140414+08:00",
+      "accessedAt": "2026-12-03",
+      "httpStatus": 200,
+      "standardTLS": true,
+      "objectKey": "official/tjfsu-masters-2027-20261203/3a92c96cbfddc134fe9a0d7004da7bdf982cb79903bb21c3f835032e589d8258.html"
+    }
+  ],
+  "programmeEvidence": {
+    "program-tjfsu-international-business-master-english": {
+      "name": {
+        "en": "International Business",
+        "zh": "国际商务"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 24,
+      "faculty": {
+        "en": "School of International Business",
+        "zh": "国际商学院"
+      },
+      "bilingualHtmlRows": {
+        "chinese": {
+          "row": 7,
+          "cells": [
+            "国际商务",
+            "英语",
+            "2",
+            "国际商学院"
+          ],
+          "text": "国际商务 英语 2 国际商学院"
+        },
+        "english": {
+          "row": 7,
+          "cells": [
+            "International Business",
+            "English",
+            "2.0",
+            "School of International Business"
+          ],
+          "text": "International Business English 2.0 School of International Business"
+        }
+      },
+      "handbookRow": {
+        "key": "row-international-business",
+        "sourceId": "tfsu-handbook-p08",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/6/E0/B2/6C1A99AC8782B927A8E98870314_DB9F9AC7_2ECAC.jpeg",
+        "snapshotSha256": "71b0939d7521d680f7d5f2f9abbb9e82f68bcd7f6ca61a07a7f736c017b3cfcc",
+        "locator": "official-handbook-printed-page:8:table-data-row:6",
+        "quote": "School 学院: School of International Business / 国际商学院; Major 专业: International Business / 国际商务; Duration of Study (Year) 学制(年): 2; Language of Instruction 授课语言: English; Tuition (per academic year) 学费(年): CNY19,400.",
+        "quoteSha256": "ddf7f4418bf6172258834f4bd0c583f453c6f742af2d79f5c3afaab2199c4fb0",
+        "method": "Codex AI/tool independent visual reading of the archived official original JPEG; no OCR/model-generated text used as authority",
+        "parentSourceId": "tfsu-handbook-2027"
+      },
+      "primaryProgrammeUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "englishNameVariants": [
+        "International Business"
+      ],
+      "sourceYearBinding": "Actual2027handbook HTML reader anchors to the original images; both dedicated2027master guides corroborate each Chinese identity/language/duration."
+    },
+    "program-tjfsu-english-language-and-literature-master-english": {
+      "name": {
+        "en": "English Language and Literature",
+        "zh": "英语语言文学"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 36,
+      "faculty": {
+        "en": "School of English Studies",
+        "zh": "英语学院"
+      },
+      "bilingualHtmlRows": {
+        "chinese": {
+          "row": 19,
+          "cells": [
+            "英语语言文学",
+            "英语",
+            "3",
+            "英语学院"
+          ],
+          "text": "英语语言文学 英语 3 英语学院"
+        },
+        "english": {
+          "row": 19,
+          "cells": [
+            "English Language Literature",
+            "English",
+            "3.0",
+            "School Of English Studies"
+          ],
+          "text": "English LanguageLiterature English 3.0 School Of English Studies"
+        }
+      },
+      "handbookRow": {
+        "key": "row-english-language-and-literature",
+        "sourceId": "tfsu-handbook-p09",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+        "snapshotSha256": "f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469",
+        "locator": "official-handbook-printed-page:9:table-data-row:8",
+        "quote": "School 学院: School of English Studies / 英语学院; Major 专业: English Language and Literature / 英语语言文学; Duration of Study (Year) 学制(年): 3; Language of Instruction 授课语言: English; Tuition (per academic year) 学费(年): CNY19,400.",
+        "quoteSha256": "0b39ffd8fc7144bd13d6c9db24348fbe4edf9def4858eb1879f54e11e47e7a77",
+        "method": "Codex AI/tool independent visual reading of the archived official original JPEG; no OCR/model-generated text used as authority",
+        "parentSourceId": "tfsu-handbook-2027"
+      },
+      "primaryProgrammeUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "englishNameVariants": [
+        "English Language and Literature",
+        "English Language Literature"
+      ],
+      "sourceYearBinding": "Actual2027handbook HTML reader anchors to the original images; both dedicated2027master guides corroborate each Chinese identity/language/duration."
+    },
+    "program-tjfsu-subject-teaching-english-master-english": {
+      "name": {
+        "en": "Subject Teaching (English)",
+        "zh": "学科教学（英语）"
+      },
+      "teachingLanguage": "English",
+      "durationMonths": 36,
+      "faculty": {
+        "en": "School of English Studies",
+        "zh": "英语学院"
+      },
+      "bilingualHtmlRows": {
+        "chinese": {
+          "row": 20,
+          "cells": [
+            "学科教学（英语）",
+            "英语",
+            "3",
+            "英语学院"
+          ],
+          "text": "学科教学（英语） 英语 3 英语学院"
+        },
+        "english": {
+          "row": 20,
+          "cells": [
+            "Discipline Teaching (English)",
+            "English",
+            "3.0",
+            "School Of English Studies"
+          ],
+          "text": "Discipline Teaching (English) English 3.0 School Of English Studies"
+        }
+      },
+      "handbookRow": {
+        "key": "row-subject-teaching-english",
+        "sourceId": "tfsu-handbook-p09",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+        "snapshotSha256": "f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469",
+        "locator": "official-handbook-printed-page:9:table-data-row:7",
+        "quote": "School 学院: School of English Studies / 英语学院; Major 专业: Subject Teaching (English) / 学科教学（英语）; Duration of Study (Year) 学制(年): 3; Language of Instruction 授课语言: English; Tuition (per academic year) 学费(年): CNY19,400.",
+        "quoteSha256": "388368aadeea60386d895884411926b94f8b4a78ff3af9770023746bb05d4470",
+        "method": "Codex AI/tool independent visual reading of the archived official original JPEG; no OCR/model-generated text used as authority",
+        "parentSourceId": "tfsu-handbook-2027"
+      },
+      "primaryProgrammeUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "englishNameVariants": [
+        "Subject Teaching (English)",
+        "Discipline Teaching (English)"
+      ],
+      "sourceYearBinding": "Actual2027handbook HTML reader anchors to the original images; both dedicated2027master guides corroborate each Chinese identity/language/duration."
+    },
+    "program-tjfsu-diplomacy-master-chinese": {
+      "name": {
+        "en": "Diplomacy",
+        "zh": "外交学"
+      },
+      "teachingLanguage": "Chinese",
+      "durationMonths": 36,
+      "faculty": {
+        "en": "School of International Relations",
+        "zh": "国际关系学院"
+      },
+      "bilingualHtmlRows": {
+        "chinese": {
+          "row": 11,
+          "cells": [
+            "外交学",
+            "汉语",
+            "3",
+            "国际关系学院"
+          ],
+          "text": "外交学 汉语 3 国际关系学院"
+        },
+        "english": {
+          "row": 11,
+          "cells": [
+            "Diplomacy",
+            "Chinese",
+            "3.0",
+            "School of International Relations"
+          ],
+          "text": "Diplomacy Chinese 3.0 School of International Relations"
+        }
+      },
+      "handbookRow": {
+        "key": "row-diplomacy",
+        "sourceId": "tfsu-handbook-p09",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+        "snapshotSha256": "f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469",
+        "locator": "official-handbook-printed-page:9:table-data-row:4",
+        "quote": "School 学院: School of International Relations / 国际关系学院; Major 专业: Diplomacy / 外交学; Duration of Study (Year) 学制(年): 3; Language of Instruction 授课语言: Chinese; Tuition (per academic year) 学费(年): CNY19,400.",
+        "quoteSha256": "6177c5539aa4a5eba7dec105c5405d9aa7f4e9055ba83279e3ca796f9fc7e87f",
+        "method": "Codex AI/tool independent visual reading of the archived official original JPEG; no OCR/model-generated text used as authority",
+        "parentSourceId": "tfsu-handbook-2027"
+      },
+      "primaryProgrammeUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "englishNameVariants": [
+        "Diplomacy"
+      ],
+      "sourceYearBinding": "Actual2027handbook HTML reader anchors to the original images; both dedicated2027master guides corroborate each Chinese identity/language/duration."
+    },
+    "program-tjfsu-modern-educational-technology-master-chinese": {
+      "name": {
+        "en": "Modern Educational Technology",
+        "zh": "现代教育技术"
+      },
+      "teachingLanguage": "Chinese",
+      "durationMonths": 36,
+      "faculty": {
+        "en": "School of Communication",
+        "zh": "国际传媒学院"
+      },
+      "bilingualHtmlRows": {
+        "chinese": {
+          "row": 18,
+          "cells": [
+            "现代教育技术",
+            "汉语",
+            "3",
+            "国际传媒学院"
+          ],
+          "text": "现代教育技术 汉语 3 国际传媒学院"
+        },
+        "english": {
+          "row": 18,
+          "cells": [
+            "Modern Educational Technology",
+            "Chinese",
+            "3.0",
+            "School Of Communication"
+          ],
+          "text": "Modern Educational Technology Chinese 3.0 School Of Communication"
+        }
+      },
+      "handbookRow": {
+        "key": "row-modern-educational-technology",
+        "sourceId": "tfsu-handbook-p09",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+        "snapshotSha256": "f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469",
+        "locator": "official-handbook-printed-page:9:table-data-row:10",
+        "quote": "School 学院: School of Communication / 国际传媒学院; Major 专业: Modern Educational Technology / 现代教育技术; Duration of Study (Year) 学制(年): 3; Language of Instruction 授课语言: Chinese; Tuition (per academic year) 学费(年): CNY19,400.",
+        "quoteSha256": "8463f02d262e813d7e70383e4f74c38adf1f0a2521d62b66b5f08a5acb79c5a0",
+        "method": "Codex AI/tool independent visual reading of the archived official original JPEG; no OCR/model-generated text used as authority",
+        "parentSourceId": "tfsu-handbook-2027"
+      },
+      "primaryProgrammeUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "englishNameVariants": [
+        "Modern Educational Technology"
+      ],
+      "sourceYearBinding": "Actual2027handbook HTML reader anchors to the original images; both dedicated2027master guides corroborate each Chinese identity/language/duration."
+    }
+  },
+  "commonEvidence": {
+    "yearCN": {
+      "key": "year-cn",
+      "sourceId": "tfsu-masters-2027-zh",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "snapshotSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+      "locator": "normalized-body-utf16:0:23",
+      "quote": "2027年天津外国语大学国际学生硕士生招生简章",
+      "quoteSha256": "7f1a7734505e4445f1bfc5b975b229d404a2bb8e4dd6f5145a9dfa411c6bce42"
+    },
+    "yearEN": {
+      "key": "year-en",
+      "sourceId": "tfsu-masters-2027-en",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "snapshotSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+      "locator": "normalized-body-utf16:0:44",
+      "quote": "Admission Guide for 2027 TFSU Master Program",
+      "quoteSha256": "02ff22dc54d1b3a52186aa5b5fd97779f609f47176e6912ffd957b70ce96ab3e"
+    },
+    "readerYear": {
+      "key": "reader-year",
+      "sourceId": "tfsu-handbook-2027",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+      "snapshotSha256": "5e52d9c5635557d65b45571cdfe6d20abfe12a3305f067fde82a624a5e93e730",
+      "locator": "normalized-body-utf16:4335:4360",
+      "quote": "天津外国语大学2027年国际学生招生手册（英语版）",
+      "quoteSha256": "1f7c0190a152df154cd247f3eb8a8cff48210fbe2f0ad60893848da6fb006185"
+    },
+    "eligibilityCN": {
+      "key": "eligibility-cn",
+      "sourceId": "tfsu-masters-2027-zh",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "snapshotSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+      "locator": "normalized-body-utf16:4566:4762",
+      "quote": "二、申请资格 1. 申请者年龄须为35周岁以下，非中国籍公民，且符合教育部教外函〔2020〕12号文件要求； 2. 申请者应品行良好、身心健康，遵守中国的法律法规及天津外国语大学规章制度； 3. 申请者应当具有学士学位或同等学力； 4. 中文授课专业申请者须持有汉语水平考试（HSK）五级180分及以上成绩单；英文授课项目申请者须达到雅思6.0（含）或托福 80分（含）以上或同等英文水平。 ",
+      "quoteSha256": "8799c7cddc9290a802fa9e4f8d30af1c33efa260cca892699e17b7593a3d06b1"
+    },
+    "eligibilityEN": {
+      "key": "eligibility-en",
+      "sourceId": "tfsu-masters-2027-en",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "snapshotSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+      "locator": "normalized-body-utf16:5925:6554",
+      "quote": "II.Eligibility 1. Applicants must be under 35 years old, hold a non-Chinese nationality, and meet the requirements of the Ministry of Education Document No. 12 [2020]. 2. Applicants shall be of good moral character, physically and mentally healthy, and willing to comply with Chinese laws and the regulations of TFSU. 3. Applicants should hold a bachelor's degree or an equivalent degree. 4. For Chinese-taught majors, applicants must have an HSK 5 score of 180 or above. For English-taught majors, applicants must have an IELTS score of 6.0 or above, a TOEFL score of 80 or above, or an equivalent level of English proficiency. ",
+      "quoteSha256": "3fd70d0bbfe698b99759bde005159e11fba9407133e6d36667561bd4e2529d67"
+    },
+    "deadlineCN": {
+      "key": "deadline-cn",
+      "sourceId": "tfsu-masters-2027-zh",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "snapshotSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+      "locator": "normalized-body-utf16:4762:4782",
+      "quote": "三、申请截止时间 2027年6月30日 ",
+      "quoteSha256": "715b198986812e3245384973d9bc02910a7f7b90f7a5fef6d287c9c7ddaf6644"
+    },
+    "deadlineEN": {
+      "key": "deadline-en",
+      "sourceId": "tfsu-masters-2027-en",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "snapshotSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+      "locator": "normalized-body-utf16:6554:6593",
+      "quote": "III.Application Deadline June 30, 2027 ",
+      "quoteSha256": "220cb1654be617fbd483bd176b9bf0bfe4aa083a118cdea2fc3b46b7e920182e"
+    },
+    "procedureCN": {
+      "key": "procedure-cn",
+      "sourceId": "tfsu-masters-2027-zh",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "snapshotSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+      "locator": "normalized-body-utf16:5310:5527",
+      "quote": "五、申请方式 1.申请人登录“天津外国语大学国际学生服务平台”（http://tfsu.at0086.cn/StuApplication/Login.aspx）完成信息填报； 2. 学校审核申请人材料； 3. 材料审核通过后，学校对申请人进行笔试面试； 4. 通过笔试面试后，申请人进行缴费； 5. 完成缴费后，学校为申请人发放录取通知书和签证申请材料； 6. 申请人持我校录取通知书和签证申请材料至中国驻当地使馆申请来华留学签证。 ",
+      "quoteSha256": "d94210917b335af90d58fafb3ed754d099e28efe15eec619f062182d43b35050"
+    },
+    "procedureEN": {
+      "key": "procedure-en",
+      "sourceId": "tfsu-masters-2027-en",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "snapshotSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+      "locator": "normalized-body-utf16:8577:9290",
+      "quote": "Ⅴ.Application Procedure 1.The applicants log in to the \"Tianjin Foreign Studies University International Student Service Platform\" (http://tfsu.at0086.cn/StuApplication/Login.aspx) to complete the online application. 2.TFSU will review the application materials. 3.After the materials are reviewed and approved, TFSU will conduct written tests and interviews for the applicants. 4.Upon passing the interview, the applicants shall pay the fees. 5.After the payment is completed, TFSU will issue the admission notice and visa application form for the applicants. 6.The applicants should then apply for a Chinese visa at the Chinese embassy in their home country with the admission notice and visa application form. ",
+      "quoteSha256": "34fec0d66b26afe29ba27d599ac4f6d36b794b6bdc4c8c29b2471befc34e083b"
+    },
+    "materialsCN": {
+      "key": "materials-cn",
+      "sourceId": "tfsu-masters-2027-zh",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "snapshotSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+      "locator": "normalized-body-utf16:5527:6245",
+      "quote": "六、申请材料 1.护照首页扫描件（有效期至2028年10月31日后）：对原为中国公民、后加入外国国籍申请者，或持外国护照但父母一方或双方为中国公民的申请者，还需提供申请人入籍时间证明，放弃中国国籍证明或者国外出生证明以及近四年出入境中国的签证记录扫描件； 2.最高学历证书。如申请人为应届毕业生，需提交本人就读学校出具的预毕业证明； 3.最高学历教育阶段完整成绩单。应届毕业生可提供现有成绩单，并于被录取后补交所有成绩单原件的扫描件； 4.来华学习计划（学习计划请使用我校模板，详见附件1，中文或英文书写）； 5.两名教授或副教授的推荐信。中文或英文书写，推荐信落款处请附上推荐人的个人签名及联系方式； 6. 中文授课专业须有汉语水平考试（HSK）五级180分及以上成绩单（需在2年有效期内）；英文授课专业须有雅思6.0（含）或托福 80分（含）以上成绩单或同等英文水平证书； 7.外国人体格检查记录。此表格由中国卫生检疫部门统一印制，须英文填写。申请人应严格按照《外国人体格检查记录》中要求的项目逐项检查。缺项、未贴有本人照片或照片上未盖骑缝章、无医师和医院签字盖章的表格无效，检查结果有效期为 6个月（详见附件2）； 8.无犯罪记录证明。申请人须提交由所在地公安机关出具的自提交申请材料之日前6个月内的无犯罪记录证明文件； 9. 银行出具的申请者本人或其经济担保人4万元人民币以上的存款证明。 注：1. 以上所有申请材料应为中文或英文文本，非中英文证书（证明）需附经公证的中文或英文译文。 2.所有通过系统上传的材料须清晰、真实、有效。建议申请人使用专业设备扫描需提交的有关文件，因上传材料不清晰或不可识别造成的后果由申请人承担。 ",
+      "quoteSha256": "6c89ddd6332c0efe8419ad4fcb3cebea71025098423763a11c3a5323e346d1f6"
+    },
+    "materialsEN": {
+      "key": "materials-en",
+      "sourceId": "tfsu-masters-2027-en",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "snapshotSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+      "locator": "normalized-body-utf16:9290:11809",
+      "quote": "Ⅵ.Application Materials 1. Photocopy of passport(Ordinary passport expires after October 31, 2028).Applicants who have immigrated to other countries or whose parent is a Chinese national should provide proof of time for naturalization, proof of renunciation of Chinese nationality and a visa record of recent four years for entry and exit to China . 2. The highest academic certificate. If the applicant is a current graduate student, a pre-graduation certificate issued by the school is required. 3. Complete transcripts for the highest degree. Applicants who will not graduate before the application deadline must provide their current academic transcript. In this case, the completed academic transcripts must be submitted upon enrollment. 4.A study or research plan written in Chinese or in English.Please use the TFSU template provided in Attachment1. 5. Two letters of recommendationin Chinese or Englishfrom professors or associate professors. Recommender's signature and contact informationmust be included. 6. For Chinese-taught majors, an HSK Level 5 score of 180 or above is required (valid within 2 years). For English-taught majors, an IELTS score of 6.0 or above, a TOEFL score of 80 or above, or an equivalent English proficiency certificate is required. 7. Photocopy of the Foreigner Physical Examination Form (the original document, printed by Chinese quarantine authorities, shall be filled in in English and kept by the applicant). The medical examinations must cover all the items listed in the Foreigner Physical Examination Form. Incomplete records or those without the signature of the attending physician, the official stamp of the hospital, or a sealed photograph of the applicant are invalid. Medical examination results are valid for only six months (see Attachment2). 8.Avalid Certificate of Non-Criminal Record issued by the local public security, usually issued within six months prior to the submission date of the application. 9. A bank statement showing a deposit of more than 40,000 RMB from the applicant or their financial guarantor. Notes: 1.All application materials must be in Chinese or English. Non-Chinese or non-English certificates (proofs) must be accompanied by a notarized translation in Chinese or English. 2.All documents uploaded through the system must be clear, authentic, and valid. Applicants are recommended to use professional device to scan relevant documents. Any consequences caused by unclear or unidentifiable documents uploaded will be borne by applicants. ",
+      "quoteSha256": "7d17e48a6bf129ee03691a604934f4ab065fed6951c04c057f0d4234163f4bf6"
+    },
+    "feesCN": {
+      "key": "fees-cn",
+      "sourceId": "tfsu-masters-2027-zh",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+      "snapshotSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+      "locator": "normalized-body-utf16:6492:6677",
+      "quote": "九、费用 1. 报名费：500元 2. 学费：19400元/年（不含教材费） 3. 保险费：800元/年 4. 住宿费：双人间50元/天（入住不需要提前预订）。学生在学期间必须校内住宿。 房间设施：卧室、卫生间，中央空调、免费上网、电话、写字台、椅子、衣柜，淋浴、全天供应热水 公共设施：厨房、洗衣房、一楼休息厅（免费Wifi） 注：以上所有费用，一经缴纳，不予退还。 ",
+      "quoteSha256": "8c71c448a5c1e50c16761c5a4b9ef190180391d468d9dbc4752c9a4590d779e3"
+    },
+    "feesEN": {
+      "key": "fees-en",
+      "sourceId": "tfsu-masters-2027-en",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+      "snapshotSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+      "locator": "normalized-body-utf16:12634:13145",
+      "quote": "Ⅸ.Fees 1.Registration: 500 RMB 2.Tuition: 19,400 RMB/year (Tuition does not include textbook fees) 3.Insurance: 800 RMB/year 4.Accommodation: 50 RMB/day for a double room. Students must stay in on-campus housing during their studies. Room Facilities: independent bathroom, central air conditioning, Internet, telephone, desk, chair, wardrobe, 24-hour hot water shower Public Facilities: public kitchen, laundry room, lounge on the first floor (free Wi-Fi) Note: All the above fees are non-refundable once paid. ",
+      "quoteSha256": "99841dffa987ebe010312588326c9d1b4e6ee258cc1cc94211d0afba9217fb0e"
+    },
+    "portal": {
+      "key": "observed-https-portal",
+      "sourceId": "tfsu-application-portal",
+      "sourceUrl": "https://tfsu.at0086.cn/StuApplication/Login.aspx",
+      "snapshotSha256": "3a92c96cbfddc134fe9a0d7004da7bdf982cb79903bb21c3f835032e589d8258",
+      "locator": "normalized-body-utf16:36:160",
+      "quote": "This system is used for internationaloverseas students submitting applications to the University, information inquiry, etc. ",
+      "quoteSha256": "752411e21cf1f06c20fb6d7aacc43132a21e7322ec0c489a2169479b744ec67e"
+    },
+    "calendar": {
+      "key": "self-funded-september2027",
+      "sourceId": "tfsu-handbook-p15",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/__local/7/12/2B/A49D1660BBDCA85B6C9B3A1310F_7C80043D_4632E.jpeg",
+      "snapshotSha256": "01a0f64b36795c48364333b4f79e59bc1ca00f27691740e00ee9a6dc50ffc836",
+      "locator": "official-handbook-printed-page:15:Key-Dates:self-funded-first-line",
+      "quote": "自费本硕博、进修生申请：2027年6月30日前（2027年9月入学）；2027年12月31日前，仅限进修生（2028年3月入学）。Self-funded undergraduate / master’s / doctoral students & scholars: by 30 June 2027 (September 2027 intake); by 31 December 2027 (scholars only, March 2028 intake).",
+      "quoteSha256": "da7d7ef68ad2038232370485b22902c7749ca9c358e275a25a485299af9bd550",
+      "method": "Codex AI/tool independent visual reading of the archived official original JPEG; no OCR/model-generated text used as authority",
+      "parentSourceId": "tfsu-handbook-2027"
+    },
+    "handbookRequirements": {
+      "key": "handbook-requirements",
+      "sourceId": "tfsu-handbook-p14",
+      "sourceUrl": "https://isa.tjfsu.edu.cn/__local/8/51/FE/22AACD6C64D6922CA6DCE2466DC_EAF00CC3_3954A.jpeg",
+      "snapshotSha256": "2140c1132b6aa14f98e995f8cdc735ffedcd6624bf9871d5ac0933a20b1beed1",
+      "locator": "official-handbook-printed-page:14:masters-row-and-application-materials",
+      "quote": "Master’s 硕士生: Bachelor’s degree or equivalent 学士学位或同等学力; ≤35 years old / ≤35周岁. Chinese-taught programs: HSK Level5; English-taught programs: IELTS6.0 / TOEFL80+. Passport valid beyond31October2028. Recommendation letters:two letters from professors required for master’s, doctoral applicants and senior scholars / 硕博生、高级进修生需2封教授推荐信. CSCA mandatory for undergraduates only. Physical examination and no-criminal-record certificates valid within6months; bank deposit certificate.",
+      "quoteSha256": "d669b4d3ba2669f1473db421c944a192b76d996d1880576e88d7152357be5f04",
+      "method": "Codex AI/tool independent visual reading of the archived official original JPEG; no OCR/model-generated text used as authority",
+      "parentSourceId": "tfsu-handbook-2027"
+    }
+  },
+  "cloudFeedDedupe": {
+    "sha256": "a931721c2f108868d3edb4376b665da60d4e2d2910ae304c97c08c51de3783e3",
+    "receipt": {
+      "today": "2026-12-03",
+      "feedRevision": "87686deb595bbb699901933e66c32fb943aa3a42c601530da9771f06c6760113",
+      "sourceSchoolRows": 7,
+      "visibleSchoolRows": 7,
+      "matches": [],
+      "networkCalls": 0
+    },
+    "providerMergeOrDeletion": false
+  },
+  "scopeDecisions": {
+    "academicYear": "2027",
+    "intake": "autumn",
+    "actualIntakeBasis": "Official2027handbook p15 expressly September2027entry for self-funded masters",
+    "applicationRound": "Self-funded master admission",
+    "opensOn": null,
+    "initialOpeningDate": "unknown/not invented",
+    "expectedApplicationState": "dates-published",
+    "englishProgrammes": 3,
+    "chineseProgrammes": 2,
+    "ordinaryTuitionCny": 19400,
+    "tuitionPeriod": "academic-year",
+    "exactAge35": "manual confirmation:under35 in dedicated guides vs≤35handbook",
+    "exactDeposit40000": "manual confirmation:CN4万元以上 vsENmore than40000",
+    "associateProfessorOnlyReferences": "manual confirmation:guides accept associate/professor vshandbook professor",
+    "sourcePriorityInvented": false,
+    "unknownIntakeMappedToOther": false,
+    "undergraduateCscaTransferred": false,
+    "undocumentedEnglishWaiverInvented": false,
+    "portalAuthority": "Dedicated official guides print the same delegated at0086host/path usingHTTP; actual archived anonymous HTTPS200 capture verifies its secure counterpart. Authenticated menu not inspected.",
+    "fullTimeOrSpecificAwardInferred": false
+  },
+  "preservation": {
+    "programsAdded": 5,
+    "cyclesAdded": 5,
+    "sourcesAdded": 9,
+    "identityAcceptancesAdded": 5,
+    "fieldSourceObservationsAdded": 75,
+    "uniqueRecordFields": 65,
+    "existingRecordsMutated": 0,
+    "originalLedgerEntriesMutated": 0
+  },
+  "privateArchive": {
+    "status": "readback_verified",
+    "archiveReceiptPath": "quality/maintenance/batches/tjfsu-five-reviewed-20261203/archive-receipt.json",
+    "archiveReceiptSha256": "0cf0afee344620f4263abbcfae0b0850929fa689d746b5e217e342f5a356b60a",
+    "objects": [
+      {
+        "id": "tfsu-masters-2027-zh",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+        "finalUrl": "https://isa.tjfsu.edu.cn/info/1040/1935.htm",
+        "key": "official/tjfsu-masters-2027-20261203/653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e.html",
+        "originalSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+        "readbackSha256": "653351173f966878457afb6272eb30d545cdff4e324b248349b834680675707e",
+        "originalBytes": 34814,
+        "readbackBytes": 34814,
+        "readbackAt": "2026-12-02T17:12:54.5606058Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "tfsu-masters-2027-en",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+        "finalUrl": "https://isa.tjfsu.edu.cn/info/1040/1936.htm",
+        "key": "official/tjfsu-masters-2027-20261203/419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328.html",
+        "originalSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+        "readbackSha256": "419f244a5c3a3584582552787b69f04011ef9338bd734713e246549194bc8328",
+        "originalBytes": 36487,
+        "readbackBytes": 36487,
+        "readbackAt": "2026-12-02T17:12:58.1239263Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "tfsu-handbook-2027",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+        "finalUrl": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+        "file": "tfsu-handbook-2027.html",
+        "key": "official/tjfsu-masters-2027-20261203/5e52d9c5635557d65b45571cdfe6d20abfe12a3305f067fde82a624a5e93e730.html",
+        "originalSha256": "5e52d9c5635557d65b45571cdfe6d20abfe12a3305f067fde82a624a5e93e730",
+        "readbackSha256": "5e52d9c5635557d65b45571cdfe6d20abfe12a3305f067fde82a624a5e93e730",
+        "originalBytes": 26957,
+        "readbackBytes": 26957,
+        "capturedAt": "2026-12-03T01:06:43.732018+08:00",
+        "accessedAt": "2026-12-03",
+        "readbackAt": "2026-12-02T17:19:10.6612651Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "tfsu-handbook-cover",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/3/E3/8B/1343ADA10CA796942DE5273D9F6_400905EA_320E8.jpeg",
+        "finalUrl": "https://isa.tjfsu.edu.cn/__local/3/E3/8B/1343ADA10CA796942DE5273D9F6_400905EA_320E8.jpeg",
+        "file": "handbook-01.jpg",
+        "key": "official/tjfsu-masters-2027-20261203/5d136809db8836f96d4c0657ad8c2a3abbf2a9b891347af4af761999fb23da22.jpg",
+        "originalSha256": "5d136809db8836f96d4c0657ad8c2a3abbf2a9b891347af4af761999fb23da22",
+        "readbackSha256": "5d136809db8836f96d4c0657ad8c2a3abbf2a9b891347af4af761999fb23da22",
+        "originalBytes": 205032,
+        "readbackBytes": 205032,
+        "capturedAt": "2026-12-02T17:14:48.3314644Z",
+        "accessedAt": "2026-12-03",
+        "readbackAt": "2026-12-02T17:19:18.6849922Z",
+        "status": "readback_verified"
+      },
+      {
+        "id": "tfsu-handbook-p08",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/6/E0/B2/6C1A99AC8782B927A8E98870314_DB9F9AC7_2ECAC.jpeg",
+        "finalUrl": "https://isa.tjfsu.edu.cn/__local/6/E0/B2/6C1A99AC8782B927A8E98870314_DB9F9AC7_2ECAC.jpeg",
+        "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+        "printedPage": 8,
+        "file": "handbook-11.jpg",
+        "key": "official/tjfsu-masters-2027-20261203/71b0939d7521d680f7d5f2f9abbb9e82f68bcd7f6ca61a07a7f736c017b3cfcc.jpeg",
+        "originalSha256": "71b0939d7521d680f7d5f2f9abbb9e82f68bcd7f6ca61a07a7f736c017b3cfcc",
+        "readbackSha256": "71b0939d7521d680f7d5f2f9abbb9e82f68bcd7f6ca61a07a7f736c017b3cfcc",
+        "originalBytes": 191660,
+        "readbackBytes": 191660,
+        "capturedAt": "2026-12-02T17:16:32.5585226Z",
+        "accessedAt": "2026-12-03",
+        "readbackAt": "2026-12-02T17:17:18.8014545Z",
+        "status": "readback_verified",
+        "visuallyConfirmed": "Master table explicitly shows International Business English, two years, CNY 19,400 per academic year."
+      },
+      {
+        "id": "tfsu-handbook-p09",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+        "finalUrl": "https://isa.tjfsu.edu.cn/__local/3/8C/81/866B38AFE281EBFB48ECDF95210_837A82F1_33BD4.jpeg",
+        "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+        "printedPage": 9,
+        "file": "handbook-12.jpg",
+        "key": "official/tjfsu-masters-2027-20261203/f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469.jpeg",
+        "originalSha256": "f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469",
+        "readbackSha256": "f2dd83d8af9ead13bf8f3d981e1cf93d6d1887aae42378dee7fc084c454c7469",
+        "originalBytes": 211924,
+        "readbackBytes": 211924,
+        "capturedAt": "2026-12-02T17:15:16.6165737Z",
+        "accessedAt": "2026-12-03",
+        "readbackAt": "2026-12-02T17:17:23.1769106Z",
+        "status": "readback_verified",
+        "visuallyConfirmed": "Master table continues four target subjects with explicit languages, three years and CNY 19,400 per academic year."
+      },
+      {
+        "id": "tfsu-handbook-p14",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/8/51/FE/22AACD6C64D6922CA6DCE2466DC_EAF00CC3_3954A.jpeg",
+        "finalUrl": "https://isa.tjfsu.edu.cn/__local/8/51/FE/22AACD6C64D6922CA6DCE2466DC_EAF00CC3_3954A.jpeg",
+        "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+        "printedPage": 14,
+        "file": "handbook-17.jpg",
+        "key": "official/tjfsu-masters-2027-20261203/2140c1132b6aa14f98e995f8cdc735ffedcd6624bf9871d5ac0933a20b1beed1.jpeg",
+        "originalSha256": "2140c1132b6aa14f98e995f8cdc735ffedcd6624bf9871d5ac0933a20b1beed1",
+        "readbackSha256": "2140c1132b6aa14f98e995f8cdc735ffedcd6624bf9871d5ac0933a20b1beed1",
+        "originalBytes": 234826,
+        "readbackBytes": 234826,
+        "capturedAt": "2026-12-02T17:15:19.3957881Z",
+        "accessedAt": "2026-12-03",
+        "readbackAt": "2026-12-02T17:17:27.2972880Z",
+        "status": "readback_verified",
+        "visuallyConfirmed": "Master age table reads at most 35, while both dedicated master guides say under 35. Exactly 35 requires school confirmation."
+      },
+      {
+        "id": "tfsu-handbook-p15",
+        "sourceUrl": "https://isa.tjfsu.edu.cn/__local/7/12/2B/A49D1660BBDCA85B6C9B3A1310F_7C80043D_4632E.jpeg",
+        "finalUrl": "https://isa.tjfsu.edu.cn/__local/7/12/2B/A49D1660BBDCA85B6C9B3A1310F_7C80043D_4632E.jpeg",
+        "publishedIndex": "https://isa.tjfsu.edu.cn/info/1040/1942.htm",
+        "printedPage": 15,
+        "file": "handbook-18.jpg",
+        "key": "official/tjfsu-masters-2027-20261203/01a0f64b36795c48364333b4f79e59bc1ca00f27691740e00ee9a6dc50ffc836.jpeg",
+        "originalSha256": "01a0f64b36795c48364333b4f79e59bc1ca00f27691740e00ee9a6dc50ffc836",
+        "readbackSha256": "01a0f64b36795c48364333b4f79e59bc1ca00f27691740e00ee9a6dc50ffc836",
+        "originalBytes": 287534,
+        "readbackBytes": 287534,
+        "capturedAt": "2026-12-02T17:15:19.5444751Z",
+        "accessedAt": "2026-12-03",
+        "readbackAt": "2026-12-02T17:17:31.3762281Z",
+        "status": "readback_verified",
+        "visuallyConfirmed": "Key Dates lists 30 June 2027 for self-funded master applications, with September 2027 intake. The December date is scholars only."
+      },
+      {
+        "id": "tfsu-application-portal",
+        "sourceUrl": "https://tfsu.at0086.cn/StuApplication/Login.aspx",
+        "finalUrl": "https://tfsu.at0086.cn/StuApplication/Login.aspx",
+        "file": "tfsu-application-portal.html",
+        "key": "official/tjfsu-masters-2027-20261203/3a92c96cbfddc134fe9a0d7004da7bdf982cb79903bb21c3f835032e589d8258.html",
+        "originalSha256": "3a92c96cbfddc134fe9a0d7004da7bdf982cb79903bb21c3f835032e589d8258",
+        "readbackSha256": "3a92c96cbfddc134fe9a0d7004da7bdf982cb79903bb21c3f835032e589d8258",
+        "originalBytes": 40200,
+        "readbackBytes": 40200,
+        "capturedAt": "2026-12-03T01:18:16.140414+08:00",
+        "accessedAt": "2026-12-03",
+        "readbackAt": "2026-12-02T17:19:14.6292498Z",
+        "status": "readback_verified"
+      }
+    ]
+  },
+  "held": [
+    {
+      "scope": "Exact35age, exact40000deposit, associate-professor-only references and pending-final-transcript timing",
+      "reason": "Both official clauses remain visible and source-linked in annual materials/notes; no definitive automatic boundary decision."
+    },
+    {
+      "scope": "Initial calendar opening, exact registration day, English certificate validity/exemptions and specific award/mode",
+      "reason": "Not established by reviewed sources; no value invented."
+    }
+  ]
+}
