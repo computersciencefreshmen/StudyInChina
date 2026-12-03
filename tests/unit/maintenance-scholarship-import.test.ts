@@ -15,16 +15,18 @@ beforeAll(async () => {
   bundle = loadMaintenanceBundle(process.cwd())
   scope = await buildMaintenanceScope(bundle, { scopeId: 'scholarship-fixed-272', createdAt: capturedAt })
 })
-async function fixture(existingAward = false) {
+async function fixture(existingAward = false, hainanChineseName?: string) {
   const existing = bundle.scholarships.find(record => record.status === 'stale' && record.providerType === 'university' && record.universityIds.length)!
   const school = scope.schools.find(school => school.universityId === existing.universityIds[0])!
   const name = existingAward ? Object.fromEntries(Object.entries(existing.name).filter(([locale, value]) => ['en', 'zh'].includes(locale) && value))
-    : { en: 'Evidence Bound International Scholarship', zh: '证据约束国际生奖学金' }
+    : hainanChineseName
+      ? { en: 'Hainan Government Scholarship for International Students', zh: hainanChineseName }
+      : { en: 'Evidence Bound International Scholarship', zh: '证据约束国际生奖学金' }
   const text = `${school.name.en ?? school.name.zh} university provides ${Object.values(name).join(' ')} for international students applying to this institution.`
   const bytes = new TextEncoder().encode(text), snapshotSha256 = hash(bytes), url = `https://${school.officialHosts[0]}/scholarship-proof.txt`
   const proof = { sourceId: 'scholarship-fixture-source', url, snapshotSha256, objectKey: 'snapshots/scholarship.txt', locator: 'text:1', quote: text }
   const proposal: MaintenanceProposal = { id: 'award-proposal', universityId: school.universityId, entityType: 'scholarship', recordId: existingAward ? existing.id : null,
-    operation: existingAward ? 'patch' : 'create', fields: { name, providerType: 'university', scholarshipUrl: url,
+    operation: existingAward ? 'patch' : 'create', fields: { name, providerType: hainanChineseName ? 'province' : 'university', scholarshipUrl: url,
       internationalAdmissionsEvidence: proof, institutionEvidence: proof },
     source: { id: proof.sourceId, url, snapshotSha256, objectKey: proof.objectKey, checkedAt: capturedAt, contentType: 'text/plain', locator: proof.locator, quote: text },
     fieldEvidence: [...Object.keys(name).map(locale => `name.${locale}`), 'providerType'].map(fieldPath => ({ ...proof, fieldPath })),
@@ -45,6 +47,20 @@ async function reseal(batch: CandidateExport) {
 }
 
 describe('reviewed scholarship identity importing', () => {
+  it('accepts the official Hainan English provider wording only with the verified provincial Chinese name', async () => {
+    for (const [name, supported] of [['海南省政府奖学金', true], ['海南政府国际学生奖学金', false]] as const) {
+      const fixtureResult = await fixture(false, name)
+      const provider = fixtureResult.proposal.fieldEvidence.find(field => field.fieldPath === 'providerType')!
+      provider.quote = 'Hainan Government Scholarship'
+      await reseal(fixtureResult.batch)
+
+      const result = await fixtureResult.run()
+      expect(result.receipt.accepted).toHaveLength(supported ? 1 : 0)
+      expect(result.receipt.held.map(row => row.reason)).toEqual(supported ? [] : ['scholarship_provider_type_not_supported'])
+      expect(result.bundle.scholarships).toHaveLength(bundle.scholarships.length + Number(supported))
+    }
+  })
+
   it('adds a discovery identity without inventing current funding, dates, qualification or a cycle', async () => {
     const f = await fixture(), before = JSON.stringify(bundle), result = await f.run()
     expect(result.receipt.held).toEqual([])
