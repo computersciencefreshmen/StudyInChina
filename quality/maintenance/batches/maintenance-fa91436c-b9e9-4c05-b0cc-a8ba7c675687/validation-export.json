@@ -1,0 +1,110 @@
+{
+  "format": "studyinchina.maintenance-candidate-export",
+  "formatVersion": 1,
+  "batchId": "maintenance-fa91436c-b9e9-4c05-b0cc-a8ba7c675687",
+  "inputCatalogSha256": "0f6fae8629959ec434465477f1bd4dda72444c5e77cb99f2f6d6631a79f9f5ea",
+  "scopeRegistrySha256": "1481aee8a203ca4819eb3ccca17b6a76824f2d1521d6afdb98aaf2075e4710a4",
+  "createdAt": "2026-11-26T23:29:07.990Z",
+  "proposals": [
+    {
+      "id": "maintenance-scholarship-a664618012e93e2644bfba8ccd300981f26eb6cda15c81b0a36738612b20ea9c",
+      "universityId": "uni-hainan-university",
+      "entityType": "scholarship",
+      "recordId": null,
+      "operation": "create",
+      "fields": {
+        "institutionEvidence": {
+          "locator": "text:offset:0:9186",
+          "objectKey": "maintenance/snapshots/66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856/4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b.bin",
+          "quote": "This program is in principle for the admission of new full-time students pursuing the full duration of their studies at Hainan University.",
+          "snapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+          "sourceId": "66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856",
+          "url": "https://sie.hainanu.edu.cn/info/1569/10574.htm"
+        },
+        "internationalAdmissionsEvidence": {
+          "locator": "text:offset:0:9186",
+          "objectKey": "maintenance/snapshots/66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856/4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b.bin",
+          "quote": "The Hainan Government Scholarship for International Students is launched to attract outstanding international students to pursue studies at institutions in Hainan Province",
+          "snapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+          "sourceId": "66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856",
+          "url": "https://sie.hainanu.edu.cn/info/1569/10574.htm"
+        },
+        "name": {
+          "en": "Hainan Government Scholarship for International Students",
+          "zh": "海南省政府奖学金"
+        },
+        "providerType": "province",
+        "scholarshipUrl": "https://sie.hainanu.edu.cn/info/1569/10574.htm"
+      },
+      "source": {
+        "url": "https://sie.hainanu.edu.cn/info/1569/10574.htm",
+        "snapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+        "objectKey": "maintenance/snapshots/66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856/4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b.bin",
+        "locator": "text:offset:0:9186",
+        "quote": "Hainan Government Scholarship for International Students (2027–2028 Academic Year)",
+        "id": "66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856",
+        "checkedAt": "2026-11-26T23:18:30.589Z",
+        "contentType": "text/html",
+        "textArtifact": {
+          "objectKey": "maintenance/text/66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856/22a98d113cfa86e7f54fe97e464328e9c26b68cad1dfbb395ba7bd8a1c387f79.txt",
+          "sha256": "22a98d113cfa86e7f54fe97e464328e9c26b68cad1dfbb395ba7bd8a1c387f79",
+          "rawSnapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+          "parser": "official-response-text-v1"
+        }
+      },
+      "fieldEvidence": [
+        {
+          "sourceId": "66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856",
+          "url": "https://sie.hainanu.edu.cn/info/1569/10574.htm",
+          "snapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+          "objectKey": "maintenance/snapshots/66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856/4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b.bin",
+          "locator": "text:offset:0:9186",
+          "quote": "Hainan Government Scholarship for International Students",
+          "fieldPath": "name.en"
+        },
+        {
+          "sourceId": "66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856",
+          "url": "https://sie.hainanu.edu.cn/info/1569/10574.htm",
+          "snapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+          "objectKey": "maintenance/snapshots/66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856/4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b.bin",
+          "locator": "text:offset:0:9186",
+          "quote": "海南省政府奖学金",
+          "fieldPath": "name.zh"
+        },
+        {
+          "sourceId": "66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856",
+          "url": "https://sie.hainanu.edu.cn/info/1569/10574.htm",
+          "snapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+          "objectKey": "maintenance/snapshots/66966b6f6d8e0affa64aa9fa387b6232bfec99f53541918d32e6f8bf9ce8d856/4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b.bin",
+          "locator": "text:offset:0:9186",
+          "quote": "Hainan Government Scholarship",
+          "fieldPath": "providerType"
+        }
+      ],
+      "scope": {
+        "year": null,
+        "intake": null
+      },
+      "extractionAttemptId": "86ddbd34-aa00-4cb4-89e3-464cc8ce1101",
+      "status": "ready",
+      "warnings": [],
+      "review": {
+        "decision": "approved",
+        "reviewerId": "minimax-independent:da1dc96d-36f4-4da7-8d9b-bfa4155479ec",
+        "method": "independent_model",
+        "reviewedAt": "2026-11-26T23:19:51.497Z",
+        "candidateSha256": "b3d78de0d05d06af2f5cad7d4aee17bd6d79bc8cafaa970c5a75db85227464f9",
+        "snapshotSha256": "4657ad971d8aac1d33f89643aa69f9e52920a42f5d8887f997b918f3bd10e05b",
+        "checks": {
+          "internationalScope": true,
+          "concreteProgram": true,
+          "evidenceLocated": true
+        },
+        "reviewAttemptId": "da1dc96d-36f4-4da7-8d9b-bfa4155479ec",
+        "artifactKey": "maintenance/reviews/maintenance-scholarship-a664618012e93e2644bfba8ccd300981f26eb6cda15c81b0a36738612b20ea9c/5a91fd94955ab0cf30b3fcf5eefc6c076da129a643b86e5adb9ac6cbf0c23de5.json",
+        "reviewArtifactSha256": "5a91fd94955ab0cf30b3fcf5eefc6c076da129a643b86e5adb9ac6cbf0c23de5"
+      }
+    }
+  ],
+  "sha256": "141e6520e9f65a16f62995d548097302f55ec96e22ca10f25d131eef9f807867"
+}
