@@ -46750,6 +46750,144 @@
       },
       "receiptPath": "quality/maintenance/batches/fzu-five-undergrad-reviewed-20261203/field-receipt.json",
       "receiptSha256": "24e0887c93b365ff76ae1e1f90cac32ac53c6fb7b08247ad675ac49fe3219a0c"
+    },
+    {
+      "entityType": "scholarship",
+      "recordId": "scholarship-cedf94d298e06c6fd8f2da31",
+      "recordScopeSha256": "69f712640a6285051bba29ba5c710b19f0d06b661f2b95b1951db595076f7740",
+      "fieldPath": "applicationUrl",
+      "value": "https://nankai.at0086.cn/StuApplication/Login.aspx",
+      "valueSha256": "1dc84c349111de5073c8fd8907bd2fc73e48ff87cb0383d00408ad64a1bdac3e",
+      "factStatus": "known",
+      "sourceId": "src-maintenance-field-7821e7d3f9993f2118725587",
+      "sourceUrl": "https://sie.nankai.edu.cn/info/1044/1907.htm",
+      "snapshotSha256": "dc51ac281235ec833df1cc9bb0e74ad5ded16f47eae6607b7f68c5c503e44636",
+      "objectKey": "maintenance/snapshots/7821e7d3f9993f211872558764083c801ef1c91fcbdeb663045c6aaec8a1c3af/dc51ac281235ec833df1cc9bb0e74ad5ded16f47eae6607b7f68c5c503e44636.bin",
+      "locator": "text:offset:0:1336",
+      "quote": "申请人在申请截止时间前登录“南开大学国际学生入学在线服务系统”(网址: https://nankai.at0086.cn/StuApplication/Login.aspx ),完成南开大学国际学生线上申请。",
+      "verifiedAt": "2026-11-27T15:29:01.249Z",
+      "reviewAfter": "2026-12-04",
+      "review": {
+        "method": "dual-model",
+        "reviewerId": "minimax-independent:143475e7-5d66-4ea5-a20a-5ad104c55217"
+      },
+      "receiptPath": "quality/maintenance/batches/maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5/field-receipt.json",
+      "receiptSha256": "f9e1394ac7f99165e38fa2e7f5b72958be078144fa448ea87fec458f66f0a392"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-6e75d4e1e94614d8721b9c07",
+      "recordScopeSha256": "f6cdedf6ed2efb94e9ad41c98ab14443d4eb50174bc67fc85a3a457630568334",
+      "fieldPath": "durationMonths",
+      "value": 36,
+      "valueSha256": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+      "factStatus": "known",
+      "sourceId": "src-maintenance-field-e7b5aef41f54406d9d8d73c4",
+      "sourceUrl": "https://gjjyxy.jnmc.edu.cn/_upload/article/files/15/9f/3eb11e1e4b838ed918844868957c/a09ea7f0-c3b1-40d8-9316-ec987c854c05.pdf",
+      "snapshotSha256": "1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78",
+      "objectKey": "maintenance/snapshots/e7b5aef41f54406d9d8d73c4e03aa9403d5b3f93eb31ec4ff840423a1c789dcf/1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78.bin",
+      "locator": "text:document",
+      "quote": "学制：3 年",
+      "verifiedAt": "2026-11-28T23:14:45.442Z",
+      "reviewAfter": "2026-12-06",
+      "review": {
+        "method": "dual-model",
+        "reviewerId": "minimax-independent:c11fe70f-4b42-4092-8c80-8dc1fd42a6ca"
+      },
+      "receiptPath": "quality/maintenance/batches/maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5/field-receipt.json",
+      "receiptSha256": "f9e1394ac7f99165e38fa2e7f5b72958be078144fa448ea87fec458f66f0a392"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-6e75d4e1e94614d8721b9c07",
+      "recordScopeSha256": "f6cdedf6ed2efb94e9ad41c98ab14443d4eb50174bc67fc85a3a457630568334",
+      "fieldPath": "durationMonthsMax",
+      "value": 36,
+      "valueSha256": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+      "factStatus": "known",
+      "sourceId": "src-maintenance-field-e7b5aef41f54406d9d8d73c4",
+      "sourceUrl": "https://gjjyxy.jnmc.edu.cn/_upload/article/files/15/9f/3eb11e1e4b838ed918844868957c/a09ea7f0-c3b1-40d8-9316-ec987c854c05.pdf",
+      "snapshotSha256": "1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78",
+      "objectKey": "maintenance/snapshots/e7b5aef41f54406d9d8d73c4e03aa9403d5b3f93eb31ec4ff840423a1c789dcf/1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78.bin",
+      "locator": "text:document",
+      "quote": "学制：3 年",
+      "verifiedAt": "2026-11-28T23:14:45.442Z",
+      "reviewAfter": "2026-12-06",
+      "review": {
+        "method": "dual-model",
+        "reviewerId": "minimax-independent:c11fe70f-4b42-4092-8c80-8dc1fd42a6ca"
+      },
+      "receiptPath": "quality/maintenance/batches/maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5/field-receipt.json",
+      "receiptSha256": "f9e1394ac7f99165e38fa2e7f5b72958be078144fa448ea87fec458f66f0a392"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-9273f0b509fd63a89ece9f3c",
+      "recordScopeSha256": "e7c9edefb48dc8b9e85ebd8d9f867bd20c28df172f8be8159398bc67b939613c",
+      "fieldPath": "durationMonths",
+      "value": 36,
+      "valueSha256": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+      "factStatus": "known",
+      "sourceId": "src-maintenance-field-e7b5aef41f54406d9d8d73c4",
+      "sourceUrl": "https://gjjyxy.jnmc.edu.cn/_upload/article/files/15/9f/3eb11e1e4b838ed918844868957c/a09ea7f0-c3b1-40d8-9316-ec987c854c05.pdf",
+      "snapshotSha256": "1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78",
+      "objectKey": "maintenance/snapshots/e7b5aef41f54406d9d8d73c4e03aa9403d5b3f93eb31ec4ff840423a1c789dcf/1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78.bin",
+      "locator": "text:document",
+      "quote": "学制：3 年",
+      "verifiedAt": "2026-11-28T23:14:45.442Z",
+      "reviewAfter": "2026-12-06",
+      "review": {
+        "method": "dual-model",
+        "reviewerId": "minimax-independent:c11fe70f-4b42-4092-8c80-8dc1fd42a6ca"
+      },
+      "receiptPath": "quality/maintenance/batches/maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5/field-receipt.json",
+      "receiptSha256": "f9e1394ac7f99165e38fa2e7f5b72958be078144fa448ea87fec458f66f0a392"
+    },
+    {
+      "entityType": "program",
+      "recordId": "program-9273f0b509fd63a89ece9f3c",
+      "recordScopeSha256": "e7c9edefb48dc8b9e85ebd8d9f867bd20c28df172f8be8159398bc67b939613c",
+      "fieldPath": "durationMonthsMax",
+      "value": 36,
+      "valueSha256": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+      "factStatus": "known",
+      "sourceId": "src-maintenance-field-e7b5aef41f54406d9d8d73c4",
+      "sourceUrl": "https://gjjyxy.jnmc.edu.cn/_upload/article/files/15/9f/3eb11e1e4b838ed918844868957c/a09ea7f0-c3b1-40d8-9316-ec987c854c05.pdf",
+      "snapshotSha256": "1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78",
+      "objectKey": "maintenance/snapshots/e7b5aef41f54406d9d8d73c4e03aa9403d5b3f93eb31ec4ff840423a1c789dcf/1f1f9819676d148caef3a9c07d4b7983a24753969bfbc962e48ddb94ed237e78.bin",
+      "locator": "text:document",
+      "quote": "学制：3 年",
+      "verifiedAt": "2026-11-28T23:14:45.442Z",
+      "reviewAfter": "2026-12-06",
+      "review": {
+        "method": "dual-model",
+        "reviewerId": "minimax-independent:c11fe70f-4b42-4092-8c80-8dc1fd42a6ca"
+      },
+      "receiptPath": "quality/maintenance/batches/maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5/field-receipt.json",
+      "receiptSha256": "f9e1394ac7f99165e38fa2e7f5b72958be078144fa448ea87fec458f66f0a392"
+    },
+    {
+      "entityType": "scholarship",
+      "recordId": "scholarship-bd5049676d49ebbdef32f739",
+      "recordScopeSha256": "861a0e28b639d7a459079e509200985348ba319a73daa0da138d57fb3e7e3198",
+      "fieldPath": "applicationUrl",
+      "value": "https://admission.qdu.edu.cn/",
+      "valueSha256": "4e0bdff83627c05828ed4bb3f7990f330ac9758856c1dbf4af87cf7618ca97c1",
+      "factStatus": "known",
+      "sourceId": "src-maintenance-field-dc3894ffbd7eb82c55140aa7",
+      "sourceUrl": "https://istudy.qdu.edu.cn/cn/article?cid=73&pid=68&detail=421",
+      "snapshotSha256": "b6d4dfd62f6303c89115f6d12b1128f98023bbb47d78d4debc1ce488d6439bb3",
+      "objectKey": "maintenance/snapshots/dc3894ffbd7eb82c55140aa718f5b837c9351e26a5869f88242e257e3beefcd5/b6d4dfd62f6303c89115f6d12b1128f98023bbb47d78d4debc1ce488d6439bb3.bin",
+      "locator": "text:offset:0:2102",
+      "quote": "申请者根据 《青岛大学 2026 年外国留学生研究生招生简章》 中的申请流程登录青岛大学外国留学生申请统 https://admission.qdu.edu.cn/ 注册并如实在线填写信息,完成留学申请流程;",
+      "verifiedAt": "2026-11-27T16:06:07.241Z",
+      "reviewAfter": "2026-12-05",
+      "review": {
+        "method": "dual-model",
+        "reviewerId": "minimax-independent:01644e66-b472-4ce0-a9b9-0670b75839ce"
+      },
+      "receiptPath": "quality/maintenance/batches/maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5/field-receipt.json",
+      "receiptSha256": "f9e1394ac7f99165e38fa2e7f5b72958be078144fa448ea87fec458f66f0a392"
     }
   ]
 }
