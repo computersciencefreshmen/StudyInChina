@@ -5,7 +5,10 @@ export const cvEducationLevels = ['secondary', 'bachelor', 'master', 'doctorate'
 
 const academic = /education|academic|degree|bachelor|master|ph\.?d|diploma|gpa|research|major|thesis|qualification|university|coursework|skills|projects?|ielts|toefl|hsk|graduat|awarded|completed|学历|本科|学士|硕士|博士|专业|教育|研究|论文|项目|技能|课程|绩点|毕业/iu
 const namedDegree = /(?:bachelor(?:'s)?|master(?:'s)?|doctoral degree)\s+(?:of|in)\s+|\b(?:[bm]\.?sc|[bm]\.?eng|ph\.?d)\b|(?:专业|主修)\s*[:：]/iu
-const personalLine = /^(?:name|e-?mail|telephone|phone|mobile|address|passport|nationality|date of birth|references?|姓名|出生|地址|护照|国籍|身份证|电话|邮箱)\s*[:：]/iu
+const academicHeading = /^(?:education(?:al background)?|academic (?:background|history|qualifications)|qualifications|formation(?: académique)?|études|ausbildung|studium|formación(?: académica)?|educación|образование|教育(?:经历|背景)?|学历背景|学习经历)\s*[:|]?\s*$/iu
+const nextHeading = /^(?:work(?: experience)?|employment|experience|skills|projects?|languages?|references?|expérience(?: professionnelle)?|compétences|berufserfahrung|kenntnisse|experiencia(?: laboral| profesional)?|habilidades|опыт работы|навыки|工作经历|实习经历|技能|语言能力)\s*[:|]?\s*$/iu
+const academicDetail = /\b(?:faculty|department|school of|field of study|speciali[sz]ation|domaine d'études|spécialité|fachrichtung|especialidad|licenciatura|maestría|baccalauréat|diplôme|doktorgrad|abschluss|ingénieur|ingenier[oa]|b\.\s?[as]\.|m\.\s?[as]\.)|(?:факультет|специальность|диплом|бакалавр|магистр|院系|研究方向|学位|就读|结业)/iu
+const personalLine = /^(?:[•●▪◦·-]\s*)?(?:full name|name|e-?mail|telephone|phone|mobile|(?:home )?address|passport(?:\s*(?:no\.?|number|id|#))?|national(?:\s+identification)?\s+id(?:\s+number)?|nationality|date of birth|references?|linkedin|wechat(?:\s+id)?|nom(?: complet)?|adresse|passeport(?:\s*(?:n°|numéro))?|nombre(?: completo)?|dirección|pasaporte(?:\s*(?:número|no\.?))?|anschrift|reisepass(?:nummer)?|паспорт(?:ные данные)?|姓名|出生(?:日期)?|地址|护照(?:号码?|编号)?|国籍|身份证(?:号码?)?|电话|邮箱|微信号)\s*[:：]/iu
 
 export function stripCvContacts(text: string): string {
   return text.normalize('NFKC')
@@ -16,11 +19,33 @@ export function stripCvContacts(text: string): string {
     .split(/[\r\n\f]+/u).filter(line => !personalLine.test(line.trim())).join('\n')
 }
 
-/** Select academic snippets locally. The student can edit the exact outbound text. */
-export function cvAcademicExcerpt(text: string): string {
+function excerptLines(text: string) {
   return stripCvContacts(text).split('\n').map(line => line.trim())
-    .filter(line => academic.test(line) || namedDegree.test(line)).map(line => line.slice(0, 300))
-    .join('\n').slice(0, CV_EXCERPT_MAX)
+    .filter(line => /\p{L}/u.test(line.replaceAll('[removed]', '')))
+}
+
+function excerptText(lines: string[]) {
+  return lines.map(line => line.slice(0, 300)).join('\n').slice(0, CV_EXCERPT_MAX)
+}
+
+/** Select academic snippets for the on-device field proposal. */
+export function cvAcademicExcerpt(text: string): string {
+  return excerptText(excerptLines(text).filter(line => academic.test(line) || namedDegree.test(line)))
+}
+
+/** Prepare editable text for the explicit opt-in to model-assisted interpretation. */
+export function cvAnalysisExcerpt(text: string): string {
+  const lines = excerptLines(text)
+  let remainingContext = 0
+  const selected = lines.filter(line => {
+    if (academicHeading.test(line)) remainingContext = 8
+    if (nextHeading.test(line)) remainingContext = 0
+    const include = remainingContext > 0 || academic.test(line) || namedDegree.test(line) || academicDetail.test(line)
+    remainingContext = Math.max(0, remainingContext - 1)
+    return include
+  })
+  // The fallback still passes through the preview editor and requires consent.
+  return excerptText(selected.length ? selected : lines.slice(0, 8))
 }
 
 /** Conservative on-device proposal when one named degree suggests one field. */

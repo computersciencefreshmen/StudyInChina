@@ -3,6 +3,7 @@ import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
   ReactNode,
+  Ref,
 } from 'react'
 
 import { cx } from './cx'
@@ -23,6 +24,7 @@ export interface ButtonProps
     SharedButtonProps {
   isLoading?: boolean
   loadingLabel?: string
+  ref?: Ref<HTMLButtonElement>
 }
 
 export function Button({

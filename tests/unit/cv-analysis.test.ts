@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cvAcademicExcerpt, cvStudyField } from '@/lib/cv-profile'
+import { CV_EXCERPT_MAX, cvAcademicExcerpt, cvAnalysisExcerpt, cvStudyField } from '@/lib/cv-profile'
 import { interpretCv } from '@/lib/cv-minimax'
 import { POST } from '@/app/api/cv-analysis/route'
 import { consumeFeedbackRateLimit, verifyTurnstileToken } from '@/lib/feedback'
@@ -33,6 +33,36 @@ describe('optional CV interpretation', () => {
   it('uses one recognizable local academic field and leaves divergent fields for the student', () => {
     expect(cvStudyField('Bachelor in Computer Science | Awarded 2024')).toBe('computing-data')
     expect(cvStudyField('Bachelor in Computer Science\nMaster in Chemistry')).toBeUndefined()
+  })
+
+  it('retains the text within recognized multilingual education headings for optional model review', () => {
+    const cv = [
+      'Formation académique',
+      'École nationale des sciences appliquées',
+      'Systèmes électriques, 2020 à 2024',
+      'Work experience',
+      'Maintained client records',
+    ].join('\n')
+    expect(cvAcademicExcerpt(cv)).toBe('')
+    expect(cvAnalysisExcerpt(cv)).toBe('Formation académique\nÉcole nationale des sciences appliquées\nSystèmes électriques, 2020 à 2024')
+  })
+
+  it('makes a bounded editable fallback when local academic signals are absent', () => {
+    const cv = [
+      'Full name: Hidden Person',
+      '• Passport No.: AB012345',
+      'Paseo de Ejemplo, número privado',
+      '身份证号码：123456789012345678',
+      'Mail at hello@example.test',
+      'Circuit design and factory automation',
+      ...Array.from({ length: 12 }, (_, index) => 'note' + index + 'x'.repeat(400)),
+    ].join('\n')
+    const excerpt = cvAnalysisExcerpt(cv)
+    expect(cvAcademicExcerpt(cv)).toBe('')
+    expect(excerpt).toContain('Circuit design and factory automation')
+    expect(excerpt).not.toMatch(/Hidden Person|AB012345|123456789012345678|hello@example\.test/u)
+    expect(excerpt.length).toBeLessThanOrEqual(CV_EXCERPT_MAX)
+    expect(cvAnalysisExcerpt('Full name: Hidden Person\nPassport number: AB012345\nhello@example.test')).toBe('')
   })
 
   it('only accepts two enum-backed editable fields and avoids re-sending direct contacts', async () => {
