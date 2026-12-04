@@ -1,6 +1,16 @@
 import type { ApplicationState } from './data/admission'
 
-export type StudentProfile = { education: string; language: string; budget: string; intake: string; degree?: string; field?: string }
+export type StudentProfile = {
+  education: string
+  language: string
+  budget: string
+  intake: string
+  degree?: string
+  field?: string
+  inProgressLevel?: '' | 'secondary' | 'bachelor' | 'master' | 'doctorate'
+  expectedGraduation?: string
+  languageScores?: string[]
+}
 export type MatchSignal<T> = { value: T; url: string } | null
 export type MatchOpportunity = {
   id: string; slug: string; cycleId: string; name: string; university: string; year: string; track: string; round: string
@@ -13,37 +23,185 @@ export type MatchOpportunity = {
   applicationUrl?: string
   deadline?: MatchSignal<string>
   duration?: MatchSignal<string>
+  materials?: MatchSignal<string[]>
+  applicationFee?: MatchSignal<number>
+  tuitionPeriod?: string
+  verifiedAt?: string
 }
-export type MatchReason = { key: keyof StudentProfile; state: 'met' | 'conflict' | 'unknown'; url?: string }
+export type MatchReasonKey = 'education' | 'language' | 'budget' | 'intake' | 'degree' | 'field' | 'languageProof'
+export type MatchReason = { key: MatchReasonKey; state: 'met' | 'conflict' | 'unknown'; url?: string; detail?: string }
 
-/** Match only explicit academic credentials. A free-text exception or another requirement needs individual review. */
-function requiredEducation(clauses: string[]): string | null {
-  if (clauses.length !== 1) return null
-  const text = clauses[0].trim().toLowerCase().replace(/[.’。]/g, c => c === '’' ? "'" : '')
-  const patterns: Record<string, RegExp> = {
-    secondary: /^(?:(?:applicants? must (?:hold|have) |a )?(?:a )?high school diploma(?: is required)?|高中毕业(?:证书)?|高中毕业生)$/,
-    bachelor: /^(?:(?:applicants? must (?:hold|have) |a )?(?:a )?bachelor'?s degree(?: is required)?|须具有学士学位|学士学位)$/,
-    master: /^(?:(?:applicants? must (?:hold|have) |a )?(?:a )?master'?s degree(?: is required)?|须具有硕士学位|硕士学位)$/,
+type EducationPrerequisite = {
+  level: 'secondary' | 'bachelor' | 'master'
+  orAbove: boolean
+  acceptsExpectedGraduation: boolean
+}
+
+const substituteExperience = /equivalent (?:work|professional|working|relevant) experience|work experience|同等工作经[验历]|相关工作经[验历]/iu
+const languageExemptionClause = /\bno\s+(?:toefl|ielts|hsk)\b|exempt|waiv|native speaker|first language|taught in (?:english|chinese)|免交|免试|免考|母语/iu
+const expectedGradCue = /应届毕业生.{0,30}(?:预毕业证明|预计毕业证明)|(?:预毕业证明|预计毕业证明).{0,25}入学前|final-year students?.{0,35}expected graduation|certificate of expected graduation|prospective graduate/iu
+
+const prereqPatterns: Array<{
+  level: 'secondary' | 'bachelor' | 'master'
+  pattern: RegExp
+  orAbove: RegExp
+}> = [
+  {
+    level: 'master',
+    pattern: /(?:(?:hold|have|obtain|possess|with|require[ds]?|must have|at least)\s+(?:a\s+)?master'?s\s+degree|^master'?s\s+degree(?: is required)?$|须具有硕士学位|具有硕士(?:研究生)?(?:毕业|及以上)?(?:学历|学位)|硕士(?:学位|毕业)(?:及以上)?)/iu,
+    orAbove: /(?:at least\s+(?:a\s+)?master|master'?s\s+degree\s+or\s+(?:above|higher)|硕士(?:毕业|学位)?及以上|硕士以上)/iu,
+  },
+  {
+    level: 'bachelor',
+    pattern: /(?:(?:hold|have|obtain|possess|with|require[ds]?|must have|at least)\s+(?:a\s+)?bachelor'?s\s+degree|^bachelor'?s\s+degree(?: is required)?$|\ba\s+bachelor'?s\s+degree\b|须具有学士学位|具有(?:大学)?(?:本科|学士)(?:毕业|及以上)?(?:学历|学位)|(?:本科毕业|学士学位)(?:及以上)?)/iu,
+    orAbove: /(?:at least\s+(?:a\s+)?bachelor|bachelor'?s\s+degree\s+or\s+(?:above|higher)|(?:本科|学士)(?:毕业|学位)?及以上|(?:本科|学士)以上)/iu,
+  },
+  {
+    level: 'secondary',
+    pattern: /(?:(?:hold|have|obtain|possess|with|require[ds]?|must have|at least)\s+(?:a\s+)?high school diploma|^high school diploma(?: is required)?$|高中毕业(?:证书|及以上|或具有同等学历)?|高级中等教育(?:毕业|学历)|高中学历)/iu,
+    orAbove: /(?:at least\s+(?:a\s+)?high school diploma|high school diploma\s+or\s+(?:above|higher)|高中毕业及以上|高中及以上|高中以上)/iu,
+  },
+]
+
+/** Match explicit academic credentials across single- or multi-clause official eligibility rules. */
+export function parseEducationPrerequisite(clauses: string[]): EducationPrerequisite | null {
+  if (!clauses.length) return null
+  if (clauses.some(clause => substituteExperience.test(clause))) return null
+  const matched = new Map<'secondary' | 'bachelor' | 'master', boolean>()
+  const acceptsExpectedGraduation = clauses.some(clause => expectedGradCue.test(clause))
+  for (const raw of clauses) {
+    const text = raw.trim().replace(/[.’。]/gu, c => c === '’' ? "'" : '')
+    if (!text || languageExemptionClause.test(text)) continue
+    for (const rule of prereqPatterns) {
+      if (rule.pattern.test(text)) {
+        const prev = matched.get(rule.level) ?? false
+        matched.set(rule.level, prev || rule.orAbove.test(text))
+      }
+    }
   }
-  return Object.entries(patterns).find(([, pattern]) => pattern.test(text))?.[0] ?? null
+  if (matched.size !== 1) return null
+  const [[level, orAbove]] = [...matched.entries()]
+  return { level, orAbove, acceptsExpectedGraduation }
+}
+
+const chineseDigit: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+const subscoreCue = /\beach component\b|\bsub-?scores?\b|\beach section\b|\bno (?:band|section|component) (?:below|less)\b|reading,\s*listening|单项|单科|各科/iu
+
+type ParsedScore = { test: 'IELTS' | 'TOEFL' | 'HSK' | 'Duolingo'; value: number; hskLevel?: number }
+
+function parseStudentScores(scores: readonly string[]): ParsedScore[] {
+  const out: ParsedScore[] = []
+  for (const raw of scores) {
+    const text = raw.normalize('NFKC').trim()
+    const ielts = /^IELTS\s+(\d(?:\.\d)?)$/iu.exec(text)
+    if (ielts) { out.push({ test: 'IELTS', value: Number(ielts[1]) }); continue }
+    const toefl = /^TOEFL\s+(\d{2,3})$/iu.exec(text)
+    if (toefl) { out.push({ test: 'TOEFL', value: Number(toefl[1]) }); continue }
+    const hsk = /^HSK\s+([1-9])(?:\s*\((\d{2,3})\))?$/iu.exec(text)
+    if (hsk) { out.push({ test: 'HSK', hskLevel: Number(hsk[1]), value: hsk[2] ? Number(hsk[2]) : 0 }); continue }
+    const det = /^Duolingo\s+(\d{2,3})$/iu.exec(text)
+    if (det) { out.push({ test: 'Duolingo', value: Number(det[1]) }); continue }
+  }
+  return out
+}
+
+export function evaluateLanguageProof(studentScores: readonly string[], conditions: readonly string[]): 'met' | 'conflict' | 'unknown' {
+  const scores = parseStudentScores(studentScores)
+  if (!scores.length || !conditions.length) return 'unknown'
+  const joined = conditions.join('\n').normalize('NFKC')
+  const hasSubscore = subscoreCue.test(joined)
+  const hasExemption = languageExemptionClause.test(joined)
+
+  const reqs: Array<{ test: ParsedScore['test']; min: number; hskLevel?: number }> = []
+  for (const m of joined.matchAll(/\bIELTS(?:\s+Academic)?[^\d\n]{0,24}(\d(?:\.\d)?)\b/giu)) {
+    const min = Number(m[1])
+    if (min >= 4 && min <= 9) reqs.push({ test: 'IELTS', min })
+  }
+  for (const m of joined.matchAll(/\bTOEFL(?:\s+iBT)?[^\d\n]{0,24}(\d{2,3})\b/giu)) {
+    const min = Number(m[1])
+    if (min >= 50 && min <= 120) reqs.push({ test: 'TOEFL', min })
+  }
+  for (const m of joined.matchAll(/\bHSK\s*(?:Level\s*)?([1-9一二三四五六])(?:\s*级)?(?:[^\d\n]{0,22}(\d{2,3})\s*(?:分|or above|及以上)?)?/giu)) {
+    const hskLevel = chineseDigit[m[1]] ?? Number(m[1])
+    const pts = m[2] ? Number(m[2]) : 0
+    reqs.push({ test: 'HSK', hskLevel, min: pts >= 100 && pts <= 300 ? pts : 0 })
+  }
+  for (const m of joined.matchAll(/\b(?:Duolingo(?:\s+English\s+Test)?|DET)[^\d\n]{0,24}(\d{2,3})\b/giu)) {
+    const min = Number(m[1])
+    if (min >= 60 && min <= 160) reqs.push({ test: 'Duolingo', min })
+  }
+  if (!reqs.length) return 'unknown'
+
+  let anyRelevant = false
+  let anyMet = false
+  let anyBelow = false
+  for (const score of scores) {
+    const matchingReqs = reqs.filter(req => req.test === score.test)
+    if (!matchingReqs.length) continue
+    anyRelevant = true
+    const meetsAny = matchingReqs.some(req => {
+      if (score.test === 'HSK') {
+        if ((score.hskLevel ?? 0) > (req.hskLevel ?? 0)) return true
+        if ((score.hskLevel ?? 0) < (req.hskLevel ?? 0)) return false
+        return req.min === 0 || (score.value > 0 && score.value >= req.min)
+      }
+      return score.value >= req.min
+    })
+    if (meetsAny) anyMet = true
+    else {
+      const strictlyBelow = matchingReqs.every(req => {
+        if (score.test === 'HSK') {
+          if ((score.hskLevel ?? 0) < (req.hskLevel ?? 0)) return true
+          return (score.hskLevel ?? 0) === (req.hskLevel ?? 0) && req.min > 0 && score.value > 0 && score.value < req.min
+        }
+        return score.value < req.min
+      })
+      if (strictlyBelow) anyBelow = true
+    }
+  }
+  if (anyMet) return hasSubscore ? 'unknown' : 'met'
+  if (anyRelevant && anyBelow && !hasExemption) return 'conflict'
+  return 'unknown'
 }
 
 export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity): MatchReason[] {
   const reasons: MatchReason[] = []
-  const add = (key: keyof StudentProfile, matched: boolean | null) => {
-    if (profile[key]) reasons.push({ key, state: matched === null ? 'unknown' : matched ? 'met' : 'conflict', url: row[key]?.url })
+  const add = (key: MatchReasonKey, matched: boolean | null, url?: string, detail?: string) => {
+    reasons.push({ key, state: matched === null ? 'unknown' : matched ? 'met' : 'conflict', ...(url ? { url } : {}), ...(detail ? { detail } : {}) })
   }
-  const prerequisite = row.education && requiredEducation(row.education.value)
-  // A higher credential alone does not prove which specific prior credentials the applicant holds.
-  add('education', !prerequisite ? null : prerequisite === profile.education ? true :
-    ['secondary', 'bachelor', 'master', 'doctorate'].indexOf(profile.education) < ['secondary', 'bachelor', 'master'].indexOf(prerequisite) ? false : null)
-  add('language', row.language ? row.language.value.includes(profile.language) : null)
-  add('budget', !row.budget || !/^\d{1,9}$/.test(profile.budget) ? null : row.budget.value <= Number(profile.budget))
-  add('intake', row.intake ? row.intake.value === profile.intake : null)
-  add('degree', row.degree ? row.degree.value === profile.degree : null)
-  add('field', row.field ? row.field.value === profile.field : null)
+  const prerequisite = row.education && parseEducationPrerequisite(row.education.value)
+  if (profile.education) {
+    const studentIdx = ['secondary', 'bachelor', 'master', 'doctorate'].indexOf(profile.education)
+    const reqIdx = prerequisite ? ['secondary', 'bachelor', 'master'].indexOf(prerequisite.level) : -1
+    let state: boolean | null = null
+    if (prerequisite && reqIdx >= 0 && studentIdx >= 0) {
+      if (studentIdx === reqIdx) state = true
+      else if (studentIdx < reqIdx) {
+        state = profile.inProgressLevel === prerequisite.level && prerequisite.acceptsExpectedGraduation ? null : false
+      } else {
+        state = prerequisite.orAbove ? true : null
+      }
+    }
+    add('education', state, row.education?.url, prerequisite?.acceptsExpectedGraduation ? 'expected-graduation-accepted' : undefined)
+  } else if (profile.inProgressLevel && prerequisite) {
+    if (profile.inProgressLevel === prerequisite.level && prerequisite.acceptsExpectedGraduation) {
+      add('education', null, row.education?.url, 'expected-graduation-accepted')
+    }
+  }
+  if (profile.language) add('language', row.language ? row.language.value.includes(profile.language) : null, row.language?.url)
+  if (profile.budget) add('budget', !row.budget || !/^\d{1,9}$/.test(profile.budget) ? null : row.budget.value <= Number(profile.budget), row.budget?.url)
+  if (profile.intake) add('intake', row.intake ? row.intake.value === profile.intake : null, row.intake?.url)
+  if (profile.degree) add('degree', row.degree ? row.degree.value === profile.degree : null, row.degree?.url)
+  if (profile.field) add('field', row.field ? row.field.value === profile.field : null, row.field?.url)
+  if (profile.languageScores?.length && row.languageConditions?.value.length) {
+    const langState = evaluateLanguageProof(profile.languageScores, row.languageConditions.value)
+    add('languageProof', langState === 'met' ? true : langState === 'conflict' ? false : null, row.languageConditions.url)
+  }
   return reasons
 }
+
+const MAX_GROUP_RESULTS = 24
+const MAX_NEAR_RESULTS = 10
 
 export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[]) {
   const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
@@ -51,30 +209,50 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
   const ranked = rows.filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
     .map(row => {
       const reasons = matchOpportunity(profile, row)
-      return { row, reasons, met: reasons.filter(reason => reason.state === 'met').length,
-        conflicts: reasons.filter(reason => reason.state === 'conflict').length }
+      const met = reasons.filter(reason => reason.state === 'met').length
+      const unknown = reasons.filter(reason => reason.state === 'unknown').length
+      const conflicts = reasons.filter(reason => reason.state === 'conflict').length
+      return { row, reasons, met, unknown, conflicts }
     })
-    .sort((a, b) => a.conflicts - b.conflicts || b.met - a.met
+    .sort((a, b) => a.conflicts - b.conflicts
+      || (a.unknown === 0 ? 0 : 1) - (b.unknown === 0 ? 0 : 1)
+      || b.met - a.met
+      || a.unknown - b.unknown
       || readiness(a.row) - readiness(b.row)
       || a.row.name.localeCompare(b.row.name) || a.row.cycleId.localeCompare(b.row.cycleId))
   const selected = new Set<string>()
-  const matches: Array<{ row: MatchOpportunity; reasons: MatchReason[] }> = []
-  const nearMatches: typeof matches = []
-  let matching = 0
+  const confirmedMatches: Array<{ row: MatchOpportunity; reasons: MatchReason[] }> = []
+  const needsVerification: typeof confirmedMatches = []
+  const nearMatches: typeof confirmedMatches = []
+  let confirmed = 0
+  let needsVerificationCount = 0
   let conflicts = 0
   for (const result of ranked) {
     const { row, reasons } = result
     if ((!result.met && !result.conflicts) || selected.has(row.id)) continue
     selected.add(row.id)
     if (result.conflicts === 0) {
-      matching++
-      if (matches.length < 5) matches.push({ row, reasons })
+      if (result.unknown === 0) {
+        confirmed++
+        if (confirmedMatches.length < MAX_GROUP_RESULTS) confirmedMatches.push({ row, reasons })
+      } else {
+        needsVerificationCount++
+        if (needsVerification.length < MAX_GROUP_RESULTS) needsVerification.push({ row, reasons })
+      }
     } else {
       conflicts++
-      if (nearMatches.length < 5) nearMatches.push({ row, reasons })
+      if (nearMatches.length < MAX_NEAR_RESULTS) nearMatches.push({ row, reasons })
     }
   }
-  return { matches, nearMatches, totals: { matching, conflicts } }
+  const matches = [...confirmedMatches, ...needsVerification].slice(0, 5)
+  const matching = confirmed + needsVerificationCount
+  return {
+    matches,
+    confirmedMatches,
+    needsVerification,
+    nearMatches,
+    totals: { matching, confirmed, needsVerification: needsVerificationCount, conflicts },
+  }
 }
 
 export function shortlist(profile: StudentProfile, rows: MatchOpportunity[], includeConflicts = false) {
@@ -128,7 +306,7 @@ type EducationLevel = typeof educationLevels[number][0]
 
 export type CvAcademicSummary = {
   completedEducation?: EducationLevel
-  inProgressEducation?: { level: EducationLevel; expectedYear?: number }
+  inProgressEducation?: { level: EducationLevel; expectedYear?: number; expectedMonth?: number }
   ambiguousEducation: boolean
   language?: 'English' | 'Chinese'
   languageScores: string[]
@@ -140,7 +318,7 @@ function inspectEducationInCV(lines: string[], year: number, month?: number) {
   let section: 'education' | 'other' | undefined
   const completedLevels = new Set<EducationLevel>()
   const labelledLevels = new Set<EducationLevel>()
-  const inProgressLevels = new Map<EducationLevel, number | undefined>()
+  const inProgressLevels = new Map<EducationLevel, { expectedYear?: number; expectedMonth?: number }>()
   for (const [i, raw] of lines.entries()) {
     if (educationHeading.test(raw)) section = 'education'
     if (otherHeading.test(raw)) section = 'other'
@@ -165,9 +343,10 @@ function inspectEducationInCV(lines: string[], year: number, month?: number) {
         const expectedYear = end && (end.year > year || endMonthDifference > 0)
           ? end.year
           : years.filter(value => value >= year).at(-1)
+        const expectedMonth = end && expectedYear === end.year ? end.month : undefined
         const existing = inProgressLevels.get(level)
-        if (!inProgressLevels.has(level) || (expectedYear && (!existing || expectedYear > existing))) {
-          inProgressLevels.set(level, expectedYear)
+        if (!inProgressLevels.has(level) || (expectedYear && (!existing?.expectedYear || expectedYear > existing.expectedYear))) {
+          inProgressLevels.set(level, { ...(expectedYear ? { expectedYear } : {}), ...(expectedMonth ? { expectedMonth } : {}) })
         }
       }
       continue
@@ -188,8 +367,9 @@ function inspectEducationInCV(lines: string[], year: number, month?: number) {
       ? labelledLevels.values().next().value
       : educationLevels.find(([level]) => completedLevels.has(level))?.[0]
   const highestInProgress = educationLevels.find(([level]) => inProgressLevels.has(level))?.[0]
+  const inProgressMeta = highestInProgress ? inProgressLevels.get(highestInProgress) : undefined
   const inProgressEducation = highestInProgress && highestInProgress !== completedEducation
-    ? { level: highestInProgress, expectedYear: inProgressLevels.get(highestInProgress) }
+    ? { level: highestInProgress, ...inProgressMeta }
     : undefined
   return { completedEducation, inProgressEducation, ambiguousEducation }
 }

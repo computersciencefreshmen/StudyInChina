@@ -102,7 +102,8 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
     await expect(cards.first()).toBeVisible()
     const count = await cards.count()
     expect(count).toBeGreaterThan(0)
-    expect(count).toBeLessThanOrEqual(5)
+    expect(await page.locator('[data-group="confirmed"] [data-testid="match-card"]').count()).toBeLessThanOrEqual(5)
+    expect(await page.locator('[data-group="verify"] [data-testid="match-card"]').count()).toBeLessThanOrEqual(5)
 
     // Compact cards stay concise and do not inline full admission paragraphs.
     const firstCardText = await cards.first().innerText()
@@ -201,4 +202,59 @@ test('old Word format and JPG image offer clear recovery paths', async ({ page }
   await selectCv(page, { name: 'scan.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff]) })
   await expect(page.getByRole('status').filter({ hasText: /JPG\/PNG/i })).toBeVisible()
   await expect(page.getByLabel(/Paste academic background/i)).toBeVisible()
+})
+
+test('groups unknown teaching-language results under Worth verifying and supports visible 503 retry', async ({ page }) => {
+  await openManual(page)
+  const form = matchForm(page)
+  await form.getByLabel('Target degree').selectOption('bachelor')
+  await form.getByLabel('Field of study').selectOption('computing-data')
+  await form.getByLabel('Teaching language').selectOption('English')
+
+  let attempt = 0
+  await page.route('**/api/student-match', async route => {
+    attempt++
+    if (attempt === 1) {
+      await route.fulfill({ status: 503, json: { error: 'unavailable' } })
+      return
+    }
+    await route.continue()
+  })
+
+  await form.getByRole('button', { name: submitName }).click()
+  const errorBox = page.getByTestId('match-error')
+  await expect(errorBox).toBeVisible()
+  await expect(errorBox.getByRole('button', { name: 'Retry program search' })).toBeVisible()
+
+  await errorBox.getByRole('button', { name: 'Retry program search' }).click()
+  await expect(errorBox).toBeHidden()
+  await expect(page.locator('[data-group="confirmed"] [data-testid="match-card"]')).toHaveCount(0)
+  await expect(page.locator('[data-group="verify"] [data-testid="match-card"]').first()).toBeVisible()
+})
+
+test('builds a cycle-bound 2-program material diff table and application checklist preview', async ({ page }) => {
+  await openManual(page)
+  const form = matchForm(page)
+  await form.getByLabel('Target degree').selectOption('bachelor')
+  await form.getByLabel('Field of study').selectOption('computing-data')
+  await submitProfile(page)
+
+  const cards = shortlistCards(page)
+  await expect(cards.first()).toBeVisible()
+  expect(await cards.count()).toBeGreaterThanOrEqual(2)
+
+  // Select two programs for the checklist without opening the detail dialog.
+  await cards.nth(0).getByRole('button', { name: '+ Checklist' }).click()
+  await expect(page.getByTestId('checklist-bar')).toBeVisible()
+  await cards.nth(1).getByRole('button', { name: '+ Checklist' }).click()
+
+  await page.getByTestId('checklist-bar').getByRole('button', { name: /Build material diff/i }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Application checklist & material diff' })).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Deadlines, fees & official portals' })).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Shared materials (prepare once)' })).toBeVisible()
+  await expect(dialog.getByRole('link', { name: /official source/i }).first()).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toBeHidden()
 })

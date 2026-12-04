@@ -23,10 +23,11 @@ type Turnstile = {
 
 const widgetApi = () => (window as Window & { turnstile?: Turnstile }).turnstile
 
-export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart, onCancel, onFailure, onVerifyingChange, onProfile }: {
+export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = false, matching, onStart, onCancel, onFailure, onVerifyingChange, onProfile }: {
   locale: LaunchLocale
   siteKey: string
   initialExcerpt: string
+  weakFallback?: boolean
   matching: boolean
   onStart: () => void
   onCancel?: () => void
@@ -117,12 +118,11 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
   }
 
   return <div className="form-stack">
-      <details>
-        <summary>{copy.reviewExcerpt}</summary>
-        <label className="field">{t.excerpt}<textarea rows={5} maxLength={CV_EXCERPT_MAX} autoComplete="off" spellCheck={false}
-          value={excerpt} disabled={working || matching} onChange={event => { setExcerpt(event.target.value); setConsent(false); setToken('') }}
-          onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
-      </details>
+      <p style={{ margin: 0, fontWeight: 650 }}>{copy.reviewExcerpt}</p>
+      {weakFallback && <p role="status" style={{ margin: 0, padding: '.6rem .75rem', borderRadius: '.8rem', background: 'var(--atlas-gold-pale)', color: 'color-mix(in srgb, var(--atlas-gold) 72%, var(--atlas-ink))', fontSize: '.86rem' }}>{copy.weakExcerptWarning}</p>}
+      <label className="field">{t.excerpt}<textarea rows={5} maxLength={CV_EXCERPT_MAX} autoComplete="off" spellCheck={false}
+        value={excerpt} disabled={working || matching} onChange={event => { setExcerpt(event.target.value); setConsent(false); setToken('') }}
+        onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
       <label className="checkbox-field"><input type="checkbox" checked={consent} disabled={working || matching}
         onChange={event => { setToken(''); setCheckSlow(false); setConsent(event.target.checked) }} /><span>{t.consent}</span></label>
       {consent && <>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type Ref } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
+import { applicationChecklistCopy } from '@/i18n/application-checklist'
 import { matchResultsCopy } from '@/i18n/match-results'
 import { cvFeatureCopy, matchEvidenceCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
@@ -11,16 +12,22 @@ import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { groupRequirements } from '@/lib/match-requirements'
-import type { MatchOpportunity, MatchReason, StudentProfile } from '@/lib/student-matching'
+import type { MatchOpportunity, MatchReason, MatchReasonKey, StudentProfile } from '@/lib/student-matching'
 import { Badge, Button } from '@/components/ui'
+import { ApplicationChecklistSheet } from './ApplicationChecklistSheet'
 import { FavoriteButton } from './FavoriteButton'
 import { ProgramDeadlineCalendar } from './ProgramDeadlineCalendar'
 import styles from './StudentMatch.module.css'
 
 export type Match = { row: MatchOpportunity; reasons: MatchReason[] }
 export type MatchResult = {
-  matches: Match[]; nearMatches: Match[]; evaluatedOn: string
-  totals: { matching: number; conflicts: number }
+  matches: Match[]
+  confirmedMatches?: Match[]
+  needsVerification?: Match[]
+  nearMatches: Match[]
+  evaluatedOn: string
+  catalogVersion?: string
+  totals: { matching: number; confirmed?: number; needsVerification?: number; conflicts: number }
 }
 
 const stateIcon = { met: '✓', unknown: '?', conflict: '✕' } as const
@@ -35,9 +42,9 @@ function useFormatters(locale: LaunchLocale) {
       : row.language?.value.length === 1 ? r.taught(languageLabel(row.language.value[0], locale)) : '',
     row.intake ? intake(row.intake.value) : row.year,
   ].filter((tag): tag is string => Boolean(tag))
-  function reasonValue(row: MatchOpportunity, key: keyof StudentProfile) {
+  function reasonValue(row: MatchOpportunity, key: MatchReasonKey) {
     if (key === 'budget') return row.budget ? amount.format(row.budget.value) + ' ' + r.perYear : null
-    if (key === 'education') return null
+    if (key === 'education' || key === 'languageProof') return null
     const value = row[key]?.value
     if (value == null) return null
     if (key === 'field' && typeof value === 'string' && isProgramField(value)) return programFieldLabel(value, locale)
@@ -53,11 +60,33 @@ function statusTone(row: MatchOpportunity) {
   return row.applicationState === 'open' || row.applicationState === 'rolling' ? 'jade' : 'neutral'
 }
 
-function MatchCard({ locale, match, onOpen }: { locale: LaunchLocale; match: Match; onOpen: () => void }) {
+function useStatusLabels(locale: LaunchLocale) {
+  const m = getMessages(locale)
+  return {
+    open: m.common.openNow, upcoming: m.programs.upcoming, closed: m.programs.applicationsClosed,
+    rolling: m.programs.rolling, 'dates-published': m.programs.datePublished,
+    'not-announced': m.programs.notAnnounced, 'previous-cycle': m.programs.previousCycle,
+  }
+}
+
+function humanRound(round: string) {
+  if (!round) return ''
+  return /^[a-z0-9-]+$/u.test(round) ? round.replace(/-/gu, ' ').replace(/^\w/u, c => c.toUpperCase()) : round
+}
+
+function MatchCard({ locale, match, selected, disableSelect, onToggleSelect, onOpen }: {
+  locale: LaunchLocale
+  match: Match
+  selected: boolean
+  disableSelect: boolean
+  onToggleSelect: () => void
+  onOpen: () => void
+}) {
   const { m, r, amount, tags } = useFormatters(locale)
+  const c = applicationChecklistCopy(locale)
   const { row, reasons } = match
   const statusLabels = useStatusLabels(locale)
-  return <article className={styles.matchCard} data-testid="match-card">
+  return <article className={styles.matchCard} data-testid="match-card" data-selected={selected ? 'true' : undefined}>
     <div className={styles.cardTop}>
       <p className={styles.school}>{row.university}</p>
       {row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
@@ -79,38 +108,31 @@ function MatchCard({ locale, match, onOpen }: { locale: LaunchLocale; match: Mat
       </li>)}
     </ul>}
     <div className={styles.cardFoot}>
-      <FavoriteButton programId={row.id} saveLabel={m.common.save} savedLabel={m.common.saved} />
+      <div className={styles.cardFootActions}>
+        <FavoriteButton programId={row.id} saveLabel={m.common.save} savedLabel={m.common.saved} />
+        <Button variant={selected ? 'primary' : 'secondary'} size="small" aria-pressed={selected}
+          disabled={!selected && disableSelect} title={!selected && disableSelect ? c.maxSelected : undefined}
+          onClick={onToggleSelect}>{selected ? c.added : c.add}</Button>
+      </div>
       <span className={styles.more} aria-hidden="true">{r.viewDetails} →</span>
     </div>
   </article>
 }
 
-function useStatusLabels(locale: LaunchLocale) {
-  const m = getMessages(locale)
-  return {
-    open: m.common.openNow, upcoming: m.programs.upcoming, closed: m.programs.applicationsClosed,
-    rolling: m.programs.rolling, 'dates-published': m.programs.datePublished,
-    'not-announced': m.programs.notAnnounced, 'previous-cycle': m.programs.previousCycle,
-  }
-}
-
-function humanRound(round: string) {
-  if (!round) return ''
-  return /^[a-z0-9-]+$/u.test(round) ? round.replace(/-/gu, ' ').replace(/^\w/u, c => c.toUpperCase()) : round
-}
-
-function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, onClose }: {
-  locale: LaunchLocale; match: Match; evaluatedOn: string; serviceRequestsEnabled: boolean; onClose: () => void
+function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, selected, disableSelect, onToggleSelect, onClose }: {
+  locale: LaunchLocale; match: Match; evaluatedOn: string; serviceRequestsEnabled: boolean
+  selected: boolean; disableSelect: boolean; onToggleSelect: () => void; onClose: () => void
 }) {
   const { m, r, amount, tags, reasonValue } = useFormatters(locale)
   const t = studentMatchCopy(locale), evidence = matchEvidenceCopy(locale), ui = mobileMatchCopy(locale), a = cvFeatureCopy(locale)
+  const c = applicationChecklistCopy(locale)
   const statusLabels = useStatusLabels(locale)
   const dialog = useRef<HTMLDialogElement>(null)
   const { row, reasons } = match
   const groups = groupRequirements(row.education?.value ?? [])
-  const labels: Record<keyof StudentProfile, string> = {
+  const labels: Record<MatchReasonKey, string> = {
     education: t.education, budget: t.budget, language: m.programs.languageFilter,
-    intake: m.programs.intake, degree: a.degree, field: a.field,
+    intake: m.programs.intake, degree: a.degree, field: a.field, languageProof: r.languageProof,
   }
   const counts = { met: 0, unknown: 0, conflict: 0 }
   for (const reason of reasons) counts[reason.state]++
@@ -152,7 +174,9 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, onClo
                 <strong>{labels[reason.key]}</strong>
                 <span className={styles.fitState}>{reason.state === 'met' ? t.met : reason.state === 'conflict' ? t.conflict : t.unknown}</span>
                 {reasonValue(row, reason.key) && <p>{reasonValue(row, reason.key)}</p>}
-                {reason.key === 'education' && groups.some(group => group.key === 'education') && <p>{r.educationHint}</p>}
+                {reason.key === 'education' && reason.detail === 'expected-graduation-accepted'
+                  ? <p>{r.expectedGradHint}</p>
+                  : reason.key === 'education' && groups.some(group => group.key === 'education') && <p>{r.educationHint}</p>}
               </div>
               {reason.url && <a href={reason.url} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
             </li>)}
@@ -182,6 +206,8 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, onClo
           <h3 id="match-detail-next">{r.nextSteps}</h3>
           <div className={styles.actions}>
             <FavoriteButton programId={row.id} saveLabel={m.common.save} savedLabel={m.common.saved} />
+            <Button variant={selected ? 'primary' : 'secondary'} size="small" aria-pressed={selected}
+              disabled={!selected && disableSelect} onClick={onToggleSelect}>{selected ? c.added : c.add}</Button>
             {row.officialUrl && <a className="text-link" href={row.officialUrl} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
             {row.applicationUrl && (row.applicationState === 'open' || row.applicationState === 'rolling') && live
               && <a className="text-link" href={row.applicationUrl} target="_blank" rel="noreferrer">{m.common.applyOfficial} ↗</a>}
@@ -202,15 +228,46 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
 }) {
   const { m, r } = useFormatters(locale)
   const t = studentMatchCopy(locale), ui = mobileMatchCopy(locale), degree = degreeLabels(locale), a = cvFeatureCopy(locale)
+  const c = applicationChecklistCopy(locale)
   const [open, setOpen] = useState<Match | null>(null)
-  const labels: Record<keyof StudentProfile, string> = {
+  const [expandConfirmed, setExpandConfirmed] = useState(false)
+  const [expandVerify, setExpandVerify] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [checklistOpen, setChecklistOpen] = useState(false)
+
+  const confirmedList = result.confirmedMatches ?? result.matches
+  const verifyList = result.needsVerification ?? []
+  const confirmedTotal = result.totals.confirmed ?? confirmedList.length
+  const verifyTotal = result.totals.needsVerification ?? verifyList.length
+  const totalNonConflicting = confirmedList.length + verifyList.length
+
+  const allShownRows = new Map<string, MatchOpportunity>()
+  for (const item of [...confirmedList, ...verifyList, ...result.nearMatches]) {
+    allShownRows.set(item.row.cycleId, item.row)
+  }
+  const activeSelectedIds = selectedIds.filter(id => allShownRows.has(id))
+  const selectedCycles = activeSelectedIds.map(id => allShownRows.get(id)!).filter(Boolean)
+
+  function toggleSelect(cycleId: string) {
+    setSelectedIds(current => {
+      const valid = current.filter(id => allShownRows.has(id))
+      if (valid.includes(cycleId)) return valid.filter(id => id !== cycleId)
+      if (valid.length >= 4) return valid
+      return [...valid, cycleId]
+    })
+  }
+
+  const labels: Record<MatchReasonKey, string> = {
     education: t.education, budget: t.budget, language: m.programs.languageFilter,
-    intake: m.programs.intake, degree: a.degree, field: a.field,
+    intake: m.programs.intake, degree: a.degree, field: a.field, languageProof: r.languageProof,
   }
   const conflictingFields = [...new Set(result.nearMatches.flatMap(({ reasons }) =>
     reasons.filter(reason => reason.state === 'conflict').map(reason => reason.key)))]
-  const levels = new Set(result.matches.map(({ row }) => row.degree?.value).filter(Boolean))
+  const levels = new Set([...confirmedList, ...verifyList].map(({ row }) => row.degree?.value).filter(Boolean))
   const askDegree = Boolean(confirmed && !confirmed.degree && levels.size > 1)
+
+  const visibleConfirmed = expandConfirmed ? confirmedList : confirmedList.slice(0, 5)
+  const visibleVerify = expandVerify ? verifyList : verifyList.slice(0, 5)
 
   return <section className={styles.results} aria-labelledby="match-results">
     <div className={styles.resultHeading}>
@@ -225,22 +282,75 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
           onClick={() => onPickDegree(level)}>{degree[level]}</Button>)}
       </div>
     </div>}
-    {!result.matches.length && <div className={styles.empty}>
+
+    {selectedCycles.length > 0 && <div className={styles.checklistBar} data-testid="checklist-bar" role="region" aria-label={c.sheetTitle}>
+      <div className={styles.checklistBarCopy}>
+        <strong>{c.barTitle(selectedCycles.length)}</strong>
+        <p>{selectedCycles.length === 1 ? c.barHintOne : selectedCycles.map(row => `${row.university} · ${row.name}`).join(' / ')}</p>
+      </div>
+      <div className={styles.checklistBarActions}>
+        <Button size="small" onClick={() => setChecklistOpen(true)}>
+          {selectedCycles.length >= 2 ? c.openDiff : c.openSample}
+        </Button>
+        <Button variant="secondary" size="small" onClick={() => setSelectedIds([])}>{c.clearSelection}</Button>
+      </div>
+    </div>}
+
+    {totalNonConflicting === 0 && <div className={styles.empty}>
       <p role="status">{t.empty}</p>
       {conflictingFields.length > 0 && <ul>{conflictingFields.map(key => <li key={key}>{labels[key]}</li>)}</ul>}
       <Button variant="secondary" onClick={onReviewFilters}>{ui.reviewFilters}</Button>
     </div>}
-    {result.matches.length > 0 && <div className={styles.cards} data-testid="shortlist-cards">
-      {result.matches.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match} onOpen={() => setOpen(match)} />)}
+
+    {totalNonConflicting > 0 && <div className={styles.groups} data-testid="shortlist-cards">
+      {confirmedList.length > 0 ? <div className={styles.groupBlock} data-group="confirmed">
+        <div className={styles.groupHeading}>
+          <h3>{r.confirmedHeading(confirmedTotal)}</h3>
+        </div>
+        <div className={styles.cards}>
+          {visibleConfirmed.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match}
+            selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+            onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
+        </div>
+        {confirmedList.length > 5 && <Button variant="secondary" size="small" aria-expanded={expandConfirmed}
+          onClick={() => setExpandConfirmed(v => !v)}>
+          {expandConfirmed ? r.showFirstFive : r.showAll(confirmedList.length)}
+        </Button>}
+      </div> : verifyList.length > 0 && <p className={styles.groupNote} role="status">{r.noConfirmedHint}</p>}
+
+      {verifyList.length > 0 && <div className={styles.groupBlock} data-group="verify">
+        <div className={styles.groupHeading}>
+          <h3>{r.verifyHeading(verifyTotal)}</h3>
+          <p>{r.verifyHint}</p>
+        </div>
+        <div className={styles.cards}>
+          {visibleVerify.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match}
+            selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+            onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
+        </div>
+        {verifyList.length > 5 && <Button variant="secondary" size="small" aria-expanded={expandVerify}
+          onClick={() => setExpandVerify(v => !v)}>
+          {expandVerify ? r.showFirstFive : r.showAll(verifyList.length)}
+        </Button>}
+      </div>}
     </div>}
-    {result.nearMatches.length > 0 && <details className={styles.alternatives} open={!result.matches.length || undefined}>
+
+    {result.nearMatches.length > 0 && <details className={styles.alternatives} open={totalNonConflicting === 0 || undefined}>
       <summary>{ui.nearMatches}</summary>
       <p>{ui.nearMatchHint}</p>
       <div className={styles.cards}>
-        {result.nearMatches.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match} onOpen={() => setOpen(match)} />)}
+        {result.nearMatches.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match}
+          selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+          onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
       </div>
     </details>}
+
     {open && <MatchDetail key={open.row.cycleId} locale={locale} match={open} evaluatedOn={result.evaluatedOn}
-      serviceRequestsEnabled={serviceRequestsEnabled} onClose={() => setOpen(null)} />}
+      serviceRequestsEnabled={serviceRequestsEnabled}
+      selected={activeSelectedIds.includes(open.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+      onToggleSelect={() => toggleSelect(open.row.cycleId)} onClose={() => setOpen(null)} />}
+
+    {checklistOpen && selectedCycles.length > 0 && <ApplicationChecklistSheet locale={locale} selectedCycles={selectedCycles}
+      evaluatedOn={result.evaluatedOn} catalogVersion={result.catalogVersion} onClose={() => setChecklistOpen(false)} />}
   </section>
 }

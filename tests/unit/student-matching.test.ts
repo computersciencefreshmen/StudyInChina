@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cvAcademicSummary, cvSuggestions, matchOpportunity, shortlist, type MatchOpportunity } from '@/lib/student-matching'
+import { buildStudentMatches, cvAcademicSummary, cvSuggestions, evaluateLanguageProof, matchOpportunity, parseEducationPrerequisite, shortlist, type MatchOpportunity } from '@/lib/student-matching'
 import { feedbackRequestSchema } from '@/lib/feedback/schema'
 
 const url = 'https://admissions.example.edu/2027'
@@ -121,7 +121,7 @@ describe('evidence-bound profile matching', () => {
     ].join('\n')
     const summary = cvAcademicSummary(cv, new Date('2026-12-04T00:00:00Z'))
     expect(summary.completedEducation).toBe('bachelor')
-    expect(summary.inProgressEducation).toEqual({ level: 'master', expectedYear: 2027 })
+    expect(summary.inProgressEducation).toEqual({ level: 'master', expectedYear: 2027, expectedMonth: 8 })
     expect(summary.ambiguousEducation).toBe(false)
     expect(summary.language).toBeUndefined()
     expect(summary.languageScores).toEqual(['IELTS 7.0', 'TOEFL 102', 'HSK 5 (215)'])
@@ -133,6 +133,41 @@ describe('evidence-bound profile matching', () => {
     const conflicting = cvAcademicSummary('Highest degree: Master\n最高学历：本科', 2026)
     expect(conflicting.completedEducation).toBeUndefined()
     expect(conflicting.ambiguousEducation).toBe(true)
+  })
+  it('evaluates multi-clause education rules, expected graduation, and structured language scores accurately', () => {
+    const multiClauseBachelor = [
+      '申请人须为持有效外国护照的非中国籍公民。',
+      '申请人须身心健康，年龄原则上要求为18至22周岁，具有高中毕业及以上学历。',
+      'CSCA必考科目：理科中文、数学、物理。',
+    ]
+    expect(parseEducationPrerequisite(multiClauseBachelor)).toEqual({
+      level: 'secondary', orAbove: true, acceptsExpectedGraduation: false,
+    })
+    const bscRow: MatchOpportunity = { ...row, education: fact(multiClauseBachelor) }
+    expect(matchOpportunity({ education: 'bachelor', budget: '', intake: '', language: '' }, bscRow)[0].state).toBe('met')
+
+    const mscExpected = [
+      'Applicants must hold a bachelor’s degree. Final-year students may apply with a certificate of expected graduation.',
+      'No criminal record and good health.',
+    ]
+    const mscRow: MatchOpportunity = { ...row, education: fact(mscExpected) }
+    expect(matchOpportunity({ education: 'bachelor', budget: '', intake: '', language: '' }, mscRow)[0].state).toBe('met')
+    expect(matchOpportunity({ education: 'secondary', inProgressLevel: 'bachelor', budget: '', intake: '', language: '' }, mscRow)[0])
+      .toMatchObject({ key: 'education', state: 'unknown', detail: 'expected-graduation-accepted' })
+
+    expect(evaluateLanguageProof(['IELTS 7.0'], ['IELTS Academic 6.5 overall'])).toBe('met')
+    expect(evaluateLanguageProof(['IELTS 7.0'], ['IELTS Academic 6.5 overall and 5.5 in each component'])).toBe('unknown')
+    expect(evaluateLanguageProof(['HSK 5 (215)'], ['HSK5级200分（含）以上'])).toBe('met')
+    expect(evaluateLanguageProof(['HSK 4'], ['HSK5级及以上，成绩不低于180分'])).toBe('conflict')
+
+    const unknownLangRow: MatchOpportunity = { ...row, id: 'p-unknown', cycleId: 'c-unknown', language: null }
+    const grouped = buildStudentMatches({ education: '', language: 'English', budget: '', intake: '', degree: 'master' }, [
+      { ...row, degree: fact('master') },
+      { ...unknownLangRow, degree: fact('master') },
+    ])
+    expect(grouped.totals).toEqual({ matching: 2, confirmed: 1, needsVerification: 1, conflicts: 0 })
+    expect(grouped.confirmedMatches).toHaveLength(1)
+    expect(grouped.needsVerification).toHaveLength(1)
   })
   it('accepts a service quote request without a programme and still requires a reply address', () => {
     const inquiry = { category: 'school-selection', message: 'I would like a quote.', pageUrl: 'https://example.test/en/contact',

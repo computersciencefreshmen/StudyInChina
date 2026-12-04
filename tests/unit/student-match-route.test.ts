@@ -44,11 +44,41 @@ describe('mobile student match API', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-store')
     const payload = await response.json()
-    expect(payload.totals).toEqual({ matching: 8, conflicts: 0 })
+    expect(payload.totals).toEqual({ matching: 8, confirmed: 8, needsVerification: 0, conflicts: 0 })
     expect(payload.matches).toHaveLength(5)
+    expect(payload.confirmedMatches).toHaveLength(8)
+    expect(payload.needsVerification).toEqual([])
     expect(payload.nearMatches).toEqual([])
     expect(payload.matches.every(({ row: record }: { row: MatchOpportunity }) => record.track === 'English')).toBe(true)
     expect(payload.matches[0].row.languageConditions.url).toBe(proof)
+  })
+
+  it('places unknown teaching-language cycles into needsVerification rather than confirmedMatches when language is requested', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin)
+    const unknownLang: MatchOpportunity = { ...row, id: 'unknown-lang', cycleId: 'cycle-unknown', track: '', language: null }
+    vi.mocked(studentMatchCatalog).mockReturnValue([row, unknownLang])
+    const response = await POST(request({ locale: 'zh', profile: { education: '', language: 'English', budget: '', intake: '', degree: 'master' } }))
+    expect(response.status).toBe(200)
+    const payload = await response.json()
+    expect(payload.totals).toEqual({ matching: 2, confirmed: 1, needsVerification: 1, conflicts: 0 })
+    expect(payload.confirmedMatches.map((m: { row: MatchOpportunity }) => m.row.id)).toEqual(['example-program'])
+    expect(payload.needsVerification.map((m: { row: MatchOpportunity }) => m.row.id)).toEqual(['unknown-lang'])
+    expect(payload.needsVerification[0].reasons).toContainEqual({ key: 'language', state: 'unknown' })
+  })
+
+  it('accepts structured language scores and expected graduation while rejecting arbitrary text', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin)
+    vi.mocked(studentMatchCatalog).mockReturnValue([row])
+    const ok = await POST(request({
+      locale: 'en',
+      profile: { ...profile, inProgressLevel: 'master', expectedGraduation: '2027-08', languageScores: ['IELTS 7.0', 'HSK 5 (210)'] },
+    }))
+    expect(ok.status).toBe(200)
+    const payload = await ok.json()
+    expect(payload.confirmedMatches[0].reasons).toContainEqual({ key: 'languageProof', state: 'met', url: proof })
+
+    const bad = await POST(request({ locale: 'en', profile: { ...profile, languageScores: ['free text injection'] } }))
+    expect(bad.status).toBe(400)
   })
 
   it('keeps over-budget alternatives out of the shortlist without loosening the supplied limit', async () => {

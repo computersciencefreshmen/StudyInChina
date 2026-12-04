@@ -48,6 +48,7 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
       || !hasDetailedPublicProgram(p, [cycle], today)) return []
     const scoped = !!(cycle.applicationRound || cycle.teachingLanguage || p.teachingLanguages.length > 1 || cycle.eligibility || cycle.languageRequirements)
     const clauses = (cycle.eligibility || (!scoped && (p.details?.eligibility || p.supplementaryDetails?.eligibility)) || []).map(t => localize(t, locale))
+    const materials = (cycle.applicationMaterials || (!scoped && (p.details?.applicationMaterials || p.supplementaryDetails?.applicationMaterials)) || []).map(t => localize(t, locale))
     const languageConditions = (cycle.languageRequirements || (!scoped && p.languageRequirements) || [])
       .map(r => languageConditionText(r.test, r.minimum)).filter(Boolean)
     const year = admissionIntakeYear(cycle.academicYear, cycle.intake)
@@ -70,6 +71,11 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
       language: cycle.teachingLanguage ? evidence(cycle, 'teachingLanguage', [cycle.teachingLanguage]) : evidence(p, 'teachingLanguages', p.teachingLanguages),
       budget: !cycle.tuitionSchedule && evidence(cycle, 'tuitionPeriod', cycle.tuitionPeriod)?.value === 'academic-year'
         && evidence(cycle, 'tuitionStatus', cycle.tuitionStatus)?.value === 'confirmed' ? evidence(cycle, 'tuitionCny', cycle.tuitionCny) : null,
+      tuitionPeriod: cycle.tuitionPeriod ?? undefined,
+      applicationFee: evidence(cycle, 'applicationFeeCny', cycle.applicationFeeCny) ?? undefined,
+      materials: materials.length ? (cycle.applicationMaterials ? evidence(cycle, 'applicationMaterials', materials)
+        : evidence(p, p.details?.applicationMaterials ? 'details.applicationMaterials' : 'supplementaryDetails.applicationMaterials', materials)) ?? undefined : undefined,
+      verifiedAt: cycle.verifiedAt,
       intake: year && evidence(cycle, 'academicYear', cycle.academicYear) && ['spring', 'autumn'].includes(cycle.intake)
         ? evidence(cycle, 'intake', year + '-' + cycle.intake) : null }]
   })
