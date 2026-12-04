@@ -1,0 +1,165 @@
+'use client'
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { LaunchLocale } from '@/i18n/config'
+import { getMessages } from '@/i18n/messages'
+import { applicationChecklistCopy } from '@/i18n/application-checklist'
+import { matchResultsCopy } from '@/i18n/match-results'
+import { buildApplicationChecklist } from '@/lib/application-checklist'
+import { getTodayDate } from '@/lib/data/freshness'
+import type { MatchOpportunity } from '@/lib/student-matching'
+import { Button } from '@/components/ui'
+import styles from './StudentMatch.module.css'
+
+export function ApplicationChecklistSheet({ locale, selectedCycles, evaluatedOn, catalogVersion, onClose }: {
+  locale: LaunchLocale
+  selectedCycles: MatchOpportunity[]
+  evaluatedOn: string
+  catalogVersion?: string
+  onClose: () => void
+}) {
+  const m = getMessages(locale)
+  const r = matchResultsCopy(locale)
+  const c = applicationChecklistCopy(locale)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const checklist = useMemo(
+    () => buildApplicationChecklist(selectedCycles, { evaluatedOn, catalogVersion }),
+    [selectedCycles, evaluatedOn, catalogVersion],
+  )
+  const amount = useMemo(
+    () => new Intl.NumberFormat(locale, { style: 'currency', currency: 'CNY', minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+    [locale],
+  )
+  const live = evaluatedOn === getTodayDate()
+
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) dialog.current.showModal()
+  }, [])
+
+  function toggleItem(key: string) {
+    setChecked(prev => ({ ...prev, [key]: !prev[key] }))
+  }
+
+  return <dialog ref={dialog} className={`${styles.sheet} ${styles.checklistSheet}`} aria-labelledby="checklist-sheet-title"
+    onClose={onClose} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
+    <div className={styles.sheetInner}>
+      <header className={styles.sheetHeader}>
+        <div>
+          <h2 id="checklist-sheet-title">{c.sheetTitle}</h2>
+          <p className={styles.sheetNote}>{c.sheetSubtitle}</p>
+        </div>
+        <button type="button" className={styles.sheetClose} onClick={() => dialog.current?.close()} aria-label={r.close}>×</button>
+      </header>
+
+      <div className={styles.sheetBody}>
+        <section className={styles.sheetSection} aria-labelledby="checklist-timeline">
+          <h3 id="checklist-timeline">{c.timelineHeading}</h3>
+          <div className={styles.tableWrap}>
+            <table className={styles.checklistTable}>
+              <thead>
+                <tr>
+                  <th>{c.colProgram}</th>
+                  <th>{c.colDeadline}</th>
+                  <th>{c.colAppFee}</th>
+                  <th>{c.colTuition}</th>
+                  <th>{c.colVerified}</th>
+                  <th>{c.colPortal}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {checklist.cycles.map(row => <tr key={row.cycleId}>
+                  <td>
+                    <strong>{row.university}</strong>
+                    <div className={styles.cellSub}>{row.name}{row.round ? ` · ${row.round}` : ''}</div>
+                  </td>
+                  <td>{row.deadline ? <time dateTime={row.deadline.value}>{row.deadline.value}</time> : c.notAnnounced}</td>
+                  <td>{row.applicationFee ? amount.format(row.applicationFee.value) : c.notAnnounced}</td>
+                  <td>{row.budget ? `${amount.format(row.budget.value)} ${r.perYear}` : c.notAnnounced}</td>
+                  <td>{row.verifiedAt ? <time dateTime={row.verifiedAt}>{row.verifiedAt}</time> : '—'}</td>
+                  <td>
+                    <div className={styles.cellLinks}>
+                      {row.officialUrl && <a href={row.officialUrl} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
+                      {row.applicationUrl && (row.applicationState === 'open' || row.applicationState === 'rolling') && live
+                        && <a href={row.applicationUrl} target="_blank" rel="noreferrer">{m.common.applyOfficial} ↗</a>}
+                    </div>
+                  </td>
+                </tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className={styles.sheetSection} aria-labelledby="checklist-shared">
+          <h3 id="checklist-shared">{c.sharedHeading}</h3>
+          <p className={styles.sheetNote}>{checklist.cycles.length > 1 ? c.sharedHint : c.singlePreviewHint}</p>
+          {checklist.sharedMaterials.length > 0 ? <ul className={styles.sharedList}>
+            {checklist.sharedMaterials.map(item => <li key={item.category}>
+              <label className={styles.checkLabel}>
+                <input type="checkbox" checked={Boolean(checked[item.category])} onChange={() => toggleItem(item.category)} />
+                <span><strong>{c.categories[item.category]}</strong></span>
+              </label>
+              <ul className={styles.sharedDetails}>
+                {item.cycles.map(entry => <li key={entry.cycleId}>
+                  <strong>{entry.university}</strong>: {entry.clauses.join(' ')}
+                  {entry.sourceUrl && <> · <a href={entry.sourceUrl} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a></>}
+                </li>)}
+              </ul>
+            </li>)}
+          </ul> : <p className={styles.sheetNote}>{c.noMaterials}</p>}
+        </section>
+
+        {checklist.cycles.length >= 2 && checklist.diffMatrix.length > 0 && <section className={styles.sheetSection} aria-labelledby="checklist-diff">
+          <h3 id="checklist-diff">{c.diffHeading}</h3>
+          <p className={styles.sheetNote}>{c.diffHint}</p>
+          <div className={styles.tableWrap}>
+            <table className={styles.checklistTable}>
+              <thead>
+                <tr>
+                  <th>{c.colMaterial}</th>
+                  {checklist.cycles.map(row => <th key={row.cycleId}>{row.university}<div className={styles.cellSub}>{row.name}</div></th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {checklist.diffMatrix.map(row => <tr key={row.category}>
+                  <td><strong>{c.categories[row.category]}</strong></td>
+                  {checklist.cycles.map(cycle => {
+                    const cell = row.byCycle[cycle.cycleId]
+                    return <td key={cycle.cycleId} data-required={cell?.required ? 'true' : 'false'}>
+                      {cell?.required ? <span className={styles.cellReq}>✓ {c.required}</span> : <span className={styles.cellMuted}>— {c.notListed}</span>}
+                    </td>
+                  })}
+                </tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>}
+
+        {checklist.uniqueByCycle.length > 0 && <section className={styles.sheetSection} aria-labelledby="checklist-unique">
+          <h3 id="checklist-unique">{c.uniqueHeading}</h3>
+          {checklist.uniqueByCycle.map(entry => <div key={entry.cycleId} className={styles.requirementGroup}>
+            <h4>{entry.university} · {entry.programName}</h4>
+            <ul>{entry.items.map((text, index) => <li key={index}>{text}</li>)}</ul>
+            {entry.sourceUrl && <a className={styles.sourceLink} href={entry.sourceUrl} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
+          </div>)}
+        </section>}
+
+        {checklist.questions.length > 0 && <section className={styles.sheetSection} aria-labelledby="checklist-questions">
+          <h3 id="checklist-questions">{c.questionsHeading}</h3>
+          <p className={styles.sheetNote}>{c.questionsHint}</p>
+          <ul className={styles.plainList}>
+            {checklist.questions.map(question => <li key={question.id}>
+              <strong>{question.university} · {question.programName}</strong>: {c.questions[question.kind]}
+              {question.sourceUrl && <> · <a className={styles.sourceLink} href={question.sourceUrl} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a></>}
+            </li>)}
+          </ul>
+        </section>}
+
+        <footer className={styles.checklistFooter}>
+          <p className={styles.sheetNote}>{c.provenance(checklist.catalogVersion, checklist.evaluatedOn)}</p>
+          <Button variant="secondary" size="small" onClick={() => window.print()}>{c.print}</Button>
+        </footer>
+      </div>
+    </div>
+  </dialog>
+}

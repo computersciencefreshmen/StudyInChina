@@ -3,9 +3,12 @@ import { isPublicLocale } from '@/i18n/config'
 import { PROGRAM_FIELD_KEYS } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
+import { getDataReleaseDate } from '@/lib/data/release'
 import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
 import { buildStudentMatches } from '@/lib/student-matching'
 import { studentMatchCatalog } from '@/lib/student-matching-data'
+
+const languageScoreSchema = z.string().regex(/^(?:IELTS \d(?:\.\d)?|TOEFL \d{2,3}|HSK [1-9](?: \(\d{2,3}\))?|Duolingo \d{2,3})$/)
 
 const profileSchema = z.object({
   education: z.enum(['', 'secondary', 'bachelor', 'master', 'doctorate']),
@@ -14,7 +17,12 @@ const profileSchema = z.object({
   intake: z.string().regex(/^(?:20\d{2}-(?:spring|autumn))?$/),
   degree: z.enum(['', 'bachelor', 'master', 'doctorate', 'language', 'foundation', 'other']).optional(),
   field: z.union([z.literal(''), z.enum(PROGRAM_FIELD_KEYS)]).optional(),
-}).strict().refine(profile => Object.values(profile).some(Boolean))
+  inProgressLevel: z.enum(['', 'secondary', 'bachelor', 'master', 'doctorate']).optional(),
+  expectedGraduation: z.string().regex(/^(?:20\d{2}(?:-(?:0[1-9]|1[0-2]))?)?$/).optional(),
+  languageScores: z.array(languageScoreSchema).max(4).optional(),
+}).strict().refine(profile =>
+  Boolean(profile.education || profile.language || profile.budget || profile.intake || profile.degree || profile.field)
+)
 
 const matchRequest = z.object({
   locale: z.string().refine(isPublicLocale),
@@ -34,8 +42,10 @@ export async function POST(request: Request) {
   const { profile, locale } = result.data
   const evaluatedOn = getTodayDate()
   try {
-    const rows = studentMatchCatalog(await getCatalogData(), locale, evaluatedOn)
-    return Response.json({ ...buildStudentMatches(profile, rows), evaluatedOn }, { headers })
+    const data = await getCatalogData()
+    const rows = studentMatchCatalog(data, locale, evaluatedOn)
+    const catalogVersion = Array.isArray(data?.sources) ? getDataReleaseDate(data) : evaluatedOn
+    return Response.json({ ...buildStudentMatches(profile, rows), evaluatedOn, catalogVersion }, { headers })
   } catch {
     return Response.json({ error: 'unavailable' }, { status: 503, headers })
   }

@@ -596,6 +596,15 @@
   border-top: 1px solid color-mix(in srgb, var(--atlas-line) 60%, transparent);
 }
 
+.cardFootActions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+
 .cardFoot > button {
   position: relative;
   z-index: 1;
@@ -894,6 +903,244 @@
   .matchCard {
     animation: none;
     transition: none;
+  }
+}
+
+.conflictBanner {
+  width: min(100%, 29rem);
+  box-sizing: border-box;
+  padding: .85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-gold) 45%, transparent);
+  border-radius: 1.15rem;
+  background: var(--atlas-gold-pale);
+  color: color-mix(in srgb, var(--atlas-gold) 72%, var(--atlas-ink));
+  font-size: .9rem;
+  text-align: start;
+}
+
+.conflictBanner p,
+.errorBanner p,
+.groupHeading p,
+.groupNote,
+.checklistBarCopy p {
+  margin: 0;
+}
+
+.errorBanner {
+  display: grid;
+  gap: .55rem;
+  justify-items: start;
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-vermilion) 40%, transparent);
+  border-radius: 1.25rem;
+  background: var(--atlas-vermilion-pale);
+  color: var(--atlas-ink);
+}
+
+.errorBanner strong {
+  color: var(--atlas-vermilion-dark);
+}
+
+.groups,
+.groupBlock {
+  display: grid;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.groupBlock > button {
+  justify-self: start;
+}
+
+.groupHeading {
+  display: grid;
+  gap: .25rem;
+}
+
+.groupHeading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.groupHeading p,
+.groupNote {
+  color: var(--atlas-ink-soft);
+  font-size: .88rem;
+}
+
+.matchCard[data-selected='true'] {
+  border-color: var(--atlas-jade);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--atlas-jade) 25%, transparent);
+}
+
+.checklistBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  padding: .9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-jade) 45%, transparent);
+  border-radius: 1.35rem;
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-ink);
+}
+
+.checklistBarCopy {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+.checklistBarCopy p {
+  color: var(--atlas-ink-soft);
+  font-size: .86rem;
+  overflow-wrap: anywhere;
+}
+
+.checklistBarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+
+.checklistSheet {
+  width: min(56rem, calc(100vw - 2rem));
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--atlas-line);
+  border-radius: 1rem;
+  background: var(--atlas-paper-bright);
+}
+
+.checklistTable {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: .86rem;
+  text-align: start;
+}
+
+.checklistTable th,
+.checklistTable td {
+  padding: .65rem .75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--atlas-line) 70%, transparent);
+  vertical-align: top;
+}
+
+.checklistTable td:nth-child(2),
+.checklistTable td:nth-child(3),
+.checklistTable td:nth-child(4),
+.checklistTable td:nth-child(5) {
+  white-space: nowrap;
+}
+
+.checklistTable thead th {
+  background: var(--atlas-paper);
+  color: var(--atlas-ink-soft);
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checklistTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cellSub {
+  color: var(--atlas-muted);
+  font-size: .8rem;
+  font-weight: 400;
+  margin-top: .12rem;
+}
+
+.cellLinks {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  white-space: nowrap;
+}
+
+.cellLinks a,
+.sharedDetails a {
+  color: var(--atlas-jade-dark);
+  text-decoration: underline;
+  text-underline-offset: .14em;
+}
+
+.cellReq {
+  display: inline-block;
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-jade-dark);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.cellMuted {
+  color: var(--atlas-muted);
+  white-space: nowrap;
+}
+
+.sharedList {
+  display: grid;
+  gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sharedList > li {
+  display: grid;
+  gap: .4rem;
+  padding: .75rem .9rem;
+  border-radius: 1rem;
+  background: var(--atlas-paper);
+}
+
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  cursor: pointer;
+}
+
+.checkLabel input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--atlas-jade);
+}
+
+.sharedDetails {
+  display: grid;
+  gap: .3rem;
+  margin: 0;
+  padding-inline-start: 1.7rem;
+  list-style: disc;
+  color: var(--atlas-ink-soft);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.checklistFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--atlas-line);
+}
+
+@media (max-width: 40rem) {
+  .checklistSheet {
+    width: 100vw;
   }
 }
 

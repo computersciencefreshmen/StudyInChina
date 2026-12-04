@@ -33,8 +33,8 @@ export function cvAcademicExcerpt(text: string): string {
   return excerptText(excerptLines(text).filter(line => academic.test(line) || namedDegree.test(line)))
 }
 
-/** Prepare editable text for the explicit opt-in to model-assisted interpretation. */
-export function cvAnalysisExcerpt(text: string): string {
+/** Prepare editable text for the explicit opt-in to model-assisted interpretation, with fallback metadata. */
+export function cvAnalysisExcerptWithMeta(text: string): { text: string; weakFallback: boolean } {
   const lines = excerptLines(text)
   let remainingContext = 0
   const selected = lines.filter(line => {
@@ -44,8 +44,14 @@ export function cvAnalysisExcerpt(text: string): string {
     remainingContext = Math.max(0, remainingContext - 1)
     return include
   })
-  // The fallback still passes through the preview editor and requires consent.
-  return excerptText(selected.length ? selected : lines.slice(0, 8))
+  // The fallback still passes through the visible preview editor and requires consent.
+  if (selected.length) return { text: excerptText(selected), weakFallback: false }
+  return { text: excerptText(lines.slice(0, 8)), weakFallback: lines.length > 0 }
+}
+
+/** Prepare editable text for the explicit opt-in to model-assisted interpretation. */
+export function cvAnalysisExcerpt(text: string): string {
+  return cvAnalysisExcerptWithMeta(text).text
 }
 
 /** Conservative on-device proposal when one named degree suggests one field. */

@@ -9,7 +9,7 @@ import { cvMatchAnalysis, cvMatchEntry, cvSummaryCopy } from '@/i18n/cv-match-en
 import { serviceConsultationHref } from '@/i18n/program-consultation'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel, programFieldTaxonomy } from '@/lib/data/fields'
-import { cvAcademicExcerpt, cvAnalysisExcerpt, cvStudyField } from '@/lib/cv-profile'
+import { cvAcademicExcerpt, cvAnalysisExcerptWithMeta, cvStudyField } from '@/lib/cv-profile'
 import { cvAcademicSummary, type CvAcademicSummary, type StudentProfile } from '@/lib/student-matching'
 import type { CVReadErrorCode } from '@/lib/cv-document'
 import { Button, Card } from '@/components/ui'
@@ -24,6 +24,23 @@ const pasteRecoveryCodes = new Set<CVReadErrorCode>(['imageOnly', 'noText', 'pro
 type RecognizedCv = CvAcademicSummary & { field?: string; scannedPages?: number }
 type ProgressStage = 'reading' | 'verifying' | 'analyzing' | 'matching'
 
+function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | null): StudentProfile {
+  const next: StudentProfile = { ...choices }
+  if (summary?.inProgressEducation) {
+    next.inProgressLevel = summary.inProgressEducation.level
+    if (summary.inProgressEducation.expectedYear) {
+      const m = summary.inProgressEducation.expectedMonth
+      next.expectedGraduation = m
+        ? `${summary.inProgressEducation.expectedYear}-${String(m).padStart(2, '0')}`
+        : String(summary.inProgressEducation.expectedYear)
+    }
+  }
+  if (summary?.languageScores.length) {
+    next.languageScores = summary.languageScores
+  }
+  return next
+}
+
 export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequestsEnabled = false, syncEnabled = false }: {
   locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
 }) {
@@ -36,9 +53,11 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const [edits, setEdits] = useState<Partial<StudentProfile>>({})
   const profile = { ...initial, ...suggestions, ...edits }
   const [confirmed, setConfirmed] = useState<StudentProfile | null>(null)
+  const [lastAttempted, setLastAttempted] = useState<StudentProfile | null>(null)
   const [result, setResult] = useState<MatchResult | null>(null)
   const [waiting, setWaiting] = useState(false)
   const [searchError, setSearchError] = useState(false)
+  const [m4Conflict, setM4Conflict] = useState('')
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
   const [verifying, setVerifying] = useState(false)
@@ -49,7 +68,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const [pastedText, setPastedText] = useState('')
   const [manualOpen, setManualOpen] = useState(false)
   const [showQualification, setShowQualification] = useState(false)
-  const [excerpt, setExcerpt] = useState<{ text: string; version: number } | null>(null)
+  const [excerpt, setExcerpt] = useState<{ text: string; weakFallback: boolean; version: number } | null>(null)
   const readVersion = useRef(0)
   const readRequest = useRef<AbortController>(null)
   const matchRequest = useRef<AbortController>(null)
@@ -94,6 +113,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
 
   function select(field: keyof StudentProfile, value: string) {
     resetMatch()
+    setM4Conflict('')
     setEdits(current => ({ ...current, [field]: value }))
   }
 
@@ -102,6 +122,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     readRequest.current?.abort()
     readRequest.current = null
     resetMatch()
+    setLastAttempted(null)
+    setM4Conflict('')
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -144,11 +166,12 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     const field = cvStudyField(academicExcerpt)
     if (field) suggested.field = field
     setSuggestions(suggested)
+    setM4Conflict('')
     setCvSummary({ ...summary, ...(field ? { field } : {}), ...(scannedPages > 0 ? { scannedPages } : {}) })
     setShowQualification(Boolean(suggested.education || summary.ambiguousEducation))
-    const shareable = cvSiteKey ? cvAnalysisExcerpt(text) : ''
-    if (shareable) setExcerpt({ text: shareable, version })
-    setNotice(shareable ? ai.sourceReady : Object.keys(suggested).length ? entry.identified : entry.unclear)
+    const shareable = cvSiteKey ? cvAnalysisExcerptWithMeta(text) : { text: '', weakFallback: false }
+    if (shareable.text) setExcerpt({ text: shareable.text, weakFallback: shareable.weakFallback, version })
+    setNotice(shareable.text ? ai.sourceReady : Object.keys(suggested).length ? entry.identified : entry.unclear)
   }
 
   async function readCV(file?: File) {
@@ -158,6 +181,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     readRequest.current = request
     const version = ++readVersion.current
     resetMatch()
+    setLastAttempted(null)
+    setM4Conflict('')
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -193,6 +218,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     readRequest.current = null
     const version = ++readVersion.current
     resetMatch()
+    setLastAttempted(null)
+    setM4Conflict('')
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -205,8 +232,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   }
 
   async function findPrograms(choices: StudentProfile) {
-    if (reading || !Object.values(choices).some(Boolean) || matchRequest.current) return
+    const hasCore = Boolean(choices.education || choices.language || choices.budget || choices.intake || choices.degree || choices.field)
+    if (reading || !hasCore || matchRequest.current) return
     resetMatch()
+    setLastAttempted(choices)
     const request = new AbortController()
     matchRequest.current = request
     setWaiting(true)
@@ -232,13 +261,26 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
 
   async function matchAnalyzedCv(fields: Partial<StudentProfile>, version: number) {
     if (version !== readVersion.current) return
-    const updatedSuggestions = {
+
+    // Guard 1: Never allow M4 to promote an in-progress/expected degree into completed education.
+    const inProgressLeak = Boolean(
+      fields.education
+      && !suggestions.education
+      && cvSummary?.inProgressEducation?.level === fields.education,
+    )
+    // Guard 2: Stop for student confirmation when M4 disagrees with explicit local parsing.
+    const eduMismatch = Boolean(suggestions.education && fields.education && suggestions.education !== fields.education)
+    const fieldMismatch = Boolean(suggestions.field && fields.field && suggestions.field !== fields.field)
+
+    const safeEducation = inProgressLeak ? suggestions.education : (suggestions.education ?? fields.education)
+    const safeField = fieldMismatch ? suggestions.field : (suggestions.field ?? fields.field)
+    const updatedSuggestions: Partial<StudentProfile> = {
       ...suggestions,
-      ...fields,
-      education: suggestions.education ?? fields.education,
+      ...(safeField ? { field: safeField } : {}),
+      ...(safeEducation ? { education: safeEducation } : {}),
     }
     setSuggestions(updatedSuggestions)
-    if (updatedSuggestions.education) setShowQualification(true)
+    if (updatedSuggestions.education || inProgressLeak || eduMismatch) setShowQualification(true)
     if (updatedSuggestions.field || updatedSuggestions.education) {
       setCvSummary(current => current ? {
         ...current,
@@ -247,8 +289,17 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
         ...(updatedSuggestions.field ? { field: updatedSuggestions.field } : {}),
       } : current)
     }
-    const choices = { ...initial, ...updatedSuggestions, ...edits, education: edits.education ?? updatedSuggestions.education ?? '' }
-    if (!Object.values(choices).some(Boolean)) {
+
+    if (inProgressLeak || eduMismatch || fieldMismatch) {
+      setM4Conflict(inProgressLeak ? ai.conflictInProgress : ai.conflictMismatch)
+      setManualOpen(true)
+      setModelPhase(null)
+      return
+    }
+
+    const baseChoices: StudentProfile = { ...initial, ...updatedSuggestions, ...edits, education: edits.education ?? updatedSuggestions.education ?? '' }
+    const hasCore = Boolean(baseChoices.education || baseChoices.language || baseChoices.budget || baseChoices.intake || baseChoices.degree || baseChoices.field)
+    if (!hasCore) {
       setNotice(ai.noProfile)
       setManualOpen(true)
       setModelPhase(null)
@@ -256,13 +307,16 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     }
     setNotice(entry.identified)
     setModelPhase('matching')
-    await findPrograms(choices)
+    await findPrograms(enrichWithCvSignals(baseChoices, cvSummary))
     if (version === readVersion.current) setModelPhase(null)
   }
 
   function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!modelPhase) void findPrograms(profile)
+    if (!modelPhase) {
+      setM4Conflict('')
+      void findPrograms(enrichWithCvSignals(profile, cvSummary))
+    }
   }
 
   const educationLabel = (level: string) => level === 'secondary' ? t.secondary : degree[level as keyof typeof degree] ?? level
@@ -280,7 +334,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   }
   function selectField(key: keyof typeof options) {
     return <label className="field" key={key}>{labels[key]}
-      <select value={profile[key]} onChange={event => select(key, event.target.value)}>
+      <select value={profile[key] ?? ''} onChange={event => select(key, event.target.value)}>
         <option value="">{m.common.all}</option>
         {options[key].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
@@ -299,6 +353,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     { key: 'ready', label: ai.stages.ready },
   ]
   const activeStageIndex = activeStage ? stageOrder.findIndex(item => item.key === activeStage) : -1
+  const hasCoreProfile = Boolean(profile.education || profile.language || profile.budget || profile.intake || profile.degree || profile.field)
 
   return <div className={styles.workspace}>
     <section className={styles.entry} aria-labelledby="cv-match-title">
@@ -360,6 +415,9 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
         {cvSummary.ambiguousEducation && <p className={styles.cvSummaryNote}>{summaryCopy.ambiguousNote}</p>}
         {(cvSummary.scannedPages ?? 0) > 0 && <p className={styles.cvSummaryNote}>{summaryCopy.mixedPages(cvSummary.scannedPages!)}</p>}
       </div>}
+      {m4Conflict && <div className={styles.conflictBanner} role="status">
+        <p>{m4Conflict}</p>
+      </div>}
       {activeStage && <div ref={progress} role="status" className={styles.progress}>
         <div className={styles.progressTrack} aria-hidden="true"><span /></div>
         <ol className={styles.stageList}>
@@ -376,9 +434,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       </div>}
       {cvSiteKey && excerpt && <div className={styles.cvAnalysis}>
         <CvAnalysis key={excerpt.version} locale={locale} siteKey={cvSiteKey}
-          initialExcerpt={excerpt.text} matching={modelPhase === 'matching'}
+          initialExcerpt={excerpt.text} weakFallback={excerpt.weakFallback} matching={modelPhase === 'matching'}
           onStart={() => {
             resetMatch()
+            setM4Conflict('')
             setModelPhase('analyzing')
           }}
           onCancel={() => {
@@ -417,16 +476,29 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
           </div>
         </details>
         <div className={styles.submit}>
-          <Button type="submit" disabled={reading || !Object.values(profile).some(Boolean)} isLoading={waiting} loadingLabel={ui.searching}>{t.submit}</Button>
+          <Button type="submit" disabled={reading || !hasCoreProfile} isLoading={waiting} loadingLabel={ui.searching}>{t.submit}</Button>
         </div>
         </fieldset>
-        {searchError && <p role="status">{ui.unavailable}</p>}
       </form>
+    </Card>}
+
+    {searchError && <Card as="section" className={styles.errorBanner} role="alert" data-testid="match-error">
+      <strong>{ai.searchFailedTitle}</strong>
+      <p>{ai.searchFailedDetail}</p>
+      <div className={styles.statusActions}>
+        {lastAttempted && <Button size="small" isLoading={waiting} loadingLabel={ui.searching}
+          onClick={() => void findPrograms(lastAttempted)}>{ai.retrySearch}</Button>}
+        {!showProfile && <Button variant="secondary" size="small" onClick={openManualProfile}>{ai.editFilters}</Button>}
+      </div>
     </Card>}
 
     {result && <MatchResults locale={locale} result={result} confirmed={confirmed} headingRef={resultHeading}
       serviceRequestsEnabled={serviceRequestsEnabled} onReviewFilters={openManualProfile}
-      onPickDegree={level => { const choices = { ...(confirmed ?? profile), degree: level }; setEdits(current => ({ ...current, degree: level })); void findPrograms(choices) }} />}
+      onPickDegree={level => {
+        const choices = enrichWithCvSignals({ ...(confirmed ?? profile), degree: level }, cvSummary)
+        setEdits(current => ({ ...current, degree: level }))
+        void findPrograms(choices)
+      }} />}
 
     {syncEnabled && <StudentWorkspace locale={locale} enabled={syncEnabled} confirmed={confirmed} onRestore={preferences => {
       clearCv()

@@ -60,8 +60,51 @@ export function cvMatchAnalysis(locale: LaunchLocale) {
     fr: { reading: 'Lecture', verifying: 'Vérification', analyzing: 'MiniMax M4', matching: 'Recherche', ready: 'Sélection' },
     es: { reading: 'Leer archivo', verifying: 'Verificación', analyzing: 'MiniMax M4', matching: 'Buscar', ready: 'Lista' },
   }[locale]
+  const weakExcerptWarning = {
+    en: 'No clear education section was detected. These opening lines may include an unlabeled name or address—edit or select only academic text before sending.',
+    zh: '本机未识别出明确教育段落，以下为简历开头摘录，可能包含未标注的姓名或地址；发送前请先删改，只保留学业相关文字。',
+    ru: 'Чёткий раздел об образовании не найден. Начальные строки могут содержать имя или адрес — отредактируйте фрагмент перед отправкой.',
+    de: 'Kein klarer Bildungsabschnitt erkannt. Die ersten Zeilen können Name oder Adresse enthalten – bitte vor dem Senden prüfen und kürzen.',
+    fr: 'Aucune rubrique formation claire détectée. Les premières lignes peuvent contenir un nom ou une adresse : modifiez l’extrait avant envoi.',
+    es: 'No se detectó una sección clara de formación. Estas líneas pueden incluir tu nombre o dirección; edita el texto antes de enviarlo.',
+  }[locale]
+  const retrySearch = { en: 'Retry program search', zh: '重试查项目', ru: 'Повторить поиск', de: 'Suche wiederholen', fr: 'Relancer la recherche', es: 'Reintentar búsqueda' }[locale]
+  const editFilters = { en: 'Edit filters', zh: '修改条件', ru: 'Изменить фильтры', de: 'Filter bearbeiten', fr: 'Modifier les critères', es: 'Editar filtros' }[locale]
+  const searchFailedTitle = {
+    en: 'Program catalog could not be reached',
+    zh: '暂时无法查询项目库',
+    ru: 'Не удалось обратиться к каталогу программ',
+    de: 'Programmkatalog derzeit nicht erreichbar',
+    fr: 'Impossible d’interroger le catalogue',
+    es: 'No se pudo consultar el catálogo',
+  }[locale]
+  const searchFailedDetail = {
+    en: 'Your confirmed details are still here. Retrying only queries the catalog and does not call MiniMax M4 again.',
+    zh: '你已确认的条件已保留。点击「重试查项目」只会重新查询项目库，不会再次调用 MiniMax M4。',
+    ru: 'Ваши данные сохранены. Повторный запрос обратится только к каталогу, без повторного вызова MiniMax M4.',
+    de: 'Ihre Angaben bleiben erhalten. Ein neuer Versuch fragt nur den Katalog ab, ohne MiniMax M4 erneut aufzurufen.',
+    fr: 'Vos critères sont conservés. Réessayer interroge uniquement le catalogue sans rappeler MiniMax M4.',
+    es: 'Tus criterios se conservan. Reintentar solo consulta el catálogo y no vuelve a llamar a MiniMax M4.',
+  }[locale]
+  const conflictInProgress = {
+    en: 'MiniMax M4 suggested a degree that your CV lists as in progress or expected. We kept it out of “Highest completed qualification”—confirm your details below before matching.',
+    zh: 'MiniMax M4 识别到的学位在本机检测中为「在读 / 预计毕业」，已暂不计入「已取得的最高学历」。请核对下方资料后再匹配。',
+    ru: 'MiniMax M4 предложил степень, которая в резюме указана как незавершённая. Подтвердите данные ниже перед подбором.',
+    de: 'MiniMax M4 schlug einen laufenden Abschluss vor. Er wurde nicht als abgeschlossen übernommen – bitte unten prüfen.',
+    fr: 'MiniMax M4 a proposé un diplôme en cours. Il n’a pas été retenu comme obtenu : confirmez vos choix ci-dessous.',
+    es: 'MiniMax M4 sugirió un título en curso. No se ha contado como completado; confirma tus datos abajo antes de buscar.',
+  }[locale]
+  const conflictMismatch = {
+    en: 'MiniMax M4 and local parsing suggested different study details. Confirm your preferred choices below before matching.',
+    zh: 'MiniMax M4 与本机解析对学历或专业方向的识别存在差异，请先在下方确认后再匹配项目。',
+    ru: 'MiniMax M4 и локальный разбор дали разные варианты. Подтвердите нужные значения ниже перед поиском.',
+    de: 'MiniMax M4 und die lokale Auswertung weichen voneinander ab. Bitte bestätigen Sie Ihre Angaben unten.',
+    fr: 'MiniMax M4 et l’analyse locale diffèrent. Confirmez vos choix ci-dessous avant de lancer la recherche.',
+    es: 'MiniMax M4 y el análisis local difieren. Confirma tus opciones abajo antes de buscar.',
+  }[locale]
   return { submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile, sourceReady, checking,
-    verificationSlow, retryVerification, rateLimited, cancel, cancelled, stages }
+    verificationSlow, retryVerification, rateLimited, cancel, cancelled, stages, weakExcerptWarning, retrySearch, editFilters,
+    searchFailedTitle, searchFailedDetail, conflictInProgress, conflictMismatch }
 }
 
 const summaryCopy = {

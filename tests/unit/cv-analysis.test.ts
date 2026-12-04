@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CV_EXCERPT_MAX, cvAcademicExcerpt, cvAnalysisExcerpt, cvStudyField } from '@/lib/cv-profile'
+import { CV_EXCERPT_MAX, cvAcademicExcerpt, cvAnalysisExcerpt, cvAnalysisExcerptWithMeta, cvStudyField } from '@/lib/cv-profile'
 import { interpretCv } from '@/lib/cv-minimax'
 import { POST } from '@/app/api/cv-analysis/route'
 import { consumeFeedbackRateLimit, verifyTurnstileToken } from '@/lib/feedback'
@@ -62,6 +62,8 @@ describe('optional CV interpretation', () => {
     expect(excerpt).toContain('Circuit design and factory automation')
     expect(excerpt).not.toMatch(/Hidden Person|AB012345|123456789012345678|hello@example\.test/u)
     expect(excerpt.length).toBeLessThanOrEqual(CV_EXCERPT_MAX)
+    expect(cvAnalysisExcerptWithMeta(cv).weakFallback).toBe(true)
+    expect(cvAnalysisExcerptWithMeta(intakeCv).weakFallback).toBe(false)
     expect(cvAnalysisExcerpt('Full name: Hidden Person\nPassport number: AB012345\nhello@example.test')).toBe('')
   })
 
