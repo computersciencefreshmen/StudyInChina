@@ -171,7 +171,7 @@ describe('optional CV interpretation', () => {
       thinking: { type: 'adaptive' },
       output_config: { effort: 'low' },
       stream: false,
-      max_tokens: 2_048,
+      max_tokens: 8_192,
     })
 
     vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
@@ -217,7 +217,7 @@ describe('optional CV interpretation', () => {
       thinking: { type: 'adaptive' },
       output_config: { effort: 'low' },
       stream: false,
-      max_tokens: 2_048,
+      max_tokens: 8_192,
     })
 
     vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
@@ -239,5 +239,27 @@ describe('optional CV interpretation', () => {
     const data = await res.json()
     expect(data.model).toBe('MiniMax-M4')
     expect(data.evaluation.fitVerdict).toBe('moderate')
+
+    // Tolerant normalization clips extra items and strips unknown fields instead of failing 503.
+    const noisyFit = await evaluateProgramFit({
+      locale: 'zh',
+      profile: { education: 'secondary', language: 'Chinese', budget: '50000', intake: '2027-autumn' },
+      opportunity: {
+        id: 'p-sjtu', slug: 'sjtu-ai', cycleId: 'cycle-sjtu-2027', name: 'Artificial Intelligence', university: 'Shanghai Jiao Tong University',
+        year: '2027', track: 'Chinese', round: 'round-1',
+        education: null, language: null, budget: null, intake: null, languageConditions: null,
+      },
+    }, 'synthetic-key', vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply(JSON.stringify({
+      fitVerdict: 'MODERATE',
+      headline: '  背景匹配，需核实语言与统考成绩  ',
+      advantages: ['1', '2', '3', '4', '5-clipped'],
+      risks: ['r1'],
+      actionPlan: ['a1'],
+      questionsForAdmissions: ['q1', 'q2', 'q3', 'q4-clipped'],
+      extraNote: 'ignored',
+    }))))
+    expect(noisyFit.fitVerdict).toBe('moderate')
+    expect(noisyFit.advantages).toEqual(['1', '2', '3', '4'])
+    expect(noisyFit.questionsForAdmissions).toEqual(['q1', 'q2', 'q3'])
   })
 })

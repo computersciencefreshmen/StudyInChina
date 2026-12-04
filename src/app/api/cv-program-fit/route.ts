@@ -66,7 +66,9 @@ export async function POST(request: Request) {
       opportunity,
     }, key)
     return reply({ evaluation, evaluatedOn, model: 'MiniMax-M4' }, 200)
-  } catch {
-    return reply({ error: 'unavailable' }, 503)
+  } catch (error) {
+    const rawCode = error instanceof Error ? error.message : ''
+    const safeCode = /^cv_provider_[a-z0-9_]{1,40}$/u.test(rawCode) ? rawCode : 'internal_error'
+    return reply({ error: 'unavailable' }, 503, { 'X-Fit-Error': safeCode })
   }
 }
