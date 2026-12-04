@@ -117,7 +117,7 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
     await expect(dialog.getByRole('heading', { name: 'How it fits your profile' })).toBeVisible()
     await expect(dialog.getByRole('heading', { name: 'Admission requirements' })).toBeVisible()
     await expect(dialog.getByRole('link', { name: /official source/i }).first()).toBeVisible()
-    await expect(dialog.locator('a[href*="/programs/"]')).toBeVisible()
+    await expect(dialog.getByRole('link', { name: /Open full program page/i })).toBeVisible()
     await dialog.getByRole('button', { name: 'Close' }).click()
     await expect(dialog).toBeHidden()
 
