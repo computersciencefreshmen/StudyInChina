@@ -14,10 +14,16 @@ const profile = z.object({
   field: z.enum(PROGRAM_FIELD_KEYS).nullable(),
 }).strict()
 
-const endpoint = 'https://api.minimax.cn/anthropic/v1/messages'
+const endpoints = {
+  cn: 'https://api.minimax.cn/anthropic/v1/messages',
+  global: 'https://api.minimax.io/anthropic/v1/messages',
+} as const
 const model = 'MiniMax-M4'
 
 export async function interpretCv(excerpt: string, key: string, fetcher: typeof fetch = fetch) {
+  const region = process.env.CV_MINIMAX_REGION?.trim() || 'cn'
+  if (region !== 'cn' && region !== 'global') throw new Error('cv_provider_configuration_invalid')
+  const endpoint = endpoints[region]
   const response = await fetcher(endpoint, {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },

@@ -27,6 +27,7 @@ function normalizeOrigin(value: string | undefined): string | null {
 export type OriginEnvironment = {
   NEXT_PUBLIC_SITE_URL?: string
   VERCEL_URL?: string
+  VERCEL_ENV?: string
   NODE_ENV?: string
 }
 
@@ -39,7 +40,8 @@ export function isAllowedFeedbackOrigin(
   if (!requestOrigin || originHeader === 'null') return false
 
   const allowedOrigins = new Set<string>()
-  const publicOrigin = normalizeOrigin(environment.NEXT_PUBLIC_SITE_URL)
+  const publicOrigin = normalizeOrigin(environment.NEXT_PUBLIC_SITE_URL?.trim()
+    || (environment.VERCEL_ENV === 'production' ? 'https://studyinchina.vercel.app' : undefined))
   if (publicOrigin) allowedOrigins.add(publicOrigin)
 
   const vercelOrigin = normalizeOrigin(

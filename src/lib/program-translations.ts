@@ -6,10 +6,10 @@ import {
 } from './program-translation-contract'
 import { officialTitleSource, publicationPath, translationScope, validatePublishedTranslation, type TranslationInput, type TranslationScope } from './program-translation-review'
 import type { Program, University } from './data/types'
+import { programFeedRequest } from './program-feed-origin'
 
 export type ProgramTranslations = Partial<Record<ProgramTranslationField, ProgramTranslationRecord>>
 const locales = new Set<string>(TRANSLATION_LOCALES)
-const base = 'https://raw.githubusercontent.com/computersciencefreshmen/StudyInChina/catalog-program-feed/'
 const maximumBytes = 1_000_000, timeoutMs = 10_000, cacheTtl = 60_000
 const positive = new Map<string, { record: ProgramTranslationRecord; bytes: number; expiresAt: number }>()
 const negative = new Map<string, number>()
@@ -64,9 +64,10 @@ async function download(path: string, source: string, locale: ProgramTranslation
   if (!await acquire(deadline)) return null
   try {
     if (Date.now() >= deadline) return null
-    const response = await fetch(base + path, { redirect: 'error', signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())), next: { revalidate: 60 } })
+    const { url, headers } = programFeedRequest(path)
+    const response = await fetch(url, { headers, redirect: 'error', signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())), next: { revalidate: 60 } })
     if (!response.ok || response.redirected || !response.body || Number(response.headers.get('content-length') || 0) > maximumBytes
-      || response.url && response.url !== base + path) { await response.body?.cancel(); return null }
+      || response.url && response.url !== url) { await response.body?.cancel(); return null }
     const reader = response.body.getReader(), chunks: Uint8Array[] = []
     let size = 0
     try {

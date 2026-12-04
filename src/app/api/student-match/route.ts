@@ -1,0 +1,42 @@
+import { z } from 'zod'
+import { isPublicLocale } from '@/i18n/config'
+import { PROGRAM_FIELD_KEYS } from '@/lib/data/fields'
+import { getTodayDate } from '@/lib/data/freshness'
+import { getCatalogData } from '@/lib/data/load'
+import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
+import { buildStudentMatches } from '@/lib/student-matching'
+import { studentMatchCatalog } from '@/lib/student-matching-data'
+
+const profileSchema = z.object({
+  education: z.enum(['', 'secondary', 'bachelor', 'master', 'doctorate']),
+  language: z.enum(['', 'English', 'Chinese']),
+  budget: z.string().regex(/^\d{0,9}$/),
+  intake: z.string().regex(/^(?:20\d{2}-(?:spring|autumn))?$/),
+  degree: z.enum(['', 'bachelor', 'master', 'doctorate', 'language', 'foundation', 'other']).optional(),
+  field: z.union([z.literal(''), z.enum(PROGRAM_FIELD_KEYS)]).optional(),
+}).strict().refine(profile => Object.values(profile).some(Boolean))
+
+const matchRequest = z.object({
+  locale: z.string().refine(isPublicLocale),
+  profile: profileSchema,
+}).strict()
+
+const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+
+export async function POST(request: Request) {
+  if (!isAllowedFeedbackOrigin(request.headers.get('origin'), request.url)) {
+    return Response.json({ error: 'forbidden' }, { status: 403, headers })
+  }
+  const result = matchRequest.safeParse(await readFeedbackJson(request).catch(() => null))
+  if (!result.success || !isPublicLocale(result.data.locale)) {
+    return Response.json({ error: 'invalid_request' }, { status: 400, headers })
+  }
+  const { profile, locale } = result.data
+  const evaluatedOn = getTodayDate()
+  try {
+    const rows = studentMatchCatalog(await getCatalogData(), locale, evaluatedOn)
+    return Response.json({ ...buildStudentMatches(profile, rows), evaluatedOn }, { headers })
+  } catch {
+    return Response.json({ error: 'unavailable' }, { status: 503, headers })
+  }
+}

@@ -94,4 +94,14 @@ describe('optional CV interpretation', () => {
     expect(vendor).toHaveBeenCalledTimes(1)
     expect(JSON.parse(String(vendor.mock.calls[0][1].body)).model).toBe('MiniMax-M4')
   })
+
+  it('uses only an explicitly allowed MiniMax regional host for the student key', async () => {
+    vi.stubEnv('CV_MINIMAX_REGION', 'global')
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply())
+    await interpretCv(intakeCv, 'synthetic-key', fetcher)
+    expect(fetcher.mock.calls[0][0]).toBe('https://api.minimax.io/anthropic/v1/messages')
+    vi.stubEnv('CV_MINIMAX_REGION', 'https://unexpected.example')
+    await expect(interpretCv(intakeCv, 'synthetic-key', fetcher)).rejects.toThrow('cv_provider_configuration_invalid')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
 })

@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { LinkButton } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
@@ -43,7 +44,13 @@ function saveDismissedAnnouncement(id: string) {
   }
 }
 
-export function ReleaseAnnouncement({
+export function ReleaseAnnouncement(props: ReleaseAnnouncementProps) {
+  const pathname = usePathname()
+  if (pathname?.replace(/\/$/, '') === `/${props.locale}/match`) return null
+  return <ReleaseAnnouncementDialog {...props} />
+}
+
+function ReleaseAnnouncementDialog({
   locale,
   announcement,
   dataReleaseDate,

@@ -50,6 +50,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, onProfile }: {
       })
       if (!response.ok) throw new Error('cv_analysis_unavailable')
       const { profile } = await response.json() as { profile: { education: string | null; field: string | null } }
+      if (request.signal.aborted) return
       onProfile({ ...(profile.education ? { education: profile.education } : {}), ...(profile.field ? { field: profile.field } : {}) })
       setNotice(t.checkSuggestions)
     } catch {
@@ -68,7 +69,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, onProfile }: {
   return <details>
     <summary>{t.ai}</summary>
     <div className="form-stack">
-      <label className="field">{t.excerpt}<textarea rows={5} maxLength={CV_EXCERPT_MAX}
+      <label className="field">{t.excerpt}<textarea rows={5} maxLength={CV_EXCERPT_MAX} autoComplete="off" spellCheck={false}
         value={excerpt} disabled={working} onChange={event => { setExcerpt(event.target.value); setConsent(false); setToken('') }}
         onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
       <label className="checkbox-field"><input type="checkbox" checked={consent} disabled={working}

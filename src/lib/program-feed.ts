@@ -5,6 +5,7 @@ import localManifest from '../../content/third-party/manifest.json'
 import type { ThirdPartyProgram } from './third-party-programs'
 import { programWithdrawalReason } from './program-publication-policy.mjs'
 import { CatalogRepositoryError } from './catalog/types'
+import { programFeedRequest } from './program-feed-origin'
 
 export type ProgramFeedSummary = {
   capturedCount: number
@@ -46,7 +47,6 @@ type Publication = { version: 1; sourceRevision: string; visibleCount: number; w
 type FeedManifest = { schemaVersion: number; revision: string; generatedAt: string; official: boolean;
   monitor?: ProgramFeedIndex['monitor'];
   counts: { programCount: number; capturedCount: number; schoolCount: number; sourceCount: number }; indexShards: Descriptor[]; publication?: Publication }
-const feedBase = 'https://raw.githubusercontent.com/computersciencefreshmen/StudyInChina/catalog-program-feed/'
 const digest = (value: Uint8Array | string) => createHash('sha256').update(value).digest('hex')
 const canonical = (value: unknown): string => {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
@@ -70,7 +70,9 @@ async function readFeed(path: string, descriptor?: Descriptor): Promise<unknown>
   if (!isManifest && (!/^(?:indexes\/[a-f0-9]{64}|details\/[a-f0-9]{2}\/[a-f0-9]{64})\.json$/.test(path)
     || !descriptor || !Number.isSafeInteger(descriptor.bytes) || descriptor.bytes < 1 || descriptor.bytes > maximum
     || !/^[a-f0-9]{64}$/.test(descriptor.sha256))) throw new Error('program_feed_descriptor_invalid')
-  const response = await fetch(`${feedBase}${path}`, {
+  const { url, headers } = programFeedRequest(path)
+  const response = await fetch(url, {
+    headers,
     redirect: 'error', signal: AbortSignal.timeout(10_000),
     next: { revalidate: isManifest ? 60 : 86_400 },
   })

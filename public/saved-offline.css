@@ -1,0 +1,18 @@
+:root {
+  color: #20201e;
+  background: #fcf9f7;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+body { margin: 0; }
+main { width: min(100% - 2rem, 43rem); margin: 2.5rem auto; }
+.brand { font-weight: 700; color: #655647; }
+h1 { line-height: 1.12; font-size: clamp(2rem, 6vw, 3rem); margin: .5rem 0; }
+h2 { font-size: 1.25rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+p { margin: .5rem 0; overflow-wrap: anywhere; }
+ul { padding: 0; list-style: none; }
+li { margin: 1rem 0; padding: 1rem; border: 1px solid #d6cdc3; border-radius: 1rem; background: #fff; }
+.link { color: #435f51; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+button { background: transparent; border: 1px solid #a29687; color: inherit; border-radius: 1.5rem; padding: .5rem .8rem; min-height: 44px; font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #435f51; outline-offset: 3px; }

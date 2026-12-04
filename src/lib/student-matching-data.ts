@@ -1,16 +1,37 @@
 import 'server-only'
 import type { LaunchLocale } from '@/i18n/config'
+import { getMessages } from '@/i18n/messages'
 import { localize } from './data/format'
 import { hasDetailedPublicProgram } from './data/public-program-quality'
 import { admissionIntakeYear } from './data/cycle-scope'
 import { classifyProgramField } from './data/fields'
+import { formatProgramDuration } from './data/duration'
 import { getApplicationState } from './data/admission'
 import type { AuditMeta, DataBundle } from './data/types'
 import type { DiscoveryMeta } from './data/discovery'
 import { isCurrentVerifiedRecord } from './data/freshness'
 import type { MatchOpportunity, MatchSignal } from './student-matching'
 
+const publicProjections = new WeakMap<DataBundle, Map<string, MatchOpportunity[]>>()
+
 export function studentMatchCatalog(data: DataBundle, locale: LaunchLocale, today: string): MatchOpportunity[] {
+  if (!Object.isFrozen(data)) return projectMatchCatalog(data, locale, today)
+  let projections = publicProjections.get(data)
+  if (!projections) {
+    projections = new Map()
+    publicProjections.set(data, projections)
+  }
+  const key = `${today}:${locale}`
+  const existing = projections.get(key)
+  if (existing) return existing
+  const rows = projectMatchCatalog(data, locale, today)
+  if (projections.size >= 6) projections.clear()
+  projections.set(key, rows)
+  return rows
+}
+
+function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: string): MatchOpportunity[] {
+  const months = getMessages(locale).common.months
   const schools = new Map(data.universities.map(s => [s.id, s])), programs = new Map(data.programs.map(p => [p.id, p]))
   const sources = new Map(data.sources.filter(s => s.official && /^https:\/\//.test(s.url)).map(s => [s.id, s.url]))
   const evidence = <T>(record: AuditMeta & { discovery?: DiscoveryMeta }, field: string, value: T | null): MatchSignal<T> => {
@@ -28,11 +49,19 @@ export function studentMatchCatalog(data: DataBundle, locale: LaunchLocale, toda
     const clauses = (cycle.eligibility || (!scoped && (p.details?.eligibility || p.supplementaryDetails?.eligibility)) || []).map(t => localize(t, locale))
     const languageConditions = (cycle.languageRequirements || (!scoped && p.languageRequirements) || []).map(r => [r.test, r.minimum].filter(Boolean).join(' '))
     const year = admissionIntakeYear(cycle.academicYear, cycle.intake)
+    const state = getApplicationState(cycle, today)
+    const durationField = p.durationText ? 'durationText' : 'durationMonths'
     return [{ id: p.id, slug: p.slug, cycleId: cycle.id, name: localize(p.name, locale), university: localize(school.name, locale),
       year: cycle.academicYear, track: cycle.teachingLanguage || '', round: cycle.applicationRound || '',
+      officialUrl: cycle.sourceIds.map(id => sources.get(id)).find(Boolean),
+      applicationUrl: state === 'open' || state === 'rolling'
+        ? (evidence(cycle, 'applyUrl', cycle.applyUrl ?? null)
+          ?? (!scoped ? evidence(p, 'applyUrl', p.applyUrl) : null))?.value : undefined,
+      deadline: evidence(cycle, 'closesOn', cycle.closesOn) ?? undefined,
+      duration: evidence(p, durationField, formatProgramDuration(p, locale, months)) ?? undefined,
       degree: p.programUrl ? { value: p.degreeLevel, url: p.programUrl } : null,
       field: p.programUrl ? { value: classifyProgramField(p), url: p.programUrl } : null,
-      applicationState: getApplicationState(cycle, today),
+      applicationState: state,
       languageConditions: languageConditions.length ? evidence(cycle.languageRequirements ? cycle : p, 'languageRequirements', languageConditions) : null,
       education: clauses.length ? cycle.eligibility ? evidence(cycle, 'eligibility', clauses)
         : evidence(p, p.details?.eligibility ? 'details.eligibility' : 'supplementaryDetails.eligibility', clauses) : null,

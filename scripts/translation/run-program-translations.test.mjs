@@ -4,6 +4,25 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { buildTranslationUnits, runProgramTranslations, runTranslationCheckpoint, splitTranslationSource } from './run-program-translations.mjs'
+
+test('retains the provider wait from detailed review after successful generation', async () => {
+  const clock = Date.parse('2026-12-04T04:19:18Z')
+  const quota = { allow: true, remainingPercent: 38 }
+  const admissionWait = { reason: 'provider_rate_limit', retryAt: '2026-12-04T04:21:00Z' }
+  const lastProviderError = { code: 'translation_admission_wait', outcome: 'not_sent' }
+  const result = await runTranslationCheckpoint({
+    root: 'unused', records: [], titleRecords: [], maxCalls: 10, maxMinutes: 10, concurrency: 1, now: () => clock,
+    generateBatch: async () => ({ state: 'complete', modelCalls: 0, lastProviderError: null, quota: null }),
+    reviewBatch: async options => options.fields.includes('title')
+      ? { state: 'complete', modelCalls: 0 }
+      : { state: 'provider_wait', modelCalls: 0, lastProviderError, admissionWait, quota },
+  })
+  assert.equal(result.phase, 'detail_review')
+  assert.equal(result.state, 'provider_wait')
+  assert.deepEqual(result.lastProviderError, lastProviderError)
+  assert.deepEqual(result.admissionWait, admissionWait)
+  assert.deepEqual(result.quota, quota)
+})
 import { TRANSLATION_MODEL } from './minimax-translation-provider.ts'
 import { translationKey } from '../../src/lib/program-translation-contract.ts'
 import { candidatePath as translationPath } from './review-program-translations.mjs'
