@@ -1,8 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CV_EXCERPT_MAX, cvAcademicExcerpt, cvAnalysisExcerpt, cvAnalysisExcerptWithMeta, cvStudyField } from '@/lib/cv-profile'
-import { interpretCv } from '@/lib/cv-minimax'
+import { evaluateProgramFit, interpretCv, interpretCvDeep } from '@/lib/cv-minimax'
 import { POST } from '@/app/api/cv-analysis/route'
+import { POST as FIT_POST } from '@/app/api/cv-program-fit/route'
 import { consumeFeedbackRateLimit, verifyTurnstileToken } from '@/lib/feedback'
+
+vi.mock('@/lib/data/load', () => ({ getCatalogData: async () => ({ sources: [], cities: [], universities: [], programs: [], admissionCycles: [], scholarships: [] }) }))
+vi.mock('@/lib/student-matching-data', () => ({
+  studentMatchCatalog: vi.fn(() => [{
+    id: 'p-sjtu', slug: 'sjtu-ai', cycleId: 'cycle-sjtu-2027', name: 'Artificial Intelligence', university: 'Shanghai Jiao Tong University',
+    year: '2027', track: 'Chinese', round: 'round-1', qsRank: 45, bestRank: 45,
+    education: { value: ['High school diploma required.'], url: 'https://isc.sjtu.edu.cn/2027' },
+    language: { value: ['Chinese'], url: 'https://isc.sjtu.edu.cn/2027' },
+    budget: { value: 50000, url: 'https://isc.sjtu.edu.cn/2027' },
+    intake: { value: '2027-autumn', url: 'https://isc.sjtu.edu.cn/2027' },
+    languageConditions: { value: ['HSK 5 200+'], url: 'https://isc.sjtu.edu.cn/2027' },
+    applicationState: 'open',
+  }]),
+}))
 
 vi.mock('@/lib/feedback', async importOriginal => ({
   ...await importOriginal<typeof import('@/lib/feedback')>(),
@@ -135,5 +150,80 @@ describe('optional CV interpretation', () => {
     vi.stubEnv('CV_MINIMAX_REGION', 'https://unexpected.example')
     await expect(interpretCv(intakeCv, 'synthetic-key', fetcher)).rejects.toThrow('cv_provider_configuration_invalid')
     expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it('extracts deep CV insights with MiniMax-M4 medium effort and exposes them when mode=deep', async () => {
+    const deepJson = JSON.stringify({
+      education: 'bachelor',
+      field: 'engineering-technology',
+      focusKeywords: ['robotics', 'automation'],
+      strengths: ['Completed BEng with robotics research project'],
+      gapsToVerify: ['Confirm HSK or English score validity'],
+      summary: 'Engineering bachelor graduate focused on robotics.',
+    })
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply(deepJson))
+    const out = await interpretCvDeep(intakeCv, 'synthetic-key', 'en', fetcher)
+    expect(out.profile).toEqual({ education: 'bachelor', field: 'engineering-technology' })
+    expect(out.insights.focusKeywords).toEqual(['robotics', 'automation'])
+    const sent = JSON.parse(String(fetcher.mock.calls[0][1]?.body))
+    expect(sent).toMatchObject({ model: 'MiniMax-M4', output_config: { effort: 'medium' }, max_tokens: 2_500 })
+
+    vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'synthetic-turnstile')
+    vi.stubEnv('RATE_LIMIT_SALT', 'u'.repeat(32))
+    vi.mocked(verifyTurnstileToken).mockResolvedValue(true)
+    vi.mocked(consumeFeedbackRateLimit).mockResolvedValue({ allowed: true, remaining: 29, retryAfterSeconds: 3600 })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(completedReply(deepJson)))
+    const reply = await POST(request({ excerpt: intakeCv, consent: true, turnstileToken: 'test', mode: 'deep', locale: 'en' }))
+    expect(reply.status).toBe(200)
+    const body = await reply.json()
+    expect(body.insights.focusKeywords).toEqual(['robotics', 'automation'])
+    expect(vi.mocked(consumeFeedbackRateLimit)).toHaveBeenCalledWith('cv-analysis:global', { limit: 300 })
+  })
+
+  it('evaluates single-cycle program fit via MiniMax-M4 using authoritative server catalog facts', async () => {
+    const fitJson = JSON.stringify({
+      fitVerdict: 'moderate',
+      headline: 'Strong academic alignment; verify HSK 5 score and CSCA before applying.',
+      advantages: ['Target field matches Artificial Intelligence directly.'],
+      risks: ['HSK 5 200+ is required for this Chinese-taught track.'],
+      actionPlan: ['Register for HSK 5 and check CSCA exam dates.'],
+      questionsForAdmissions: ['Confirm whether provisional transcripts are accepted for round 1.'],
+    })
+    const direct = await evaluateProgramFit({
+      locale: 'en',
+      profile: { education: 'bachelor', language: 'Chinese', budget: '60000', intake: '2027-autumn', field: 'computing-data' },
+      academicExcerpt: intakeCv,
+      opportunity: {
+        id: 'p-sjtu', slug: 'sjtu-ai', cycleId: 'cycle-sjtu-2027', name: 'Artificial Intelligence', university: 'Shanghai Jiao Tong University',
+        year: '2027', track: 'Chinese', round: 'round-1', qsRank: 45,
+        education: { value: ['High school diploma required.'], url: 'https://isc.sjtu.edu.cn/2027' },
+        language: { value: ['Chinese'], url: 'https://isc.sjtu.edu.cn/2027' },
+        budget: { value: 50000, url: 'https://isc.sjtu.edu.cn/2027' },
+        intake: { value: '2027-autumn', url: 'https://isc.sjtu.edu.cn/2027' },
+        languageConditions: { value: ['HSK 5 200+'], url: 'https://isc.sjtu.edu.cn/2027' },
+      },
+    }, 'synthetic-key', vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply(fitJson)))
+    expect(direct.fitVerdict).toBe('moderate')
+
+    vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
+    vi.stubEnv('RATE_LIMIT_SALT', 'f'.repeat(32))
+    vi.mocked(consumeFeedbackRateLimit).mockResolvedValue({ allowed: true, remaining: 39, retryAfterSeconds: 3600 })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(completedReply(fitJson)))
+    const fitReq = new Request('https://study.example.test/api/cv-program-fit', {
+      method: 'POST',
+      headers: { Origin: 'https://study.example.test', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        locale: 'en',
+        cycleId: 'cycle-sjtu-2027',
+        consent: true,
+        profile: { education: 'bachelor', language: 'Chinese', budget: '60000', intake: '2027-autumn' },
+      }),
+    })
+    const res = await FIT_POST(fitReq)
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.model).toBe('MiniMax-M4')
+    expect(data.evaluation.fitVerdict).toBe('moderate')
   })
 })

@@ -12,6 +12,7 @@ export default async function MatchPage({ params }: { params: Promise<{ locale: 
   const intakeOptions = [currentYear, currentYear + 1, currentYear + 2].flatMap(year => [`${year}-spring`, `${year}-autumn`])
   return <div className="atlas-container"><StudentMatch locale={locale} intakeOptions={intakeOptions}
       cvSiteKey={process.env.CV_MINIMAX_API_KEY ? feedbackChallengeSiteKey() : undefined}
+      m4FitEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}
       syncEnabled={studentWorkspaceConfigured()}
       serviceRequestsEnabled={Boolean(feedbackDeliverySiteKey())} /></div>
 }

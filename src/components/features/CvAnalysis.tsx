@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { cvFeatureCopy } from '@/i18n/student-match'
 import { cvMatchAnalysis } from '@/i18n/cv-match-entry'
+import type { CvDeepInsights } from '@/lib/cv-insights-types'
 import { CV_EXCERPT_MAX, stripCvContacts } from '@/lib/cv-profile'
 import type { StudentProfile } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
@@ -33,7 +34,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
   onCancel?: () => void
   onFailure: () => void
   onVerifyingChange?: (verifying: boolean) => void
-  onProfile: (profile: Partial<StudentProfile>) => void
+  onProfile: (profile: Partial<StudentProfile>, insights?: CvDeepInsights, consentedExcerpt?: string) => void
 }) {
   const t = cvFeatureCopy(locale)
   const copy = cvMatchAnalysis(locale)
@@ -89,7 +90,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
     try {
       const response = await fetch('/api/cv-analysis', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: request.signal,
-        body: JSON.stringify({ excerpt: safeExcerpt, consent, turnstileToken: token }),
+        body: JSON.stringify({ excerpt: safeExcerpt, consent, turnstileToken: token, mode: 'deep', locale }),
       })
       if (response.status === 429) {
         if (!request.signal.aborted) {
@@ -99,9 +100,16 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
         return
       }
       if (!response.ok) throw new Error('cv_analysis_unavailable')
-      const { profile } = await response.json() as { profile: { education: string | null; field: string | null } }
+      const { profile, insights } = await response.json() as {
+        profile: { education: string | null; field: string | null }
+        insights?: CvDeepInsights
+      }
       if (request.signal.aborted) return
-      onProfile({ ...(profile.education ? { education: profile.education } : {}), ...(profile.field ? { field: profile.field } : {}) })
+      onProfile(
+        { ...(profile.education ? { education: profile.education } : {}), ...(profile.field ? { field: profile.field } : {}) },
+        insights,
+        safeExcerpt,
+      )
     } catch {
       if (!request.signal.aborted) {
         setNotice(t.manualFallback)

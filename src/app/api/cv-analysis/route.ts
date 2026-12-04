@@ -1,4 +1,4 @@
-import { cvAnalysisRequest, interpretCv } from '@/lib/cv-minimax'
+import { cvAnalysisRequest, interpretCv, interpretCvDeep } from '@/lib/cv-minimax'
 import { stripCvContacts } from '@/lib/cv-profile'
 import { consumeFeedbackRateLimit, getClientIp, hashClientIp, isAllowedFeedbackOrigin, readFeedbackJson, verifyTurnstileToken } from '@/lib/feedback'
 
@@ -23,10 +23,14 @@ export async function POST(request: Request) {
     const valid = await verifyTurnstileToken(parsed.data.turnstileToken, process.env.TURNSTILE_SECRET_KEY)
     if (!valid) return reply({ error: 'forbidden' }, 403)
     const client = hashClientIp(getClientIp(request.headers), process.env.RATE_LIMIT_SALT ?? '')
-    const observer = await consumeFeedbackRateLimit(`cv-analysis:${client}`)
+    const observer = await consumeFeedbackRateLimit(`cv-analysis:${client}`, { limit: 30 })
     if (!observer.allowed) return reply({ error: 'rate_limited' }, 429, { 'Retry-After': String(observer.retryAfterSeconds) })
-    const capacity = await consumeFeedbackRateLimit('cv-analysis:global', { limit: 30 })
+    const capacity = await consumeFeedbackRateLimit('cv-analysis:global', { limit: 300 })
     if (!capacity.allowed) return reply({ error: 'rate_limited' }, 429, { 'Retry-After': String(capacity.retryAfterSeconds) })
+    if (parsed.data.mode === 'deep') {
+      const deep = await interpretCvDeep(excerpt, key, parsed.data.locale ?? 'en')
+      return reply({ profile: deep.profile, insights: deep.insights }, 200)
+    }
     const profile = await interpretCv(excerpt, key)
     return reply({ profile }, 200)
   } catch {

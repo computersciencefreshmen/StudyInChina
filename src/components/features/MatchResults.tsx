@@ -5,12 +5,13 @@ import { useEffect, useRef, useState, type Ref } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { applicationChecklistCopy } from '@/i18n/application-checklist'
-import { matchResultsCopy } from '@/i18n/match-results'
+import { matchResultsCopy, type MatchSortMode } from '@/i18n/match-results'
 import { cvFeatureCopy, matchEvidenceCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
+import type { ProgramFitEvaluation } from '@/lib/cv-insights-types'
 import { groupRequirements } from '@/lib/match-requirements'
 import type { MatchOpportunity, MatchReason, MatchReasonKey, StudentProfile } from '@/lib/student-matching'
 import { Badge, Button } from '@/components/ui'
@@ -31,12 +32,30 @@ export type MatchResult = {
 }
 
 const stateIcon = { met: '✓', unknown: '?', conflict: '✕' } as const
+const sortKeys: readonly MatchSortMode[] = ['best', 'rank', 'deadline', 'tuition']
+
+function sortMatches(items: Match[], mode: MatchSortMode): Match[] {
+  if (mode === 'best') return items
+  return [...items].sort((a, b) => {
+    if (mode === 'rank') {
+      return (a.row.bestRank ?? a.row.qsRank ?? 999_999) - (b.row.bestRank ?? b.row.qsRank ?? 999_999)
+        || a.row.university.localeCompare(b.row.university)
+    }
+    if (mode === 'deadline') {
+      return (a.row.deadline?.value ?? '9999-99-99').localeCompare(b.row.deadline?.value ?? '9999-99-99')
+        || a.row.university.localeCompare(b.row.university)
+    }
+    return (a.row.budget?.value ?? 999_999_999) - (b.row.budget?.value ?? 999_999_999)
+      || a.row.university.localeCompare(b.row.university)
+  })
+}
 
 function useFormatters(locale: LaunchLocale) {
   const m = getMessages(locale), degree = degreeLabels(locale), r = matchResultsCopy(locale)
   const amount = new Intl.NumberFormat(locale, { style: 'currency', currency: 'CNY', minimumFractionDigits: 0, maximumFractionDigits: 0 })
   const intake = (value: string) => value.slice(0, 4) + ' · ' + (value.endsWith('spring') ? m.programs.springIntake : m.programs.autumnIntake)
   const tags = (row: MatchOpportunity) => [
+    row.qsRank && r.qsTag(row.qsRank),
     row.degree?.value && degree[row.degree.value as keyof typeof degree],
     row.track ? r.taught(languageLabel(row.track, locale))
       : row.language?.value.length === 1 ? r.taught(languageLabel(row.language.value[0], locale)) : '',
@@ -95,7 +114,7 @@ function MatchCard({ locale, match, selected, disableSelect, onToggleSelect, onO
       <button type="button" className={styles.cardOpen} onClick={onOpen} aria-haspopup="dialog">{row.name}</button>
     </h3>
     {tags(row).length > 0 && <ul className={styles.tags}>
-      {tags(row).map(tag => <li key={tag}>{tag}</li>)}
+      {tags(row).map(tag => <li key={tag} data-rank={row.qsRank && tag === r.qsTag(row.qsRank) ? 'true' : undefined}>{tag}</li>)}
     </ul>}
     {(row.budget || row.duration || row.deadline) && <dl className={styles.miniFacts}>
       {row.budget && <div><dt>{mobileMatchCopy(locale).annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
@@ -119,8 +138,11 @@ function MatchCard({ locale, match, selected, disableSelect, onToggleSelect, onO
   </article>
 }
 
-function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, selected, disableSelect, onToggleSelect, onClose }: {
+function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, m4FitEnabled, confirmed, consentedExcerpt,
+  cachedFit, onSaveFit, selected, disableSelect, onToggleSelect, onClose }: {
   locale: LaunchLocale; match: Match; evaluatedOn: string; serviceRequestsEnabled: boolean
+  m4FitEnabled: boolean; confirmed: StudentProfile | null; consentedExcerpt?: string
+  cachedFit?: ProgramFitEvaluation; onSaveFit: (cycleId: string, evaluation: ProgramFitEvaluation) => void
   selected: boolean; disableSelect: boolean; onToggleSelect: () => void; onClose: () => void
 }) {
   const { m, r, amount, tags, reasonValue } = useFormatters(locale)
@@ -128,6 +150,9 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, selec
   const c = applicationChecklistCopy(locale)
   const statusLabels = useStatusLabels(locale)
   const dialog = useRef<HTMLDialogElement>(null)
+  const fitAbort = useRef<AbortController>(null)
+  const [fitLoading, setFitLoading] = useState(false)
+  const [fitError, setFitError] = useState(false)
   const { row, reasons } = match
   const groups = groupRequirements(row.education?.value ?? [])
   const labels: Record<MatchReasonKey, string> = {
@@ -139,9 +164,42 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, selec
   const live = evaluatedOn === getTodayDate()
 
   useEffect(() => {
-    // Removing an open dialog from the DOM also removes it from the top layer.
     if (dialog.current && !dialog.current.open) dialog.current.showModal()
+    return () => { fitAbort.current?.abort() }
   }, [])
+
+  async function runDeepFit() {
+    if (!confirmed || fitLoading) return
+    fitAbort.current?.abort()
+    const controller = new AbortController()
+    fitAbort.current = controller
+    setFitLoading(true)
+    setFitError(false)
+    try {
+      const response = await fetch('/api/cv-program-fit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          locale,
+          cycleId: row.cycleId,
+          consent: true,
+          profile: confirmed,
+          ...(consentedExcerpt ? { excerpt: consentedExcerpt.slice(0, 1_400) } : {}),
+        }),
+      })
+      if (!response.ok) throw new Error('fit_unavailable')
+      const data = await response.json() as { evaluation: ProgramFitEvaluation }
+      if (!controller.signal.aborted) onSaveFit(row.cycleId, data.evaluation)
+    } catch {
+      if (!controller.signal.aborted) setFitError(true)
+    } finally {
+      if (fitAbort.current === controller) {
+        fitAbort.current = null
+        setFitLoading(false)
+      }
+    }
+  }
 
   return <dialog ref={dialog} className={styles.sheet} aria-labelledby="match-detail-title" onClose={onClose}
     onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
@@ -156,7 +214,9 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, selec
       <div className={styles.sheetBody}>
         <div className={styles.sheetMeta}>
           {row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
-          <ul className={styles.tags}>{tags(row).map(tag => <li key={tag}>{tag}</li>)}</ul>
+          <ul className={styles.tags}>
+            {tags(row).map(tag => <li key={tag} data-rank={row.qsRank && tag === r.qsTag(row.qsRank) ? 'true' : undefined}>{tag}</li>)}
+          </ul>
         </div>
         {(row.budget || row.duration || row.deadline || row.round) && <dl className={styles.facts}>
           {row.budget && <div><dt>{ui.annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
@@ -181,6 +241,42 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, selec
               {reason.url && <a href={reason.url} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
             </li>)}
           </ul>
+        </section>}
+
+        {m4FitEnabled && confirmed && <section className={styles.sheetSection} aria-labelledby="match-detail-m4">
+          <h3 id="match-detail-m4">{r.m4FitHeading}</h3>
+          {!cachedFit && <div className={styles.m4FitPrompt}>
+            <p className={styles.sheetNote}>{r.m4FitNote}</p>
+            <Button size="small" isLoading={fitLoading} loadingLabel={r.m4FitLoading} onClick={() => void runDeepFit()}>
+              {fitError ? r.m4FitRetry : r.m4FitButton}
+            </Button>
+            {fitError && <p role="status" className={styles.m4FitErr}>{r.m4FitError}</p>}
+          </div>}
+          {cachedFit && <div className={styles.m4FitCard} data-testid="m4-fit-result">
+            <div className={styles.m4VerdictRow}>
+              <span className={styles.m4Verdict} data-verdict={cachedFit.fitVerdict}>{r.m4Verdicts[cachedFit.fitVerdict]}</span>
+              <strong>{cachedFit.headline}</strong>
+            </div>
+            <div className={styles.m4Grid}>
+              {cachedFit.advantages.length > 0 && <div className={styles.requirementGroup}>
+                <h4>{r.m4Advantages}</h4>
+                <ul>{cachedFit.advantages.map((item, i) => <li key={i}>{item}</li>)}</ul>
+              </div>}
+              {cachedFit.risks.length > 0 && <div className={styles.requirementGroup}>
+                <h4>{r.m4Risks}</h4>
+                <ul>{cachedFit.risks.map((item, i) => <li key={i}>{item}</li>)}</ul>
+              </div>}
+            </div>
+            {cachedFit.actionPlan.length > 0 && <div className={styles.requirementGroup}>
+              <h4>{r.m4ActionPlan}</h4>
+              <ul>{cachedFit.actionPlan.map((item, i) => <li key={i}>{item}</li>)}</ul>
+            </div>}
+            {cachedFit.questionsForAdmissions.length > 0 && <div className={styles.requirementGroup}>
+              <h4>{r.m4Questions}</h4>
+              <ul>{cachedFit.questionsForAdmissions.map((item, i) => <li key={i}>{item}</li>)}</ul>
+            </div>}
+            <p className={styles.sheetNote}>{r.m4Disclaimer}</p>
+          </div>}
         </section>}
 
         <section className={styles.sheetSection} aria-labelledby="match-detail-requirements">
@@ -221,22 +317,26 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, selec
   </dialog>
 }
 
-export function MatchResults({ locale, result, confirmed, headingRef, serviceRequestsEnabled, onReviewFilters, onPickDegree }: {
+export function MatchResults({ locale, result, confirmed, headingRef, serviceRequestsEnabled, m4FitEnabled = false, consentedExcerpt,
+  onReviewFilters, onPickDegree }: {
   locale: LaunchLocale; result: MatchResult; confirmed: StudentProfile | null
   headingRef: Ref<HTMLHeadingElement>; serviceRequestsEnabled: boolean
+  m4FitEnabled?: boolean; consentedExcerpt?: string
   onReviewFilters: () => void; onPickDegree: (degree: string) => void
 }) {
   const { m, r } = useFormatters(locale)
   const t = studentMatchCopy(locale), ui = mobileMatchCopy(locale), degree = degreeLabels(locale), a = cvFeatureCopy(locale)
   const c = applicationChecklistCopy(locale)
   const [open, setOpen] = useState<Match | null>(null)
+  const [sortMode, setSortMode] = useState<MatchSortMode>('best')
   const [expandConfirmed, setExpandConfirmed] = useState(false)
   const [expandVerify, setExpandVerify] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [checklistOpen, setChecklistOpen] = useState(false)
+  const [fitCache, setFitCache] = useState<Record<string, ProgramFitEvaluation>>({})
 
-  const confirmedList = result.confirmedMatches ?? result.matches
-  const verifyList = result.needsVerification ?? []
+  const confirmedList = sortMatches(result.confirmedMatches ?? result.matches, sortMode)
+  const verifyList = sortMatches(result.needsVerification ?? [], sortMode)
   const confirmedTotal = result.totals.confirmed ?? confirmedList.length
   const verifyTotal = result.totals.needsVerification ?? verifyList.length
   const totalNonConflicting = confirmedList.length + verifyList.length
@@ -275,6 +375,13 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       <time dateTime={result.evaluatedOn}>{result.evaluatedOn}</time>
     </div>
     {result.evaluatedOn !== getTodayDate() && <p role="status">{m.common.stale}</p>}
+    {totalNonConflicting > 1 && <div className={styles.sortBar} role="group" aria-label={r.sortLabel}>
+      <span className={styles.sortLabel}>{r.sortLabel}</span>
+      <div className={styles.sortPills}>
+        {sortKeys.map(mode => <Button key={mode} variant={sortMode === mode ? 'primary' : 'secondary'} size="small"
+          aria-pressed={sortMode === mode} onClick={() => setSortMode(mode)}>{r.sortModes[mode]}</Button>)}
+      </div>
+    </div>}
     {askDegree && <div className={styles.degreePrompt} role="group" aria-labelledby="degree-prompt">
       <div><strong id="degree-prompt">{r.degreePrompt}</strong><p>{r.degreePromptDetail}</p></div>
       <div className={styles.degreeChoices}>
@@ -346,7 +453,9 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
     </details>}
 
     {open && <MatchDetail key={open.row.cycleId} locale={locale} match={open} evaluatedOn={result.evaluatedOn}
-      serviceRequestsEnabled={serviceRequestsEnabled}
+      serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} confirmed={confirmed}
+      consentedExcerpt={consentedExcerpt} cachedFit={fitCache[open.row.cycleId]}
+      onSaveFit={(cycleId, evaluation) => setFitCache(prev => ({ ...prev, [cycleId]: evaluation }))}
       selected={activeSelectedIds.includes(open.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
       onToggleSelect={() => toggleSelect(open.row.cycleId)} onClose={() => setOpen(null)} />}
 

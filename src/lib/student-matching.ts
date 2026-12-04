@@ -10,6 +10,7 @@ export type StudentProfile = {
   inProgressLevel?: '' | 'secondary' | 'bachelor' | 'master' | 'doctorate'
   expectedGraduation?: string
   languageScores?: string[]
+  focusKeywords?: string[]
 }
 export type MatchSignal<T> = { value: T; url: string } | null
 export type MatchOpportunity = {
@@ -27,6 +28,8 @@ export type MatchOpportunity = {
   applicationFee?: MatchSignal<number>
   tuitionPeriod?: string
   verifiedAt?: string
+  qsRank?: number
+  bestRank?: number
 }
 export type MatchReasonKey = 'education' | 'language' | 'budget' | 'intake' | 'degree' | 'field' | 'languageProof'
 export type MatchReason = { key: MatchReasonKey; state: 'met' | 'conflict' | 'unknown'; url?: string; detail?: string }
@@ -204,6 +207,53 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
 const MAX_GROUP_RESULTS = 24
 const MAX_NEAR_RESULTS = 10
 
+export function opportunityCompleteness(row: MatchOpportunity) {
+  let score = 0
+  if (row.deadline?.value) score++
+  if (row.budget?.value != null) score++
+  if (row.materials?.value.length) score++
+  if (row.languageConditions?.value.length) score++
+  if (row.applicationFee?.value != null || row.applicationUrl) score++
+  return score
+}
+
+function universityStandingBonus(rank?: number) {
+  if (!rank || rank <= 0) return 0
+  if (rank <= 100) return 6
+  if (rank <= 300) return 4
+  if (rank <= 600) return 3
+  if (rank <= 1000) return 2
+  return 1
+}
+
+export function focusKeywordScore(row: MatchOpportunity, focusKeywords?: readonly string[]) {
+  if (!focusKeywords?.length) return 0
+  const haystack = `${row.name} ${row.slug.replace(/-/gu, ' ')}`.toLowerCase()
+  let hits = 0
+  for (const raw of focusKeywords) {
+    const keyword = raw.trim().toLowerCase()
+    if (keyword.length < 2) continue
+    if (haystack.includes(keyword)) hits += keyword.includes(' ') || keyword.length >= 6 ? 2 : 1
+  }
+  return hits
+}
+
+function diversifyTop<T extends { row: MatchOpportunity }>(items: T[], topK = 5): T[] {
+  if (items.length <= 2) return items
+  const primary: T[] = []
+  const deferred: T[] = []
+  const seenSchools = new Set<string>()
+  for (const item of items) {
+    if (primary.length < topK && !seenSchools.has(item.row.university)) {
+      seenSchools.add(item.row.university)
+      primary.push(item)
+    } else {
+      deferred.push(item)
+    }
+  }
+  return [...primary, ...deferred]
+}
+
 export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[]) {
   const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
     : row.applicationState === 'upcoming' ? 1 : 2
@@ -213,18 +263,23 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
       const met = reasons.filter(reason => reason.state === 'met').length
       const unknown = reasons.filter(reason => reason.state === 'unknown').length
       const conflicts = reasons.filter(reason => reason.state === 'conflict').length
-      return { row, reasons, met, unknown, conflicts }
+      const focus = focusKeywordScore(row, profile.focusKeywords)
+      const quality = opportunityCompleteness(row) * 2 + universityStandingBonus(row.bestRank ?? row.qsRank)
+      return { row, reasons, met, unknown, conflicts, focus, quality }
     })
     .sort((a, b) => a.conflicts - b.conflicts
       || (a.unknown === 0 ? 0 : 1) - (b.unknown === 0 ? 0 : 1)
       || b.met - a.met
       || a.unknown - b.unknown
+      || b.focus - a.focus
       || readiness(a.row) - readiness(b.row)
+      || b.quality - a.quality
+      || (a.row.bestRank ?? a.row.qsRank ?? 999_999) - (b.row.bestRank ?? b.row.qsRank ?? 999_999)
       || a.row.name.localeCompare(b.row.name) || a.row.cycleId.localeCompare(b.row.cycleId))
   const selected = new Set<string>()
-  const confirmedMatches: Array<{ row: MatchOpportunity; reasons: MatchReason[] }> = []
-  const needsVerification: typeof confirmedMatches = []
-  const nearMatches: typeof confirmedMatches = []
+  const rawConfirmed: Array<{ row: MatchOpportunity; reasons: MatchReason[] }> = []
+  const rawVerify: typeof rawConfirmed = []
+  const nearMatches: typeof rawConfirmed = []
   let confirmed = 0
   let needsVerificationCount = 0
   let conflicts = 0
@@ -235,16 +290,18 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
     if (result.conflicts === 0) {
       if (result.unknown === 0) {
         confirmed++
-        if (confirmedMatches.length < MAX_GROUP_RESULTS) confirmedMatches.push({ row, reasons })
+        if (rawConfirmed.length < MAX_GROUP_RESULTS) rawConfirmed.push({ row, reasons })
       } else {
         needsVerificationCount++
-        if (needsVerification.length < MAX_GROUP_RESULTS) needsVerification.push({ row, reasons })
+        if (rawVerify.length < MAX_GROUP_RESULTS) rawVerify.push({ row, reasons })
       }
     } else {
       conflicts++
       if (nearMatches.length < MAX_NEAR_RESULTS) nearMatches.push({ row, reasons })
     }
   }
+  const confirmedMatches = diversifyTop(rawConfirmed, 5)
+  const needsVerification = diversifyTop(rawVerify, 5)
   const matches = [...confirmedMatches, ...needsVerification].slice(0, 5)
   const matching = confirmed + needsVerificationCount
   return {
