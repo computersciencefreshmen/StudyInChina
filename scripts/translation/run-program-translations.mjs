@@ -306,11 +306,18 @@ export async function runTranslationCheckpoint({ root, records, titleRecords, ma
   const detailReview = canProcessDetails && available > 0 && (!generate || mayContinue(generate.state))
     ? await reviewBatch({ root, records, fields, maxCalls: available, deadline, concurrency, checkpoint, now }) : null
   const review = { ...titleReview, state: detailReview?.state ?? generate?.state ?? titleGeneration?.state ?? titleReview.state }
+  const latestPhase = detailReview ?? generate ?? titleGeneration ?? titleReview
+  const phases = [detailReview, generate, titleGeneration, titleReview]
+  const latestQuota = phases.find(phase => phase?.quota)?.quota ?? null
+  const waiting = latestPhase.state === 'provider_wait' ? latestPhase.admissionWait : undefined
   for (const metric of ['modelCalls', 'approved', 'revise', 'blocked', 'unknown', 'skippedCopy', 'skippedSameLanguage', 'skippedUnprovenEnglish', 'inputTokens', 'outputTokens']) {
     review[metric] = (review[metric] || 0) + (detailReview?.[metric] || 0)
   }
   const state = review.state === 'complete' && generate?.state === 'checkpoint_complete' ? generate.state : review.state
   return { ...generate, state, review, englishTitles: { review: titleReview, generation: titleGeneration },
+    lastProviderError: latestPhase.lastProviderError ?? null, quota: latestQuota,
+    admissionWait: waiting ?? null,
+    phase: detailReview ? 'detail_review' : generate ? 'detail_generation' : titleGeneration ? 'title_generation' : 'title_review',
     startedAt: review.startedAt, updatedAt: new Date(now()).toISOString(),
     published: (generate?.published || 0) + review.approved,
     modelCalls: (generate?.modelCalls || 0) + (titleGeneration?.modelCalls || 0) + review.modelCalls,

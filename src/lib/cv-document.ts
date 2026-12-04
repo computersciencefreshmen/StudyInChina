@@ -11,16 +11,22 @@ export class CVReadError extends Error {
   constructor(readonly code: CVReadErrorCode) { super(code) }
 }
 
-async function readPdf(data: Uint8Array) {
+async function readPdf(data: Uint8Array, signal?: AbortSignal) {
   const { getDocument } = await import('unpdf/pdfjs')
+  signal?.throwIfAborted()
   const task = getDocument({ data, useWorkerFetch: false, useWasm: false, disableFontFace: true,
     useSystemFonts: false, isOffscreenCanvasSupported: false, stopAtErrors: true, verbosity: 0 })
+  let destruction: Promise<void> | undefined
+  const destroy = () => destruction ??= task.destroy()
+  const abort = () => { void destroy().catch(() => undefined) }
+  signal?.addEventListener('abort', abort, { once: true })
   try {
     const pdf = await task.promise
     if (pdf.numPages > MAX_PDF_PAGES) throw new CVReadError('tooLarge')
     const pages: string[] = []
     let size = 0
     for (let index = 1; index <= pdf.numPages; index++) {
+      signal?.throwIfAborted()
       const page = await pdf.getPage(index)
       try {
         const { items } = await page.getTextContent()
@@ -47,11 +53,15 @@ async function readPdf(data: Uint8Array) {
   } catch (error) {
     if (error instanceof Error && error.name === 'PasswordException') throw new CVReadError('protectedPdf')
     throw error
-  } finally { await task.destroy() }
+  } finally {
+    signal?.removeEventListener('abort', abort)
+    await destroy()
+  }
 }
 
-async function readWord(data: Uint8Array) {
+async function readWord(data: Uint8Array, signal?: AbortSignal) {
   const { unzipSync } = await import('fflate')
+  signal?.throwIfAborted()
   const documentXml = unzipSync(data, { filter: entry => {
     if (entry.name !== 'word/document.xml') return false
     if (entry.originalSize > MAX_DOCUMENT_XML) throw new CVReadError('tooLarge')
@@ -88,19 +98,23 @@ async function readWord(data: Uint8Array) {
 }
 
 /** This reader takes local bytes and returns plain text. */
-export async function readCVDocument(file: Pick<File, 'name' | 'size' | 'arrayBuffer'>) {
+export async function readCVDocument(file: Pick<File, 'name' | 'size' | 'arrayBuffer'>, signal?: AbortSignal) {
   const extension = file.name.split('.').pop()?.toLowerCase()
   if (extension === 'doc') throw new CVReadError('legacyWord')
   if (!file.name.includes('.') || (extension !== 'txt' && extension !== 'pdf' && extension !== 'docx')) throw new CVReadError('unsupported')
   if (file.size > (extension === 'txt' ? MAX_TEXT_BYTES - 1 : MAX_DOCUMENT_BYTES)) throw new CVReadError('tooLarge')
   try {
+    signal?.throwIfAborted()
     const bytes = new Uint8Array(await file.arrayBuffer())
-    const text = extension === 'pdf' ? await readPdf(bytes) : extension === 'docx' ? await readWord(bytes)
+    signal?.throwIfAborted()
+    const text = extension === 'pdf' ? await readPdf(bytes, signal) : extension === 'docx' ? await readWord(bytes, signal)
       : new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    signal?.throwIfAborted()
     if (text.length > MAX_TEXT) throw new CVReadError('tooLarge')
     if (!/[\p{L}\p{N}]/u.test(text)) throw new CVReadError('noText')
     return text
   } catch (error) {
+    signal?.throwIfAborted()
     if (error instanceof CVReadError) throw error
     throw new CVReadError('unreadable')
   }

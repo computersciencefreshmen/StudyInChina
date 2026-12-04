@@ -9,6 +9,10 @@ export type MatchOpportunity = {
   degree?: MatchSignal<string>
   field?: MatchSignal<string>
   applicationState?: ApplicationState
+  officialUrl?: string
+  applicationUrl?: string
+  deadline?: MatchSignal<string>
+  duration?: MatchSignal<string>
 }
 export type MatchReason = { key: keyof StudentProfile; state: 'met' | 'conflict' | 'unknown'; url?: string }
 
@@ -41,22 +45,41 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
   return reasons
 }
 
-export function shortlist(profile: StudentProfile, rows: MatchOpportunity[], includeConflicts = false) {
+export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[]) {
   const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
     : row.applicationState === 'upcoming' ? 1 : 2
   const ranked = rows.filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
-    .map(row => ({ row, reasons: matchOpportunity(profile, row) }))
-    .filter(({ reasons }) => reasons.length && (includeConflicts ? reasons.some(reason => reason.state === 'conflict') :
-      !reasons.some(reason => reason.state === 'conflict') && reasons.some(reason => reason.state === 'met')))
-    .sort((a, b) => b.reasons.filter(r => r.state === 'met').length - a.reasons.filter(r => r.state === 'met').length
+    .map(row => {
+      const reasons = matchOpportunity(profile, row)
+      return { row, reasons, met: reasons.filter(reason => reason.state === 'met').length,
+        conflicts: reasons.filter(reason => reason.state === 'conflict').length }
+    })
+    .sort((a, b) => a.conflicts - b.conflicts || b.met - a.met
       || readiness(a.row) - readiness(b.row)
       || a.row.name.localeCompare(b.row.name) || a.row.cycleId.localeCompare(b.row.cycleId))
   const selected = new Set<string>()
-  return ranked.filter(({ row }) => {
-    if (selected.has(row.id)) return false
+  const matches: Array<{ row: MatchOpportunity; reasons: MatchReason[] }> = []
+  const nearMatches: typeof matches = []
+  let matching = 0
+  let conflicts = 0
+  for (const result of ranked) {
+    const { row, reasons } = result
+    if ((!result.met && !result.conflicts) || selected.has(row.id)) continue
     selected.add(row.id)
-    return true
-  }).slice(0, 5)
+    if (result.conflicts === 0) {
+      matching++
+      if (matches.length < 5) matches.push({ row, reasons })
+    } else {
+      conflicts++
+      if (nearMatches.length < 5) nearMatches.push({ row, reasons })
+    }
+  }
+  return { matches, nearMatches, totals: { matching, conflicts } }
+}
+
+export function shortlist(profile: StudentProfile, rows: MatchOpportunity[], includeConflicts = false) {
+  const result = buildStudentMatches(profile, rows)
+  return includeConflicts ? result.nearMatches : result.matches
 }
 
 const educationLevels = [

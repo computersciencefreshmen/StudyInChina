@@ -9,6 +9,7 @@ import { UniversityCard } from '@/components/features/RecordCards'
 import styles from '@/components/features/CraftHomeVisual.module.css'
 import { formatStudentCityTitle, getHomeExperienceCopy } from '@/i18n/home-experience'
 import { getMessages } from '@/i18n/messages'
+import { studentMatchCopy } from '@/i18n/student-match'
 import { localize } from '@/lib/data/format'
 import { classifyProgramField, programFieldTaxonomy } from '@/lib/data/fields'
 import { getCatalogData } from '@/lib/data/load'
@@ -64,7 +65,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <p className={styles.eyebrow}>{messages.home.eyebrow}</p>
       <h1 id="home-title">{messages.home.title}</h1>
       <p className={styles.intro}>{messages.home.intro}</p>
-      <div className={styles.actions}><Link href={`/${locale}/universities`}>{messages.home.findUniversity}<span aria-hidden="true">↗</span></Link><Link href={`/${locale}/programs`}>{messages.home.explorePrograms}</Link></div>
+      <div className={styles.actions}>
+        <Link href={`/${locale}/match`}>{studentMatchCopy(locale).title}<span aria-hidden="true">↗</span></Link>
+        <Link href={`/${locale}/universities`}>{messages.home.findUniversity}</Link>
+        <Link href={`/${locale}/programs`}>{messages.home.explorePrograms}</Link>
+      </div>
       <CraftHomeVisual locale={locale} labels={{ ...messages.nav, search: messages.common.search, searchPlaceholder: messages.programs.searchPlaceholder }} counts={{ universities: data.universities.length, programs: programs.total, cities: data.cities.length, guides: guides.length }} />
     </section>
 

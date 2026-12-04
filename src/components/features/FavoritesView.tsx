@@ -24,6 +24,7 @@ import { useFavorites } from './useFavorites'
 import { FavoriteButton } from './FavoriteButton'
 import { CatalogFreshnessNote } from './DataFreshnessPanel'
 import { FollowUpdates } from './FollowUpdates'
+import { OfflineSaveButton, OfflineViewTools } from './OfflinePrograms'
 import type { publicThirdPartyProgram } from '@/lib/third-party-public'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 
@@ -269,8 +270,8 @@ export function FavoritesView({
   })
 
   if (!ready) return <p aria-live="polite">{copy.loading}</p>
-  if (!favorites.length) return <EmptyState title={messages.favorites.empty} description={messages.favorites.localOnly} action={<LinkButton href={`/${locale}/programs`}>{messages.home.explorePrograms}</LinkButton>} />
-  if (loadError) return <div className="notice" role="alert"><p>{experience.loadError}</p><Button type="button" variant="secondary" onClick={() => setRetryKey((value) => value + 1)}>{experience.retry}</Button></div>
+  if (!favorites.length) return <div className="atlas-stack"><OfflineViewTools locale={locale} /><EmptyState title={messages.favorites.empty} description={messages.favorites.localOnly} action={<LinkButton href={`/${locale}/programs`}>{messages.home.explorePrograms}</LinkButton>} /></div>
+  if (loadError) return <div className="atlas-stack"><OfflineViewTools locale={locale} /><div className="notice" role="alert"><p>{experience.loadError}</p><Button type="button" variant="secondary" onClick={() => setRetryKey((value) => value + 1)}>{experience.retry}</Button></div></div>
   if (loading && saved.length === 0 && savedCollected.length === 0) return <p aria-live="polite">{copy.loading}</p>
 
   return <div className="atlas-stack" style={{ '--atlas-stack-gap': '3rem' } as React.CSSProperties}>
@@ -278,6 +279,7 @@ export function FavoritesView({
     <div>
       <CatalogFreshnessNote locale={locale} today={today} />
       <p className="result-count">{copy.limit} {messages.favorites.localOnly}</p>
+      <OfflineViewTools locale={locale} />
       <div className="content-grid">
         {saved.map(({ program, currentCycle, savedId }) => <Card key={savedId} className="record-card">
           <label className="checkbox-field">
@@ -302,6 +304,19 @@ export function FavoritesView({
           <div className="record-card__actions">
             <LinkButton href={`/${locale}/programs/${program.slug}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
             <FavoriteButton programId={savedId} saveLabel={messages.common.save} savedLabel={copy.remove} />
+            {isCurrentVerifiedRecord(program, today) && <OfflineSaveButton locale={locale} program={{
+              id: program.id,
+              slug: program.slug,
+              name: localize(program.name, locale),
+              university: localize(program.university.name, locale),
+              summary: [
+                degreeLabels(locale)[program.degreeLevel],
+                comparisonFactStatus(program, 'teachingLanguages', program.teachingLanguages, today) === 'known'
+                  ? program.teachingLanguages?.map((item) => languageLabel(item, locale)).join(', ') : undefined,
+              ].filter(Boolean).join(' · '),
+              checkedOn: program.verifiedAt.slice(0, 10),
+              reviewAfter: program.reviewAfter.slice(0, 10),
+            }} />}
           </div>
         </Card>)}
         {savedCollected.map(({ savedId, record, displayName }) => <Card key={savedId} className="record-card">
