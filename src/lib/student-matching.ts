@@ -124,10 +124,23 @@ function statusContinuation(line: string) {
     || /^(?:[\p{L}.]{3,15}\s+)?(?:19|20)\d{2}(?!\d)/u.test(text) ? text : ''
 }
 
-function educationInCV(lines: string[], year: number, month?: number) {
+type EducationLevel = typeof educationLevels[number][0]
+
+export type CvAcademicSummary = {
+  completedEducation?: EducationLevel
+  inProgressEducation?: { level: EducationLevel; expectedYear?: number }
+  ambiguousEducation: boolean
+  language?: 'English' | 'Chinese'
+  languageScores: string[]
+}
+
+const discontinued = /\b(?:withdrawn|withdraw|dropped out|dropout|not (?:completed|awarded|graduated|earned|received|obtained)|did(?: not|n't) (?:graduate|complete|earn|receive|obtain)|never (?:graduated|completed|earned|received|obtained)|no (?:degree|diploma)|applying|seeking|prerequisites?|requirements?|mentored|advised|supervised)\b|non obtenu|non diplômé|no graduad[oa]|sin titulación|nicht abgeschlossen|abgebrochen|не окончил|без диплома|肄业|退学|申请|拟攻读|导师/iu
+
+function inspectEducationInCV(lines: string[], year: number, month?: number) {
   let section: 'education' | 'other' | undefined
-  const completedLevels = new Set<string>()
-  const labelledLevels = new Set<string>()
+  const completedLevels = new Set<EducationLevel>()
+  const labelledLevels = new Set<EducationLevel>()
+  const inProgressLevels = new Map<EducationLevel, number | undefined>()
   for (const [i, raw] of lines.entries()) {
     if (educationHeading.test(raw)) section = 'education'
     if (otherHeading.test(raw)) section = 'other'
@@ -146,8 +159,19 @@ function educationInCV(lines: string[], year: number, month?: number) {
     const years = [...detail.matchAll(/(?<!\d)(?:19|20)\d{2}(?!\d)/gu)].map(match => Number(match[0]))
     const end = rangeEnd(detail)
     const endMonthDifference = end?.year === year && end.month !== undefined && month !== undefined ? end.month - month : 0
-    if (unfinished.test(body) || unfinished.test(detail) || years.some(value => value > year)
-      || endMonthDifference > 0) continue
+    const futureDate = years.some(value => value > year) || endMonthDifference > 0
+    if (unfinished.test(body) || unfinished.test(detail) || futureDate) {
+      if (!discontinued.test(body) && !discontinued.test(detail)) {
+        const expectedYear = end && (end.year > year || endMonthDifference > 0)
+          ? end.year
+          : years.filter(value => value >= year).at(-1)
+        const existing = inProgressLevels.get(level)
+        if (!inProgressLevels.has(level) || (expectedYear && (!existing || expectedYear > existing))) {
+          inProgressLevels.set(level, expectedYear)
+        }
+      }
+      continue
+    }
     if (labelled) {
       labelledLevels.add(level)
       continue
@@ -157,23 +181,70 @@ function educationInCV(lines: string[], year: number, month?: number) {
     const pastAward = awardDate.test(detail) && years.length > 0 && years.at(-1)! < year
     if (completed.test(detail) || datedCompletion.test(detail) || personalAward.test(body) || pastAward || (section === 'education' && ended)) completedLevels.add(level)
   }
-  if (labelledLevels.size > 1) return undefined
-  if (labelledLevels.size === 1) return labelledLevels.values().next().value
-  return educationLevels.find(([level]) => completedLevels.has(level))?.[0]
+  const ambiguousEducation = labelledLevels.size > 1
+  const completedEducation: EducationLevel | undefined = ambiguousEducation
+    ? undefined
+    : labelledLevels.size === 1
+      ? labelledLevels.values().next().value
+      : educationLevels.find(([level]) => completedLevels.has(level))?.[0]
+  const highestInProgress = educationLevels.find(([level]) => inProgressLevels.has(level))?.[0]
+  const inProgressEducation = highestInProgress && highestInProgress !== completedEducation
+    ? { level: highestInProgress, expectedYear: inProgressLevels.get(highestInProgress) }
+    : undefined
+  return { completedEducation, inProgressEducation, ambiguousEducation }
+}
+
+function extractLanguageScores(text: string): string[] {
+  const scores: string[] = []
+  const seen = new Set<string>()
+  const push = (label: string) => {
+    const key = label.toLowerCase()
+    if (!seen.has(key) && scores.length < 4) { seen.add(key); scores.push(label) }
+  }
+  for (const match of text.matchAll(/(?:\bIELTS(?:\s+Academic)?|雅思)\s*[:：]?\s*(\d(?:\.\d)?)\b/giu)) {
+    const score = Number(match[1])
+    if (score >= 1 && score <= 9) push(`IELTS ${match[1]}`)
+  }
+  for (const match of text.matchAll(/(?:\bTOEFL(?:\s+iBT)?|托福)\s*[:：]?\s*(\d{2,3})\b/giu)) {
+    const score = Number(match[1])
+    if (score >= 30 && score <= 120) push(`TOEFL ${match[1]}`)
+  }
+  for (const match of text.matchAll(/\bHSK\s*(?:Level\s*)?([1-9])(?:\s*级)?(?:\s*[:：(（]?\s*(\d{2,3})\s*(?:分|[)）])?)?/giu)) {
+    const pts = match[2] ? Number(match[2]) : 0
+    push(pts >= 100 && pts <= 300 ? `HSK ${match[1]} (${pts})` : `HSK ${match[1]}`)
+  }
+  for (const match of text.matchAll(/\b(?:Duolingo(?:\s+English\s+Test)?|DET)\s*[:：]?\s*(\d{2,3})\b/giu)) {
+    const score = Number(match[1])
+    if (score >= 50 && score <= 160) push(`Duolingo ${match[1]}`)
+  }
+  return scores
+}
+
+/** Structured on-device academic summary separating completed vs in-progress degrees and verbatim language scores. */
+export function cvAcademicSummary(text: string, asOf: Date | number = new Date()): CvAcademicSummary {
+  const normalized = text.normalize('NFKC').replace(/[’‘]/gu, "'")
+  const lines = normalized.split(/\r\n|[\r\n\f]/u).map(line => line.trim().replace(/^[•●▪◦·]\s*|^[-–—]\s+/u, ''))
+  const edu = typeof asOf === 'number'
+    ? inspectEducationInCV(lines, asOf)
+    : inspectEducationInCV(lines, asOf.getUTCFullYear(), asOf.getUTCMonth() + 1)
+  const languages = new Set<'English' | 'Chinese'>(lines.flatMap(line => {
+    const value = /^(?:preferred (?:teaching language|language of instruction)|意向授课语言)\s*:\s*(english|chinese|英语|中文|汉语)[.!。]?$/iu.exec(line)?.[1].toLowerCase()
+    return value ? [value === 'english' || value === '英语' ? 'English' : 'Chinese'] : []
+  }))
+  return {
+    ...(edu.completedEducation ? { completedEducation: edu.completedEducation } : {}),
+    ...(edu.inProgressEducation ? { inProgressEducation: edu.inProgressEducation } : {}),
+    ambiguousEducation: edu.ambiguousEducation,
+    ...(languages.size === 1 ? { language: languages.values().next().value } : {}),
+    languageScores: extractLanguageScores(normalized),
+  }
 }
 
 /** Only editable suggestions leave the parser. Exams and salary do not establish study preferences. */
 export function cvSuggestions(text: string, asOf: Date | number = new Date()): Partial<StudentProfile> {
-  text = text.normalize('NFKC').replace(/[’‘]/gu, "'")
+  const summary = cvAcademicSummary(text, asOf)
   const fields: Partial<StudentProfile> = {}
-  const lines = text.split(/\r\n|[\r\n\f]/u).map(line => line.trim().replace(/^[•●▪◦·]\s*|^[-–—]\s+/u, ''))
-  const education = typeof asOf === 'number' ? educationInCV(lines, asOf)
-    : educationInCV(lines, asOf.getUTCFullYear(), asOf.getUTCMonth() + 1)
-  if (education) fields.education = education
-  const languages = new Set(lines.flatMap(line => {
-    const value = /^(?:preferred (?:teaching language|language of instruction)|意向授课语言)\s*:\s*(english|chinese|英语|中文|汉语)[.!。]?$/iu.exec(line)?.[1].toLowerCase()
-    return value ? [value === 'english' || value === '英语' ? 'English' : 'Chinese'] : []
-  }))
-  if (languages.size === 1) fields.language = languages.values().next().value
+  if (summary.completedEducation) fields.education = summary.completedEducation
+  if (summary.language) fields.language = summary.language
   return fields
 }

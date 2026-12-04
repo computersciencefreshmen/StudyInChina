@@ -35,5 +35,134 @@ const verification = {
 export function cvMatchAnalysis(locale: LaunchLocale) {
   const [submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile] = analysis[locale]
   const [sourceReady, checking, verificationSlow, retryVerification] = verification[locale]
-  return { submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile, sourceReady, checking, verificationSlow, retryVerification }
+  const rateLimited = {
+    en: 'Too many CV analysis requests right now. Wait a moment to retry, or continue matching with the form below.',
+    zh: '当前解读请求较多，请稍后重试，或直接使用下方条件匹配项目。',
+    ru: 'Слишком много запросов на анализ. Повторите чуть позже или подберите программы через форму ниже.',
+    de: 'Derzeit zu viele Analyseanfragen. Versuchen Sie es gleich erneut oder nutzen Sie das Formular unten.',
+    fr: 'Trop de demandes d’analyse en ce moment. Réessayez plus tard ou utilisez le formulaire ci-dessous.',
+    es: 'Demasiadas solicitudes de análisis ahora mismo. Reinténtalo en un momento o usa el formulario de abajo.',
+  }[locale]
+  const cancel = { en: 'Cancel', zh: '取消', ru: 'Отменить', de: 'Abbrechen', fr: 'Annuler', es: 'Cancelar' }[locale]
+  const cancelled = {
+    en: 'Cancelled. Your existing choices were kept.',
+    zh: '已取消。保留你当前的条件。',
+    ru: 'Отменено. Ваши текущие параметры сохранены.',
+    de: 'Abgebrochen. Ihre bisherigen Angaben bleiben erhalten.',
+    fr: 'Annulé. Vos choix actuels ont été conservés.',
+    es: 'Cancelado. Se conservan tus opciones actuales.',
+  }[locale]
+  const stages = {
+    en: { reading: 'Read file', verifying: 'Verify browser', analyzing: 'MiniMax M4', matching: 'Match catalog', ready: 'Shortlist' },
+    zh: { reading: '读取文件', verifying: '验证浏览器', analyzing: 'M4 解读', matching: '查询项目库', ready: '显示推荐' },
+    ru: { reading: 'Чтение файла', verifying: 'Проверка', analyzing: 'MiniMax M4', matching: 'Подбор', ready: 'Список' },
+    de: { reading: 'Datei lesen', verifying: 'Prüfung', analyzing: 'MiniMax M4', matching: 'Abgleich', ready: 'Auswahl' },
+    fr: { reading: 'Lecture', verifying: 'Vérification', analyzing: 'MiniMax M4', matching: 'Recherche', ready: 'Sélection' },
+    es: { reading: 'Leer archivo', verifying: 'Verificación', analyzing: 'MiniMax M4', matching: 'Buscar', ready: 'Lista' },
+  }[locale]
+  return { submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile, sourceReady, checking,
+    verificationSlow, retryVerification, rateLimited, cancel, cancelled, stages }
+}
+
+const summaryCopy = {
+  en: {
+    heading: 'Recognized from your CV (local)',
+    completed: 'Completed',
+    inProgress: 'In progress',
+    expected: (year: number) => `expected ${year}`,
+    field: 'Field',
+    scores: 'Language scores',
+    inProgressNote: 'In-progress degrees are not counted as completed qualifications.',
+    ambiguousNote: 'Multiple highest-degree labels were found; confirm your completed qualification below.',
+    mixedPages: (n: number) => `${n} page(s) appeared to be scanned images without selectable text. You can paste any missing text below.`,
+    pasteToggle: 'Paste CV text instead',
+    pasteLabel: 'Paste academic background or CV text (stays on this device)',
+    pastePlaceholder: 'Paste your education, major, graduation dates, or language scores…',
+    pasteApply: 'Read pasted text',
+    pasteSource: 'Pasted CV text',
+  },
+  zh: {
+    heading: '本机识别到的学业背景',
+    completed: '已取得学历',
+    inProgress: '在读 / 预计毕业',
+    expected: (year: number) => `预计 ${year}`,
+    field: '专业方向',
+    scores: '语言成绩',
+    inProgressNote: '在读或预计毕业学历不会计入「已取得学历」。',
+    ambiguousNote: '检测到多个最高学历标注，请在下方确认已取得的学历。',
+    mixedPages: (n: number) => `有 ${n} 页为无文字层的扫描页，已保留其余文字页内容；如有遗漏可在下方粘贴补充。`,
+    pasteToggle: '改为粘贴简历文字',
+    pasteLabel: '粘贴学业背景或简历文字（仅在本机读取）',
+    pastePlaceholder: '粘贴你的教育经历、专业、毕业时间或语言成绩…',
+    pasteApply: '读取粘贴的文字',
+    pasteSource: '粘贴的简历文字',
+  },
+  ru: {
+    heading: 'Распознано локально из резюме',
+    completed: 'Получено',
+    inProgress: 'В процессе',
+    expected: (year: number) => `ожидается ${year}`,
+    field: 'Направление',
+    scores: 'Языковые баллы',
+    inProgressNote: 'Незавершённые степени не засчитываются как полученные.',
+    ambiguousNote: 'Найдены противоречивые указания степени — подтвердите ниже.',
+    mixedPages: (n: number) => `${n} стр. без текстового слоя пропущены; недостающий текст можно вставить ниже.`,
+    pasteToggle: 'Вставить текст резюме',
+    pasteLabel: 'Вставьте текст об образовании (остаётся на устройстве)',
+    pastePlaceholder: 'Вставьте образование, специальность, годы окончания и языковые сертификаты…',
+    pasteApply: 'Прочитать текст',
+    pasteSource: 'Вставленный текст',
+  },
+  de: {
+    heading: 'Lokal aus dem Lebenslauf erkannt',
+    completed: 'Abgeschlossen',
+    inProgress: 'Laufend',
+    expected: (year: number) => `voraussichtlich ${year}`,
+    field: 'Studienfach',
+    scores: 'Sprachnachweise',
+    inProgressNote: 'Laufende Abschlüsse werden nicht als abgeschlossen gewertet.',
+    ambiguousNote: 'Mehrere Abschlussangaben gefunden – bitte unten bestätigen.',
+    mixedPages: (n: number) => `${n} Seite(n) ohne Textebene übersprungen. Fehlenden Text können Sie unten einfügen.`,
+    pasteToggle: 'Lebenslauf-Text einfügen',
+    pasteLabel: 'Akademischen Text einfügen (bleibt auf diesem Gerät)',
+    pastePlaceholder: 'Studium, Fachrichtung, Abschlussdaten oder Sprachzertifikate einfügen…',
+    pasteApply: 'Text auslesen',
+    pasteSource: 'Eingefügter Text',
+  },
+  fr: {
+    heading: 'Identifié localement depuis votre CV',
+    completed: 'Obtenu',
+    inProgress: 'En cours',
+    expected: (year: number) => `prévu ${year}`,
+    field: 'Domaine',
+    scores: 'Scores de langue',
+    inProgressNote: 'Les diplômes en cours ne sont pas comptés comme obtenus.',
+    ambiguousNote: 'Plusieurs diplômes indiqués : confirmez votre diplôme obtenu ci-dessous.',
+    mixedPages: (n: number) => `${n} page(s) sans couche de texte ignorée(s). Vous pouvez coller le texte manquant ci-dessous.`,
+    pasteToggle: 'Coller le texte du CV',
+    pasteLabel: 'Collez votre parcours académique (reste sur cet appareil)',
+    pastePlaceholder: 'Collez vos diplômes, domaine, dates ou scores de langue…',
+    pasteApply: 'Lire le texte collé',
+    pasteSource: 'Texte collé',
+  },
+  es: {
+    heading: 'Reconocido localmente en tu CV',
+    completed: 'Completado',
+    inProgress: 'En curso',
+    expected: (year: number) => `previsto ${year}`,
+    field: 'Área',
+    scores: 'Idiomas',
+    inProgressNote: 'Los títulos en curso no cuentan como titulación completada.',
+    ambiguousNote: 'Se detectaron varios títulos máximos; confirma tu titulación completada abajo.',
+    mixedPages: (n: number) => `${n} página(s) sin capa de texto omitida(s). Puedes pegar el texto faltante abajo.`,
+    pasteToggle: 'Pegar texto del CV',
+    pasteLabel: 'Pega tu formación académica o texto del CV (permanece en este dispositivo)',
+    pastePlaceholder: 'Pega tus estudios, especialidad, fechas de graduación o certificados…',
+    pasteApply: 'Leer texto pegado',
+    pasteSource: 'Texto pegado',
+  },
+} as const satisfies Record<LaunchLocale, object>
+
+export function cvSummaryCopy(locale: LaunchLocale) {
+  return summaryCopy[locale]
 }

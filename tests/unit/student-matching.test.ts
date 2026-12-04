@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cvSuggestions, matchOpportunity, shortlist, type MatchOpportunity } from '@/lib/student-matching'
+import { cvAcademicSummary, cvSuggestions, matchOpportunity, shortlist, type MatchOpportunity } from '@/lib/student-matching'
 import { feedbackRequestSchema } from '@/lib/feedback/schema'
 
 const url = 'https://admissions.example.edu/2027'
@@ -108,6 +108,31 @@ describe('evidence-bound profile matching', () => {
     expect(matched[0].row).toEqual(open)
     expect(new Set(matched.map(item => item.row.id)).size).toBe(5)
     expect(matched.every(item => item.row.degree?.value === 'master')).toBe(true)
+  })
+  it('separates completed vs in-progress qualifications and extracts verbatim language scores without assuming preference', () => {
+    const cv = [
+      'EDUCATION',
+      'Example Graduate Institute',
+      'Master of Science in Computer Science Sep. 2026 – Aug. 2027',
+      'Example College',
+      'BEng in Software Engineering Sept. 2022 – Jun. 2026',
+      'LANGUAGES',
+      'IELTS Academic: 7.0, HSK 5 215分, TOEFL iBT 102',
+    ].join('\n')
+    const summary = cvAcademicSummary(cv, new Date('2026-12-04T00:00:00Z'))
+    expect(summary.completedEducation).toBe('bachelor')
+    expect(summary.inProgressEducation).toEqual({ level: 'master', expectedYear: 2027 })
+    expect(summary.ambiguousEducation).toBe(false)
+    expect(summary.language).toBeUndefined()
+    expect(summary.languageScores).toEqual(['IELTS 7.0', 'TOEFL 102', 'HSK 5 (215)'])
+
+    const withdrawn = cvAcademicSummary('Education\nPhD in Physics | withdrawn 2025\nBSc Physics | Graduated 2023', 2026)
+    expect(withdrawn.completedEducation).toBe('bachelor')
+    expect(withdrawn.inProgressEducation).toBeUndefined()
+
+    const conflicting = cvAcademicSummary('Highest degree: Master\n最高学历：本科', 2026)
+    expect(conflicting.completedEducation).toBeUndefined()
+    expect(conflicting.ambiguousEducation).toBe(true)
   })
   it('accepts a service quote request without a programme and still requires a reply address', () => {
     const inquiry = { category: 'school-selection', message: 'I would like a quote.', pageUrl: 'https://example.test/en/contact',

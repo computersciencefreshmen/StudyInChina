@@ -1,53 +1,28 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
-import { cvFeatureCopy, matchEvidenceCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
-import { cvMatchAnalysis, cvMatchEntry } from '@/i18n/cv-match-entry'
-import { consultationLabels, programConsultationHref, serviceConsultationHref } from '@/i18n/program-consultation'
+import { cvFeatureCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
+import { cvMatchAnalysis, cvMatchEntry, cvSummaryCopy } from '@/i18n/cv-match-entry'
+import { serviceConsultationHref } from '@/i18n/program-consultation'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel, programFieldTaxonomy } from '@/lib/data/fields'
 import { cvAcademicExcerpt, cvAnalysisExcerpt, cvStudyField } from '@/lib/cv-profile'
-import { cvSuggestions, type MatchOpportunity, type MatchReason, type StudentProfile } from '@/lib/student-matching'
-import { getTodayDate } from '@/lib/data/freshness'
+import { cvAcademicSummary, type CvAcademicSummary, type StudentProfile } from '@/lib/student-matching'
 import type { CVReadErrorCode } from '@/lib/cv-document'
-import { Badge, Button, Card } from '@/components/ui'
-import { FavoriteButton } from './FavoriteButton'
+import { Button, Card } from '@/components/ui'
 import { CvAnalysis } from './CvAnalysis'
 import { StudentWorkspace } from './StudentWorkspace'
-import { ProgramDeadlineCalendar } from './ProgramDeadlineCalendar'
+import { MatchResults, type MatchResult } from './MatchResults'
 import styles from './StudentMatch.module.css'
 
 const initial = { education: '', budget: '', language: '', intake: '', degree: '', field: '' } satisfies StudentProfile
-type Match = { row: MatchOpportunity; reasons: MatchReason[] }
-type MatchResult = {
-  matches: Match[]; nearMatches: Match[]; evaluatedOn: string
-  totals: { matching: number; conflicts: number }
-}
+const pasteRecoveryCodes = new Set<CVReadErrorCode>(['imageOnly', 'noText', 'protectedPdf', 'legacyWord', 'unreadable'])
 
-function EvidenceQuestions({ locale, row }: { locale: LaunchLocale; row: MatchOpportunity }) {
-  const t = matchEvidenceCopy(locale)
-  const m = getMessages(locale)
-  const [question, setQuestion] = useState<'language' | 'deadline' | 'requirements'>('language')
-  const evidence = question === 'language' ? row.languageConditions : question === 'deadline' ? row.deadline : row.education
-  const source = evidence?.url || row.officialUrl
-  return <details className={styles.conditions}>
-    <summary>{t.heading}</summary>
-    <div className={styles.questions} role="group" aria-label={t.heading}>
-      {(['language', 'deadline', 'requirements'] as const).map(key => <Button key={key} variant="secondary"
-        size="small" aria-pressed={question === key} onClick={() => setQuestion(key)}>{t[key]}</Button>)}
-    </div>
-    <div className={styles.answer} aria-live="polite">
-      {!evidence ? <p>{t.unknown}</p>
-        : typeof evidence.value === 'string' ? <p><time dateTime={evidence.value}>{evidence.value}</time></p>
-          : <ul>{evidence.value.map((clause, index) => <li key={index}>{clause}</li>)}</ul>}
-      {evidence && question === 'language' && <p>{t.languageNote}</p>}
-      {source && <a href={source} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
-    </div>
-  </details>
-}
+type RecognizedCv = CvAcademicSummary & { field?: string; scannedPages?: number }
+type ProgressStage = 'reading' | 'verifying' | 'analyzing' | 'matching'
 
 export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequestsEnabled = false, syncEnabled = false }: {
   locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
@@ -55,6 +30,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const m = getMessages(locale), t = studentMatchCopy(locale), a = cvFeatureCopy(locale), ui = mobileMatchCopy(locale)
   const entry = cvMatchEntry(locale)
   const ai = cvMatchAnalysis(locale)
+  const summaryCopy = cvSummaryCopy(locale)
   const degree = degreeLabels(locale)
   const [suggestions, setSuggestions] = useState<Partial<StudentProfile>>({})
   const [edits, setEdits] = useState<Partial<StudentProfile>>({})
@@ -63,11 +39,14 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const [result, setResult] = useState<MatchResult | null>(null)
   const [waiting, setWaiting] = useState(false)
   const [searchError, setSearchError] = useState(false)
-  const [showAll, setShowAll] = useState(false)
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
+  const [verifying, setVerifying] = useState(false)
   const [modelPhase, setModelPhase] = useState<'analyzing' | 'matching' | null>(null)
   const [fileName, setFileName] = useState('')
+  const [cvSummary, setCvSummary] = useState<RecognizedCv | null>(null)
+  const [pasteOpen, setPasteOpen] = useState(false)
+  const [pastedText, setPastedText] = useState('')
   const [manualOpen, setManualOpen] = useState(false)
   const [showQualification, setShowQualification] = useState(false)
   const [excerpt, setExcerpt] = useState<{ text: string; version: number } | null>(null)
@@ -81,6 +60,12 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const chooseFile = useRef<HTMLButtonElement>(null)
   const showProfile = manualOpen || Boolean(fileName && !reading && !excerpt)
 
+  const activeStage: ProgressStage | null = reading ? 'reading'
+    : modelPhase === 'analyzing' ? 'analyzing'
+      : modelPhase === 'matching' || waiting ? 'matching'
+        : verifying ? 'verifying'
+          : null
+
   useEffect(() => () => { readRequest.current?.abort(); matchRequest.current?.abort() }, [])
   useEffect(() => {
     if (!result) return
@@ -90,6 +75,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   useEffect(() => {
     if (modelPhase === 'analyzing') progress.current?.scrollIntoView({ block: 'nearest' })
   }, [modelPhase])
+
+  const handleVerifyingChange = useCallback((next: boolean) => setVerifying(next), [])
 
   function openManualProfile() {
     setManualOpen(true)
@@ -103,7 +90,6 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     setConfirmed(null)
     setResult(null)
     setSearchError(false)
-    setShowAll(false)
   }
 
   function select(field: keyof StudentProfile, value: string) {
@@ -117,13 +103,52 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     readRequest.current = null
     resetMatch()
     setSuggestions({})
+    setCvSummary(null)
     setExcerpt(null)
     setReading(false)
+    setVerifying(false)
     setModelPhase(null)
     setFileName('')
+    setPasteOpen(false)
+    setPastedText('')
     setShowQualification(false)
     if (Object.values(edits).some(Boolean)) setManualOpen(true)
     setNotice(ui.cleared)
+  }
+
+  function cancelActiveWork() {
+    if (reading) {
+      ++readVersion.current
+      readRequest.current?.abort()
+      readRequest.current = null
+      setReading(false)
+      setFileName('')
+      setNotice(ai.cancelled)
+      return
+    }
+    if (matchRequest.current) {
+      matchRequest.current.abort()
+      matchRequest.current = null
+      setWaiting(false)
+      setModelPhase(null)
+      setNotice(ai.cancelled)
+    }
+  }
+
+  function applyParsedCvText(text: string, version: number, scannedPages = 0) {
+    const summary = cvAcademicSummary(text)
+    const suggested: Partial<StudentProfile> = {}
+    if (summary.completedEducation) suggested.education = summary.completedEducation
+    if (summary.language) suggested.language = summary.language
+    const academicExcerpt = cvAcademicExcerpt(text)
+    const field = cvStudyField(academicExcerpt)
+    if (field) suggested.field = field
+    setSuggestions(suggested)
+    setCvSummary({ ...summary, ...(field ? { field } : {}), ...(scannedPages > 0 ? { scannedPages } : {}) })
+    setShowQualification(Boolean(suggested.education || summary.ambiguousEducation))
+    const shareable = cvSiteKey ? cvAnalysisExcerpt(text) : ''
+    if (shareable) setExcerpt({ text: shareable, version })
+    setNotice(shareable ? ai.sourceReady : Object.keys(suggested).length ? entry.identified : entry.unclear)
   }
 
   async function readCV(file?: File) {
@@ -134,35 +159,49 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     const version = ++readVersion.current
     resetMatch()
     setSuggestions({})
+    setCvSummary(null)
     setExcerpt(null)
     setNotice('')
     setReading(true)
+    setVerifying(false)
     setModelPhase(null)
+    setPasteOpen(false)
     setFileName(file.name)
     setShowQualification(false)
     try {
-      const { readCVDocument } = await import('@/lib/cv-document')
-      const text = await readCVDocument(file, request.signal)
+      const { readCVDocumentDetailed } = await import('@/lib/cv-document')
+      const { text, scannedPages } = await readCVDocumentDetailed(file, request.signal)
       if (request.signal.aborted || version !== readVersion.current) return
-      const suggested = cvSuggestions(text)
-      const academicExcerpt = cvAcademicExcerpt(text)
-      const field = cvStudyField(academicExcerpt)
-      if (field) suggested.field = field
-      setSuggestions(suggested)
-      setShowQualification(Boolean(suggested.education))
-      const shareable = cvSiteKey ? cvAnalysisExcerpt(text) : ''
-      if (shareable) setExcerpt({ text: shareable, version })
-      setNotice(shareable ? ai.sourceReady : Object.keys(suggested).length ? entry.identified : entry.unclear)
+      applyParsedCvText(text, version, scannedPages ?? 0)
     } catch (error) {
       if (request.signal.aborted || version !== readVersion.current) return
       const code = (error as { code?: CVReadErrorCode })?.code
       setNotice(code && Object.hasOwn(t.fileErrors, code) ? t.fileErrors[code] : t.fileErrors.unreadable)
+      if (!code || pasteRecoveryCodes.has(code)) setPasteOpen(true)
     } finally {
       if (!request.signal.aborted && version === readVersion.current) {
         readRequest.current = null
         setReading(false)
       }
     }
+  }
+
+  function applyPastedCv() {
+    const clean = pastedText.trim()
+    if (!clean) return
+    readRequest.current?.abort()
+    readRequest.current = null
+    const version = ++readVersion.current
+    resetMatch()
+    setSuggestions({})
+    setCvSummary(null)
+    setExcerpt(null)
+    setReading(false)
+    setVerifying(false)
+    setModelPhase(null)
+    setFileName(summaryCopy.pasteSource)
+    setPasteOpen(false)
+    applyParsedCvText(clean, version)
   }
 
   async function findPrograms(choices: StudentProfile) {
@@ -200,6 +239,14 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     }
     setSuggestions(updatedSuggestions)
     if (updatedSuggestions.education) setShowQualification(true)
+    if (updatedSuggestions.field || updatedSuggestions.education) {
+      setCvSummary(current => current ? {
+        ...current,
+        ...(updatedSuggestions.education && !current.completedEducation
+          ? { completedEducation: updatedSuggestions.education as CvAcademicSummary['completedEducation'] } : {}),
+        ...(updatedSuggestions.field ? { field: updatedSuggestions.field } : {}),
+      } : current)
+    }
     const choices = { ...initial, ...updatedSuggestions, ...edits, education: edits.education ?? updatedSuggestions.education ?? '' }
     if (!Object.values(choices).some(Boolean)) {
       setNotice(ai.noProfile)
@@ -218,6 +265,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     if (!modelPhase) void findPrograms(profile)
   }
 
+  const educationLabel = (level: string) => level === 'secondary' ? t.secondary : degree[level as keyof typeof degree] ?? level
   const options = {
     degree: (['bachelor', 'master', 'doctorate', 'language', 'foundation', 'other'] as const).map(level => [level, degree[level]]),
     field: programFieldTaxonomy(locale).map(({ key, label }) => [key, label]),
@@ -230,22 +278,6 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     education: t.education, budget: t.budget, language: m.programs.languageFilter,
     intake: m.programs.intake, degree: a.degree, field: a.field,
   }
-  const statusLabels = {
-    open: m.common.openNow, upcoming: m.programs.upcoming, closed: m.programs.applicationsClosed,
-    rolling: m.programs.rolling, 'dates-published': m.programs.datePublished,
-    'not-announced': m.programs.notAnnounced, 'previous-cycle': m.programs.previousCycle,
-  }
-  const amount = new Intl.NumberFormat(locale, { style: 'currency', currency: 'CNY', minimumFractionDigits: 0 })
-  const conflictingFields = [...new Set(result?.nearMatches.flatMap(({ reasons }) =>
-    reasons.filter(reason => reason.state === 'conflict').map(reason => reason.key)))]
-  function reasonValue(row: MatchOpportunity, key: keyof StudentProfile) {
-    const value = row[key]?.value
-    if (value == null || key === 'budget') return null
-    if (key === 'field' && typeof value === 'string' && isProgramField(value)) return programFieldLabel(value, locale)
-    if (key === 'degree') return degree[value as keyof typeof degree]
-    if (key === 'language' && Array.isArray(value)) return value.map(item => languageLabel(item, locale)).join(' · ')
-    return Array.isArray(value) ? value.join(' · ') : value
-  }
   function selectField(key: keyof typeof options) {
     return <label className="field" key={key}>{labels[key]}
       <select value={profile[key]} onChange={event => select(key, event.target.value)}>
@@ -254,6 +286,19 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       </select>
     </label>
   }
+
+  const hasSummaryDetails = Boolean(cvSummary && (
+    cvSummary.completedEducation || cvSummary.inProgressEducation || cvSummary.field
+    || cvSummary.languageScores.length || cvSummary.ambiguousEducation || (cvSummary.scannedPages ?? 0) > 0
+  ))
+
+  const stageOrder: Array<{ key: ProgressStage | 'ready'; label: string }> = [
+    ...(fileName || reading ? [{ key: 'reading' as const, label: ai.stages.reading }] : []),
+    ...(cvSiteKey && excerpt ? [{ key: 'verifying' as const, label: ai.stages.verifying }, { key: 'analyzing' as const, label: ai.stages.analyzing }] : []),
+    { key: 'matching', label: ai.stages.matching },
+    { key: 'ready', label: ai.stages.ready },
+  ]
+  const activeStageIndex = activeStage ? stageOrder.findIndex(item => item.key === activeStage) : -1
 
   return <div className={styles.workspace}>
     <section className={styles.entry} aria-labelledby="cv-match-title">
@@ -265,7 +310,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
         <span className={styles.documentIcon} aria-hidden="true" />
         <div className={styles.uploadContent}>
           <input ref={cvFile} type="file" hidden aria-label={t.cv}
-            accept=".pdf,.docx,.doc,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+            accept=".pdf,.docx,.doc,.txt,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png"
             onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void readCV(file) }} />
           <Button ref={chooseFile} className={styles.uploadButton} size="large" onClick={() => cvFile.current?.click()}
             isLoading={reading} loadingLabel={t.reading} aria-describedby="cv-formats cv-local">{entry.upload}</Button>
@@ -276,12 +321,58 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       {(reading || notice || fileName) && <div className={styles.fileStatus}>
         {fileName && <span className={styles.fileName} dir="auto">{fileName}</span>}
         {(reading || notice) && <p role="status">{reading ? t.reading : notice}</p>}
-        {fileName && <Button variant="secondary" size="small" onClick={() => { clearCv(); chooseFile.current?.focus() }}>{ui.clearCv}</Button>}
+        <div className={styles.statusActions}>
+          {fileName && <Button variant="secondary" size="small" onClick={() => { clearCv(); chooseFile.current?.focus() }}>{ui.clearCv}</Button>}
+          {!reading && !pasteOpen && <Button variant="quiet" size="small" onClick={() => setPasteOpen(true)}>{summaryCopy.pasteToggle}</Button>}
+        </div>
       </div>}
-      {modelPhase && <div ref={progress} role="status" className={styles.progress}>
+      {pasteOpen && <div className={styles.pasteRecovery}>
+        <label className="field">{summaryCopy.pasteLabel}
+          <textarea rows={4} maxLength={16_000} autoComplete="off" value={pastedText}
+            placeholder={summaryCopy.pastePlaceholder} onChange={event => setPastedText(event.target.value)} />
+        </label>
+        <div className={styles.statusActions}>
+          <Button size="small" disabled={!pastedText.trim()} onClick={applyPastedCv}>{summaryCopy.pasteApply}</Button>
+          <Button variant="secondary" size="small" onClick={() => setPasteOpen(false)}>{ai.cancel}</Button>
+        </div>
+      </div>}
+      {hasSummaryDetails && cvSummary && <div className={styles.cvSummary} aria-label={summaryCopy.heading}>
+        <p className={styles.cvSummaryTitle}>{summaryCopy.heading}</p>
+        <ul className={styles.cvSummaryList}>
+          {cvSummary.completedEducation && <li data-kind="completed">
+            <span>{summaryCopy.completed}</span><strong>{educationLabel(cvSummary.completedEducation)}</strong>
+          </li>}
+          {cvSummary.inProgressEducation && <li data-kind="progress">
+            <span>{summaryCopy.inProgress}</span>
+            <strong>
+              {educationLabel(cvSummary.inProgressEducation.level)}
+              {cvSummary.inProgressEducation.expectedYear ? ` (${summaryCopy.expected(cvSummary.inProgressEducation.expectedYear)})` : ''}
+            </strong>
+          </li>}
+          {cvSummary.field && isProgramField(cvSummary.field) && <li data-kind="field">
+            <span>{summaryCopy.field}</span><strong>{programFieldLabel(cvSummary.field, locale)}</strong>
+          </li>}
+          {cvSummary.languageScores.length > 0 && <li data-kind="score">
+            <span>{summaryCopy.scores}</span><strong>{cvSummary.languageScores.join(' · ')}</strong>
+          </li>}
+        </ul>
+        {cvSummary.inProgressEducation && <p className={styles.cvSummaryNote}>{summaryCopy.inProgressNote}</p>}
+        {cvSummary.ambiguousEducation && <p className={styles.cvSummaryNote}>{summaryCopy.ambiguousNote}</p>}
+        {(cvSummary.scannedPages ?? 0) > 0 && <p className={styles.cvSummaryNote}>{summaryCopy.mixedPages(cvSummary.scannedPages!)}</p>}
+      </div>}
+      {activeStage && <div ref={progress} role="status" className={styles.progress}>
         <div className={styles.progressTrack} aria-hidden="true"><span /></div>
-        <strong>{modelPhase === 'analyzing' ? ai.readingTitle : ai.matchingTitle}</strong>
-        <p>{modelPhase === 'analyzing' ? ai.readingDetail : ai.matchingDetail}</p>
+        <ol className={styles.stageList}>
+          {stageOrder.map((stage, index) => {
+            const state = index < activeStageIndex ? 'done' : index === activeStageIndex ? 'active' : 'pending'
+            return <li key={stage.key} data-state={state}>{stage.label}</li>
+          })}
+        </ol>
+        <strong>{activeStage === 'reading' ? t.reading : activeStage === 'verifying' ? ai.checking
+          : activeStage === 'analyzing' ? ai.readingTitle : ai.matchingTitle}</strong>
+        {activeStage === 'analyzing' && <p>{ai.readingDetail}</p>}
+        {activeStage === 'matching' && <p>{ai.matchingDetail}</p>}
+        {(reading || activeStage === 'matching') && <Button variant="secondary" size="small" onClick={cancelActiveWork}>{ai.cancel}</Button>}
       </div>}
       {cvSiteKey && excerpt && <div className={styles.cvAnalysis}>
         <CvAnalysis key={excerpt.version} locale={locale} siteKey={cvSiteKey}
@@ -290,11 +381,17 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
             resetMatch()
             setModelPhase('analyzing')
           }}
+          onCancel={() => {
+            if (excerpt.version !== readVersion.current) return
+            setModelPhase(null)
+            setManualOpen(true)
+          }}
           onFailure={() => {
             if (excerpt.version !== readVersion.current) return
             setModelPhase(null)
             setManualOpen(true)
           }}
+          onVerifyingChange={handleVerifyingChange}
           onProfile={fields => void matchAnalyzedCv(fields, excerpt.version)} />
       </div>}
       {!showProfile && <div className={styles.manual}>
@@ -327,62 +424,9 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       </form>
     </Card>}
 
-    {result && <section className={styles.results} aria-labelledby="match-results">
-      <div className={styles.resultHeading}>
-        <h2 ref={resultHeading} id="match-results" tabIndex={-1}>{ui.shortlist}</h2>
-        <time dateTime={result.evaluatedOn}>{result.evaluatedOn}</time>
-      </div>
-      {result.evaluatedOn !== getTodayDate() && <p role="status">{m.common.stale}</p>}
-      {!result.matches.length && <Card className={styles.empty}>
-        <p role="status">{t.empty}</p>
-        {conflictingFields.length > 0 && <ul>{conflictingFields.map(key => <li key={key}>{labels[key]}</li>)}</ul>}
-        <Button variant="secondary" onClick={openManualProfile}>{ui.reviewFilters}</Button>
-      </Card>}
-      <div className={styles.cards}>
-        {result.matches.slice(0, showAll ? 5 : 3).map(({ row, reasons }) => <Card key={row.cycleId} className={styles.matchCard}>
-          <div className={styles.metadata}>
-            <span>{[row.university, row.year, row.track ? languageLabel(row.track, locale) : '', row.round].filter(Boolean).join(' · ')}</span>
-            {row.applicationState && <Badge tone={row.applicationState === 'open' || row.applicationState === 'rolling' ? 'jade' : 'neutral'}>
-              {statusLabels[row.applicationState]}
-            </Badge>}
-          </div>
-          <h3><Link href={`/${locale}/programs/${row.slug}`}>{row.name}</Link></h3>
-          {(row.budget || row.duration || row.deadline) && <dl className={styles.facts}>
-            {row.budget && <div><dt>{ui.annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
-            {row.duration && <div><dt>{m.common.duration}</dt><dd>{row.duration.value}</dd></div>}
-            {row.deadline && <div><dt>{m.common.deadline}</dt><dd><time dateTime={row.deadline.value}>{row.deadline.value}</time></dd></div>}
-          </dl>}
-          <dl className={styles.reasons}>{reasons.map(reason => <div key={reason.key}>
-            <dt>{labels[reason.key]}</dt>
-            <dd>{t[reason.state]}{reasonValue(row, reason.key) && <> · {reasonValue(row, reason.key)}</>}
-              {reason.url && <> · <a href={reason.url} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a></>}</dd>
-          </div>)}</dl>
-          <EvidenceQuestions locale={locale} row={row} />
-          <div className={styles.actions}>
-            <FavoriteButton programId={row.id} saveLabel={m.common.save} savedLabel={m.common.saved} />
-            {row.officialUrl && <a className="text-link" href={row.officialUrl} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
-            {row.applicationUrl && (row.applicationState === 'open' || row.applicationState === 'rolling') &&
-              result.evaluatedOn === getTodayDate() && <a className="text-link" href={row.applicationUrl} target="_blank" rel="noreferrer">{m.common.applyOfficial} ↗</a>}
-            <ProgramDeadlineCalendar locale={locale} row={row} evaluatedOn={result.evaluatedOn} />
-            {serviceRequestsEnabled && <Link className="text-link" href={programConsultationHref(locale, row.slug)}>{consultationLabels[locale]}</Link>}
-          </div>
-        </Card>)}
-      </div>
-      {result.matches.length > 3 && <Button variant="secondary" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>
-        {showAll ? ui.showLess : ui.showMore}
-      </Button>}
-      {result.nearMatches.length > 0 && <details className={styles.alternatives} open={!result.matches.length || undefined}>
-        <summary>{ui.nearMatches}</summary>
-        <p>{ui.nearMatchHint}</p>
-        <ul>{result.nearMatches.map(({ row, reasons }) => <li key={row.cycleId}>
-          <Link className="text-link" href={`/${locale}/programs/${row.slug}`}>{row.name}</Link> · {row.university} · {row.year}
-          {reasons.filter(reason => reason.state === 'conflict').map(reason => <p key={reason.key}>
-            {labels[reason.key]} · {reason.key === 'budget' && row.budget ? amount.format(row.budget.value) : reasonValue(row, reason.key)}
-            {reason.url && <> · <a href={reason.url} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a></>}
-          </p>)}
-        </li>)}</ul>
-      </details>}
-    </section>}
+    {result && <MatchResults locale={locale} result={result} confirmed={confirmed} headingRef={resultHeading}
+      serviceRequestsEnabled={serviceRequestsEnabled} onReviewFilters={openManualProfile}
+      onPickDegree={level => { const choices = { ...(confirmed ?? profile), degree: level }; setEdits(current => ({ ...current, degree: level })); void findPrograms(choices) }} />}
 
     {syncEnabled && <StudentWorkspace locale={locale} enabled={syncEnabled} confirmed={confirmed} onRestore={preferences => {
       clearCv()
@@ -390,7 +434,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       setManualOpen(true)
       setNotice('')
     }} />}
-    {result?.matches.length && serviceRequestsEnabled ? <Card className={styles.matchCard}>
+    {result?.matches.length && serviceRequestsEnabled ? <Card className={styles.formCard}>
       <h2>{a.serviceHeading}</h2>
       <p>{a.serviceDetail}</p>
       <div className={styles.actions}>

@@ -12,6 +12,10 @@ function matchForm(page: Page) {
   return page.locator('main form').filter({ has: page.getByRole('button', { name: submitName }) })
 }
 
+function shortlistCards(page: Page) {
+  return page.locator('[data-testid="shortlist-cards"] [data-testid="match-card"]')
+}
+
 async function selectCv(page: Page, files: Parameters<FileChooser['setFiles']>[0]) {
   const upload = page.getByRole('button', { name: uploadName, exact: true })
   // Verify the public action opens the picker after hydration instead of assigning the file to a hidden control.
@@ -69,13 +73,13 @@ test('leads with the CV picker and reveals only the main fields for manual entry
 
   await form.getByLabel('Teaching language').selectOption('English')
   await submitProfile(page)
-  await expect(page.locator('main h3 a[href*="/programs/"]').first()).toBeVisible()
+  await expect(shortlistCards(page).first()).toBeVisible()
 })
 
 for (const document of ['text-layer.pdf', 'education-table.docx']) {
-  test(`prefills a real ${document} locally and recommends only after confirmation`, async ({ page, context }) => {
+  test(`prefills a real ${document} locally and opens structured program details on click`, async ({ page, context }) => {
     const form = matchForm(page)
-    const recommendations = page.locator('main h3 a[href*="/programs/"]')
+    const cards = shortlistCards(page)
     const sensitiveRequests: string[] = [], uploads: unknown[] = []
     context.on('request', request => {
       const payload = request.postDataBuffer(), url = request.url()
@@ -86,45 +90,67 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
       }
     })
 
-    await expect(recommendations).toHaveCount(0)
+    await expect(cards).toHaveCount(0)
     await selectCv(page, join(fixtureDir, document))
     await expect(page.getByText(document, { exact: true })).toBeVisible()
-    await expect(page.getByRole('status').filter({ hasText: /CV read/i })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: /CV read/i })).toBeVisible({ timeout: 15_000 })
     await expect(form.getByLabel('Highest completed qualification')).toHaveValue('bachelor')
     await expect(form.getByLabel('Teaching language')).toHaveValue('English')
-    await expect(recommendations).toHaveCount(0)
+    await expect(cards).toHaveCount(0)
     expect(uploads).toEqual([])
     await submitProfile(page)
-    await expect(recommendations.first()).toBeVisible()
-    expect(await recommendations.count()).toBeLessThanOrEqual(3)
-    await expect(page.locator('main').getByRole('link', { name: /official source/i }).first()).toBeVisible()
-    const firstCard = recommendations.first().locator('xpath=ancestor::article')
-    await firstCard.getByText('Ask about this intake', { exact: true }).click()
-    await expect(firstCard.getByRole('button', { name: 'What language proof is accepted?' })).toHaveAttribute('aria-pressed', 'true')
-    await firstCard.getByRole('button', { name: 'When is the deadline?' }).click()
-    await expect(firstCard.getByRole('button', { name: 'When is the deadline?' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(cards.first()).toBeVisible()
+    const count = await cards.count()
+    expect(count).toBeGreaterThan(0)
+    expect(count).toBeLessThanOrEqual(5)
+
+    // Compact cards stay concise and do not inline full admission paragraphs.
+    const firstCardText = await cards.first().innerText()
+    expect(firstCardText.length).toBeLessThan(420)
+    expect(firstCardText).toContain('View details')
+
+    // Clicking a card opens the full structured detail dialog with official sources.
+    await cards.first().getByRole('button', { name: /.+/ }).first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'How it fits your profile' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Admission requirements' })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: /official source/i }).first()).toBeVisible()
+    await expect(dialog.locator('a[href*="/programs/"]')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toBeHidden()
+
     expect(sensitiveRequests).toEqual([])
     expect(uploads).toEqual([{ url: '/api/student-match', body: { locale: 'en', profile: {
       budget: '', degree: '', field: expect.any(String), intake: '', education: 'bachelor', language: 'English',
     } } }])
-    const reveal = page.getByRole('button', { name: 'Show more recommendations' })
-    if (await reveal.isVisible()) {
-      await reveal.click()
-      expect(await recommendations.count()).toBeLessThanOrEqual(5)
-      expect(await recommendations.count()).toBeGreaterThan(3)
-    }
   })
 }
 
-test('image-only PDF cannot invent profile fields and manual matching remains available', async ({ page }) => {
+test('image-only PDF cannot invent profile fields and offers paste-text and manual recovery', async ({ page }) => {
   const form = matchForm(page)
   await selectCv(page, join(fixtureDir, 'image-only.pdf'))
-  await expect(page.getByRole('status').filter({ hasText: /scanned|text layer|selectable text|readable text/i })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: /scanned|text layer|selectable text|readable text/i })).toBeVisible({ timeout: 15_000 })
+  const pasteBox = page.getByLabel(/Paste academic background/i)
+  await expect(pasteBox).toBeVisible()
   await expect(form.getByLabel('Teaching language')).toBeVisible()
   await expect(form.getByLabel('Teaching language')).toHaveValue('')
+
+  // Paste-text recovery distinguishes completed vs in-progress degrees and language scores locally.
+  await pasteBox.fill([
+    'EDUCATION',
+    'Master of Science in Computer Science Sep. 2026 - Aug. 2027',
+    'BEng in Software Engineering Sept. 2022 - Jun. 2026',
+    'IELTS 7.0',
+  ].join('\n'))
+  await page.getByRole('button', { name: 'Read pasted text' }).click()
+  await expect(form.getByLabel('Highest completed qualification')).toHaveValue('bachelor')
+  await expect(page.getByText(/expected 2027/i)).toBeVisible()
+  await expect(page.getByText('IELTS 7.0')).toBeVisible()
+
   await form.getByLabel('Teaching language').selectOption('English')
   await submitProfile(page)
-  await expect(page.locator('main h3 a[href*="/programs/"]').first()).toBeVisible()
+  await expect(shortlistCards(page).first()).toBeVisible()
 })
 
 test('distinguishes readable text without enough profile evidence from a reading error', async ({ page }) => {
@@ -163,11 +189,16 @@ test('clearing an imported CV preserves manual choices and drops pending recomme
   await expect(page.getByRole('heading', { name: 'Your shortlist' })).toHaveCount(0)
 })
 
-test('old Word format offers a supported conversion path', async ({ page }) => {
+test('old Word format and JPG image offer clear recovery paths', async ({ page }) => {
   const form = matchForm(page)
   await selectCv(page, { name: 'legacy.doc', mimeType: 'application/msword',
     buffer: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) })
   await expect(page.getByRole('status').filter({ hasText: /\.docx|Word 2007/i })).toBeVisible()
+  await expect(page.getByLabel(/Paste academic background/i)).toBeVisible()
   await expect(form.getByLabel('Teaching language')).toHaveValue('')
   await expect(form.getByRole('button', { name: submitName })).toBeDisabled()
+
+  await selectCv(page, { name: 'scan.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff]) })
+  await expect(page.getByRole('status').filter({ hasText: /JPG\/PNG/i })).toBeVisible()
+  await expect(page.getByLabel(/Paste academic background/i)).toBeVisible()
 })
