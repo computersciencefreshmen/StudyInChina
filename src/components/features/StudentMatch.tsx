@@ -74,7 +74,11 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const moreFilters = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => () => { readRequest.current?.abort(); matchRequest.current?.abort() }, [])
-  useEffect(() => { if (result) resultHeading.current?.focus() }, [result])
+  useEffect(() => {
+    if (!result) return
+    resultHeading.current?.focus({ preventScroll: true })
+    resultHeading.current?.scrollIntoView({ block: 'start' })
+  }, [result])
 
   function resetMatch() {
     matchRequest.current?.abort()
@@ -183,7 +187,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     rolling: m.programs.rolling, 'dates-published': m.programs.datePublished,
     'not-announced': m.programs.notAnnounced, 'previous-cycle': m.programs.previousCycle,
   }
-  const amount = new Intl.NumberFormat(locale, { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 })
+  const amount = new Intl.NumberFormat(locale, { style: 'currency', currency: 'CNY', minimumFractionDigits: 0 })
   const conflictingFields = [...new Set(result?.nearMatches.flatMap(({ reasons }) =>
     reasons.filter(reason => reason.state === 'conflict').map(reason => reason.key)))]
   function reasonValue(row: MatchOpportunity, key: keyof StudentProfile) {
@@ -266,7 +270,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
           </div>
           <h3><Link href={`/${locale}/programs/${row.slug}`}>{row.name}</Link></h3>
           {(row.budget || row.duration || row.deadline) && <dl className={styles.facts}>
-            {row.budget && <div><dt>{t.budget}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
+            {row.budget && <div><dt>{ui.annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
             {row.duration && <div><dt>{m.common.duration}</dt><dd>{row.duration.value}</dd></div>}
             {row.deadline && <div><dt>{m.common.deadline}</dt><dd><time dateTime={row.deadline.value}>{row.deadline.value}</time></dd></div>}
           </dl>}

@@ -12,7 +12,25 @@ import type { DiscoveryMeta } from './data/discovery'
 import { isCurrentVerifiedRecord } from './data/freshness'
 import type { MatchOpportunity, MatchSignal } from './student-matching'
 
+const publicProjections = new WeakMap<DataBundle, Map<string, MatchOpportunity[]>>()
+
 export function studentMatchCatalog(data: DataBundle, locale: LaunchLocale, today: string): MatchOpportunity[] {
+  if (!Object.isFrozen(data)) return projectMatchCatalog(data, locale, today)
+  let projections = publicProjections.get(data)
+  if (!projections) {
+    projections = new Map()
+    publicProjections.set(data, projections)
+  }
+  const key = `${today}:${locale}`
+  const existing = projections.get(key)
+  if (existing) return existing
+  const rows = projectMatchCatalog(data, locale, today)
+  if (projections.size >= 6) projections.clear()
+  projections.set(key, rows)
+  return rows
+}
+
+function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: string): MatchOpportunity[] {
   const months = getMessages(locale).common.months
   const schools = new Map(data.universities.map(s => [s.id, s])), programs = new Map(data.programs.map(p => [p.id, p]))
   const sources = new Map(data.sources.filter(s => s.official && /^https:\/\//.test(s.url)).map(s => [s.id, s.url]))
@@ -53,9 +71,4 @@ export function studentMatchCatalog(data: DataBundle, locale: LaunchLocale, toda
       intake: year && evidence(cycle, 'academicYear', cycle.academicYear) && ['spring', 'autumn'].includes(cycle.intake)
         ? evidence(cycle, 'intake', year + '-' + cycle.intake) : null }]
   })
-}
-
-export function studentMatchIntakes(rows: MatchOpportunity[]) {
-  return [...new Set(rows.filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
-    .flatMap(row => row.intake ? [row.intake.value] : []))].sort()
 }

@@ -61,7 +61,15 @@ const mobileMatch = {
 export function mobileMatchCopy(locale: LaunchLocale) {
   const [plans, universities, programs, useCv, privacy, clearCv, cleared, searching, unavailable, shortlist, showMore, showLess,
     reviewFilters, nearMatchHint, nearMatches, privacyLink] = mobileMatch[locale]
-  return { plans, universities, programs, useCv, privacy, clearCv, cleared, searching, unavailable, shortlist,
+  const annualTuition = {
+    en: 'Tuition per academic year',
+    zh: '每学年学费',
+    ru: 'Стоимость за учебный год',
+    de: 'Gebühren pro Studienjahr',
+    fr: 'Frais par année universitaire',
+    es: 'Matrícula por año académico',
+  }[locale]
+  return { plans, universities, programs, useCv, privacy, clearCv, cleared, searching, unavailable, shortlist, annualTuition,
     showMore, showLess, reviewFilters, nearMatchHint, nearMatches, privacyLink }
 }
 
