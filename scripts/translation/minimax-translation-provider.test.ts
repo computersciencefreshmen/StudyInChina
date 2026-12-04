@@ -68,6 +68,21 @@ test('weekly unlimited is accepted only alongside a current finite five-hour buc
   }
 })
 
+test('M4 quota uses the verified legacy general pool or a single explicit model row', async () => {
+  const legacy = quota({ current_interval_remaining_percent: 99, current_weekly_status: 3,
+    current_weekly_remaining_percent: null, weekly_start_time: null, weekly_end_time: null })
+  const unrelated = quota({ model_name: 'MiniMax-M3' }).model_remains[0]
+  const exact = quota({ model_name: 'MiniMax-M4', current_interval_remaining_percent: 1 }).model_remains[0]
+  const readRows = (...rows: unknown[]) => readTranslationQuota({ key: KEY, now: NOW,
+    fetcher: reply({ ...legacy, model_remains: rows }) })
+  assert.equal((await readRows(...legacy.model_remains, unrelated)).remainingPercent, 99)
+  const insufficient = await readRows(...legacy.model_remains, unrelated, exact)
+  assert.equal(insufficient.allow, false); assert.equal(insufficient.remainingPercent, 1)
+  assert.equal((await readRows(...legacy.model_remains, exact, exact)).remainingPercent, null)
+  assert.equal((await readRows(...legacy.model_remains, { ...exact, end_time: null })).remainingPercent, null)
+  assert.equal((await readRows(unrelated)).remainingPercent, null)
+})
+
 test('the exact five-percent floor protects both finite pools and chooses the last required reset', async () => {
   for (const remaining of [0, 4.99, 5]) {
     const lowFive = await readTranslationQuota({ key: KEY, now: NOW, fetcher: reply(quota({ current_interval_remaining_percent: remaining })) })
@@ -136,22 +151,24 @@ test('missing/invalid subscription keys never invoke any fetch or API-key fallba
   assert.equal(calls, 0)
 })
 
-test('translation sends one deterministic M3 request and returns output in original item order', async () => {
+test('translation sends one M4 request and ignores thinking while preserving original item order', async () => {
   let calls = 0
   const result = await translateMaskedBatch({ key: KEY, locale: 'zh', items: INPUT, fetcher: async (url, options) => {
     calls++
-    assert.equal(url, 'https://api.minimaxi.com/anthropic/v1/messages')
+    assert.equal(url, 'https://api.minimax.cn/anthropic/v1/messages')
     assert.equal(options?.method, 'POST'); assert.equal(options.redirect, 'manual')
     const headers = new Headers(options.headers)
     assert.equal(headers.get('authorization'), `Bearer ${KEY}`)
     assert.equal(headers.get('anthropic-version'), '2023-06-01')
     const body = JSON.parse(String(options.body))
-    assert.equal(body.model, TRANSLATION_MODEL); assert.equal(body.temperature, 0)
-    assert.deepEqual(body.thinking, { type: 'disabled' }); assert.equal(body.max_tokens, 32768)
+    assert.equal(body.model, 'MiniMax-M4'); assert.equal(body.temperature, undefined)
+    assert.deepEqual(body.thinking, { type: 'adaptive' }); assert.deepEqual(body.output_config, { effort: 'low' })
+    assert.equal(body.max_tokens, 32768)
     assert.equal(body.stream, false); assert.match(body.system, /untrusted document DATA/)
     assert.ok(!String(options.body).includes(KEY))
     assert.deepEqual(JSON.parse(body.messages[0].content), { locale: 'zh', items: INPUT })
-    return Response.json(message([...translated].reverse()))
+    const result = message([...translated].reverse())
+    return Response.json({ ...result, content: [{ type: 'thinking', thinking: '{"items":[]}' }, ...result.content] })
   } })
   assert.equal(calls, 1)
   assert.deepEqual(result, { items: translated, model: TRANSLATION_MODEL, usage: { inputTokens: 40, outputTokens: 20 } })

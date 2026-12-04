@@ -6,6 +6,19 @@ import { cloudSnapshot, CLOUD_NOW } from '../fixtures/cloud-minimax'
 import { adminSnapshot } from '../fixtures/admin-workbench'
 afterEach(() => { cleanup(); vi.useRealTimers() })
 describe('mobile cloud MiniMax panel', () => {
+  it('shows weekly-only M4 quota while keeping missing five-hour quota unknown and historical labels intact', () => {
+    const value = cloudSnapshot(), historical = value.ledger!.periods[0].models[0]
+    value.quota.fiveHour = null
+    value.quota.weekly = { unlimited: false, remainingPercent: 63, startAt: new Date(CLOUD_NOW - 86400000).toISOString(), resetAt: new Date(CLOUD_NOW + 86400000).toISOString() }
+    value.ledger!.periods[0].models.push({ ...historical, model: 'MiniMax-M4' })
+    render(<CloudMiniMaxPanel value={value} now={CLOUD_NOW} />)
+    expect(screen.getByText('5 小时剩余额度').closest('article')).toHaveTextContent('未知')
+    expect(screen.getByText('每周剩余额度').closest('article')).toHaveTextContent('63%')
+    expect(screen.queryByText(/额度未知或待更新/)).toBeNull()
+    expect(screen.getByRole('table')).toHaveTextContent('MiniMax-M4')
+    expect(screen.getByRole('table')).toHaveTextContent('MiniMax-M3.1-Flash')
+    expect(screen.queryByText('100%')).toBeNull()
+  })
   it('distinguishes continuous dispatch from model calls and ages its independent observation', () => {
     const value = cloudSnapshot()
     value.refill = { format: 'studyinchina.continuous-refill', version: 1, observedAt: new Date(CLOUD_NOW).toISOString(), enabled: true,

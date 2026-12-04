@@ -5,7 +5,7 @@ const timestamp = z.string().datetime()
 export const minimaxContinuousStatusSchema = z.object({
   schemaVersion: z.literal(1),
   policyVersion: z.literal('minimax-continuous-once-v1'),
-  model: z.literal('MiniMax-M3'),
+  model: z.enum(['MiniMax-M2.7', 'MiniMax-M3', 'MiniMax-M3.1-Flash', 'MiniMax-M3.1-Flash-Preview', 'MiniMax-M4']),
   phase: z.enum(['idle', 'capturing', 'reviewing-candidates', 'preparing-records', 'reviewing-record', 'publishing', 'waiting', 'paused', 'blocked', 'complete']),
   reason: z.enum(['heartbeat_ready', 'heartbeat_already_completed', 'finite_pass_complete', 'official_source_capture', 'unpaid_candidate_review',
     'source_bound_record_prepare', 'source_bound_record_review', 'approved_publication', 'manual_pause', 'authorization_missing',

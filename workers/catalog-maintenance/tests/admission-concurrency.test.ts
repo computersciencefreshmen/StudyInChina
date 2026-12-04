@@ -8,7 +8,7 @@ import { makeEnv, quotaResponse, seedInput, TEST_GUARDS } from './fixture'
 
 type Gate = { fetches: unknown[]; models: unknown[]; nextHost: Record<string, number>; successes: number; cooldownUntil: number; modelLimit: number }
 const gate = (modelLimit: number): Gate => ({ fetches: [], models: [], nextHost: {}, successes: 0, cooldownUntil: 0, modelLimit })
-const output = () => Response.json({ content: [{ type: 'text', text: '{"programs":[]}' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' })
+const output = () => Response.json({ model: 'MiniMax-M4', content: [{ type: 'text', text: '{"programs":[]}' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' })
 
 async function fixture(configuration?: string, healthyLimit?: number) {
   let quotaCalls = 0, sends = 0, active = 0, peak = 0, quota = 80

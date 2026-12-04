@@ -1,14 +1,17 @@
 import { z } from 'zod'
-import { ADMIN_COLLECTIONS, type AdminUsageLedger, type ExecutorCommand, type ExecutorStatus } from './types'
+import { ADMIN_COLLECTIONS, MANUAL_VERIFICATION_MODEL, type AdminUsageLedger, type ExecutorCommand, type ExecutorStatus } from './types'
 
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 const timestamp = z.string().datetime({ offset: false })
 export const EXECUTOR_RUN_ID = /^[a-f0-9]{16}(?:-[a-f0-9]{12})?(?:-r[a-f0-9]{12})?$/
 export const verificationOptionsSchema = z.object({
   collection: z.enum(ADMIN_COLLECTIONS), mode: z.enum(['sample', 'full']), limit: z.number().int().min(1).max(200).optional(),
-  model: z.enum(['configured', 'MiniMax-M3', 'MiniMax-M3.1-Flash-Preview']).optional(), effort: z.enum(['default', 'high', 'xhigh', 'max']).optional(),
+  model: z.enum(['configured', MANUAL_VERIFICATION_MODEL, 'MiniMax-M3', 'MiniMax-M3.1-Flash-Preview']).optional(),
+  effort: z.enum(['default', 'low', 'medium', 'high', 'xhigh', 'max']).optional(),
 }).strict().superRefine((value, context) => {
-  if (value.effort && value.effort !== 'default' && value.model !== 'MiniMax-M3.1-Flash-Preview') context.addIssue({ code: 'custom', message: 'Unsupported model effort', path: ['effort'] })
+  // Keep old executor receipts readable without admitting their models for new work.
+  const effort = value.effort
+  if ((value.model === 'MiniMax-M3' && effort && effort !== 'default') || (value.model === 'MiniMax-M3.1-Flash-Preview' && (effort === 'low' || effort === 'medium'))) context.addIssue({ code: 'custom', message: 'Unsupported model effort', path: ['effort'] })
 })
 export const executorCommandSchema = z.object({ commandId: z.string().uuid(), action: z.enum(['pause', 'resume', 'start']), options: verificationOptionsSchema.optional() }).strict().superRefine((value, context) => {
   if ((value.action === 'start') !== Boolean(value.options)) context.addIssue({ code: 'custom', message: 'Only start requires verification options', path: ['options'] })

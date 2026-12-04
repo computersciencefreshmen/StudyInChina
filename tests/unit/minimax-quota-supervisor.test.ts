@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { normalizeQuota } from '../../scripts/ingestion/minimax-quota'
-import { acquireSupervisorLock, buildVerifierLaunch, currentInputMatches, decideSupervisorAction, inspectCheckpoints, inspectVerifierActivity, observeSupervisorClock, preparedBaselineSafety, processMatchesReceipt, readBaselineReceipt, receiptMatchesAnchor, verifierRestartDelay, verifierSourceConfiguration, windowsProcessProbe, type ProcessProbe, type RunReceipt, type SupervisorAnchor, type SupervisorObservation } from '../../scripts/ingestion/minimax-quota-supervisor'
+import { acquireSupervisorLock, buildVerifierLaunch, currentInputMatches, decideSupervisorAction, inspectCheckpoints, inspectVerifierActivity, observeSupervisorClock, preparedBaselineSafety, processMatchesReceipt, readBaselineReceipt, receiptMatchesAnchor, runQuotaSupervisor, verifierRestartDelay, verifierSourceConfiguration, windowsProcessProbe, type ProcessProbe, type RunReceipt, type SupervisorAnchor, type SupervisorObservation } from '../../scripts/ingestion/minimax-quota-supervisor'
+import { runWorkloadRunner } from '../../scripts/ingestion/minimax-workload-runner'
 
 const now = Date.parse('2026-10-01T18:00:00Z')
 const sha = (value: string) => createHash('sha256').update(value).digest('hex')
@@ -143,10 +144,16 @@ describe('Guarded run and Windows process identities', () => {
   })
   it('parses actual verifier declarations and rejects missing or invalid constants', async () => {
     const source = await readFile(resolve('scripts/ingestion/verify-catalog-minimax.ts'), 'utf8')
-    expect(verifierSourceConfiguration(source)).toEqual({ promptVersion: anchor.promptVersion, sourceChars: anchor.sourceChars, supportsResume: true })
+    expect(verifierSourceConfiguration(source)).toEqual({ promptVersion: anchor.promptVersion, sourceChars: anchor.sourceChars, supportsResume: false })
     expect(verifierSourceConfiguration("const PROMPT_VERSION = 'test'; const SOURCE_CHARS = 25_000; --checkpoint-max-age-hours --quota-guard")).toEqual({ promptVersion: 'test', sourceChars: 25000, supportsResume: true })
     expect(verifierSourceConfiguration('const SOURCE_CHARS = d_').sourceChars).toBeNull()
     expect(verifierSourceConfiguration('const SOURCE_CHARS = 0').sourceChars).toBeNull()
+  })
+
+  it('refuses to launch either historical scheduler against the model-scoped verifier', async () => {
+    const options = { root: resolve('.'), runId: anchor.runId }
+    await expect(runQuotaSupervisor(options)).rejects.toThrow('legacy_verifier_resume_unavailable')
+    await expect(runWorkloadRunner(options)).rejects.toThrow('legacy_verifier_resume_unavailable')
   })
   it('requires the actual Node executable, exact script argument and exact guard flags', () => {
     const details = { createdAt: alive.createdAt, executablePath: 'C:/Program Files/nodejs/node.exe', commandLine: '"C:/Program Files/nodejs/node.exe" --import tsx "C:/project/scripts/ingestion/verify-catalog-minimax.ts" --use-ccswitch --all --quota-guard' }

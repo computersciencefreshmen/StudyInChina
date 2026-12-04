@@ -48,7 +48,7 @@ async function fixture(mode: ProviderMode, configured = true) {
       bindings: {
         MAINTENANCE_ADMIN_TOKEN: maintenanceToken,
         MINIMAX_SUBSCRIPTION_KEY: configured ? subscriptionKey : '',
-        MINIMAX_MODEL: 'MiniMax-M3',
+        MINIMAX_MODEL: 'MiniMax-M4',
         MINIMAX_ANTHROPIC_BASE: 'https://api.minimaxi.com/anthropic',
         MINIMAX_CREDIT_FALLBACK_DISABLED: 'false',
       },

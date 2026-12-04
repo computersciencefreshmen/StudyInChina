@@ -16,7 +16,7 @@ async function fixture() {
   const f=makeEnv(async input=>{
     const url=String(input)
     if(url.includes('token_plan')){quotaCalls++;await onQuota?.();return quotaResponse()}
-    if(url.includes('/anthropic/v1/messages')){providerCalls++;return Response.json({content:[{type:'text',text:'{}'}],stop_reason:'end_turn'})}
+    if(url.includes('/anthropic/v1/messages')){providerCalls++;return Response.json({ model: 'MiniMax-M4', content:[{type:'text',text:'{}'}],stop_reason:'end_turn'})}
     sourceCalls++;throw Error('unexpected source call')
   })
   f.env.SCOPE_REGISTRY_SHA256=manifest.scopeRegistrySha256

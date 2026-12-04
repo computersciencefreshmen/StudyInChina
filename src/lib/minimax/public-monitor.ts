@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { cloudMiniMaxSchema, quotaObservationIsCurrent, CLOUD_MONITOR_STALE_MS } from '../admin/cloud-minimax-contract'
+import { cloudMiniMaxSchema, cloudObservedModelSchema, quotaObservationIsCurrent, CLOUD_MONITOR_STALE_MS } from '../admin/cloud-minimax-contract'
 
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 const stamp = z.string().datetime()
-const model = z.enum(['MiniMax-M3', 'MiniMax-M3.1-Flash', 'MiniMax-M3.1-Flash-Preview', 'other'])
+const model = cloudObservedModelSchema
 const metrics = { attempts: count, completed: count, unknown: count, knownFailed: count, sendStarted: count,
   inputTokens: count.nullable(), outputTokens: count.nullable(), cacheReadTokens: count.nullable(), cacheWriteTokens: count.nullable(), unknownUsageAttempts: count }
 const quota = z.object({ state: z.enum(['fresh', 'stale', 'unknown']), observedAt: stamp.nullable(), checkedAt: stamp.nullable(),
@@ -15,7 +15,7 @@ const quota = z.object({ state: z.enum(['fresh', 'stale', 'unknown']), observedA
 export const publicMiniMaxStatusSchema = z.object({
   version: z.literal(1), generatedAt: stamp, state: z.enum(['fresh', 'stale', 'unavailable']), observedAt: stamp.nullable(), quota,
   periods: z.array(z.object({ id: z.enum(['today', 'five-hour']), startAt: stamp, endAt: stamp, ...metrics,
-    models: z.array(z.object({ model, ...metrics }).strict()).max(4) }).strict()).max(2),
+    models: z.array(z.object({ model, ...metrics }).strict()).max(cloudObservedModelSchema.options.length) }).strict()).max(2),
   latestCallAt: stamp.nullable(), latestCompletedAt: stamp.nullable(),
   recentCalls: z.array(z.object({ model, pass: z.enum(['primary', 'independent-review']),
     status: z.enum(['completed', 'unknown', 'known_failed', 'send_started', 'reserved']), startedAt: stamp, completedAt: stamp.nullable() }).strict()).max(6),
@@ -74,8 +74,9 @@ export function stalePublicMiniMax(value: PublicMiniMaxStatus, now = Date.now())
 /** A cache hit can age or expire, but never becomes a new provider observation. */
 export function agePublicMiniMax(value: PublicMiniMaxStatus, now = Date.now()): PublicMiniMaxStatus {
   const quotaFresh = value.quota.state === 'fresh' && value.quota.observedAt !== null && isCurrent(value.quota.observedAt, now)
-    && value.quota.fiveHour !== null && Date.parse(value.quota.fiveHour.resetAt) > now
-    && value.quota.weekly !== null && (value.quota.weekly.unlimited || value.quota.weekly.resetAt !== null && Date.parse(value.quota.weekly.resetAt) > now)
+    && (value.quota.fiveHour !== null || value.quota.weekly !== null)
+    && (value.quota.fiveHour === null || Date.parse(value.quota.fiveHour.resetAt) > now)
+    && (value.quota.weekly === null || value.quota.weekly.unlimited || value.quota.weekly.resetAt !== null && Date.parse(value.quota.weekly.resetAt) > now)
   const state = value.state === 'fresh' && value.observedAt && isCurrent(value.observedAt, now) ? 'fresh' : value.observedAt ? 'stale' : 'unavailable'
   return { ...value, generatedAt: new Date(now).toISOString(), state,
     quota: { ...value.quota, state: quotaFresh ? 'fresh' : value.quota.observedAt ? 'stale' : 'unknown' },

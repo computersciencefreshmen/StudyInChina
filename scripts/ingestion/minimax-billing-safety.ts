@@ -40,8 +40,10 @@ export async function choosePlanQuotaFloor(root: string): Promise<0 | 5> {
 
 /** Preserve a margin unless credit fallback is disabled or existing credits are explicitly authorized. */
 export function assertSafePlanQuota(quota: QuotaState, policy: PlanBillingSafety): void {
-  if (quota.state === 'available' && quota.canRun && quota.fiveHour.remainingPercent !== null &&
-    quota.fiveHour.remainingPercent <= policy.minimumRemainingPercent) {
+  if (quota.state !== 'available' || !quota.canRun) return
+  const fiveHourLow = quota.fiveHour.remainingPercent !== null && quota.fiveHour.remainingPercent <= policy.minimumRemainingPercent
+  const weeklyLow = quota.model === 'MiniMax-M4' && quota.weekly.remainingPercent !== null && quota.weekly.remainingPercent <= policy.minimumRemainingPercent
+  if (fiveHourLow || weeklyLow) {
     throw new Error('MiniMax quota credit_fallback_confirmation_required')
   }
 }

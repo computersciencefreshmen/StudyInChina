@@ -83,7 +83,7 @@ export type ModelRequest = {
 }
 export type ModelResult = {
   attemptId: string; output: unknown; artifactKey: string; artifactSha256: string; reused: boolean
-  modelProfile?: import('./flash-canary').FlashAudit
+  modelProfile?: import('./model-profile').ModelAudit
 }
 export class MaintenanceError extends Error {
   constructor(readonly code: string, readonly retryAfter: number | null = null) { super(code) }

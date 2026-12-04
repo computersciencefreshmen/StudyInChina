@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { cloudSnapshot, CLOUD_NOW } from '../fixtures/cloud-minimax'
-import { projectPublicMiniMax, publicMiniMaxStatusSchema, publicMonitorCacheSeconds } from '../../src/lib/minimax/public-monitor'
+import { projectPublicMiniMax, publicMiniMaxStatusSchema, publicMonitorCacheSeconds, agePublicMiniMax } from '../../src/lib/minimax/public-monitor'
+import { cloudQuotaSchema, quotaObservationIsCurrent } from '../../src/lib/admin/cloud-minimax-contract'
 import { createPublicMonitorReader } from '../../src/lib/minimax/public-monitor-server'
 
 // The route contract test must never read production configuration or perform IO.
@@ -14,6 +15,34 @@ const refill = () => ({ format: 'studyinchina.continuous-refill', version: 1, ob
   lastRefillAt: null, nextWakeAt: null, uncertainDeliveries: 1, modelCallsPerformed: false })
 
 describe('public MiniMax metrics privacy boundary', () => {
+  it('preserves actual M4 and historical model labels without fabricating a new completed call', () => {
+    const source = cloudSnapshot(), legacy = source.ledger!.periods[0].models[0]
+    source.ledger!.periods[0].models = ['MiniMax-M2.7', 'MiniMax-M3', 'MiniMax-M3.1-Flash', 'MiniMax-M3.1-Flash-Preview', 'MiniMax-M4', 'other']
+      .map(model => ({ ...legacy, model: model as typeof legacy.model }))
+    source.ledger!.recentAttempts = [{ ...source.ledger!.recentAttempts[0], model: 'MiniMax-M4', status: 'send_started' },
+      { ...source.ledger!.recentAttempts[0], model: 'MiniMax-M3', startedAt: new Date(CLOUD_NOW - 86400000).toISOString(), status: 'completed', completedAt: new Date(CLOUD_NOW - 86399000).toISOString() }]
+    const value = projectPublicMiniMax(source, CLOUD_NOW)
+    expect(value.state).toBe('fresh')
+    expect(value.periods[0].models.map(model => model.model)).toEqual(source.ledger!.periods[0].models.map(model => model.model))
+    expect(value.recentCalls[0]).toMatchObject({ model: 'MiniMax-M4', status: 'send_started' })
+    expect(value.latestCompletedAt).toBe(new Date(CLOUD_NOW - 86399000).toISOString())
+    expect(value.latestCompletedAt).not.toBe(value.latestCallAt)
+  })
+  it('displays and ages a finite weekly-only quota without inventing five-hour availability', () => {
+    const source = cloudSnapshot()
+    source.quota.fiveHour = null
+    source.quota.weekly = { unlimited: false, remainingPercent: 63, startAt: new Date(CLOUD_NOW - 86400000).toISOString(), resetAt: new Date(CLOUD_NOW + 1000).toISOString() }
+    expect(cloudQuotaSchema.safeParse(source.quota).success).toBe(true)
+    expect(quotaObservationIsCurrent(source.quota, CLOUD_NOW)).toBe(true)
+    const value = projectPublicMiniMax(source, CLOUD_NOW)
+    expect(value.quota).toMatchObject({ state: 'fresh', fiveHour: null, weekly: { remainingPercent: 63 } })
+    expect(publicMonitorCacheSeconds(value, CLOUD_NOW)).toBe(1)
+    const aged = agePublicMiniMax(value, CLOUD_NOW + 1001)
+    expect(aged.quota).toMatchObject({ state: 'stale', fiveHour: null, observedAt: source.quota.observedAt })
+    expect(quotaObservationIsCurrent(source.quota, CLOUD_NOW + 1001)).toBe(false)
+    expect(cloudQuotaSchema.safeParse({ ...source.quota, weekly: null }).success).toBe(false)
+    expect(cloudQuotaSchema.safeParse({ ...source.quota, weekly: { ...source.quota.weekly, resetAt: source.quota.weekly.startAt } }).success).toBe(false)
+  })
   it('projects useful aggregates while removing valid private IDs, free-form codes, reasons and controls', () => {
     const source = cloudSnapshot()
     source.ledger!.recentAttempts[0].attemptId = PRIVATE

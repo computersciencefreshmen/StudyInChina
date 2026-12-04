@@ -1,7 +1,7 @@
 import { readBoundedBody } from '../../ingestion/src/body'
 import { IngestionError } from '../../ingestion/src/errors'
 import type { MaintenanceEnv, ModelRequest } from './types'
-import type { FlashAudit } from './flash-canary'
+import type { ModelAudit } from './model-profile'
 import { canonical, digest, record } from './util'
 
 export const MAX_PROVIDER_RESPONSE_BYTES = 2 * 1024 * 1024
@@ -24,7 +24,7 @@ async function immutable(env: MaintenanceEnv, key: string, bytes: Uint8Array, sh
  * request payload. Only a fully consumed body is eligible for known-failure
  * classification. A partial/oversized body remains an ambiguous sent outcome. */
 export async function archiveModelResponse(env: MaintenanceEnv, response: Response, input: ModelRequest, attemptId: string,
-  requestSha256: string, requestedModel: string, signal: AbortSignal, modelProfile?: FlashAudit) {
+  requestSha256: string, requestedModel: string, signal: AbortSignal, modelProfile?: ModelAudit) {
   if (!Number.isInteger(response.status) || response.status < 100 || response.status > 599) throw new ModelResponseEvidenceError()
   let buffer: ArrayBuffer
   try { buffer = await readBoundedBody(response, MAX_PROVIDER_RESPONSE_BYTES, signal) }

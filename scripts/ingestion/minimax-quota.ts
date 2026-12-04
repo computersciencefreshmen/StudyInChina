@@ -2,6 +2,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
+import { normalizePlanQuota } from '../../workers/catalog-maintenance/src/quota'
 import { readBoundedBody } from '../../workers/ingestion/src/body'
 import { isCurrentQuotaWindow } from './minimax-quota-window'
 export { isCurrentQuotaWindow } from './minimax-quota-window'
@@ -37,6 +38,7 @@ export type QuotaState = {
   checkedAt: string
   fiveHour: QuotaWindow
   weekly: QuotaWindow
+  weeklyUnlimited?: true
   balanceFallbackAllowed: false
 }
 
@@ -52,6 +54,18 @@ function unknownQuota(model: string, reason: string, now: number): QuotaState {
     state: 'unknown', canRun: false, reason, model: supportedModel(model) ? model : 'unknown', pool: 'general',
     checkedAt: new Date(now).toISOString(), fiveHour: emptyWindow(), weekly: emptyWindow(), balanceFallbackAllowed: false,
   }
+}
+
+export function quotaConfigForModelRequest(request: { endpoint: string; key: string; model: string; providerId?: string }): QuotaApiConfig {
+  const { hostname } = new URL(request.endpoint)
+  if (!['api.minimax.io', 'api.minimax.cn', 'api.minimaxi.com'].includes(hostname)) throw new Error('MiniMax quota requires an official request host')
+  const config = {
+    endpoint: hostname === 'api.minimax.io' ? 'https://www.minimax.io/v1/token_plan/remains' : 'https://www.minimax.cn/v1/token_plan/remains',
+    model: request.model,
+    ...(request.providerId ? { providerId: request.providerId } : {}),
+  } as QuotaApiConfig
+  Object.defineProperty(config, 'key', { value: request.key, enumerable: false })
+  return config
 }
 
 /** Select only the user's current official MiniMax provider, never another provider or a proxy. */
@@ -111,6 +125,14 @@ function windowFrom(row: JsonObject, weekly: boolean, now: number): QuotaWindow 
  */
 export function normalizeQuota(payload: unknown, model: string, now = Date.now()): QuotaState {
   const result = unknownQuota(model, 'quota_schema_unknown', now)
+  if (model === 'MiniMax-M4') {
+    const plan = normalizePlanQuota(payload, now, { model })
+    if (!plan) return result
+    result.fiveHour = { remainingPercent: plan.fiveHourRemaining, startAt: plan.fiveHourStart, resetAt: plan.fiveHourReset, resetInMs: Date.parse(plan.fiveHourReset) - now }
+    if (plan.weeklyUnlimited) result.weeklyUnlimited = true
+    else result.weekly = { remainingPercent: plan.weeklyRemaining, startAt: plan.weeklyStart, resetAt: plan.weeklyReset, resetInMs: Date.parse(plan.weeklyReset) - now }
+    return applyQuotaAvailability(result)
+  }
   const root = object(payload)
   if (!supportedModel(model) || !root || object(root.base_resp)?.status_code !== 0 || !Array.isArray(root.model_remains)) return result
   const rows = root.model_remains.map(object).filter(row => row?.model_name === 'general')
@@ -127,6 +149,10 @@ export function normalizeQuota(payload: unknown, model: string, now = Date.now()
     result.reason = 'quota_window_unknown_or_expired'
     return result
   }
+  return applyQuotaAvailability(result)
+}
+
+function applyQuotaAvailability(result: QuotaState): QuotaState {
   if (result.fiveHour.remainingPercent === 0 || result.weekly.remainingPercent === 0) {
     result.state = 'exhausted'
     result.reason = result.weekly.remainingPercent === 0 ? 'weekly_quota_exhausted' : 'five_hour_quota_exhausted'

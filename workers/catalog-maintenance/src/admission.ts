@@ -1,10 +1,13 @@
 import { readBoundedBody } from '../../ingestion/src/body'
-import { isCurrentQuotaWindow } from '../../../scripts/ingestion/minimax-quota-window'
+import { normalizePlanQuota, quotaAdmission } from './quota'
+export { normalizePlanQuota, quotaAdmission, type PlanQuota } from './quota'
+import type { PlanQuota } from './quota'
 import { control } from './repository'
 import { isDailyD1QuotaError } from './backend-errors'
 import { nativeReconciliationGate } from './native-reconciliation-guard'
 import { hasUrgentMaintenance } from './admission-priority'
-import { claimFlashCanary, FLASH_MODEL, flashAudit, FlashCanaryError, prepareFlashCanary, providerBody, type FlashAudit, type FlashEnrollment } from './flash-canary'
+import { claimFlashCanary, FlashCanaryError, prepareFlashCanary, type FlashEnrollment } from './flash-canary'
+import { isM4Configured, M4_MODEL, m4Audit, m4ProviderBody, type M4Audit, type ModelAudit } from './model-profile'
 import { assertModelStateBusinessOpen, assertModelStateCleanupOpen, handleModelStateMigration, ModelStateMigrationError } from './model-state-migration'
 import { readBackgroundBudgetGate, BACKGROUND_BUDGET_RETRY_SECONDS } from '../../shared/background-budget'
 import { noReplayReason } from './reviewed-terminal-quarantine'
@@ -16,14 +19,9 @@ import type { LegacyOfflineFence } from './legacy-offline-state'
 import type { DurableState, MaintenanceEnv, ModelRequest, ModelResult } from './types'
 import { authorized, canonical, digest, HASH, json, nowIso, record, requestJson } from './util'
 
-type FiveHourQuota = { checkedAt: string; fiveHourRemaining: number; fiveHourStart: string; fiveHourReset: string }
-export type PlanQuota = FiveHourQuota & (
-  { weeklyUnlimited?: false; weeklyRemaining: number; weeklyStart: string; weeklyReset: string }
-  | { weeklyUnlimited: true; weeklyRemaining: null; weeklyStart: null; weeklyReset: null }
-)
 type Permit = { token: string; host?: string; lane?: string; expiresAt: number; kind?: 'handoff'|'export';batchId?:string;manifestSha256?:string }
 type GateState = { fetches: Permit[]; models: Permit[]; nextHost: Record<string,number>; successes: number; cooldownUntil: number;modelLimit:number;flashCanary?:FlashEnrollment;offlineFence?:LegacyOfflineFence }
-type Reservation = { state: 'send_started'|'completed'|'unknown'|'known_failed'; attemptId: string; requestSha256: string; result?: ModelResult;retryable?:boolean;notBefore?:number;attemptCount?:number;modelProfile?:FlashAudit }
+type Reservation = { state: 'send_started'|'completed'|'unknown'|'known_failed'; attemptId: string; requestSha256: string; result?: ModelResult;retryable?:boolean;notBefore?:number;attemptCount?:number;modelProfile?:ModelAudit }
 const initial = (): GateState => ({fetches:[],models:[],nextHost:{},successes:0,cooldownUntil:0,modelLimit:2})
 /** Configuration is an upper bound, never a reset of the durable health ramp.
  * Exact decimal integers avoid malformed values silently raising the ceiling. */
@@ -34,57 +32,11 @@ const healthyModelLimit = (value: number | undefined): number =>
 const offlineFenced = (state: GateState | undefined) => state !== undefined && Object.hasOwn(state, 'offlineFence')
 const ENDPOINTS=new Set(['https://api.minimaxi.com/anthropic','https://api.minimax.cn/anthropic','https://api.minimax.io/anthropic'])
 
-const percent = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100
-// Official MiniMax CLI types and quota renderer define status 3 as unlimited.
-// Only the weekly branch supports it here: a finite five-hour bucket is still
-// mandatory. Counts need not be positive (general buckets can use percentages).
-// https://github.com/MiniMax-AI/cli/blob/main/src/types/api.ts
-// https://github.com/MiniMax-AI/cli/blob/main/src/output/quota-table.ts
-export function normalizePlanQuota(payload:unknown,now=Date.now()):PlanQuota|null {
-  const root=record(payload)
-  if(record(root?.base_resp)?.status_code!==0||!Array.isArray(root?.model_remains)) return null
-  const rows=root.model_remains.map(record).filter(row=>row?.model_name==='general')
-  if(rows.length!==1||!rows[0]) return null
-  const row=rows[0],five=row.current_interval_remaining_percent,weekly=row.current_weekly_remaining_percent
-  const fiveStatus=row.current_interval_status,weeklyStatus=row.current_weekly_status
-  if(!percent(five)||fiveStatus!==undefined&&fiveStatus!==1&&fiveStatus!==2
-    ||fiveStatus===2&&five!==0||weeklyStatus!==undefined&&weeklyStatus!==1&&weeklyStatus!==2&&weeklyStatus!==3) return null
-  const date=(value:unknown)=>typeof value==='number'&&Number.isSafeInteger(value)&&value>0&&value<=8640000000000000?new Date(value).toISOString():''
-  const fiveHourStart=date(row.start_time),fiveHourReset=date(row.end_time)
-  if(!isCurrentQuotaWindow({startAt:fiveHourStart,resetAt:fiveHourReset},'fiveHour',now)) return null
-  if(weeklyStatus===3) {
-    // Do not invent weekly percentages or timestamps for a genuinely absent
-    // limit. Five-hour status 3, including the official both-zero/no-plan
-    // case, was rejected above and cannot admit through this weekly exception.
-    return {checkedAt:nowIso(now),fiveHourRemaining:five,weeklyRemaining:null,fiveHourStart,fiveHourReset,
-      weeklyStart:null,weeklyReset:null,weeklyUnlimited:true}
-  }
-  if(!percent(weekly)||weeklyStatus===2&&weekly!==0) return null
-  const weeklyStart=date(row.weekly_start_time),weeklyReset=date(row.weekly_end_time)
-  if(!isCurrentQuotaWindow({startAt:weeklyStart,resetAt:weeklyReset},'weekly',now)) return null
-  // Preserve the exact existing limited-week object shape and field order.
-  return {checkedAt:nowIso(now),fiveHourRemaining:five,weeklyRemaining:weekly,fiveHourStart,fiveHourReset,weeklyStart,weeklyReset}
-}
-export function quotaAdmission(quota:PlanQuota|null,lane:'maintenance'|'expansion',urgentMaintenance:boolean,fallbackDisabled:boolean,now=Date.now()):{allow:boolean;code:string;retryAfter:number;low:boolean} {
-  const checked=quota?Date.parse(quota.checkedAt):NaN
-  if(!quota||!Number.isFinite(checked)||checked>now||now-checked>30000||!percent(quota.fiveHourRemaining)
-    ||!isCurrentQuotaWindow({startAt:quota.fiveHourStart,resetAt:quota.fiveHourReset},'fiveHour',now)
-    ||(quota.weeklyUnlimited===true
-      ?quota.weeklyRemaining!==null||quota.weeklyStart!==null||quota.weeklyReset!==null
-      :!percent(quota.weeklyRemaining)||!isCurrentQuotaWindow({startAt:quota.weeklyStart,resetAt:quota.weeklyReset},'weekly',now))) return {allow:false,code:'quota_unknown',retryAfter:300,low:true}
-  const minimum=quota.weeklyUnlimited===true?quota.fiveHourRemaining:Math.min(quota.fiveHourRemaining,quota.weeklyRemaining),floor=fallbackDisabled?0:5
-  const reserve=lane==='expansion'&&urgentMaintenance?20:floor
-  if(minimum<=reserve) {
-    const reset=Date.parse(quota.weeklyUnlimited!==true&&quota.weeklyRemaining<=reserve?quota.weeklyReset:quota.fiveHourReset)
-    return {allow:false,code:minimum<=floor?'quota_exhausted_or_overflow_margin':'maintenance_quota_reserved',retryAfter:Math.max(60,Math.ceil((reset-now)/1000)),low:true}
-  }
-  return {allow:true,code:'plan_quota_available',retryAfter:0,low:minimum<=10}
-}
 export type QuotaTransport = { state: 'configuration_invalid'|'http_error'|'response_rejected'|'unreadable_response'|'network_unavailable'|'received'; httpStatus: number|null;
   reason: 'unsupported_base'|'missing_subscription_key'|'unsupported_model'|'provider_http_error'|'redirect_or_url_mismatch'|'invalid_or_oversized_json'|'provider_transport_failed'|null }
 export async function readQuotaProvider(env:MaintenanceEnv,fetcher:typeof fetch=fetch):Promise<{payload:unknown|null;transport:QuotaTransport}> {
-  const base=env.MINIMAX_ANTHROPIC_BASE??'https://api.minimaxi.com/anthropic'
-  const invalidReason=!ENDPOINTS.has(base)?'unsupported_base':!env.MINIMAX_SUBSCRIPTION_KEY?'missing_subscription_key':env.MINIMAX_MODEL!=='MiniMax-M3'?'unsupported_model':null
+  const base=env.MINIMAX_ANTHROPIC_BASE??'https://api.minimax.cn/anthropic'
+  const invalidReason=!ENDPOINTS.has(base)?'unsupported_base':!env.MINIMAX_SUBSCRIPTION_KEY?'missing_subscription_key':!isM4Configured(env)?'unsupported_model':null
   if(invalidReason)return{payload:null,transport:{state:'configuration_invalid',httpStatus:null,reason:invalidReason}}
   // Match MiniMax's official CLI regional API origins. Never follow redirects
   // carrying the subscription credential to a website or an unexpected host.
@@ -107,7 +59,7 @@ export async function fetchPlanQuotaPayload(env:MaintenanceEnv,fetcher:typeof fe
   return (await readQuotaProvider(env,fetcher)).payload
 }
 export async function fetchPlanQuota(env:MaintenanceEnv,fetcher:typeof fetch=fetch):Promise<PlanQuota|null> {
-  return normalizePlanQuota(await fetchPlanQuotaPayload(env,fetcher))
+  return normalizePlanQuota(await fetchPlanQuotaPayload(env,fetcher),Date.now(),{model:M4_MODEL,requireModelRow:false})
 }
 function modelRequest(value:unknown):ModelRequest {
   const raw=record(value)
@@ -236,8 +188,8 @@ export class ModelAdmission {
     const cfg=await control(this.env)
     if(this.env.MAINTENANCE_ENABLED!=='true'||!cfg?.enabled||!cfg.models_enabled||!cfg.seed_complete||!HASH.test(cfg.legacy_guard_sha256)) return json({ok:false,error:'model_lane_disabled'},409)
     if(!(await nativeReconciliationGate(this.env)).ready)return json({ok:false,error:'native_head_reconciliation_required'},409)
-    const base=this.env.MINIMAX_ANTHROPIC_BASE??'https://api.minimaxi.com/anthropic'
-    if(!ENDPOINTS.has(base)||this.env.MINIMAX_MODEL!=='MiniMax-M3'||!this.env.MINIMAX_SUBSCRIPTION_KEY) return json({ok:false,error:'subscription_configuration_invalid'},409)
+    const base=this.env.MINIMAX_ANTHROPIC_BASE??'https://api.minimax.cn/anthropic'
+    if(!ENDPOINTS.has(base)||!isM4Configured(this.env)||!this.env.MINIMAX_SUBSCRIPTION_KEY) return json({ok:false,error:'subscription_configuration_invalid'},409)
     const source=await this.env.PIPELINE_DB.prepare('SELECT source_id,raw_sha256,canonical_sha256,snapshot_key FROM maintenance_sources WHERE source_id=? AND enabled=1').bind(input.sourceId).first<{source_id:string;raw_sha256:string|null;canonical_sha256:string|null;snapshot_key:string|null}>()
     const schools=(await this.env.PIPELINE_DB.prepare('SELECT x.university_id FROM maintenance_source_schools x JOIN maintenance_schools u ON u.university_id=x.university_id WHERE x.source_id=? AND u.scope_sha256=(SELECT scope_sha256 FROM maintenance_control WHERE singleton=1)').bind(input.sourceId).all<{university_id:string}>()).results??[]
     if(!source||input.universityIds.some(id=>!schools.some(s=>s.university_id===id))) return json({ok:false,error:'model_scope_not_seeded'},409)
@@ -277,10 +229,12 @@ export class ModelAdmission {
       if(prior.state==='completed'&&prior.result) return json({ok:true,...prior.result,reused:true})
       if(prior.state!=='known_failed'||!prior.retryable)return json({ok:false,error:'prior_model_outcome_requires_review'},409)
     }
+    // Existing Flash enrollments remain scope fences; no new Flash plan is sent.
     const flash=await prepareFlashCanary(this.state.storage,this.env,input)
-    if(prior&&(prior.modelProfile?.profileSha256??null)!==(flash?.profileSha256??null))return json({ok:false,error:'reservation_model_profile_conflict'},409)
+    if(flash)return json({ok:false,error:'legacy_flash_configuration_conflict'},409)
+    const wireBytes=JSON.stringify(m4ProviderBody(input.payload)),audit=await m4Audit(wireBytes),auditFields={modelProfile:audit}
+    if(prior&&(prior.modelProfile?.profileSha256??null)!==audit.profileSha256)return json({ok:false,error:'reservation_model_profile_conflict'},409)
     if(prior&&(prior.notBefore??0)>Date.now())return json({ok:false,error:'model_http_429',retryAfter:Math.ceil(((prior.notBefore??0)-Date.now())/1000)},429)
-    const wireBytes=JSON.stringify(providerBody(input.payload,Boolean(flash))),audit=flash?await flashAudit(flash,wireBytes):undefined,auditFields=audit?{modelProfile:audit}:{}
     // Quota queries do not execute a model. Every admission refreshes the official
     // shared account windows; unrelated applications may consume the same plan.
     const quota=await fetchPlanQuota(this.env,this.fetcher)
@@ -300,14 +254,14 @@ export class ModelAdmission {
       // Registration is exclusive with this whole operation; recheck the permanent
       // registry at the final admission boundary as well as before preflight.
       if(await runtimeModelNoReplayReason(this.env,input))throw new MaintenanceError('runtime_model_guard_replay_protected')
-      await claimFlashCanary(txn,gate,input,flash,audit,attemptId)
+      await claimFlashCanary(txn,gate,input,null,undefined,attemptId)
       gate.models.push({token,lane:input.lane,expiresAt:now+120000})
       await txn.put('gate',gate);await txn.put<Reservation>(key,{state:'send_started',attemptId,requestSha256,attemptCount:(current?.attemptCount??0)+1,...auditFields});return true
     })
     if(!accepted)return json({ok:false,error:'model_capacity_or_reserved',retryAfter:30},429)
     let sent=false,responseUsage:unknown=undefined
     try {
-      await this.env.PIPELINE_DB.prepare("INSERT INTO maintenance_model_attempts(reservation_key,attempt_id,source_id,snapshot_sha256,pass,request_sha256,model,status,started_at,quota_json) VALUES(?,?,?,?,?,?,?,'send_started',?,?)").bind(input.reservationKey,attemptId,input.sourceId,input.snapshotSha256,input.pass,requestSha256,audit?.model??'MiniMax-M3',nowIso(),JSON.stringify(audit?{...quota,modelProfile:audit}:quota)).run()
+      await this.env.PIPELINE_DB.prepare("INSERT INTO maintenance_model_attempts(reservation_key,attempt_id,source_id,snapshot_sha256,pass,request_sha256,model,status,started_at,quota_json) VALUES(?,?,?,?,?,?,?,'send_started',?,?)").bind(input.reservationKey,attemptId,input.sourceId,input.snapshotSha256,input.pass,requestSha256,M4_MODEL,nowIso(),JSON.stringify(audit?{...quota,modelProfile:audit}:quota)).run()
       // The durable send_started reservation precedes the network request. A crash
       // or lost reply never authorizes a replay of this semantic request.
       const fresh=await control(this.env)
@@ -328,7 +282,7 @@ export class ModelAdmission {
       if(response.status>=300&&response.status<400||response.redirected||(response.url&&response.url!==endpoint)){await response.body?.cancel().catch(()=>undefined);throw new Error('model_redirect_rejected')}
       // Save and read back the whole HTTP body before parsing model output.
       // Evidence failure still retains the sent reservation as unknown.
-      const received=await archiveModelResponse(this.env,response,input,attemptId,requestSha256,audit?.model??'MiniMax-M3',signal,audit)
+      const received=await archiveModelResponse(this.env,response,input,attemptId,requestSha256,M4_MODEL,signal,audit)
       responseUsage=received.usage
       const recorded=await this.env.PIPELINE_DB.prepare("UPDATE maintenance_model_attempts SET usage_json=? WHERE reservation_key=? AND attempt_id=? AND status='send_started'").bind(JSON.stringify(responseUsage),input.reservationKey,attemptId).run()
       if(recorded.meta?.changes!==1)throw new Error('model_response_record_unconfirmed')
@@ -342,14 +296,14 @@ export class ModelAdmission {
         return json({ok:false,error:`model_http_${response.status}`},409)
       }
       if(!received.body)return await this.rejectReceivedOutput(key,input.reservationKey,attemptId,requestSha256,(prior?.attemptCount??0)+1,auditFields,'model_response_invalid',responseUsage)
-      if(audit&&body.model!==FLASH_MODEL)throw new Error('flash_provider_model_unconfirmed')
+      if(body.model!==M4_MODEL)throw new Error('provider_model_unconfirmed')
       const content=Array.isArray(body.content)?body.content.map(record).filter(p=>p?.type==='text').map(p=>p?.text).filter(p=>typeof p==='string').join(''):''
       if(body.stop_reason==='max_tokens')return await this.rejectReceivedOutput(key,input.reservationKey,attemptId,requestSha256,(prior?.attemptCount??0)+1,auditFields,'model_output_truncated',responseUsage)
       if(!content)return await this.rejectReceivedOutput(key,input.reservationKey,attemptId,requestSha256,(prior?.attemptCount??0)+1,auditFields,'model_output_invalid',responseUsage)
       let output:unknown
       try{output=JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/g,'')) as unknown}catch{return await this.rejectReceivedOutput(key,input.reservationKey,attemptId,requestSha256,(prior?.attemptCount??0)+1,auditFields,'model_output_invalid',responseUsage)}
-      const completedAudit:FlashAudit|undefined=audit?{...audit,responseModel:FLASH_MODEL}:undefined,completedAuditFields=completedAudit?{modelProfile:completedAudit}:{}
-      const artifact=canonical({attemptId,reservationKey:input.reservationKey,requestSha256,sourceId:input.sourceId,snapshotSha256:input.snapshotSha256,pass:input.pass,model:audit?.model??'MiniMax-M3',...completedAuditFields,output,usage:body.usage??null,providerResponse:received.reference,completedAt:nowIso()})
+      const completedAudit:M4Audit={...audit,responseModel:M4_MODEL},completedAuditFields={modelProfile:completedAudit}
+      const artifact=canonical({attemptId,reservationKey:input.reservationKey,requestSha256,sourceId:input.sourceId,snapshotSha256:input.snapshotSha256,pass:input.pass,model:M4_MODEL,...completedAuditFields,output,usage:body.usage??null,providerResponse:received.reference,completedAt:nowIso()})
       const artifactSha256=await digest(artifact),artifactKey=`maintenance/models/${input.reservationKey}/${artifactSha256}.json`
       await this.env.SNAPSHOTS_BUCKET.put(artifactKey,artifact,{httpMetadata:{contentType:'application/json'}})
       const result:ModelResult={attemptId,output,artifactKey,artifactSha256,reused:false,...completedAuditFields}
@@ -364,7 +318,7 @@ export class ModelAdmission {
       return sent?json({ok:false,error:'model_outcome_unknown'},409):json({ok:false,error:'model_not_sent',retryAfter:60},429)
     } finally { await this.mutate(gate=>{gate.models=gate.models.filter(p=>p.token!==token)}) }
   }
-  private async rejectReceivedOutput(key:string,reservationKey:string,attemptId:string,requestSha256:string,attemptCount:number,auditFields:{modelProfile?:FlashAudit},code:string,usage:unknown){
+  private async rejectReceivedOutput(key:string,reservationKey:string,attemptId:string,requestSha256:string,attemptCount:number,auditFields:{modelProfile?:ModelAudit},code:string,usage:unknown){
     await this.state.storage.put<Reservation>(key,{state:'known_failed',attemptId,requestSha256,retryable:false,attemptCount,...auditFields})
     await this.completeAttempt(reservationKey,attemptId,'known_failed',code,usage)
     return json({ok:false,error:code},409)

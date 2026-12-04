@@ -90,7 +90,7 @@ test('real workerd and R2 persist actual parsed billing evidence and gate mainte
     // real fetch/R2/DO behavior without claiming production-date feature parity.
     compatibilityDate: '2026-09-18', host: '127.0.0.1', port: 0, cf: false, telemetry: { enabled: false },
     bindings: { MAINTENANCE_ADMIN_TOKEN: admin, CLOUDFLARE_BILLING_READ_TOKEN: billingToken,
-      MAINTENANCE_ENABLED: 'true', MINIMAX_MODEL: 'MiniMax-M3', MINIMAX_SUBSCRIPTION_KEY: 'test-only-no-model-key' },
+      MAINTENANCE_ENABLED: 'true', MINIMAX_MODEL: 'MiniMax-M4', MINIMAX_SUBSCRIPTION_KEY: 'test-only-no-model-key' },
     d1Databases: { PIPELINE_DB: 'budget-runtime-empty-database' },
     r2Buckets: { SNAPSHOTS_BUCKET: 'budget-runtime-snapshots' },
     durableObjects: { MODEL_ADMISSION: { className: 'BudgetRuntimeAdmission', useSQLite: true } },

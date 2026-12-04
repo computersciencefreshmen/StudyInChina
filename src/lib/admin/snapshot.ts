@@ -231,7 +231,7 @@ export async function getAdminSnapshot(): Promise<AdminSnapshot> {
   return { generatedAt: new Date().toISOString(), cloudMiniMax, catalog: cachedCatalog.value, runs, capabilities: { ...capabilities,
       automationControl: Boolean(automation && automation.reason !== 'process_identity_unconfirmed') },
     telemetry: { source: capabilities.localMonitoring ? 'local' : 'unavailable', observedAt: capabilities.localMonitoring ? generatedAt : null, stale: !capabilities.localMonitoring },
-    model: { configured: model(process.env.MINIMAX_MODEL || process.env.ANTHROPIC_MODEL) ?? runs.find(run => run.model)?.model ?? null },
+    model: { configured: model(process.env.MINIMAX_MODEL || process.env.ANTHROPIC_MODEL) },
     usage: { ...(ledger ? ledgerTokenUsage(ledger, savedUsage) : savedUsage), budgetTokens: null }, usageBasis: ledger ? 'immutable-ledger' : 'saved-responses', ledger,
     automation: automation ? { ...automation, quota: currentQuotaObservation(automation.quota) } : null,
     ...(continuous.success ? { continuousPipeline: continuous.data } : {}),

@@ -5,7 +5,9 @@ import type { ThirdPartyProgram } from './third-party-programs'
 import type { Program, University } from './data/types'
 
 export const REVIEW_POLICY = 'semantic-v1' as const
-export const REVIEW_MODEL = 'MiniMax-M3' as const
+export const REVIEW_MODEL = 'MiniMax-M4' as const
+export const LEGACY_REVIEW_MODEL = 'MiniMax-M3' as const
+type ReviewModel = typeof REVIEW_MODEL | typeof LEGACY_REVIEW_MODEL
 export type TranslationInput = Pick<ThirdPartyProgram, 'fields'> & Partial<Omit<ThirdPartyProgram, 'fields'>>
 const digest = (s: string) => createHash('sha256').update(s).digest('hex')
 
@@ -33,8 +35,8 @@ export function publicationPath(source: string, locale: ProgramTranslationLocale
   return `translations/approved/${REVIEW_POLICY}/${locale}/${reviewLocation(source, locale, scope)}.json`
 }
 
-export function reviewBinding(source: string, text: string, locale: ProgramTranslationLocale, scope: TranslationScope) {
-  return digest(JSON.stringify([reviewLocation(source, locale, scope), digest(text), REVIEW_MODEL]))
+export function reviewBinding(source: string, text: string, locale: ProgramTranslationLocale, scope: TranslationScope, model: ReviewModel = REVIEW_MODEL) {
+  return digest(JSON.stringify([reviewLocation(source, locale, scope), digest(text), model]))
 }
 
 /** Narrow, reproducible counterexamples; all other prose still needs a separate reviewer. */
@@ -76,8 +78,9 @@ export function validatePublishedTranslation(value: unknown, source: string, loc
   if (!record || record.method === 'source') return record
   if (sourceIsTargetLanguage(source, locale) || translationConflict(source, record.text, locale, scope.field)) return null
   const review = (value as { review?: Record<string, unknown> }).review
-  if (!scope.program || !scope.school || !review || review.policy !== REVIEW_POLICY || review.model !== REVIEW_MODEL
-    || review.verdict !== 'PASS' || review.binding !== reviewBinding(source, record.text, locale, scope)
+  if (!scope.program || !scope.school || !review || review.policy !== REVIEW_POLICY
+    || review.model !== REVIEW_MODEL && review.model !== LEGACY_REVIEW_MODEL
+    || review.verdict !== 'PASS' || review.binding !== reviewBinding(source, record.text, locale, scope, review.model)
     || typeof review.checkedAt !== 'string' || !Number.isFinite(Date.parse(review.checkedAt))) return null
   return record
 }

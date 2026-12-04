@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join } from 'node:path'
 import { canonicalJson } from '../ingestion/program-catalog-feed.mjs'
 import { TRANSLATION_FIELDS, TRANSLATION_LOCALES, programTranslationSource, translationKey, translationPath, validateTranslationRecord } from '../../src/lib/program-translation-contract.ts'
-import { publicationPath, reviewBinding, translationConflict, translationScope, validatePublishedTranslation, REVIEW_MODEL, REVIEW_POLICY } from '../../src/lib/program-translation-review.ts'
+import { publicationPath, reviewBinding, translationConflict, translationScope, validatePublishedTranslation, LEGACY_REVIEW_MODEL, REVIEW_MODEL, REVIEW_POLICY } from '../../src/lib/program-translation-review.ts'
 import { readTranslationQuota, reviewTranslation } from './minimax-translation-provider.ts'
 import { CANARY_REVIEW_CONTRACT, SAMPLES, manualCanaryRetryContext } from './translation-canary-contract.mjs'
 import { isUnchangedTranslation, needsEnglishTranslation, originalAlreadyInLocale } from './translation-work-eligibility.mjs'
@@ -37,14 +37,15 @@ const providerDiagnostic = error => {
   return { code, outcome, ...(knownUsage ? { usage: { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens } } : {}) }
 }
 const writeReview = (job, value) => write(job.journal, { ...value, ...(job.canaryRetry ? { canaryRetry: job.canaryRetry } : {}) })
-function legacyCanaryRetry(job, prior, root, context) {
+function legacyCanaryRetry(job, prior, root, context, priorJournal, priorBinding) {
   if (!context || prior?.state !== 'failed' || Object.keys(prior).sort().join(',') !== 'binding,checkedAt,state'
-    || prior.binding !== job.binding || !Number.isFinite(Date.parse(prior.checkedAt))) return null
+    || prior.binding !== priorBinding || !Number.isFinite(Date.parse(prior.checkedAt))) return null
   const sample = SAMPLES.find(row => row.id === job.scope.program && row.schoolId === job.scope.school
     && row.field === job.scope.field && (row.field === 'title' ? 'en' : 'zh') === job.locale && row.sourceHash === job.candidate.sourceHash)
   if (!sample) return null
-  return { ...job, journal: join(root, 'translations/review-retries', CANARY_REVIEW_CONTRACT, job.locale, job.binding + '.json'),
-    canaryRetry: { ...context, legacyBinding: job.binding, legacyJournalSha256: createHash('sha256').update(readFileSync(job.journal)).digest('hex') } }
+  const retries = join(root, 'translations/review-retries', CANARY_REVIEW_CONTRACT, job.locale)
+  return { ...job, journal: join(retries, job.binding + '.json'), priorRetryJournal: join(retries, priorBinding + '.json'),
+    canaryRetry: { ...context, legacyBinding: priorBinding, legacyJournalSha256: createHash('sha256').update(readFileSync(priorJournal)).digest('hex') } }
 }
 
 function* reviewJobs(root, records, locales, fields, summary) {
@@ -78,8 +79,10 @@ function* reviewJobs(root, records, locales, fields, summary) {
       seen.add(binding)
       const publicRecord = validatePublishedTranslation(read(publicPath), source, locale, scope)
       if (publicRecord?.text === candidate.text) continue
-      const journal = join(root, 'translations/review-reservations', REVIEW_POLICY, locale, binding + '.json')
-      yield { source, candidate, binding, journal, publicPath, locale, scope,
+      const journals = join(root, 'translations/review-reservations', REVIEW_POLICY, locale)
+      const legacyBinding = reviewBinding(source, candidate.text, locale, scope, LEGACY_REVIEW_MODEL)
+      yield { source, candidate, binding, journal: join(journals, binding + '.json'), legacyBinding,
+        legacyJournal: join(journals, legacyBinding + '.json'), publicPath, locale, scope,
         referenceTitle: field === 'title' ? row.referenceEnglishTitle : null }
     }
   }
@@ -103,10 +106,21 @@ export async function reviewTranslationBacklog({ root, records, maxCalls, concur
       if (next.done) break
       let job = next.value
       let prior = read(job.journal)
-      const retry = legacyCanaryRetry(job, prior, root, retryContext)
+      let priorJournal = job.journal, priorBinding = job.binding
+      if (!prior) {
+        // A provider switch must not regenerate an uncertain or rejected review.
+        prior = read(job.legacyJournal)
+        priorJournal = job.legacyJournal
+        priorBinding = job.legacyBinding
+      }
+      const retry = legacyCanaryRetry(job, prior, root, retryContext, priorJournal, priorBinding)
       if (retry) {
         job = retry; prior = read(job.journal)
         if (existsSync(job.journal) && (!prior || typeof prior !== 'object')) throw new Error('translation_canary_retry_journal_invalid')
+        if (!prior && job.priorRetryJournal !== job.journal) {
+          prior = read(job.priorRetryJournal)
+          if (existsSync(job.priorRetryJournal) && (!prior || typeof prior !== 'object')) throw new Error('translation_canary_retry_journal_invalid')
+        }
       }
       // A versioned canary retry permits one send only. A documented no-send
       // admission wait may resume; received/rate-limited/unknown outcomes may not.

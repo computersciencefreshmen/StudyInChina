@@ -105,7 +105,7 @@ test('real admission releases the old blanket 20% reserve but preserves explicit
       const { ModelAdmission } = await import('../src/admission')
       const gate = new ModelAdmission({ storage: f.storage }, f.env, async url => {
         if (String(url).includes('token_plan')) return quotaResponse(remaining, 80)
-        sends++; return Response.json({ content: [{ type: 'text', text: '{"programs":[]}' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' })
+        sends++; return Response.json({ model: 'MiniMax-M4', content: [{ type: 'text', text: '{"programs":[]}' }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' })
       })
       f.env.MODEL_ADMISSION = { idFromName: name => name, get: () => ({ fetch: request => gate.fetch(request) }) }
       const request: ModelRequest = { reservationKey: await digest(`request-${remaining}-${priority}`), sourceId: f.sourceId, universityIds: ['uni-000'], snapshotSha256: snapshot,
