@@ -23,7 +23,17 @@ const analysis = {
   es: ['Analizar y buscar programas', 'Revisar el extracto para MiniMax', 'Analizando tu CV', 'MiniMax está comprobando tu titulación y área de estudio.', 'Buscando programas compatibles', 'Comparamos tu perfil con las convocatorias vigentes de fuentes oficiales.', 'Faltan datos académicos. Añade una preferencia abajo para buscar programas.'],
 } as const satisfies Record<LaunchLocale, readonly [string, string, string, string, string, string, string]>
 
+const verification = {
+  en: ['CV read. Continue to analyze your background and find programs.', 'Verifying your browser. Complete the check if it appears.', 'Verification is taking longer than expected. You can retry the check or enter your details manually.', 'Retry verification'],
+  zh: ['简历已读取。继续解读你的学业背景并匹配项目。', '正在验证浏览器。若出现验证框，请完成验证。', '验证耗时较长。你可以重试验证或手动填写资料。', '重试验证'],
+  ru: ['Резюме прочитано. Продолжите анализ, чтобы подобрать программы.', 'Проверяем браузер. Выполните проверку, если она появится.', 'Проверка занимает больше времени. Повторите её или введите данные вручную.', 'Повторить проверку'],
+  de: ['Lebenslauf gelesen. Starten Sie die Analyse, um passende Studiengänge zu finden.', 'Der Browser wird geprüft. Führen Sie die Prüfung aus, wenn sie angezeigt wird.', 'Die Prüfung dauert länger. Versuchen Sie es erneut oder geben Sie Ihre Daten manuell ein.', 'Prüfung wiederholen'],
+  fr: ['CV lu. Lancez l’analyse pour trouver des programmes adaptés à votre parcours.', 'Vérification du navigateur. Effectuez le contrôle s’il apparaît.', 'La vérification prend plus de temps. Réessayez ou saisissez vos informations manuellement.', 'Relancer la vérification'],
+  es: ['CV leído. Continúa con el análisis para encontrar programas adecuados.', 'Verificando tu navegador. Completa la comprobación si aparece.', 'La comprobación tarda más de lo previsto. Vuelve a intentarlo o introduce tus datos a mano.', 'Reintentar la verificación'],
+} as const satisfies Record<LaunchLocale, readonly [string, string, string, string]>
+
 export function cvMatchAnalysis(locale: LaunchLocale) {
   const [submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile] = analysis[locale]
-  return { submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile }
+  const [sourceReady, checking, verificationSlow, retryVerification] = verification[locale]
+  return { submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile, sourceReady, checking, verificationSlow, retryVerification }
 }

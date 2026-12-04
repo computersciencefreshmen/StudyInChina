@@ -10,7 +10,13 @@ import type { StudentProfile } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
 
 type Turnstile = {
-  render(element: HTMLElement, options: { sitekey: string; callback(token: string): void; 'expired-callback'(): void }): string
+  render(element: HTMLElement, options: {
+    sitekey: string
+    callback(token: string): void
+    'expired-callback'(): void
+    'error-callback'(): void
+    'timeout-callback'(): void
+  }): string
   remove(id: string): void
   reset(id: string): void
 }
@@ -30,6 +36,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
   const copy = cvMatchAnalysis(locale)
   const [excerpt, setExcerpt] = useState(initialExcerpt), [consent, setConsent] = useState(false)
   const [ready, setReady] = useState(false), [token, setToken] = useState('')
+  const [checkSlow, setCheckSlow] = useState(false), [checkAttempt, setCheckAttempt] = useState(0)
   const [working, setWorking] = useState(false), [notice, setNotice] = useState('')
   const container = useRef<HTMLDivElement>(null), widget = useRef<string>(null)
   const active = useRef<AbortController>(null)
@@ -38,10 +45,17 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
     if (!ready || !consent || !container.current || !api) return
     const id = api.render(container.current, {
       sitekey: siteKey, callback: setToken, 'expired-callback': () => setToken(''),
+      'error-callback': () => { setToken(''); setCheckSlow(true) },
+      'timeout-callback': () => { setToken(''); setCheckSlow(true) },
     })
     widget.current = id
     return () => { widget.current = null; api.remove(id) }
   }, [ready, consent, siteKey])
+  useEffect(() => {
+    if (!consent || token || working || matching) return
+    const timer = window.setTimeout(() => setCheckSlow(true), 15_000)
+    return () => window.clearTimeout(timer)
+  }, [consent, token, working, matching, checkAttempt])
   useEffect(() => () => active.current?.abort(), [])
 
   async function analyze() {
@@ -72,7 +86,6 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
         setWorking(false)
         setToken('')
         setConsent(false)
-        if (widget.current !== null) widgetApi()?.reset(widget.current)
       }
     }
   }
@@ -85,10 +98,18 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
           onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
       </details>
       <label className="checkbox-field"><input type="checkbox" checked={consent} disabled={working || matching}
-        onChange={event => { setToken(''); setConsent(event.target.checked) }} /><span>{t.consent}</span></label>
+        onChange={event => { setToken(''); setCheckSlow(false); setConsent(event.target.checked) }} /><span>{t.consent}</span></label>
       {consent && <>
-        <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" onReady={() => setReady(true)} />
+        <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive"
+          onReady={() => setReady(true)} onError={() => setCheckSlow(true)} />
         <div ref={container} />
+        {!token && !working && !matching && <p role="status">{checkSlow ? copy.verificationSlow : copy.checking}</p>}
+        {checkSlow && !token && !working && !matching && ready && <Button type="button" variant="secondary" size="small"
+          onClick={() => {
+            if (widget.current !== null) widgetApi()?.reset(widget.current)
+            setCheckSlow(false)
+            setCheckAttempt(attempt => attempt + 1)
+          }}>{copy.retryVerification}</Button>}
       </>}
       <Button type="button" disabled={!consent || !token || !excerpt.trim() || matching} isLoading={working}
         loadingLabel={copy.readingTitle} onClick={() => void analyze()}>{copy.submit}</Button>

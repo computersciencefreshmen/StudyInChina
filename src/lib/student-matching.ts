@@ -101,17 +101,30 @@ const completed = /(?<!\p{L})(?:graduated|diplômée?|diplôme obtenu|graduad[oa
 const datedCompletion = /\b(?:awarded|conferred|earned|obtained|completed)(?=\s*[-:|,;.)]?\s*$|\s+(?:(?:in|on)\s+)?(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+)?(?:19|20)\d{2}(?!\d))/iu
 const awardDate = /(?:graduation(?: date)?|date of graduation|date d'obtention|fecha de graduación|abschlussdatum|дата окончания|毕业(?:时间|日期))\s*:?\s*/iu
 const continuationLead = /^[|(\[\s–—-]*/u
-const dateRange = /\b((?:19|20)\d{2})(?:[./-]\d{1,2})?(?:年(?:\d{1,2}月)?)?\s*(?:[-–—~至]|to)\s*(?:[a-z]{3,9}\.?\s+)?((?:19|20)\d{2})\b/iu
+const dateRange = /\b(?<startYear>(?:19|20)\d{2})(?:[./-]\d{1,2})?(?:年(?:\d{1,2}月)?)?\s*(?:[-–—~至]|to)\s*(?:(?<endMonthName>[\p{L}]{3,9})(?:\.\s*|\s+))?(?<endYear>(?:19|20)\d{2})(?!\d)(?:[./-](?<endMonthNumber>\d{1,2})(?!\d)|年(?:(?<endMonthChinese>\d{1,2})月)?)?/iu
+const calendarMonths = [
+  /^jan(?:uary)?$/iu, /^feb(?:ruary)?$/iu, /^mar(?:ch)?$/iu, /^apr(?:il)?$/iu, /^may$/iu, /^jun(?:e)?$/iu,
+  /^jul(?:y)?$/iu, /^aug(?:ust)?$/iu, /^sep(?:t(?:ember)?)?$/iu, /^oct(?:ober)?$/iu, /^nov(?:ember)?$/iu, /^dec(?:ember)?$/iu,
+]
+
+function rangeEnd(detail: string) {
+  const range = detail.match(dateRange)?.groups
+  if (!range || Number(range.startYear) > Number(range.endYear)) return null
+  const monthName = range.endMonthName
+  const month = monthName ? calendarMonths.findIndex(pattern => pattern.test(monthName)) + 1
+    : Number(range.endMonthNumber ?? range.endMonthChinese ?? 0)
+  return { year: Number(range.endYear), month: month >= 1 && month <= 12 ? month : undefined }
+}
 
 function statusContinuation(line: string) {
-  const text = line.replace(continuationLead, '')
+  const text = line.replace(continuationLead, '').replace(/^(?:(?:degree )?status\s*:\s*|still\s+)/iu, '')
   if (educationLevels.some(([, pattern]) => pattern.test(text))) return ''
   const starts = (pattern: RegExp) => text.search(pattern) === 0
   return starts(unfinished) || starts(completed) || starts(datedCompletion) || starts(awardDate)
     || /^(?:[\p{L}.]{3,15}\s+)?(?:19|20)\d{2}(?!\d)/u.test(text) ? text : ''
 }
 
-function educationInCV(lines: string[], year: number) {
+function educationInCV(lines: string[], year: number, month?: number) {
   let section: 'education' | 'other' | undefined
   const completedLevels = new Set<string>()
   const labelledLevels = new Set<string>()
@@ -131,13 +144,16 @@ function educationInCV(lines: string[], year: number) {
     const continuation = statusContinuation(lines[i + 1] ?? '')
     const detail = continuation ? entry + ' ' + continuation : entry
     const years = [...detail.matchAll(/(?<!\d)(?:19|20)\d{2}(?!\d)/gu)].map(match => Number(match[0]))
-    if (unfinished.test(body) || unfinished.test(detail) || years.some(value => value > year)) continue
+    const end = rangeEnd(detail)
+    const endMonthDifference = end?.year === year && end.month !== undefined && month !== undefined ? end.month - month : 0
+    if (unfinished.test(body) || unfinished.test(detail) || years.some(value => value > year)
+      || endMonthDifference > 0) continue
     if (labelled) {
       labelledLevels.add(level)
       continue
     }
-    const range = detail.match(dateRange)
-    const ended = range && Number(range[1]) <= Number(range[2]) && Number(range[2]) < year
+    // When only a month is stated, wait until that month has ended.
+    const ended = end && (end.year < year || endMonthDifference < 0)
     const pastAward = awardDate.test(detail) && years.length > 0 && years.at(-1)! < year
     if (completed.test(detail) || datedCompletion.test(detail) || personalAward.test(body) || pastAward || (section === 'education' && ended)) completedLevels.add(level)
   }
@@ -147,11 +163,12 @@ function educationInCV(lines: string[], year: number) {
 }
 
 /** Only editable suggestions leave the parser. Exams and salary do not establish study preferences. */
-export function cvSuggestions(text: string, year = new Date().getUTCFullYear()): Partial<StudentProfile> {
+export function cvSuggestions(text: string, asOf: Date | number = new Date()): Partial<StudentProfile> {
   text = text.normalize('NFKC').replace(/[’‘]/gu, "'")
   const fields: Partial<StudentProfile> = {}
   const lines = text.split(/\r\n|[\r\n\f]/u).map(line => line.trim().replace(/^[•●▪◦·]\s*|^[-–—]\s+/u, ''))
-  const education = educationInCV(lines, year)
+  const education = typeof asOf === 'number' ? educationInCV(lines, asOf)
+    : educationInCV(lines, asOf.getUTCFullYear(), asOf.getUTCMonth() + 1)
   if (education) fields.education = education
   const languages = new Set(lines.flatMap(line => {
     const value = /^(?:preferred (?:teaching language|language of instruction)|意向授课语言)\s*:\s*(english|chinese|英语|中文|汉语)[.!。]?$/iu.exec(line)?.[1].toLowerCase()

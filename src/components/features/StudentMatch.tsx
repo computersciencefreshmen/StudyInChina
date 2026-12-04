@@ -76,9 +76,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const matchRequest = useRef<AbortController>(null)
   const resultHeading = useRef<HTMLHeadingElement>(null)
   const filtersHeading = useRef<HTMLHeadingElement>(null)
+  const progress = useRef<HTMLDivElement>(null)
   const cvFile = useRef<HTMLInputElement>(null)
   const chooseFile = useRef<HTMLButtonElement>(null)
-  const showProfile = manualOpen || Boolean(fileName && !reading)
+  const showProfile = manualOpen || Boolean(fileName && !reading && !excerpt)
 
   useEffect(() => () => { readRequest.current?.abort(); matchRequest.current?.abort() }, [])
   useEffect(() => {
@@ -86,6 +87,14 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     resultHeading.current?.focus({ preventScroll: true })
     resultHeading.current?.scrollIntoView({ block: 'start' })
   }, [result])
+  useEffect(() => {
+    if (modelPhase === 'analyzing') progress.current?.scrollIntoView({ block: 'nearest' })
+  }, [modelPhase])
+
+  function openManualProfile() {
+    setManualOpen(true)
+    requestAnimationFrame(() => filtersHeading.current?.focus())
+  }
 
   function resetMatch() {
     matchRequest.current?.abort()
@@ -143,7 +152,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       setShowQualification(Boolean(suggested.education))
       const shareable = cvSiteKey ? cvAnalysisExcerpt(text) : ''
       if (shareable) setExcerpt({ text: shareable, version })
-      setNotice(Object.keys(suggested).length ? entry.identified : entry.unclear)
+      setNotice(shareable ? ai.sourceReady : Object.keys(suggested).length ? entry.identified : entry.unclear)
     } catch (error) {
       if (request.signal.aborted || version !== readVersion.current) return
       const code = (error as { code?: CVReadErrorCode })?.code
@@ -194,6 +203,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     const choices = { ...initial, ...updatedSuggestions, ...edits, education: edits.education ?? updatedSuggestions.education ?? '' }
     if (!Object.values(choices).some(Boolean)) {
       setNotice(ai.noProfile)
+      setManualOpen(true)
       setModelPhase(null)
       return
     }
@@ -268,7 +278,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
         {(reading || notice) && <p role="status">{reading ? t.reading : notice}</p>}
         {fileName && <Button variant="secondary" size="small" onClick={() => { clearCv(); chooseFile.current?.focus() }}>{ui.clearCv}</Button>}
       </div>}
-      {modelPhase && <div role="status" className={styles.progress}>
+      {modelPhase && <div ref={progress} role="status" className={styles.progress}>
         <div className={styles.progressTrack} aria-hidden="true"><span /></div>
         <strong>{modelPhase === 'analyzing' ? ai.readingTitle : ai.matchingTitle}</strong>
         <p>{modelPhase === 'analyzing' ? ai.readingDetail : ai.matchingDetail}</p>
@@ -280,14 +290,15 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
             resetMatch()
             setModelPhase('analyzing')
           }}
-          onFailure={() => { if (excerpt.version === readVersion.current) setModelPhase(null) }}
+          onFailure={() => {
+            if (excerpt.version !== readVersion.current) return
+            setModelPhase(null)
+            setManualOpen(true)
+          }}
           onProfile={fields => void matchAnalyzedCv(fields, excerpt.version)} />
       </div>}
       {!showProfile && <div className={styles.manual}>
-        <Button variant="secondary" aria-expanded={false} onClick={() => {
-          setManualOpen(true)
-          requestAnimationFrame(() => filtersHeading.current?.focus())
-        }}>{entry.manual}</Button>
+        <Button variant="secondary" aria-expanded={false} onClick={openManualProfile}>{entry.manual}</Button>
       </div>}
     </section>
 
@@ -325,7 +336,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       {!result.matches.length && <Card className={styles.empty}>
         <p role="status">{t.empty}</p>
         {conflictingFields.length > 0 && <ul>{conflictingFields.map(key => <li key={key}>{labels[key]}</li>)}</ul>}
-        <Button variant="secondary" onClick={() => filtersHeading.current?.focus()}>{ui.reviewFilters}</Button>
+        <Button variant="secondary" onClick={openManualProfile}>{ui.reviewFilters}</Button>
       </Card>}
       <div className={styles.cards}>
         {result.matches.slice(0, showAll ? 5 : 3).map(({ row, reasons }) => <Card key={row.cycleId} className={styles.matchCard}>
