@@ -39,6 +39,21 @@ describe('evidence-bound profile matching', () => {
     expect(cvSuggestions('M.Sc. Chemistry | University of Example | awarded in 2024', 2026)).toEqual({ education: 'master' })
     expect(cvSuggestions('Example Student\nB.S. Computer Science, Sep 2019 – Jun 2023', 2026)).toEqual({})
   })
+  it('uses a completed education month within the current year while keeping future degrees unfilled', () => {
+    const english = [
+      'EDUCATION', 'Example Graduate Institute', 'Master of Science in Marine Biology Sep. 2026 – Aug. 2027',
+      'Example College', 'BEng in Mechanical Engineering, Engineering Department Sept. 2022 – Jun.2026',
+    ].join('\n')
+    expect(cvSuggestions(english, new Date('2026-06-30T23:59:59Z'))).toEqual({})
+    expect(cvSuggestions(english, new Date('2026-07-01T00:00:00Z'))).toEqual({ education: 'bachelor' })
+    expect(cvSuggestions(english, new Date('2027-09-01T00:00:00Z'))).toEqual({ education: 'master' })
+    const asOf = new Date('2026-09-30T22:00:00Z')
+    expect(cvSuggestions('教育经历\n示例大学 本科 2022年9月至2026年6月', asOf)).toEqual({ education: 'bachelor' })
+    expect(cvSuggestions('教育经历\n示例大学 本科 2022.09–2026.06', asOf)).toEqual({ education: 'bachelor' })
+    expect(cvSuggestions('Education\nBEng in Mechanical Engineering 2022–2026', asOf)).toEqual({})
+    expect(cvSuggestions('Education\nBEng in Mechanical Engineering 2022–Jun 2026 | Not awarded', asOf)).toEqual({})
+    expect(cvSuggestions('Education\nBEng in Mechanical Engineering 2022–Jun 2026\nStill in progress', asOf)).toEqual({})
+  })
   it('recognizes explicitly completed education in multilingual CVs', () => {
     expect(cvSuggestions('Formation académique\nLicence en informatique\nDiplôme obtenu en juin 2024\nMaster en informatique\nEn cours', 2026)).toEqual({ education: 'bachelor' })
     expect(cvSuggestions('Formación académica\nLicenciatura en informática | Título obtenido en 2023\nMaestría en ingeniería | En curso', 2026)).toEqual({ education: 'bachelor' })
