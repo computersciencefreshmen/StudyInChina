@@ -51,6 +51,10 @@
   border-color: color-mix(in srgb, var(--atlas-jade, #6f68db) 45%, var(--atlas-line, #dce2e9));
 }
 
+:global(.atlas-public) .trigger {
+  border-radius: 999px;
+}
+
 .trigger:focus-visible,
 .trigger[aria-expanded="true"] {
   border-color: var(--atlas-jade, #6f68db);

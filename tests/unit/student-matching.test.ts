@@ -33,6 +33,27 @@ describe('evidence-bound profile matching', () => {
     expect(cvSuggestions("Academic Qualifications\nBachelor of Science | 2015–2019\nMaster’s in Biology | awarded July 2022", 2026)).toEqual({ education: 'master' })
     expect(cvSuggestions('Education\nMSc Data Science\nExpected graduation, 2027\nBSc Mathematics | Awarded 2024', 2026)).toEqual({ education: 'bachelor' })
   })
+  it('recognizes explicit graduation from common degree formats without a named education section', () => {
+    expect(cvSuggestions('Example Student\n• B.S. Computer Science, Example University\nGraduation date: June 2024', 2026)).toEqual({ education: 'bachelor' })
+    expect(cvSuggestions("Profile\nI hold a Master’s degree in Biology.\nWORK EXPERIENCE\nMBA student internship", 2026)).toEqual({ education: 'master' })
+    expect(cvSuggestions('M.Sc. Chemistry | University of Example | awarded in 2024', 2026)).toEqual({ education: 'master' })
+    expect(cvSuggestions('Example Student\nB.S. Computer Science, Sep 2019 – Jun 2023', 2026)).toEqual({})
+  })
+  it('recognizes explicitly completed education in multilingual CVs', () => {
+    expect(cvSuggestions('Formation académique\nLicence en informatique\nDiplôme obtenu en juin 2024\nMaster en informatique\nEn cours', 2026)).toEqual({ education: 'bachelor' })
+    expect(cvSuggestions('Formación académica\nLicenciatura en informática | Título obtenido en 2023\nMaestría en ingeniería | En curso', 2026)).toEqual({ education: 'bachelor' })
+    expect(cvSuggestions('Studium\nMasterabschluss Informatik\nAbgeschlossen im Juni 2024', 2026)).toEqual({ education: 'master' })
+    expect(cvSuggestions('Образование\nМагистр информатики | Диплом получен в 2024', 2026)).toEqual({ education: 'master' })
+  })
+  it('uses only an unambiguous declared teaching preference', () => {
+    expect(cvSuggestions('Preferred language of instruction: English.')).toEqual({ language: 'English' })
+    for (const text of [
+      'Languages: English\nEnglish-medium degree\nIELTS 7.0',
+      'Preferred teaching language: English or Chinese',
+      'Preferred teaching language: English\n意向授课语言：中文',
+      'The sample form says preferred teaching language: English',
+    ]) expect(cvSuggestions(text)).toEqual({})
+  })
   it('leaves unfinished, unbound, conflicting and future credentials unfilled', () => {
     for (const text of [
       'Highest degree: PhD candidate (expected 2028)', '最高学历：硕士在读',
@@ -41,6 +62,14 @@ describe('evidence-bound profile matching', () => {
       'Education\nGPA 3.9\nResearch Experience\nAdvised PhD students 2019–2023',
       'Career Objective\nSeeking MBA admission\nExpected 2028', 'Education\nMBA or PhD | awarded 2024',
       'Highest degree: Master\n最高学历：本科',
+      'M.Sc. Chemistry\nTo be awarded June 2026', 'Education\nB.S. Chemistry | Coursework completed',
+      'Education\nM.Sc. Data Science\nGraduation date June 2026', 'Work experience\nB.A. Engineering | Awarded in 2023',
+      'Formation académique\nMaster en informatique | Diplôme non obtenu',
+      'Formación académica\nLicenciatura en informática | Sin titulación',
+      'Studium\nMasterabschluss Informatik | Nicht abgeschlossen',
+      'Образование\nМагистр информатики | Без диплома',
+      'B.Sc. Computer Science\nAwarded a department scholarship in 2024',
+      'Formation académique\nMaster en informatique | Diplôme en préparation',
     ]) expect(cvSuggestions(text, 2026)).toEqual({})
   })
   it('program inquiries require explicit consent, the real record context and a reply email', () => {

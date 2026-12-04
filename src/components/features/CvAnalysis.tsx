@@ -4,6 +4,7 @@ import Script from 'next/script'
 import { useEffect, useRef, useState } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { cvFeatureCopy } from '@/i18n/student-match'
+import { cvMatchAnalysis } from '@/i18n/cv-match-entry'
 import { CV_EXCERPT_MAX, stripCvContacts } from '@/lib/cv-profile'
 import type { StudentProfile } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
@@ -16,10 +17,17 @@ type Turnstile = {
 
 const widgetApi = () => (window as Window & { turnstile?: Turnstile }).turnstile
 
-export function CvAnalysis({ locale, siteKey, initialExcerpt, onProfile }: {
-  locale: LaunchLocale; siteKey: string; initialExcerpt: string; onProfile: (profile: Partial<StudentProfile>) => void
+export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart, onFailure, onProfile }: {
+  locale: LaunchLocale
+  siteKey: string
+  initialExcerpt: string
+  matching: boolean
+  onStart: () => void
+  onFailure: () => void
+  onProfile: (profile: Partial<StudentProfile>) => void
 }) {
   const t = cvFeatureCopy(locale)
+  const copy = cvMatchAnalysis(locale)
   const [excerpt, setExcerpt] = useState(initialExcerpt), [consent, setConsent] = useState(false)
   const [ready, setReady] = useState(false), [token, setToken] = useState('')
   const [working, setWorking] = useState(false), [notice, setNotice] = useState('')
@@ -38,11 +46,12 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, onProfile }: {
 
   async function analyze() {
     const safeExcerpt = stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX).trim()
-    if (!consent || !token || !safeExcerpt || active.current) return
+    if (!consent || !token || !safeExcerpt || active.current || matching) return
     const request = new AbortController()
     active.current = request
     setWorking(true)
     setNotice('')
+    onStart()
     try {
       const response = await fetch('/api/cv-analysis', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: request.signal,
@@ -52,9 +61,11 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, onProfile }: {
       const { profile } = await response.json() as { profile: { education: string | null; field: string | null } }
       if (request.signal.aborted) return
       onProfile({ ...(profile.education ? { education: profile.education } : {}), ...(profile.field ? { field: profile.field } : {}) })
-      setNotice(t.checkSuggestions)
     } catch {
-      if (!request.signal.aborted) setNotice(t.manualFallback)
+      if (!request.signal.aborted) {
+        setNotice(t.manualFallback)
+        onFailure()
+      }
     } finally {
       if (!request.signal.aborted) {
         active.current = null
@@ -66,20 +77,21 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, onProfile }: {
     }
   }
 
-  return <details>
-    <summary>{t.ai}</summary>
-    <div className="form-stack">
-      <label className="field">{t.excerpt}<textarea rows={5} maxLength={CV_EXCERPT_MAX} autoComplete="off" spellCheck={false}
-        value={excerpt} disabled={working} onChange={event => { setExcerpt(event.target.value); setConsent(false); setToken('') }}
-        onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
-      <label className="checkbox-field"><input type="checkbox" checked={consent} disabled={working}
+  return <div className="form-stack">
+      <details>
+        <summary>{copy.reviewExcerpt}</summary>
+        <label className="field">{t.excerpt}<textarea rows={5} maxLength={CV_EXCERPT_MAX} autoComplete="off" spellCheck={false}
+          value={excerpt} disabled={working || matching} onChange={event => { setExcerpt(event.target.value); setConsent(false); setToken('') }}
+          onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
+      </details>
+      <label className="checkbox-field"><input type="checkbox" checked={consent} disabled={working || matching}
         onChange={event => { setToken(''); setConsent(event.target.checked) }} /><span>{t.consent}</span></label>
       {consent && <>
         <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" onReady={() => setReady(true)} />
         <div ref={container} />
       </>}
-      <Button type="button" disabled={!consent || !token || !excerpt.trim()} isLoading={working} onClick={() => void analyze()}>{t.analyze}</Button>
+      <Button type="button" disabled={!consent || !token || !excerpt.trim() || matching} isLoading={working}
+        loadingLabel={copy.readingTitle} onClick={() => void analyze()}>{copy.submit}</Button>
       {notice && <p role="status">{notice}</p>}
     </div>
-  </details>
 }

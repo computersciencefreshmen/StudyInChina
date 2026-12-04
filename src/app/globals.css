@@ -1514,7 +1514,7 @@ body::before {
     color: var(--atlas-ink);
     background: var(--atlas-paper-bright);
     border: 1px solid var(--atlas-line-strong);
-    border-radius: var(--atlas-radius-sm);
+    border-radius: 999px;
     list-style: none;
   }
 
@@ -1989,7 +1989,7 @@ body::before {
 .atlas-public .record-facts dt { font-size: .68rem; letter-spacing: .06em; }
 .atlas-public .record-facts dd { line-height: 1.5; overflow-wrap: anywhere; }
 .atlas-public .atlas-badge { padding: .35rem .6rem; border-radius: .3rem; font-size: .65rem; font-weight: 700; line-height: 1.4; letter-spacing: .02em; }
-.atlas-public .atlas-button { min-height: 2.75rem; padding: .78rem 1.1rem; border-radius: .3rem; font-weight: 650; box-shadow: none; }
+.atlas-public .atlas-button { min-height: 2.75rem; padding: .78rem 1.1rem; border-radius: 999px; font-weight: 650; box-shadow: none; }
 .atlas-public .atlas-button--large { min-height: 3.2rem; padding-inline: 1.35rem; }
 .atlas-public .atlas-button--primary { box-shadow: none; }
 .atlas-public .atlas-button--primary:hover:not(:disabled) { box-shadow: 0 6px 16px color-mix(in srgb, var(--atlas-jade) 16%, transparent); }

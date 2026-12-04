@@ -5,10 +5,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { cvFeatureCopy, matchEvidenceCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
+import { cvMatchAnalysis, cvMatchEntry } from '@/i18n/cv-match-entry'
 import { consultationLabels, programConsultationHref, serviceConsultationHref } from '@/i18n/program-consultation'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel, programFieldTaxonomy } from '@/lib/data/fields'
-import { cvAcademicExcerpt, cvStudyField } from '@/lib/cv-profile'
+import { cvAcademicExcerpt, cvAnalysisExcerpt, cvStudyField } from '@/lib/cv-profile'
 import { cvSuggestions, type MatchOpportunity, type MatchReason, type StudentProfile } from '@/lib/student-matching'
 import { getTodayDate } from '@/lib/data/freshness'
 import type { CVReadErrorCode } from '@/lib/cv-document'
@@ -52,6 +53,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
 }) {
   const m = getMessages(locale), t = studentMatchCopy(locale), a = cvFeatureCopy(locale), ui = mobileMatchCopy(locale)
+  const entry = cvMatchEntry(locale)
+  const ai = cvMatchAnalysis(locale)
   const degree = degreeLabels(locale)
   const [suggestions, setSuggestions] = useState<Partial<StudentProfile>>({})
   const [edits, setEdits] = useState<Partial<StudentProfile>>({})
@@ -63,7 +66,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const [showAll, setShowAll] = useState(false)
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
-  const [hasCv, setHasCv] = useState(false)
+  const [modelPhase, setModelPhase] = useState<'analyzing' | 'matching' | null>(null)
+  const [fileName, setFileName] = useState('')
+  const [manualOpen, setManualOpen] = useState(false)
+  const [showQualification, setShowQualification] = useState(false)
   const [excerpt, setExcerpt] = useState<{ text: string; version: number } | null>(null)
   const readVersion = useRef(0)
   const readRequest = useRef<AbortController>(null)
@@ -71,7 +77,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const resultHeading = useRef<HTMLHeadingElement>(null)
   const filtersHeading = useRef<HTMLHeadingElement>(null)
   const cvFile = useRef<HTMLInputElement>(null)
-  const moreFilters = useRef<HTMLDetailsElement>(null)
+  const chooseFile = useRef<HTMLButtonElement>(null)
+  const showProfile = manualOpen || Boolean(fileName && !reading)
 
   useEffect(() => () => { readRequest.current?.abort(); matchRequest.current?.abort() }, [])
   useEffect(() => {
@@ -103,7 +110,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     setSuggestions({})
     setExcerpt(null)
     setReading(false)
-    setHasCv(false)
+    setModelPhase(null)
+    setFileName('')
+    setShowQualification(false)
+    if (Object.values(edits).some(Boolean)) setManualOpen(true)
     setNotice(ui.cleared)
   }
 
@@ -118,7 +128,9 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     setExcerpt(null)
     setNotice('')
     setReading(true)
-    setHasCv(true)
+    setModelPhase(null)
+    setFileName(file.name)
+    setShowQualification(false)
     try {
       const { readCVDocument } = await import('@/lib/cv-document')
       const text = await readCVDocument(file, request.signal)
@@ -128,9 +140,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       const field = cvStudyField(academicExcerpt)
       if (field) suggested.field = field
       setSuggestions(suggested)
-      if (suggested.education && moreFilters.current) moreFilters.current.open = true
-      if (cvSiteKey && academicExcerpt.trim()) setExcerpt({ text: academicExcerpt, version })
-      setNotice(Object.keys(suggested).length ? t.prefilled : t.noFields)
+      setShowQualification(Boolean(suggested.education))
+      const shareable = cvSiteKey ? cvAnalysisExcerpt(text) : ''
+      if (shareable) setExcerpt({ text: shareable, version })
+      setNotice(Object.keys(suggested).length ? entry.identified : entry.unclear)
     } catch (error) {
       if (request.signal.aborted || version !== readVersion.current) return
       const code = (error as { code?: CVReadErrorCode })?.code
@@ -143,9 +156,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     }
   }
 
-  async function findPrograms(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (reading || !Object.values(profile).some(Boolean) || matchRequest.current) return
+  async function findPrograms(choices: StudentProfile) {
+    if (reading || !Object.values(choices).some(Boolean) || matchRequest.current) return
     resetMatch()
     const request = new AbortController()
     matchRequest.current = request
@@ -153,12 +165,12 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     try {
       const response = await fetch('/api/student-match', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: request.signal,
-        body: JSON.stringify({ locale, profile }),
+        body: JSON.stringify({ locale, profile: choices }),
       })
       if (!response.ok) throw new Error('student_match_unavailable')
       const matches = await response.json() as MatchResult
       if (request.signal.aborted) return
-      setConfirmed(profile)
+      setConfirmed(choices)
       setResult(matches)
     } catch {
       if (!request.signal.aborted) setSearchError(true)
@@ -168,6 +180,32 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
         setWaiting(false)
       }
     }
+  }
+
+  async function matchAnalyzedCv(fields: Partial<StudentProfile>, version: number) {
+    if (version !== readVersion.current) return
+    const updatedSuggestions = {
+      ...suggestions,
+      ...fields,
+      education: suggestions.education ?? fields.education,
+    }
+    setSuggestions(updatedSuggestions)
+    if (updatedSuggestions.education) setShowQualification(true)
+    const choices = { ...initial, ...updatedSuggestions, ...edits, education: edits.education ?? updatedSuggestions.education ?? '' }
+    if (!Object.values(choices).some(Boolean)) {
+      setNotice(ai.noProfile)
+      setModelPhase(null)
+      return
+    }
+    setNotice(entry.identified)
+    setModelPhase('matching')
+    await findPrograms(choices)
+    if (version === readVersion.current) setModelPhase(null)
+  }
+
+  function submitProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!modelPhase) void findPrograms(profile)
   }
 
   const options = {
@@ -208,46 +246,75 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   }
 
   return <div className={styles.workspace}>
-    <nav className={styles.quickLinks} aria-label={ui.plans}>
-      <Link className="text-link" href={`/${locale}/programs`}>{ui.programs}</Link>
-      <Link className="text-link" href={`/${locale}/universities`}>{ui.universities}</Link>
-    </nav>
-    <Card as="section" className={styles.formCard} aria-labelledby="match-filters">
-      <h2 id="match-filters" ref={filtersHeading} tabIndex={-1}>{ui.plans}</h2>
-      <form className={styles.form} onSubmit={event => void findPrograms(event)} autoComplete="off">
+    <section className={styles.entry} aria-labelledby="cv-match-title">
+      <div className={styles.entryCopy}>
+        <h1 id="cv-match-title">{entry.title}</h1>
+        <p>{entry.description}</p>
+      </div>
+      <div className={styles.uploadArea}>
+        <span className={styles.documentIcon} aria-hidden="true" />
+        <div className={styles.uploadContent}>
+          <input ref={cvFile} type="file" hidden aria-label={t.cv}
+            accept=".pdf,.docx,.doc,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+            onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void readCV(file) }} />
+          <Button ref={chooseFile} className={styles.uploadButton} size="large" onClick={() => cvFile.current?.click()}
+            isLoading={reading} loadingLabel={t.reading} aria-describedby="cv-formats cv-local">{entry.upload}</Button>
+          <p id="cv-formats" className={styles.formats}>{entry.formats}</p>
+        </div>
+      </div>
+      <p id="cv-local" className={styles.privacy}>{entry.local} <Link href={`/${locale}/privacy`}>{ui.privacyLink}</Link></p>
+      {(reading || notice || fileName) && <div className={styles.fileStatus}>
+        {fileName && <span className={styles.fileName} dir="auto">{fileName}</span>}
+        {(reading || notice) && <p role="status">{reading ? t.reading : notice}</p>}
+        {fileName && <Button variant="secondary" size="small" onClick={() => { clearCv(); chooseFile.current?.focus() }}>{ui.clearCv}</Button>}
+      </div>}
+      {modelPhase && <div role="status" className={styles.progress}>
+        <div className={styles.progressTrack} aria-hidden="true"><span /></div>
+        <strong>{modelPhase === 'analyzing' ? ai.readingTitle : ai.matchingTitle}</strong>
+        <p>{modelPhase === 'analyzing' ? ai.readingDetail : ai.matchingDetail}</p>
+      </div>}
+      {cvSiteKey && excerpt && <div className={styles.cvAnalysis}>
+        <CvAnalysis key={excerpt.version} locale={locale} siteKey={cvSiteKey}
+          initialExcerpt={excerpt.text} matching={modelPhase === 'matching'}
+          onStart={() => {
+            resetMatch()
+            setModelPhase('analyzing')
+          }}
+          onFailure={() => { if (excerpt.version === readVersion.current) setModelPhase(null) }}
+          onProfile={fields => void matchAnalyzedCv(fields, excerpt.version)} />
+      </div>}
+      {!showProfile && <div className={styles.manual}>
+        <Button variant="secondary" aria-expanded={false} onClick={() => {
+          setManualOpen(true)
+          requestAnimationFrame(() => filtersHeading.current?.focus())
+        }}>{entry.manual}</Button>
+      </div>}
+    </section>
+
+    {showProfile && <Card as="section" className={styles.formCard} aria-labelledby="match-filters">
+      <h2 id="match-filters" ref={filtersHeading} tabIndex={-1}>{fileName ? entry.review : ui.plans}</h2>
+      <form className={styles.form} onSubmit={submitProfile} autoComplete="off">
+        <fieldset className={styles.profileFields} disabled={Boolean(modelPhase)}>
         <div className={styles.fields}>
           {(['degree', 'field', 'language'] as const).map(selectField)}
-          <label className="field">{t.budget}<input inputMode="numeric" pattern="[0-9]{1,9}" maxLength={9}
-            value={profile.budget} onChange={event => select('budget', event.target.value)} /></label>
+          {showQualification && selectField('education')}
         </div>
-        <details className={styles.conditions} ref={moreFilters}>
-          <summary>{labels.education} · {labels.intake}</summary>
-          <div className={styles.fields}>{(['education', 'intake'] as const).map(selectField)}</div>
-        </details>
-        <details className={styles.cv}>
-          <summary>{ui.useCv}</summary>
-          <div className={styles.cvBody}>
-            <p>{ui.privacy} <Link className="text-link" href={`/${locale}/privacy`}>{ui.privacyLink}</Link></p>
-            <label className="field">{t.cv}
-              <input ref={cvFile} type="file" accept=".pdf,.docx,.doc,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-                onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void readCV(file) }} />
-            </label>
-            {(reading || notice) && <p role="status">{reading ? t.reading : notice}</p>}
-            {hasCv && <Button variant="secondary" onClick={() => { clearCv(); cvFile.current?.focus() }}>{ui.clearCv}</Button>}
-            {cvSiteKey && excerpt && <CvAnalysis key={excerpt.version} locale={locale} siteKey={cvSiteKey}
-              initialExcerpt={excerpt.text} onProfile={fields => {
-                if (excerpt.version !== readVersion.current) return
-                resetMatch()
-                setSuggestions(current => ({ ...fields, ...current, field: fields.field ?? current.field }))
-              }} />}
+        <details className={styles.conditions} open={profile.budget || profile.intake ? true : undefined}>
+          <summary>{entry.moreFilters}</summary>
+          <div className={styles.fields}>
+            {!showQualification && selectField('education')}
+            {selectField('intake')}
+            <label className="field">{t.budget}<input inputMode="numeric" pattern="[0-9]{1,9}" maxLength={9}
+              value={profile.budget} onChange={event => select('budget', event.target.value)} /></label>
           </div>
         </details>
         <div className={styles.submit}>
           <Button type="submit" disabled={reading || !Object.values(profile).some(Boolean)} isLoading={waiting} loadingLabel={ui.searching}>{t.submit}</Button>
         </div>
+        </fieldset>
         {searchError && <p role="status">{ui.unavailable}</p>}
       </form>
-    </Card>
+    </Card>}
 
     {result && <section className={styles.results} aria-labelledby="match-results">
       <div className={styles.resultHeading}>
@@ -306,13 +373,12 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
       </details>}
     </section>}
 
-    <StudentWorkspace locale={locale} enabled={syncEnabled} confirmed={confirmed} onRestore={preferences => {
+    {syncEnabled && <StudentWorkspace locale={locale} enabled={syncEnabled} confirmed={confirmed} onRestore={preferences => {
       clearCv()
       setEdits({ ...initial, ...preferences })
+      setManualOpen(true)
       setNotice('')
-      if (preferences.intake && moreFilters.current) moreFilters.current.open = true
-      filtersHeading.current?.focus()
-    }} />
+    }} />}
     {result?.matches.length && serviceRequestsEnabled ? <Card className={styles.matchCard}>
       <h2>{a.serviceHeading}</h2>
       <p>{a.serviceDetail}</p>
@@ -321,5 +387,9 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
         <Link href={serviceConsultationHref(locale, 'school-selection', result.matches[0]?.row.slug)}>{a.selection}</Link>
       </div>
     </Card> : null}
+    <nav className={styles.quickLinks} aria-label={ui.plans}>
+      <Link className="text-link" href={`/${locale}/programs`}>{ui.programs}</Link>
+      <Link className="text-link" href={`/${locale}/universities`}>{ui.universities}</Link>
+    </nav>
   </div>
 }

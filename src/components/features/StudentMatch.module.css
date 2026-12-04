@@ -1,8 +1,203 @@
 .workspace {
   display: grid;
   gap: clamp(1rem, 3vw, 2rem);
-  max-width: 58rem;
+  max-width: 54rem;
   margin-inline: auto;
+  padding-block: clamp(1.25rem, 5vw, 4rem);
+}
+
+.entry {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  padding: clamp(1.5rem, 5vw, 3.75rem);
+  border: 1px solid var(--atlas-line);
+  border-radius: clamp(1.6rem, 4vw, 2.75rem);
+  background: var(--atlas-paper-bright);
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--atlas-ink) 7%, transparent);
+  text-align: center;
+}
+
+.entryCopy {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+}
+
+.entryCopy h1 {
+  max-width: 17ch;
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 3.65rem);
+  line-height: 1.04;
+  letter-spacing: -.038em;
+  text-wrap: balance;
+}
+
+.entryCopy p,
+.privacy,
+.formats,
+.fileStatus p {
+  margin: 0;
+}
+
+.entryCopy p {
+  max-width: 39ch;
+  color: var(--atlas-ink-soft);
+  text-wrap: pretty;
+}
+
+.uploadArea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.75rem, 4vw, 1.85rem);
+  width: min(100%, 29rem);
+  box-sizing: border-box;
+  margin-top: .65rem;
+  padding: clamp(1.05rem, 3vw, 1.55rem);
+  border: 1px solid color-mix(in srgb, var(--atlas-line-strong) 70%, transparent);
+  border-radius: 1.65rem;
+  background: var(--atlas-blue-pale);
+}
+
+.documentIcon {
+  position: relative;
+  width: 2.35rem;
+  height: 2.9rem;
+  margin: .2rem .35rem .45rem;
+  border: 2px solid currentColor;
+  border-radius: .55rem;
+  box-shadow: .28rem .3rem 0 color-mix(in srgb, currentColor 18%, transparent);
+  color: var(--atlas-ink-soft);
+}
+
+.documentIcon::before {
+  position: absolute;
+  inset: .65rem .42rem auto;
+  height: 2px;
+  border-radius: 99px;
+  background: currentColor;
+  box-shadow: 0 .43rem currentColor, 0 .86rem currentColor;
+  content: "";
+}
+
+.uploadContent {
+  display: grid;
+  justify-items: start;
+  gap: .55rem;
+  min-width: 0;
+  text-align: start;
+}
+
+.entry .uploadButton {
+  width: 100%;
+  min-height: 3.45rem;
+  padding-inline: 1.65rem;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+.formats,
+.privacy {
+  color: var(--atlas-ink-soft);
+  font-size: .875rem;
+}
+
+.privacy a {
+  text-underline-offset: .2em;
+}
+
+.manual {
+  width: min(100%, 29rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--atlas-line);
+}
+
+.fileStatus,
+.cvAnalysis,
+.progress {
+  width: min(100%, 29rem);
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: start;
+}
+
+.fileStatus {
+  display: grid;
+  gap: .5rem;
+  justify-items: start;
+  padding: .9rem 1rem;
+  border-radius: 1rem;
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-ink);
+  overflow-wrap: anywhere;
+}
+
+.fileName {
+  max-width: 100%;
+  font-weight: 650;
+}
+
+.cvAnalysis summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.cvAnalysis {
+  padding: .9rem 1rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 1.25rem;
+}
+
+.cvAnalysis details > label {
+  margin-top: .65rem;
+}
+
+.cvAnalysis :global(.atlas-button) {
+  justify-self: start;
+}
+
+.progress {
+  display: grid;
+  gap: .42rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: 1.25rem;
+  background: var(--atlas-paper-bright);
+}
+
+.progress p {
+  margin: 0;
+  color: var(--atlas-ink-soft);
+  font-size: .9rem;
+}
+
+.progressTrack {
+  height: .24rem;
+  overflow: hidden;
+  margin-bottom: .2rem;
+  border-radius: 99px;
+  background: var(--atlas-line);
+}
+
+.progressTrack span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--atlas-jade);
+  animation: analysisProgress 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes analysisProgress {
+  from { transform: translateX(-12%); }
+  to { transform: translateX(198%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressTrack span {
+    animation: none;
+  }
 }
 
 .quickLinks,
@@ -45,10 +240,10 @@
 }
 
 .form,
+.profileFields,
 .fields,
 .results,
-.cards,
-.cvBody {
+.cards {
   display: grid;
   gap: 1rem;
   min-width: 0;
@@ -58,19 +253,28 @@
   margin-top: 1.15rem;
 }
 
+.profileFields {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
 .fields {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .fields :global(.field) :where(input, select),
-.cv :where(input[type='file'], textarea) {
+.cvAnalysis textarea {
   box-sizing: border-box;
   max-width: 100%;
   min-height: 2.75rem;
   font-size: 1rem;
 }
 
-.cv,
+.fields :global(.field) :where(input, select) {
+  border-radius: 1.1rem;
+}
+
 .alternatives {
   padding: .85rem 1rem;
   border: 1px solid var(--atlas-line);
@@ -78,7 +282,6 @@
   background: var(--atlas-paper-bright);
 }
 
-.cv summary,
 .alternatives summary,
 .conditions summary {
   min-height: 2rem;
@@ -87,12 +290,10 @@
   color: var(--atlas-ink);
 }
 
-.cvBody {
-  margin-top: .5rem;
-  color: var(--atlas-ink-soft);
+.conditions .fields {
+  margin-top: .65rem;
 }
 
-.cvBody p,
 .empty p,
 .conditions ul,
 .answer p,
@@ -123,7 +324,6 @@
   gap: .45rem;
 }
 
-.cvBody > button,
 .results > button {
   justify-self: start;
 }
@@ -198,8 +398,18 @@
   gap: .7rem;
 }
 
+.workspace :where(button, a:global(.atlas-button)) {
+  border-radius: 999px;
+}
+
+.actions > :global(.text-link) {
+  padding: .45rem .75rem;
+  border-radius: 999px;
+}
+
 @media (max-width: 35rem) {
   .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .8rem;
   }
 
@@ -211,5 +421,24 @@
 @media (max-width: 23rem) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .uploadArea {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: .7rem;
+  }
+
+  .uploadContent {
+    width: 100%;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .entry .uploadButton,
+  .manual > button {
+    width: 100%;
   }
 }
