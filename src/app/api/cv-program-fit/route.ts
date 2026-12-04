@@ -9,7 +9,7 @@ import { consumeFeedbackRateLimit, getClientIp, hashClientIp, isAllowedFeedbackO
 import { studentMatchCatalog } from '@/lib/student-matching-data'
 
 export const runtime = 'nodejs'
-export const maxDuration = 30
+export const maxDuration = 60
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 const languageScoreSchema = z.string().regex(/^(?:IELTS \d(?:\.\d)?|TOEFL \d{2,3}|HSK [1-9](?: \(\d{2,3}\))?|Duolingo \d{2,3})$/)

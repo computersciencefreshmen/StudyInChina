@@ -152,7 +152,7 @@ describe('optional CV interpretation', () => {
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
-  it('extracts deep CV insights with MiniMax-M4 medium effort and exposes them when mode=deep', async () => {
+  it('extracts deep CV insights with MiniMax-M4 adaptive low effort and exposes them when mode=deep', async () => {
     const deepJson = JSON.stringify({
       education: 'bachelor',
       field: 'engineering-technology',
@@ -166,7 +166,13 @@ describe('optional CV interpretation', () => {
     expect(out.profile).toEqual({ education: 'bachelor', field: 'engineering-technology' })
     expect(out.insights.focusKeywords).toEqual(['robotics', 'automation'])
     const sent = JSON.parse(String(fetcher.mock.calls[0][1]?.body))
-    expect(sent).toMatchObject({ model: 'MiniMax-M4', output_config: { effort: 'medium' }, max_tokens: 2_500 })
+    expect(sent).toMatchObject({
+      model: 'MiniMax-M4',
+      thinking: { type: 'adaptive' },
+      output_config: { effort: 'low' },
+      stream: false,
+      max_tokens: 2_048,
+    })
 
     vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
     vi.stubEnv('TURNSTILE_SECRET_KEY', 'synthetic-turnstile')
@@ -190,6 +196,7 @@ describe('optional CV interpretation', () => {
       actionPlan: ['Register for HSK 5 and check CSCA exam dates.'],
       questionsForAdmissions: ['Confirm whether provisional transcripts are accepted for round 1.'],
     })
+    const fitFetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply(`\`\`\`json\n${fitJson}\n\`\`\``))
     const direct = await evaluateProgramFit({
       locale: 'en',
       profile: { education: 'bachelor', language: 'Chinese', budget: '60000', intake: '2027-autumn', field: 'computing-data' },
@@ -203,8 +210,15 @@ describe('optional CV interpretation', () => {
         intake: { value: '2027-autumn', url: 'https://isc.sjtu.edu.cn/2027' },
         languageConditions: { value: ['HSK 5 200+'], url: 'https://isc.sjtu.edu.cn/2027' },
       },
-    }, 'synthetic-key', vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply(fitJson)))
+    }, 'synthetic-key', fitFetcher)
     expect(direct.fitVerdict).toBe('moderate')
+    expect(JSON.parse(String(fitFetcher.mock.calls[0][1]?.body))).toMatchObject({
+      model: 'MiniMax-M4',
+      thinking: { type: 'adaptive' },
+      output_config: { effort: 'low' },
+      stream: false,
+      max_tokens: 2_048,
+    })
 
     vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
     vi.stubEnv('RATE_LIMIT_SALT', 'f'.repeat(32))

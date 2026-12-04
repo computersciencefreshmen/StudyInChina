@@ -3,7 +3,7 @@ import { stripCvContacts } from '@/lib/cv-profile'
 import { consumeFeedbackRateLimit, getClientIp, hashClientIp, isAllowedFeedbackOrigin, readFeedbackJson, verifyTurnstileToken } from '@/lib/feedback'
 
 export const runtime = 'nodejs'
-export const maxDuration = 30
+export const maxDuration = 60
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 
