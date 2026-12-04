@@ -23,13 +23,15 @@ type Turnstile = {
 
 const widgetApi = () => (window as Window & { turnstile?: Turnstile }).turnstile
 
-export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart, onFailure, onProfile }: {
+export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart, onCancel, onFailure, onVerifyingChange, onProfile }: {
   locale: LaunchLocale
   siteKey: string
   initialExcerpt: string
   matching: boolean
   onStart: () => void
+  onCancel?: () => void
   onFailure: () => void
+  onVerifyingChange?: (verifying: boolean) => void
   onProfile: (profile: Partial<StudentProfile>) => void
 }) {
   const t = cvFeatureCopy(locale)
@@ -40,6 +42,12 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
   const [working, setWorking] = useState(false), [notice, setNotice] = useState('')
   const container = useRef<HTMLDivElement>(null), widget = useRef<string>(null)
   const active = useRef<AbortController>(null)
+  const verifying = consent && !token && !working && !matching
+
+  useEffect(() => {
+    onVerifyingChange?.(verifying)
+  }, [verifying, onVerifyingChange])
+
   useEffect(() => {
     const api = widgetApi()
     if (!ready || !consent || !container.current || !api) return
@@ -52,11 +60,22 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
     return () => { widget.current = null; api.remove(id) }
   }, [ready, consent, siteKey])
   useEffect(() => {
-    if (!consent || token || working || matching) return
+    if (!verifying) return
     const timer = window.setTimeout(() => setCheckSlow(true), 15_000)
     return () => window.clearTimeout(timer)
-  }, [consent, token, working, matching, checkAttempt])
-  useEffect(() => () => active.current?.abort(), [])
+  }, [verifying, checkAttempt])
+  useEffect(() => () => { active.current?.abort(); onVerifyingChange?.(false) }, [onVerifyingChange])
+
+  function cancelAnalysis() {
+    if (!active.current) return
+    active.current.abort()
+    active.current = null
+    setWorking(false)
+    setToken('')
+    setConsent(false)
+    setNotice(copy.cancelled)
+    onCancel?.()
+  }
 
   async function analyze() {
     const safeExcerpt = stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX).trim()
@@ -71,6 +90,13 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: request.signal,
         body: JSON.stringify({ excerpt: safeExcerpt, consent, turnstileToken: token }),
       })
+      if (response.status === 429) {
+        if (!request.signal.aborted) {
+          setNotice(copy.rateLimited)
+          onFailure()
+        }
+        return
+      }
       if (!response.ok) throw new Error('cv_analysis_unavailable')
       const { profile } = await response.json() as { profile: { education: string | null; field: string | null } }
       if (request.signal.aborted) return
@@ -81,7 +107,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
         onFailure()
       }
     } finally {
-      if (!request.signal.aborted) {
+      if (active.current === request && !request.signal.aborted) {
         active.current = null
         setWorking(false)
         setToken('')
@@ -103,16 +129,19 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, matching, onStart,
         <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive"
           onReady={() => setReady(true)} onError={() => setCheckSlow(true)} />
         <div ref={container} />
-        {!token && !working && !matching && <p role="status">{checkSlow ? copy.verificationSlow : copy.checking}</p>}
-        {checkSlow && !token && !working && !matching && ready && <Button type="button" variant="secondary" size="small"
+        {verifying && <p role="status">{checkSlow ? copy.verificationSlow : copy.checking}</p>}
+        {checkSlow && verifying && ready && <Button type="button" variant="secondary" size="small"
           onClick={() => {
             if (widget.current !== null) widgetApi()?.reset(widget.current)
             setCheckSlow(false)
             setCheckAttempt(attempt => attempt + 1)
           }}>{copy.retryVerification}</Button>}
       </>}
-      <Button type="button" disabled={!consent || !token || !excerpt.trim() || matching} isLoading={working}
-        loadingLabel={copy.readingTitle} onClick={() => void analyze()}>{copy.submit}</Button>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+        <Button type="button" disabled={!consent || !token || !excerpt.trim() || matching} isLoading={working}
+          loadingLabel={copy.readingTitle} onClick={() => void analyze()}>{copy.submit}</Button>
+        {working && <Button type="button" variant="secondary" size="small" onClick={cancelAnalysis}>{copy.cancel}</Button>}
+      </div>
       {notice && <p role="status">{notice}</p>}
     </div>
 }

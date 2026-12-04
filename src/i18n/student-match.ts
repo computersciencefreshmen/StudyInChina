@@ -22,8 +22,16 @@ export function studentMatchCopy(locale: LaunchLocale) {
   const [title, education, secondary, budget, cv, submit, met, unknown, empty, note, noFields] = copy[locale]
   const conflict = { en: 'Conflicts with preference', zh: '与所选条件冲突', ru: 'Не соответствует', de: 'Abweichung', fr: 'Critère incompatible', es: 'Criterio incompatible' }[locale]
   const [reading, prefilled, unsupported, legacyWord, tooLarge, protectedPdf, noText, unreadable] = documents[locale]
+  const imageOnly = {
+    en: 'Image files (JPG/PNG) do not contain selectable text. Paste your CV text below, upload a searchable PDF or Word .docx, or enter your details in the form.',
+    zh: '图片文件（JPG/PNG）不包含可提取的文字。你可以直接在下方粘贴简历文字，或改用带文字层的 PDF / Word .docx，或在表单中手动填写。',
+    ru: 'Изображения (JPG/PNG) не содержат текстового слоя. Вставьте текст резюме ниже, загрузите PDF с текстом / .docx или заполните форму вручную.',
+    de: 'Bilddateien (JPG/PNG) enthalten keinen auslesbaren Text. Fügen Sie Ihren Text unten ein, laden Sie eine durchsuchbare PDF/.docx-Datei hoch oder nutzen Sie das Formular.',
+    fr: 'Les images (JPG/PNG) ne contiennent pas de texte sélectionnable. Collez votre texte ci-dessous, importez un PDF textuel ou .docx, ou remplissez le formulaire.',
+    es: 'Las imágenes (JPG/PNG) no contienen texto seleccionable. Pega el texto de tu CV abajo, sube un PDF con texto o .docx, o rellena el formulario.',
+  }[locale]
   return { title, education, secondary, budget, cv, submit, met, unknown, conflict, empty, note, noFields, reading, prefilled,
-    fileErrors: { unsupported, legacyWord, tooLarge, protectedPdf, noText, unreadable } }
+    fileErrors: { unsupported, legacyWord, tooLarge, protectedPdf, noText, imageOnly, unreadable } }
 }
 
 const cvFeatures = {

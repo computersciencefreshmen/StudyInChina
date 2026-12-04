@@ -11,6 +11,7 @@ import type { AuditMeta, DataBundle } from './data/types'
 import type { DiscoveryMeta } from './data/discovery'
 import { isCurrentVerifiedRecord } from './data/freshness'
 import type { MatchOpportunity, MatchSignal } from './student-matching'
+import { languageConditionText } from './match-requirements'
 
 const publicProjections = new WeakMap<DataBundle, Map<string, MatchOpportunity[]>>()
 
@@ -47,7 +48,8 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
       || !hasDetailedPublicProgram(p, [cycle], today)) return []
     const scoped = !!(cycle.applicationRound || cycle.teachingLanguage || p.teachingLanguages.length > 1 || cycle.eligibility || cycle.languageRequirements)
     const clauses = (cycle.eligibility || (!scoped && (p.details?.eligibility || p.supplementaryDetails?.eligibility)) || []).map(t => localize(t, locale))
-    const languageConditions = (cycle.languageRequirements || (!scoped && p.languageRequirements) || []).map(r => [r.test, r.minimum].filter(Boolean).join(' '))
+    const languageConditions = (cycle.languageRequirements || (!scoped && p.languageRequirements) || [])
+      .map(r => languageConditionText(r.test, r.minimum)).filter(Boolean)
     const year = admissionIntakeYear(cycle.academicYear, cycle.intake)
     const state = getApplicationState(cycle, today)
     const durationField = p.durationText ? 'durationText' : 'durationMonths'
