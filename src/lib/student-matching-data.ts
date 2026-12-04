@@ -7,6 +7,7 @@ import { admissionIntakeYear } from './data/cycle-scope'
 import { classifyProgramField } from './data/fields'
 import { formatProgramDuration } from './data/duration'
 import { getApplicationState } from './data/admission'
+import { currentUniversityRankings, latestUniversityRanking } from './data/rankings'
 import type { AuditMeta, DataBundle } from './data/types'
 import type { DiscoveryMeta } from './data/discovery'
 import { isCurrentVerifiedRecord } from './data/freshness'
@@ -54,7 +55,13 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
     const year = admissionIntakeYear(cycle.academicYear, cycle.intake)
     const state = getApplicationState(cycle, today)
     const durationField = p.durationText ? 'durationText' : 'durationMonths'
+    const qsRank = latestUniversityRanking(school, 'qs', today)?.rankMin
+    const bestRank = currentUniversityRankings(school, today)
+      .map(entry => entry.rankMin)
+      .sort((a, b) => a - b)[0]
     return [{ id: p.id, slug: p.slug, cycleId: cycle.id, name: localize(p.name, locale), university: localize(school.name, locale),
+      ...(qsRank ? { qsRank } : {}),
+      ...(bestRank ? { bestRank } : {}),
       year: cycle.academicYear, track: cycle.teachingLanguage || '', round: cycle.applicationRound || '',
       officialUrl: cycle.sourceIds.map(id => sources.get(id)).find(Boolean),
       applicationUrl: state === 'open' || state === 'rolling'

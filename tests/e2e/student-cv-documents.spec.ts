@@ -243,6 +243,13 @@ test('builds a cycle-bound 2-program material diff table and application checkli
   await expect(cards.first()).toBeVisible()
   expect(await cards.count()).toBeGreaterThanOrEqual(2)
 
+  // Verify user-selectable sort modes work cleanly client-side.
+  const sortGroup = page.getByRole('group', { name: 'Sort by' })
+  await expect(sortGroup).toBeVisible()
+  await sortGroup.getByRole('button', { name: 'University rank' }).click()
+  await expect(sortGroup.getByRole('button', { name: 'University rank' })).toHaveAttribute('aria-pressed', 'true')
+  await sortGroup.getByRole('button', { name: 'Best overall' }).click()
+
   // Select two programs for the checklist without opening the detail dialog.
   await cards.nth(0).getByRole('button', { name: '+ Checklist' }).click()
   await expect(page.getByTestId('checklist-bar')).toBeVisible()

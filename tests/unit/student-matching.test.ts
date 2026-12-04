@@ -169,6 +169,33 @@ describe('evidence-bound profile matching', () => {
     expect(grouped.confirmedMatches).toHaveLength(1)
     expect(grouped.needsVerification).toHaveLength(1)
   })
+  it('ranks by subfield focus, completeness, university standing, and top-5 school diversity rather than alphabetical name', () => {
+    const base: MatchOpportunity = {
+      ...row,
+      degree: fact('bachelor'),
+      field: fact('computing-data'),
+      applicationState: 'open',
+      deadline: undefined,
+      budget: null,
+      materials: undefined,
+      languageConditions: null,
+      applicationFee: undefined,
+    }
+    const sparseAlpha: MatchOpportunity = { ...base, id: 'p-a', slug: 'alpha-cs', cycleId: 'c-a', name: 'AAA Computer Science', university: 'Alpha U' }
+    const sjtuAi: MatchOpportunity = {
+      ...base, id: 'p-sjtu', slug: 'sjtu-artificial-intelligence', cycleId: 'c-sjtu',
+      name: 'ZZZ Artificial Intelligence', university: 'SJTU', qsRank: 45, bestRank: 45,
+      deadline: fact('2027-01-05'), budget: fact(50000), materials: fact(['Passport']), languageConditions: fact(['HSK 5']), applicationFee: fact(800),
+    }
+    const sjtuSecond: MatchOpportunity = {
+      ...sjtuAi, id: 'p-sjtu-2', slug: 'sjtu-data', cycleId: 'c-sjtu-2', name: 'Data Science',
+    }
+    const ranked = buildStudentMatches({ education: '', language: '', budget: '', intake: '', degree: 'bachelor', field: 'computing-data', focusKeywords: ['artificial intelligence'] }, [
+      sparseAlpha, sjtuSecond, sjtuAi,
+    ])
+    // SJTU AI wins #1 despite alphabetical ZZZ; Alpha U is promoted ahead of SJTU's 2nd program for school diversity.
+    expect(ranked.confirmedMatches.map(m => m.row.id)).toEqual(['p-sjtu', 'p-a', 'p-sjtu-2'])
+  })
   it('accepts a service quote request without a programme and still requires a reply address', () => {
     const inquiry = { category: 'school-selection', message: 'I would like a quote.', pageUrl: 'https://example.test/en/contact',
       replyEmail: 'student@example.com', consent: true, turnstileToken: 'test' }

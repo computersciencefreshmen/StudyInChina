@@ -6,9 +6,11 @@ import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { cvFeatureCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
 import { cvMatchAnalysis, cvMatchEntry, cvSummaryCopy } from '@/i18n/cv-match-entry'
+import { matchResultsCopy } from '@/i18n/match-results'
 import { serviceConsultationHref } from '@/i18n/program-consultation'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel, programFieldTaxonomy } from '@/lib/data/fields'
+import type { CvDeepInsights } from '@/lib/cv-insights-types'
 import { cvAcademicExcerpt, cvAnalysisExcerptWithMeta, cvStudyField } from '@/lib/cv-profile'
 import { cvAcademicSummary, type CvAcademicSummary, type StudentProfile } from '@/lib/student-matching'
 import type { CVReadErrorCode } from '@/lib/cv-document'
@@ -24,7 +26,7 @@ const pasteRecoveryCodes = new Set<CVReadErrorCode>(['imageOnly', 'noText', 'pro
 type RecognizedCv = CvAcademicSummary & { field?: string; scannedPages?: number }
 type ProgressStage = 'reading' | 'verifying' | 'analyzing' | 'matching'
 
-function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | null): StudentProfile {
+function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | null, insights: CvDeepInsights | null): StudentProfile {
   const next: StudentProfile = { ...choices }
   if (summary?.inProgressEducation) {
     next.inProgressLevel = summary.inProgressEducation.level
@@ -38,16 +40,20 @@ function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | nu
   if (summary?.languageScores.length) {
     next.languageScores = summary.languageScores
   }
+  if (insights?.focusKeywords.length) {
+    next.focusKeywords = insights.focusKeywords
+  }
   return next
 }
 
-export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequestsEnabled = false, syncEnabled = false }: {
-  locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
+export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false }: {
+  locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; m4FitEnabled?: boolean; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
 }) {
   const m = getMessages(locale), t = studentMatchCopy(locale), a = cvFeatureCopy(locale), ui = mobileMatchCopy(locale)
   const entry = cvMatchEntry(locale)
   const ai = cvMatchAnalysis(locale)
   const summaryCopy = cvSummaryCopy(locale)
+  const resCopy = matchResultsCopy(locale)
   const degree = degreeLabels(locale)
   const [suggestions, setSuggestions] = useState<Partial<StudentProfile>>({})
   const [edits, setEdits] = useState<Partial<StudentProfile>>({})
@@ -58,6 +64,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
   const [waiting, setWaiting] = useState(false)
   const [searchError, setSearchError] = useState(false)
   const [m4Conflict, setM4Conflict] = useState('')
+  const [m4Insights, setM4Insights] = useState<CvDeepInsights | null>(null)
+  const [consentedExcerpt, setConsentedExcerpt] = useState<string | undefined>(undefined)
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
   const [verifying, setVerifying] = useState(false)
@@ -124,6 +132,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     resetMatch()
     setLastAttempted(null)
     setM4Conflict('')
+    setM4Insights(null)
+    setConsentedExcerpt(undefined)
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -183,6 +193,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     resetMatch()
     setLastAttempted(null)
     setM4Conflict('')
+    setM4Insights(null)
+    setConsentedExcerpt(undefined)
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -220,6 +232,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     resetMatch()
     setLastAttempted(null)
     setM4Conflict('')
+    setM4Insights(null)
+    setConsentedExcerpt(undefined)
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -259,8 +273,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     }
   }
 
-  async function matchAnalyzedCv(fields: Partial<StudentProfile>, version: number) {
+  async function matchAnalyzedCv(fields: Partial<StudentProfile>, version: number, insights?: CvDeepInsights, sharedExcerpt?: string) {
     if (version !== readVersion.current) return
+    if (insights) setM4Insights(insights)
+    if (sharedExcerpt) setConsentedExcerpt(sharedExcerpt)
 
     // Guard 1: Never allow M4 to promote an in-progress/expected degree into completed education.
     const inProgressLeak = Boolean(
@@ -307,7 +323,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     }
     setNotice(entry.identified)
     setModelPhase('matching')
-    await findPrograms(enrichWithCvSignals(baseChoices, cvSummary))
+    await findPrograms(enrichWithCvSignals(baseChoices, cvSummary, insights ?? m4Insights))
     if (version === readVersion.current) setModelPhase(null)
   }
 
@@ -315,7 +331,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     event.preventDefault()
     if (!modelPhase) {
       setM4Conflict('')
-      void findPrograms(enrichWithCvSignals(profile, cvSummary))
+      void findPrograms(enrichWithCvSignals(profile, cvSummary, m4Insights))
     }
   }
 
@@ -415,6 +431,21 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
         {cvSummary.ambiguousEducation && <p className={styles.cvSummaryNote}>{summaryCopy.ambiguousNote}</p>}
         {(cvSummary.scannedPages ?? 0) > 0 && <p className={styles.cvSummaryNote}>{summaryCopy.mixedPages(cvSummary.scannedPages!)}</p>}
       </div>}
+      {m4Insights && (m4Insights.summary || m4Insights.focusKeywords.length || m4Insights.strengths.length || m4Insights.gapsToVerify.length) && <div className={styles.m4Insights} data-testid="m4-insights">
+        <p className={styles.cvSummaryTitle}>{resCopy.m4InsightsTitle}</p>
+        {m4Insights.summary && <p className={styles.m4InsightsSummary}>{m4Insights.summary}</p>}
+        {m4Insights.focusKeywords.length > 0 && <ul className={styles.tags} aria-label={resCopy.m4FocusLabel}>
+          {m4Insights.focusKeywords.map(kw => <li key={kw}>{kw}</li>)}
+        </ul>}
+        {m4Insights.strengths.length > 0 && <div className={styles.requirementGroup}>
+          <h4>{resCopy.m4StrengthsLabel}</h4>
+          <ul>{m4Insights.strengths.map((item, i) => <li key={i}>{item}</li>)}</ul>
+        </div>}
+        {m4Insights.gapsToVerify.length > 0 && <div className={styles.requirementGroup}>
+          <h4>{resCopy.m4GapsLabel}</h4>
+          <ul>{m4Insights.gapsToVerify.map((item, i) => <li key={i}>{item}</li>)}</ul>
+        </div>}
+      </div>}
       {m4Conflict && <div className={styles.conflictBanner} role="status">
         <p>{m4Conflict}</p>
       </div>}
@@ -451,7 +482,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
             setManualOpen(true)
           }}
           onVerifyingChange={handleVerifyingChange}
-          onProfile={fields => void matchAnalyzedCv(fields, excerpt.version)} />
+          onProfile={(fields, insights, sharedExcerpt) => void matchAnalyzedCv(fields, excerpt.version, insights, sharedExcerpt)} />
       </div>}
       {!showProfile && <div className={styles.manual}>
         <Button variant="secondary" aria-expanded={false} onClick={openManualProfile}>{entry.manual}</Button>
@@ -493,9 +524,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, serviceRequests
     </Card>}
 
     {result && <MatchResults locale={locale} result={result} confirmed={confirmed} headingRef={resultHeading}
-      serviceRequestsEnabled={serviceRequestsEnabled} onReviewFilters={openManualProfile}
+      serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} consentedExcerpt={consentedExcerpt}
+      onReviewFilters={openManualProfile}
       onPickDegree={level => {
-        const choices = enrichWithCvSignals({ ...(confirmed ?? profile), degree: level }, cvSummary)
+        const choices = enrichWithCvSignals({ ...(confirmed ?? profile), degree: level }, cvSummary, m4Insights)
         setEdits(current => ({ ...current, degree: level }))
         void findPrograms(choices)
       }} />}

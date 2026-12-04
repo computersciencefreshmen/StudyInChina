@@ -9,6 +9,7 @@ import { buildStudentMatches } from '@/lib/student-matching'
 import { studentMatchCatalog } from '@/lib/student-matching-data'
 
 const languageScoreSchema = z.string().regex(/^(?:IELTS \d(?:\.\d)?|TOEFL \d{2,3}|HSK [1-9](?: \(\d{2,3}\))?|Duolingo \d{2,3})$/)
+const focusKeywordSchema = z.string().trim().min(2).max(40).regex(/^[\p{L}\p{N}\s.&+/-]+$/u)
 
 const profileSchema = z.object({
   education: z.enum(['', 'secondary', 'bachelor', 'master', 'doctorate']),
@@ -20,6 +21,7 @@ const profileSchema = z.object({
   inProgressLevel: z.enum(['', 'secondary', 'bachelor', 'master', 'doctorate']).optional(),
   expectedGraduation: z.string().regex(/^(?:20\d{2}(?:-(?:0[1-9]|1[0-2]))?)?$/).optional(),
   languageScores: z.array(languageScoreSchema).max(4).optional(),
+  focusKeywords: z.array(focusKeywordSchema).max(6).optional(),
 }).strict().refine(profile =>
   Boolean(profile.education || profile.language || profile.budget || profile.intake || profile.degree || profile.field)
 )

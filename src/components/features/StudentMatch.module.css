@@ -538,6 +538,12 @@
   line-height: 1.5;
 }
 
+.tags li[data-rank='true'] {
+  background: var(--atlas-blue-pale);
+  color: var(--atlas-ink);
+  font-weight: 650;
+}
+
 .miniFacts {
   display: flex;
   flex-wrap: wrap;
@@ -1142,6 +1148,94 @@
   .checklistSheet {
     width: 100vw;
   }
+}
+
+.sortBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+}
+
+.sortLabel {
+  color: var(--atlas-muted);
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.sortPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.m4Insights {
+  width: min(100%, 29rem);
+  box-sizing: border-box;
+  display: grid;
+  gap: .6rem;
+  padding: .95rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-jade) 35%, transparent);
+  border-radius: 1.25rem;
+  background: var(--atlas-paper-bright);
+  text-align: start;
+}
+
+.m4InsightsSummary {
+  margin: 0;
+  color: var(--atlas-ink);
+  font-size: .92rem;
+  line-height: 1.5;
+}
+
+.m4FitPrompt {
+  display: grid;
+  gap: .6rem;
+  justify-items: start;
+  padding: .85rem 1rem;
+  border: 1px dashed var(--atlas-line-strong);
+  border-radius: 1rem;
+  background: var(--atlas-paper);
+}
+
+.m4FitErr {
+  margin: 0;
+  color: var(--atlas-vermilion-dark);
+  font-size: .86rem;
+}
+
+.m4FitCard {
+  display: grid;
+  gap: .85rem;
+  padding: .95rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-jade) 40%, transparent);
+  border-radius: 1.15rem;
+  background: var(--atlas-paper);
+}
+
+.m4VerdictRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .75rem;
+}
+
+.m4Verdict {
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.m4Verdict[data-verdict='strong'] { background: var(--atlas-jade-pale); color: var(--atlas-jade-dark); }
+.m4Verdict[data-verdict='moderate'] { background: var(--atlas-blue-pale); color: var(--atlas-ink); }
+.m4Verdict[data-verdict='stretch'] { background: var(--atlas-vermilion-pale); color: var(--atlas-vermilion-dark); }
+.m4Verdict[data-verdict='verify'] { background: var(--atlas-gold-pale); color: color-mix(in srgb, var(--atlas-gold) 72%, var(--atlas-ink)); }
+
+.m4Grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: .85rem;
 }
 
 .results > button {
