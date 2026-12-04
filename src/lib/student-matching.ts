@@ -37,9 +37,9 @@ type EducationPrerequisite = {
   acceptsExpectedGraduation: boolean
 }
 
-const substituteExperience = /equivalent (?:work|professional|working|relevant) experience|work experience|同等工作经[验历]|相关工作经[验历]/iu
+const substituteExperience = /\bor equivalent\b|equivalent\s+(?:academic|work|professional|working|relevant)?\s*(?:qualification|degree|diploma|experience)|work experience|同等学[历力]|同等工作经[验历]|相关工作经[验历]/iu
 const languageExemptionClause = /\bno\s+(?:toefl|ielts|hsk)\b|exempt|waiv|native speaker|first language|taught in (?:english|chinese)|免交|免试|免考|母语/iu
-const expectedGradCue = /应届毕业生.{0,30}(?:预毕业证明|预计毕业证明)|(?:预毕业证明|预计毕业证明).{0,25}入学前|final-year students?.{0,35}expected graduation|certificate of expected graduation|prospective graduate/iu
+const expectedGradCue = /应届毕业生.{0,30}(?:预毕业证明|预计毕业证明)|(?:预毕业证明|预计毕业证明).{0,25}入学前|final-year students?.{0,35}expected graduation|certificate of expected graduation|prospective graduate|pending certificate.{0,30}expected graduation/iu
 
 const prereqPatterns: Array<{
   level: 'secondary' | 'bachelor' | 'master'
@@ -170,6 +170,7 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
     reasons.push({ key, state: matched === null ? 'unknown' : matched ? 'met' : 'conflict', ...(url ? { url } : {}), ...(detail ? { detail } : {}) })
   }
   const prerequisite = row.education && parseEducationPrerequisite(row.education.value)
+  const acceptsExpected = Boolean(row.education?.value.some(clause => expectedGradCue.test(clause)))
   if (profile.education) {
     const studentIdx = ['secondary', 'bachelor', 'master', 'doctorate'].indexOf(profile.education)
     const reqIdx = prerequisite ? ['secondary', 'bachelor', 'master'].indexOf(prerequisite.level) : -1
@@ -182,9 +183,9 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
         state = prerequisite.orAbove ? true : null
       }
     }
-    add('education', state, row.education?.url, prerequisite?.acceptsExpectedGraduation ? 'expected-graduation-accepted' : undefined)
-  } else if (profile.inProgressLevel && prerequisite) {
-    if (profile.inProgressLevel === prerequisite.level && prerequisite.acceptsExpectedGraduation) {
+    add('education', state, row.education?.url, acceptsExpected ? 'expected-graduation-accepted' : undefined)
+  } else if (profile.inProgressLevel && (prerequisite?.acceptsExpectedGraduation || acceptsExpected)) {
+    if (!prerequisite || profile.inProgressLevel === prerequisite.level) {
       add('education', null, row.education?.url, 'expected-graduation-accepted')
     }
   }
