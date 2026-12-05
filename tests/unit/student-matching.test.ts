@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildStudentMatches, cvAcademicSummary, cvSuggestions, evaluateLanguageProof, matchOpportunity, parseEducationPrerequisite, shortlist, type MatchOpportunity } from '@/lib/student-matching'
+import { buildStudentMatches, cvAcademicSummary, cvSuggestions, evaluateLanguageProof, matchOpportunity, parseEducationPrerequisite, selectDiversePreview, shortlist, type MatchOpportunity } from '@/lib/student-matching'
 import { feedbackRequestSchema } from '@/lib/feedback/schema'
 
 const url = 'https://admissions.example.edu/2027'
@@ -195,6 +195,25 @@ describe('evidence-bound profile matching', () => {
     ])
     // SJTU AI wins #1 despite alphabetical ZZZ; Alpha U is promoted ahead of SJTU's 2nd program for school diversity.
     expect(ranked.confirmedMatches.map(m => m.row.id)).toEqual(['p-sjtu', 'p-a', 'p-sjtu-2'])
+
+    // Multi-pass round-robin prevents a single school from dominating slots 1-5 or clustering consecutively.
+    const cufe = (n: number): MatchOpportunity => ({
+      ...base, id: `cufe-${n}`, slug: `cufe-${n}`, cycleId: `c-cufe-${n}`, name: `CUFE Program ${n}`, university: 'CUFE', qsRank: 900, bestRank: 900,
+    })
+    const sufe = (n: number): MatchOpportunity => ({
+      ...base, id: `sufe-${n}`, slug: `sufe-${n}`, cycleId: `c-sufe-${n}`, name: `SUFE Program ${n}`, university: 'SUFE', qsRank: 500, bestRank: 500,
+    })
+    const zjut = (n: number): MatchOpportunity => ({
+      ...base, id: `zjut-${n}`, slug: `zjut-${n}`, cycleId: `c-zjut-${n}`, name: `ZJUT Program ${n}`, university: 'ZJUT', qsRank: 950, bestRank: 950,
+    })
+    const multiSchool = buildStudentMatches({ education: 'bachelor', language: '', budget: '', intake: '', degree: 'bachelor', field: 'computing-data' }, [
+      sufe(1), sufe(2), sufe(3), cufe(1), cufe(2), cufe(3), cufe(4), cufe(5), zjut(1),
+    ])
+    expect(multiSchool.confirmedMatches.slice(0, 6).map(m => m.row.university)).toEqual(['SUFE', 'CUFE', 'ZJUT', 'SUFE', 'CUFE', 'SUFE'])
+
+    // Collapsed preview caps a sole confirmed university to 2 cards so other schools remain visible below.
+    const singleConfirmedPreview = selectDiversePreview([cufe(1), cufe(2), cufe(3), cufe(4), cufe(5)].map(r => ({ row: r })), 5, 2)
+    expect(singleConfirmedPreview).toHaveLength(2)
   })
   it('accepts a service quote request without a programme and still requires a reply address', () => {
     const inquiry = { category: 'school-selection', message: 'I would like a quote.', pageUrl: 'https://example.test/en/contact',

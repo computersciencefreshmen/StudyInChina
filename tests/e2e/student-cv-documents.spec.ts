@@ -128,10 +128,38 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
   })
 }
 
-test('image-only PDF cannot invent profile fields and offers paste-text and manual recovery', async ({ page }) => {
+function blankPdfBuffer() {
+  const objects = [
+    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj',
+  ]
+  const lines = ['%PDF-1.4']
+  const offsets: number[] = []
+  let pos = Buffer.byteLength(lines[0] + '\n')
+  for (const obj of objects) {
+    offsets.push(pos)
+    lines.push(obj)
+    pos += Buffer.byteLength(obj + '\n')
+  }
+  const xrefStart = pos
+  lines.push(`xref\n0 ${objects.length + 1}\n0000000000 65535 f `)
+  for (const off of offsets) lines.push(`${String(off).padStart(10, '0')} 00000 n `)
+  lines.push(`trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`)
+  return Buffer.from(lines.join('\n'))
+}
+
+test('scanned PDF uses on-device OCR while blank PDF offers paste-text and manual recovery', async ({ page }) => {
   const form = matchForm(page)
+  // 1. Real scanned PDF without a text layer is now read locally via browser OCR.
   await selectCv(page, join(fixtureDir, 'image-only.pdf'))
-  await expect(page.getByRole('status').filter({ hasText: /scanned|text layer|selectable text|readable text/i })).toBeVisible({ timeout: 15_000 })
+  await expect(form.getByLabel('Highest completed qualification')).toHaveValue('bachelor', { timeout: 30_000 })
+  await expect(form.getByLabel('Teaching language')).toHaveValue('English')
+  await expect(page.getByText(/recognized locally via on-device OCR/i)).toBeVisible()
+
+  // 2. A truly blank PDF with no extractable or OCR-readable text opens paste-text recovery.
+  await selectCv(page, { name: 'blank-scan.pdf', mimeType: 'application/pdf', buffer: blankPdfBuffer() })
+  await expect(page.getByRole('status').filter({ hasText: /no readable text/i })).toBeVisible({ timeout: 25_000 })
   const pasteBox = page.getByLabel(/Paste academic background/i)
   await expect(pasteBox).toBeVisible()
   await expect(form.getByLabel('Teaching language')).toBeVisible()
@@ -202,6 +230,58 @@ test('old Word format and JPG image offer clear recovery paths', async ({ page }
   await selectCv(page, { name: 'scan.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff]) })
   await expect(page.getByRole('status').filter({ hasText: /JPG\/PNG/i })).toBeVisible()
   await expect(page.getByLabel(/Paste academic background/i)).toBeVisible()
+})
+
+test('recognizes a real PNG resume image on-device via self-hosted browser OCR without external requests', async ({ page }) => {
+  const origin = new URL(page.url()).origin
+  const externalRequests: string[] = []
+  const apiRequests: string[] = []
+  const ocrAssetStatuses: Array<{ url: string; status: number }> = []
+
+  page.on('request', req => {
+    const url = req.url()
+    if (!url.startsWith(origin) && !url.startsWith('data:') && !url.startsWith('blob:')) {
+      externalRequests.push(url)
+    }
+    if (url.includes('/api/')) apiRequests.push(url)
+  })
+  page.on('response', res => {
+    if (res.url().includes('/ocr/')) ocrAssetStatuses.push({ url: res.url(), status: res.status() })
+  })
+
+  const pngBase64 = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1100
+    canvas.height = 460
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = '#000000'
+    ctx.font = 'bold 34px Arial, sans-serif'
+    ctx.fillText('EDUCATION', 60, 90)
+    ctx.font = '32px Arial, sans-serif'
+    ctx.fillText('Bachelor of Science in Computer Science, 2020 - 2024', 60, 175)
+    ctx.fillText('Field: Computer Science and Artificial Intelligence', 60, 255)
+    ctx.fillText('Language Scores: IELTS 7.0', 60, 335)
+    return canvas.toDataURL('image/png').split(',')[1]!
+  })
+
+  await selectCv(page, {
+    name: 'scanned-cv.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(pngBase64, 'base64'),
+  })
+
+  const form = matchForm(page)
+  await expect(form.getByLabel('Highest completed qualification')).toHaveValue('bachelor', { timeout: 30_000 })
+  await expect(form.getByLabel('Field of study')).toHaveValue('computing-data')
+  await expect(page.getByText(/IELTS 7\.0/i)).toBeVisible()
+  await expect(page.getByText(/recognized locally via on-device OCR/i)).toBeVisible()
+
+  expect(externalRequests).toEqual([])
+  expect(apiRequests).toEqual([])
+  expect(ocrAssetStatuses.some(a => a.url.endsWith('/ocr/worker.min.js') && a.status === 200)).toBe(true)
+  expect(ocrAssetStatuses.some(a => a.url.includes('/ocr/lang/eng.traineddata.gz') && a.status === 200)).toBe(true)
 })
 
 test('groups unknown teaching-language results under Worth verifying and supports visible 503 retry', async ({ page }) => {

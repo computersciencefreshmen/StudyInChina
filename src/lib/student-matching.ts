@@ -238,20 +238,47 @@ export function focusKeywordScore(row: MatchOpportunity, focusKeywords?: readonl
   return hits
 }
 
-function diversifyTop<T extends { row: MatchOpportunity }>(items: T[], topK = 5): T[] {
+/** Interleaves ranked opportunities across distinct universities using multi-pass round-robin. */
+export function diversifyTop<T extends { row: MatchOpportunity }>(items: T[]): T[] {
   if (items.length <= 2) return items
-  const primary: T[] = []
-  const deferred: T[] = []
-  const seenSchools = new Set<string>()
+  const buckets = new Map<string, T[]>()
   for (const item of items) {
-    if (primary.length < topK && !seenSchools.has(item.row.university)) {
-      seenSchools.add(item.row.university)
-      primary.push(item)
-    } else {
-      deferred.push(item)
-    }
+    const bucket = buckets.get(item.row.university)
+    if (bucket) bucket.push(item)
+    else buckets.set(item.row.university, [item])
   }
-  return [...primary, ...deferred]
+  const interleaved: T[] = []
+  let round = 0
+  while (interleaved.length < items.length) {
+    let addedInRound = false
+    for (const bucket of buckets.values()) {
+      if (round < bucket.length) {
+        interleaved.push(bucket[round]!)
+        addedInRound = true
+      }
+    }
+    if (!addedInRound) break
+    round++
+  }
+  return interleaved
+}
+
+/** Selects up to `limit` items while capping any single university in collapsed previews. */
+export function selectDiversePreview<T extends { row: MatchOpportunity }>(
+  items: T[],
+  limit = 5,
+  maxPerUniversity = 2,
+): T[] {
+  const counts = new Map<string, number>()
+  const picked: T[] = []
+  for (const item of items) {
+    if (picked.length >= limit) break
+    const count = counts.get(item.row.university) ?? 0
+    if (count >= maxPerUniversity) continue
+    counts.set(item.row.university, count + 1)
+    picked.push(item)
+  }
+  return picked
 }
 
 export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[]) {
@@ -300,8 +327,8 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
       if (nearMatches.length < MAX_NEAR_RESULTS) nearMatches.push({ row, reasons })
     }
   }
-  const confirmedMatches = diversifyTop(rawConfirmed, 5)
-  const needsVerification = diversifyTop(rawVerify, 5)
+  const confirmedMatches = diversifyTop(rawConfirmed)
+  const needsVerification = diversifyTop(rawVerify)
   const matches = [...confirmedMatches, ...needsVerification].slice(0, 5)
   const matching = confirmed + needsVerificationCount
   return {
