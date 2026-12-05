@@ -10,6 +10,7 @@ import {
   confirmedStudentPreferences, STUDENT_FAVORITES_MAX, studentProgramIdSchema, studentWorkspaceSchema,
   type StudentWorkspaceData,
 } from '@/lib/student-account-schema'
+import { sanitizePersistedMatchState, type PersistedMatchWorkspaceState } from '@/lib/student-match-storage'
 import { Button } from '@/components/ui'
 import { useFavorites } from './useFavorites'
 
@@ -21,11 +22,20 @@ type Turnstile = {
 
 const widgetApi = () => (window as Window & { turnstile?: Turnstile }).turnstile
 
-export function StudentWorkspace({ locale, confirmed, onRestore, enabled }: {
+export function StudentWorkspace({
+  locale,
+  confirmed,
+  onRestore,
+  enabled,
+  matchState,
+  onRestoreWorkspace,
+}: {
   locale: LaunchLocale
   confirmed: StudentProfile | null
   onRestore: (profile: Partial<StudentProfile>) => void
   enabled?: boolean
+  matchState?: Partial<PersistedMatchWorkspaceState>
+  onRestoreWorkspace?: (state: Partial<PersistedMatchWorkspaceState>) => void
 }) {
   const t = studentWorkspaceCopy(locale)
   const { favorites } = useFavorites()
@@ -96,10 +106,14 @@ export function StudentWorkspace({ locale, confirmed, onRestore, enabled }: {
   }
 
   async function save(workspace: StudentWorkspaceData, clear: boolean) {
+    const sanitizedMatch = !clear && matchState ? sanitizePersistedMatchState(matchState) : null
     const next = clear ? { revision: workspace.revision, favorites: [], preferences: {} } : {
       revision: workspace.revision,
       favorites: favorites.filter(id => studentProgramIdSchema.safeParse(id).success).slice(0, STUDENT_FAVORITES_MAX),
       preferences: confirmed ? confirmedStudentPreferences(confirmed) : workspace.preferences,
+      ...(matchState?.checklist !== undefined && sanitizedMatch ? { checklist: sanitizedMatch.checklist } : {}),
+      ...(matchState?.sharedFacts !== undefined && sanitizedMatch ? { sharedFacts: sanitizedMatch.sharedFacts } : {}),
+      ...(matchState?.advisorCache !== undefined && sanitizedMatch ? { advisorCache: sanitizedMatch.advisorCache } : {}),
     }
     const response = await fetch('/api/student/workspace', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next),
@@ -131,6 +145,11 @@ export function StudentWorkspace({ locale, confirmed, onRestore, enabled }: {
     if (merged.length) window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(merged))
     window.dispatchEvent(new Event(FAVORITES_EVENT))
     onRestore(payload.workspace.preferences)
+    onRestoreWorkspace?.({
+      ...(payload.workspace.checklist !== undefined ? { checklist: payload.workspace.checklist } : {}),
+      ...(payload.workspace.sharedFacts !== undefined ? { sharedFacts: payload.workspace.sharedFacts } : {}),
+      ...(payload.workspace.advisorCache !== undefined ? { advisorCache: payload.workspace.advisorCache } : {}),
+    })
     setMustRestore(false)
     setNotice(t.restored)
   }

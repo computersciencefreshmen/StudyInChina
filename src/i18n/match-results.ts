@@ -1,8 +1,17 @@
 import type { LaunchLocale } from './config'
 import type {
   ProgramFitEvaluation,
+  ProgramFitFactCategory,
   ProgramFitGroundSource,
 } from '@/lib/cv-insights-types'
+
+export type RankingSystem = 'qs' | 'the' | 'usnews' | 'arwu'
+export type PoolBannerCounts = {
+  activeCycles: number
+  activePrograms: number
+  activeUniversities: number
+  fullCatalogTotal: number
+}
 import type { RequirementGroup } from '@/lib/match-requirements'
 import type { MatchReasonKey } from '@/lib/student-matching'
 
@@ -22,6 +31,16 @@ type Copy = {
   sortLabel: string
   sortModes: Record<MatchSortMode, string>
   qsTag: (rank: number) => string
+  bestRankTag: (rank: number, system?: RankingSystem) => string
+  poolBannerTitle: string
+  poolBannerBody: (counts: PoolBannerCounts) => string
+  poolBannerCatalogCta: string
+  evaluateWithAtlasAi: string
+  addNoteHeading: string
+  addNotePlaceholder: string
+  addNoteButton: string
+  addNoteLimitReached: string
+  noteCategories: Record<ProgramFitFactCategory, string>
   checklistHint: string
   m4InsightsTitle: string
   m4FocusLabel: string
@@ -75,6 +94,14 @@ type Copy = {
 
 const join = (parts: Array<string | false>) => parts.filter(Boolean).join(' · ')
 
+const formatBestRank = (fallbackPrefix: string, rank: number, system?: RankingSystem) => {
+  if (system === 'qs') return `QS #${rank}`
+  if (system === 'the') return `THE #${rank}`
+  if (system === 'arwu') return `ARWU #${rank}`
+  if (system === 'usnews') return `U.S. News #${rank}`
+  return `${fallbackPrefix} #${rank}`
+}
+
 const copy: Record<LaunchLocale, Copy> = {
   en: {
     viewDetails: 'View details', close: 'Close', assessment: 'How it fits your profile', requirements: 'Admission requirements',
@@ -95,6 +122,22 @@ const copy: Record<LaunchLocale, Copy> = {
     sortLabel: 'Sort by',
     sortModes: { best: 'Best overall', rank: 'University rank', deadline: 'Earliest deadline', tuition: 'Lowest tuition' },
     qsTag: rank => `QS #${rank}`,
+    bestRankTag: (rank, system) => formatBestRank('Best', rank, system),
+    poolBannerTitle: 'Deeply verified instant matching pool',
+    poolBannerBody: counts => `Instant AI eligibility matching covers ${counts.activeCycles} deeply verified active cycles (${counts.activePrograms} programs across ${counts.activeUniversities} universities); ${counts.fullCatalogTotal} total directory programs are searchable in the Catalog.`,
+    poolBannerCatalogCta: 'Browse full catalog',
+    evaluateWithAtlasAi: 'Evaluate with Atlas AI',
+    addNoteHeading: '+ Add profile note',
+    addNotePlaceholder: 'e.g. GPA 3.7/4.0, non-Chinese passport, target CSC track',
+    addNoteButton: 'Add note',
+    addNoteLimitReached: 'Limit of 6 shared notes reached. Remove one to add another.',
+    noteCategories: {
+      other: 'General note',
+      passport: 'Nationality / passport',
+      scores: 'Scores / GPA',
+      budget: 'Budget / funding',
+      timeline: 'Timeline / intake',
+    },
     checklistHint: 'Tip: Click “+ Checklist” on 2–4 programs to generate a free side-by-side material & deadline checklist.',
     m4InsightsTitle: 'AI Agent academic summary',
     m4FocusLabel: 'Focus keywords',
@@ -170,6 +213,22 @@ const copy: Record<LaunchLocale, Copy> = {
     sortLabel: '排序方式',
     sortModes: { best: '综合推荐', rank: '学校排名优先', deadline: '截止日期最近', tuition: '学费最低' },
     qsTag: rank => `QS #${rank}`,
+    bestRankTag: (rank, system) => formatBestRank('最佳', rank, system),
+    poolBannerTitle: '深度核验即时匹配池说明',
+    poolBannerBody: counts => `即时 AI 条件匹配覆盖 ${counts.activeCycles} 个深度核验当期招生批次（涉及 ${counts.activeUniversities} 所高校的 ${counts.activePrograms} 个项目）；完整项目库共收录 ${counts.fullCatalogTotal} 个项目可供检索。`,
+    poolBannerCatalogCta: '浏览完整项目库',
+    evaluateWithAtlasAi: 'Atlas AI 评估',
+    addNoteHeading: '+ 添加补充背景',
+    addNotePlaceholder: '例如：GPA 3.7/4.0、持非中国籍护照、计划申请奖学金',
+    addNoteButton: '添加备注',
+    addNoteLimitReached: '最多保留 6 条共享备注，请先移除一条再添加。',
+    noteCategories: {
+      other: '综合备注',
+      passport: '国籍 / 护照',
+      scores: '成绩 / GPA',
+      budget: '预算 / 资金',
+      timeline: '时间线 / 入学季',
+    },
     checklistHint: '提示：勾选 2–4 个项目「+ 加入清单」，可免费生成跨校材料对比与截止时间表。',
     m4InsightsTitle: 'AI 顾问学业背景深度解读',
     m4FocusLabel: '细分方向关键词',
@@ -246,6 +305,22 @@ const copy: Record<LaunchLocale, Copy> = {
     sortLabel: 'Сортировка',
     sortModes: { best: 'Лучшее совпадение', rank: 'Рейтинг вуза', deadline: 'Ближайший срок', tuition: 'Ниже стоимость' },
     qsTag: rank => `QS #${rank}`,
+    bestRankTag: (rank, system) => formatBestRank('Топ', rank, system),
+    poolBannerTitle: 'База углублённой проверки для мгновенного подбора',
+    poolBannerBody: counts => `Мгновенный AI-подбор охватывает ${counts.activeCycles} тщательно проверенных наборов (${counts.activePrograms} программ в ${counts.activeUniversities} вузах); ещё ${counts.fullCatalogTotal} программ доступно для поиска в полном каталоге.`,
+    poolBannerCatalogCta: 'Открыть весь каталог',
+    evaluateWithAtlasAi: 'Оценка Atlas AI',
+    addNoteHeading: '+ Добавить заметку о профиле',
+    addNotePlaceholder: 'Например: GPA 3.7/4.0, паспорт не КНР, нужен грант',
+    addNoteButton: 'Добавить',
+    addNoteLimitReached: 'Достигнут лимит в 6 заметок. Удалите одну, чтобы добавить новую.',
+    noteCategories: {
+      other: 'Общее',
+      passport: 'Гражданство / паспорт',
+      scores: 'Баллы / GPA',
+      budget: 'Бюджет',
+      timeline: 'Сроки / набор',
+    },
     checklistHint: 'Совет: отметьте 2–4 программы («+ Чек-лист»), чтобы бесплатно сравнить документы и сроки.',
     m4InsightsTitle: 'Анализ профиля AI-агентом',
     m4FocusLabel: 'Ключевые направления',
@@ -322,6 +397,22 @@ const copy: Record<LaunchLocale, Copy> = {
     sortLabel: 'Sortieren',
     sortModes: { best: 'Beste Empfehlung', rank: 'Hochschulranking', deadline: 'Nächste Frist', tuition: 'Niedrigste Gebühr' },
     qsTag: rank => `QS #${rank}`,
+    bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
+    poolBannerTitle: 'Tiefgeprüfter Matching-Pool',
+    poolBannerBody: counts => `Das sofortige AI-Matching deckt ${counts.activeCycles} tiefgeprüfte aktive Runden ab (${counts.activePrograms} Programme an ${counts.activeUniversities} Hochschulen); insgesamt ${counts.fullCatalogTotal} Programme sind im Katalog durchsuchbar.`,
+    poolBannerCatalogCta: 'Gesamtkatalog öffnen',
+    evaluateWithAtlasAi: 'Mit Atlas AI prüfen',
+    addNoteHeading: '+ Profilhinweis hinzufügen',
+    addNotePlaceholder: 'z. B. GPA 3,7/4,0, nicht-chinesischer Pass, Stipendienziel',
+    addNoteButton: 'Hinzufügen',
+    addNoteLimitReached: 'Maximal 6 Hinweise erreicht. Entfernen Sie einen, um fortzufahren.',
+    noteCategories: {
+      other: 'Allgemein',
+      passport: 'Staatsangehörigkeit / Pass',
+      scores: 'Noten / GPA',
+      budget: 'Budget',
+      timeline: 'Zeitplan',
+    },
     checklistHint: 'Tipp: Wählen Sie 2–4 Studiengänge („+ Checkliste“), um Unterlagen und Fristen kostenlos zu vergleichen.',
     m4InsightsTitle: 'AI-Berater-Profilanalyse',
     m4FocusLabel: 'Schwerpunkte',
@@ -398,6 +489,22 @@ const copy: Record<LaunchLocale, Copy> = {
     sortLabel: 'Trier par',
     sortModes: { best: 'Meilleur choix', rank: 'Classement', deadline: 'Échéance proche', tuition: 'Frais les plus bas' },
     qsTag: rank => `QS #${rank}`,
+    bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
+    poolBannerTitle: 'Base vérifiée pour le matching instantané',
+    poolBannerBody: counts => `Le matching IA instantané couvre ${counts.activeCycles} sessions actives vérifiées (${counts.activePrograms} programmes dans ${counts.activeUniversities} universités) ; ${counts.fullCatalogTotal} programmes au total sont consultables dans le catalogue.`,
+    poolBannerCatalogCta: 'Voir tout le catalogue',
+    evaluateWithAtlasAi: 'Évaluer (Atlas AI)',
+    addNoteHeading: '+ Ajouter une note de profil',
+    addNotePlaceholder: 'ex. GPA 3,7/4,0, passeport non chinois, objectif bourse',
+    addNoteButton: 'Ajouter',
+    addNoteLimitReached: 'Limite de 6 notes atteinte. Retirez-en une pour en ajouter.',
+    noteCategories: {
+      other: 'Général',
+      passport: 'Nationalité / passeport',
+      scores: 'Notes / GPA',
+      budget: 'Budget',
+      timeline: 'Calendrier',
+    },
     checklistHint: 'Astuce : cochez 2 à 4 programmes (« + Check-list ») pour comparer gratuitement pièces et échéances.',
     m4InsightsTitle: 'Analyse académique par l’Agent IA',
     m4FocusLabel: 'Mots-clés académiques',
@@ -474,6 +581,22 @@ const copy: Record<LaunchLocale, Copy> = {
     sortLabel: 'Ordenar por',
     sortModes: { best: 'Mejor encaje', rank: 'Ranking universitario', deadline: 'Plazo más próximo', tuition: 'Menor matrícula' },
     qsTag: rank => `QS #${rank}`,
+    bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
+    poolBannerTitle: 'Base verificada de coincidencia instantánea',
+    poolBannerBody: counts => `La evaluación instantánea con IA cubre ${counts.activeCycles} convocatorias activas verificadas (${counts.activePrograms} programas en ${counts.activeUniversities} universidades); hay ${counts.fullCatalogTotal} programas en total disponibles en el Catálogo.`,
+    poolBannerCatalogCta: 'Explorar catálogo completo',
+    evaluateWithAtlasAi: 'Evaluar con Atlas AI',
+    addNoteHeading: '+ Añadir nota de perfil',
+    addNotePlaceholder: 'ej. GPA 3.7/4.0, pasaporte extranjero, objetivo beca',
+    addNoteButton: 'Añadir',
+    addNoteLimitReached: 'Se alcanzó el límite de 6 notas. Quita una para añadir otra.',
+    noteCategories: {
+      other: 'General',
+      passport: 'Nacionalidad / pasaporte',
+      scores: 'Notas / GPA',
+      budget: 'Presupuesto',
+      timeline: 'Calendario',
+    },
     checklistHint: 'Consejo: marca 2–4 programas («+ Lista») para comparar documentos y plazos gratis.',
     m4InsightsTitle: 'Resumen académico del Agente IA',
     m4FocusLabel: 'Áreas clave',

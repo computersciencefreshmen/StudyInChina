@@ -11,18 +11,29 @@ import type { MatchOpportunity } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
 import styles from './StudentMatch.module.css'
 
-export function ApplicationChecklistSheet({ locale, selectedCycles, evaluatedOn, catalogVersion, onClose }: {
+export function ApplicationChecklistSheet({
+  locale,
+  selectedCycles,
+  evaluatedOn,
+  catalogVersion,
+  checkedItems,
+  onToggleItem,
+  onClose,
+}: {
   locale: LaunchLocale
   selectedCycles: MatchOpportunity[]
   evaluatedOn: string
   catalogVersion?: string
+  checkedItems?: Record<string, boolean>
+  onToggleItem?: (key: string) => void
   onClose: () => void
 }) {
   const m = getMessages(locale)
   const r = matchResultsCopy(locale)
   const c = applicationChecklistCopy(locale)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [internalChecked, setInternalChecked] = useState<Record<string, boolean>>({})
+  const resolvedChecked = checkedItems ?? internalChecked
   const checklist = useMemo(
     () => buildApplicationChecklist(selectedCycles, { evaluatedOn, catalogVersion }),
     [selectedCycles, evaluatedOn, catalogVersion],
@@ -34,11 +45,17 @@ export function ApplicationChecklistSheet({ locale, selectedCycles, evaluatedOn,
   const live = evaluatedOn === getTodayDate()
 
   useEffect(() => {
-    if (dialog.current && !dialog.current.open) dialog.current.showModal()
+    if (dialog.current && !dialog.current.open && typeof dialog.current.showModal === 'function') {
+      dialog.current.showModal()
+    }
   }, [])
 
   function toggleItem(key: string) {
-    setChecked(prev => ({ ...prev, [key]: !prev[key] }))
+    if (onToggleItem) {
+      onToggleItem(key)
+      return
+    }
+    setInternalChecked(prev => ({ ...prev, [key]: !prev[key] }))
   }
 
   return <dialog ref={dialog} className={`${styles.sheet} ${styles.checklistSheet}`} aria-labelledby="checklist-sheet-title"
@@ -96,7 +113,7 @@ export function ApplicationChecklistSheet({ locale, selectedCycles, evaluatedOn,
           {checklist.sharedMaterials.length > 0 ? <ul className={styles.sharedList}>
             {checklist.sharedMaterials.map(item => <li key={item.category}>
               <label className={styles.checkLabel}>
-                <input type="checkbox" checked={Boolean(checked[item.category])} onChange={() => toggleItem(item.category)} />
+                <input type="checkbox" checked={Boolean(resolvedChecked[item.category])} onChange={() => toggleItem(item.category)} />
                 <span><strong>{c.categories[item.category]}</strong></span>
               </label>
               <ul className={styles.sharedDetails}>

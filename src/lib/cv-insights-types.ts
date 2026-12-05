@@ -57,6 +57,7 @@ export type ProgramCycleAdvisorState = {
   evaluation: ProgramFitEvaluation | null
   evaluationVersion: number
   evaluatedFactsSnapshot: string[]
+  evaluatedProfileSignature?: string
   messages: ProgramFitChatMessage[]
   draft: string
 }

@@ -30,6 +30,7 @@ export type MatchOpportunity = {
   verifiedAt?: string
   qsRank?: number
   bestRank?: number
+  bestRankSystem?: 'qs' | 'the' | 'usnews' | 'arwu'
 }
 export type MatchReasonKey = 'education' | 'language' | 'budget' | 'intake' | 'degree' | 'field' | 'languageProof'
 export type MatchReason = { key: MatchReasonKey; state: 'met' | 'conflict' | 'unknown'; url?: string; detail?: string }
@@ -167,6 +168,11 @@ export function evaluateLanguageProof(studentScores: readonly string[], conditio
   return 'unknown'
 }
 
+export function matchesTeachingLanguage(programLanguages: readonly string[], requestedLanguage: string): boolean {
+  return programLanguages.includes(requestedLanguage)
+    || ((requestedLanguage === 'English' || requestedLanguage === 'Chinese') && programLanguages.includes('Bilingual'))
+}
+
 export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity): MatchReason[] {
   const reasons: MatchReason[] = []
   const add = (key: MatchReasonKey, matched: boolean | null, url?: string, detail?: string) => {
@@ -192,7 +198,13 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
       add('education', null, row.education?.url, 'expected-graduation-accepted')
     }
   }
-  if (profile.language) add('language', row.language ? row.language.value.includes(profile.language) : null, row.language?.url)
+  if (profile.language) {
+    add(
+      'language',
+      row.language ? matchesTeachingLanguage(row.language.value, profile.language) : null,
+      row.language?.url,
+    )
+  }
   if (profile.budget) add('budget', !row.budget || !/^\d{1,9}$/.test(profile.budget) ? null : row.budget.value <= Number(profile.budget), row.budget?.url)
   if (profile.intake) add('intake', row.intake ? row.intake.value === profile.intake : null, row.intake?.url)
   if (profile.degree) add('degree', row.degree ? row.degree.value === profile.degree : null, row.degree?.url)
