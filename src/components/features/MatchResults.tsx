@@ -25,12 +25,18 @@ import {
   computeAdvisorProfileSignature,
   type PersistedChecklistState,
 } from '@/lib/student-match-storage'
+import { getUniversityRealityCheck } from '@/lib/data/reality-checks'
+import type { PlaybookCycleExport } from '@/lib/export/playbook-export'
 import { selectDiversePreview, type MatchOpportunity, type MatchReason, type MatchReasonKey, type StudentProfile } from '@/lib/student-matching'
 import { Badge, Button } from '@/components/ui'
 import { ApplicationChecklistSheet } from './ApplicationChecklistSheet'
 import { FavoriteButton } from './FavoriteButton'
+import { InlineOtpModal } from './InlineOtpModal'
+import { PaywallPricingDrawer } from './PaywallPricingDrawer'
+import type { PlaybookSessionView } from './PlaybookPanel'
 import { ProgramDeadlineCalendar } from './ProgramDeadlineCalendar'
-import { ProgramFitAdvisor } from './ProgramFitAdvisor'
+import { ProgramFitAdvisor, type PaywallReasonCode, type ProgramFitErrorCode } from './ProgramFitAdvisor'
+import { RealityCheckCard } from './RealityCheckCard'
 import styles from './StudentMatch.module.css'
 
 export type Match = { row: MatchOpportunity; reasons: MatchReason[] }
@@ -47,8 +53,52 @@ export type MatchResult = {
 type CycleLoadingState = {
   evaluating: boolean
   chatting: boolean
-  evalError?: 'generic' | 'rate_limited'
-  chatError?: 'generic' | 'rate_limited'
+  evalError?: ProgramFitErrorCode
+  chatError?: ProgramFitErrorCode
+}
+
+type PendingQuotaAction =
+  | { kind: 'evaluate'; cycleId: string }
+  | { kind: 'chat'; cycleId: string; message: string; promptHint?: ProgramFitQuickPromptId }
+
+type StudentSessionResponse = PlaybookSessionView & {
+  available?: boolean
+  siteKey?: string
+}
+
+function parseProgramFitErrorCode(status: number, rawCode?: unknown): ProgramFitErrorCode {
+  if (status === 429) return 'rate_limited'
+  if (status === 402 && typeof rawCode === 'string') {
+    if (
+      rawCode === 'otp_required'
+      || rawCode === 'upgrade_required'
+      || rawCode === 'playbook_slots_full'
+      || rawCode === 'season_eval_cap_reached'
+      || rawCode === 'clawback_suspended'
+    ) {
+      return rawCode
+    }
+    return 'upgrade_required'
+  }
+  return 'generic'
+}
+
+function toPlaybookCycleExport(row: MatchOpportunity): PlaybookCycleExport {
+  return {
+    cycleId: row.cycleId,
+    university: row.university,
+    name: row.name,
+    round: row.round,
+    closesOn: row.deadline?.value ?? null,
+    deadline: row.deadline,
+    tuitionCny: row.budget?.value ?? null,
+    budget: row.budget,
+    applicationFeeCny: row.applicationFee?.value ?? null,
+    applicationFee: row.applicationFee,
+    officialUrl: row.officialUrl,
+    applicationUrl: row.applicationUrl,
+    verifiedAt: row.verifiedAt,
+  }
 }
 
 const stateIcon = { met: '✓', unknown: '?', conflict: '✕' } as const
@@ -193,11 +243,13 @@ function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEv
   </article>
 }
 
-function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, serviceRequestsEnabled, m4FitEnabled, confirmed,
+function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, serviceRequestsEnabled, m4FitEnabled, confirmed, consentedExcerpt,
   advisorState, sharedFacts, cycleLoading, onRunEvaluate, onCancelEvaluate, onSendMessage,
-  onDraftChange, onAddFacts, onRemoveFact, selected, disableSelect, onToggleSelect, onClose }: {
+  onDraftChange, onAddFacts, onRemoveFact, onClearCycleError,
+  otpModalOpen, paywallState, onOpenOtp, onCloseOtp, onOpenPaywall, onClosePaywall, onConsumePendingAction,
+  selected, disableSelect, onToggleSelect, onClose }: {
   locale: LaunchLocale; match: Match; initialSection?: 'overview' | 'advisor'; evaluatedOn: string; serviceRequestsEnabled: boolean
-  m4FitEnabled: boolean; confirmed: StudentProfile | null
+  m4FitEnabled: boolean; confirmed: StudentProfile | null; consentedExcerpt?: string
   advisorState?: ProgramCycleAdvisorState; sharedFacts: ProgramFitSupplementaryFact[]
   cycleLoading?: CycleLoadingState
   onRunEvaluate: (cycleId: string) => void
@@ -206,6 +258,14 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
   onDraftChange: (cycleId: string, draft: string) => void
   onAddFacts: (facts: Array<{ category: ProgramFitFactCategory; text: string }>, reevaluateCycleId?: string) => void
   onRemoveFact: (factId: string) => void
+  onClearCycleError: (cycleId: string) => void
+  otpModalOpen: boolean
+  paywallState: { open: boolean; reason?: PaywallReasonCode }
+  onOpenOtp: () => void
+  onCloseOtp: () => void
+  onOpenPaywall: (reason?: PaywallReasonCode) => void
+  onClosePaywall: () => void
+  onConsumePendingAction: () => PendingQuotaAction | null
   selected: boolean; disableSelect: boolean; onToggleSelect: () => void; onClose: () => void
 }) {
   const { m, r, amount, tags, reasonValue } = useFormatters(locale)
@@ -214,7 +274,11 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
   const statusLabels = useStatusLabels(locale)
   const dialog = useRef<HTMLDialogElement>(null)
   const backdropDownRef = useRef(false)
+  const [sessionState, setSessionState] = useState<StudentSessionResponse | null>(null)
   const { row, reasons } = match
+  const realityCheck = getUniversityRealityCheck(row.university)
+  const showAdvisorSection = m4FitEnabled || initialSection === 'advisor' || Boolean(advisorState?.evaluation || advisorState?.messages.length)
+  const advisorMounted = showAdvisorSection && Boolean(confirmed)
   const groups = groupRequirements(row.education?.value ?? [])
   const labels: Record<MatchReasonKey, string> = {
     education: t.education, budget: t.budget, language: m.programs.languageFilter,
@@ -223,6 +287,54 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
   const counts = { met: 0, unknown: 0, conflict: 0 }
   for (const reason of reasons) counts[reason.state]++
   const live = evaluatedOn === getTodayDate()
+
+  async function refreshSession(): Promise<StudentSessionResponse | null> {
+    try {
+      const response = await fetch('/api/student/session', { cache: 'no-store' })
+      if (!response.ok) return null
+      const data = await response.json() as StudentSessionResponse
+      setSessionState(data)
+      return data
+    } catch {
+      return null
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    const syncSession = () => {
+      void fetch('/api/student/session', { cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : null))
+        .then((data: StudentSessionResponse | null) => {
+          if (!cancelled && data) setSessionState(data)
+        })
+        .catch(() => undefined)
+    }
+    syncSession()
+    window.addEventListener('studycn:student-session-changed', syncSession)
+    return () => {
+      cancelled = true
+      window.removeEventListener('studycn:student-session-changed', syncSession)
+    }
+  }, [row.cycleId])
+
+  async function handleOtpAuthenticated() {
+    onCloseOtp()
+    onClearCycleError(row.cycleId)
+    await refreshSession()
+    const pending = onConsumePendingAction()
+    if (!pending) return
+    if (pending.kind === 'evaluate') {
+      onRunEvaluate(pending.cycleId)
+    } else {
+      onSendMessage(pending.cycleId, pending.message, pending.promptHint)
+    }
+  }
+
+  async function handleEntitlementChanged() {
+    onClearCycleError(row.cycleId)
+    await refreshSession()
+  }
 
   useEffect(() => {
     const el = dialog.current
@@ -310,23 +422,38 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
           </ul>
         </section>}
 
-        {(m4FitEnabled || initialSection === 'advisor' || Boolean(advisorState?.evaluation || advisorState?.messages.length)) && (
+        {showAdvisorSection && (
           confirmed ? (
             <ProgramFitAdvisor
               locale={locale}
               cycleId={row.cycleId}
+              cycle={toPlaybookCycleExport(row)}
+              profile={confirmed}
+              consentedExcerpt={consentedExcerpt}
+              evaluatedOn={evaluatedOn}
+              realityCheck={realityCheck}
               advisorState={advisorState}
               sharedFacts={sharedFacts}
               evaluating={Boolean(cycleLoading?.evaluating)}
               chatting={Boolean(cycleLoading?.chatting)}
               evalError={cycleLoading?.evalError}
               chatError={cycleLoading?.chatError}
+              session={sessionState}
+              otpModalOpen={otpModalOpen}
+              paywallOpen={paywallState.open}
+              paywallReason={paywallState.reason}
               onRunEvaluate={onRunEvaluate}
               onCancelEvaluate={onCancelEvaluate}
               onSendMessage={onSendMessage}
               onDraftChange={onDraftChange}
               onAddFacts={onAddFacts}
               onRemoveFact={onRemoveFact}
+              onOpenOtp={onOpenOtp}
+              onCloseOtp={onCloseOtp}
+              onOtpAuthenticated={handleOtpAuthenticated}
+              onOpenPaywall={onOpenPaywall}
+              onClosePaywall={onClosePaywall}
+              onEntitlementChanged={handleEntitlementChanged}
             />
           ) : (
             <section className={styles.sheetSection} aria-labelledby="match-detail-m4">
@@ -334,6 +461,16 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
               <p className={styles.sheetNote}>{r.m4FitError}</p>
             </section>
           )
+        )}
+
+        {realityCheck && (
+          <RealityCheckCard
+            locale={locale}
+            summary={realityCheck}
+            isTier2Unlocked={sessionState?.tier === 'tier2_season' && sessionState?.status === 'active'}
+            activeCycleId={row.cycleId}
+            onOpenPaywall={() => onOpenPaywall('upgrade_required')}
+          />
         )}
 
         <section className={styles.sheetSection} aria-labelledby="match-detail-requirements">
@@ -369,6 +506,31 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
           </div>
           <Link className={styles.fullPage} href={`/${locale}/programs/${row.slug}`}>{r.fullPage} →</Link>
         </section>
+
+        {!advisorMounted && (
+          <>
+            <InlineOtpModal
+              open={otpModalOpen}
+              locale={locale}
+              siteKey={sessionState?.siteKey}
+              cycleIds={[row.cycleId]}
+              onClose={() => onCloseOtp()}
+              onAuthenticated={handleOtpAuthenticated}
+            />
+            <PaywallPricingDrawer
+              open={paywallState.open}
+              locale={locale}
+              activeCycleId={row.cycleId}
+              reasonCode={paywallState.reason}
+              onClose={onClosePaywall}
+              onRequireOtp={() => {
+                onClosePaywall()
+                onOpenOtp()
+              }}
+              onEntitlementChanged={handleEntitlementChanged}
+            />
+          </>
+        )}
       </div>
     </div>
   </dialog>
@@ -400,7 +562,26 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
   const [checklistOpen, setChecklistOpen] = useState(false)
   const [internalAdvisorCache, setInternalAdvisorCache] = useState<Record<string, ProgramCycleAdvisorState>>({})
   const [loadingMap, setLoadingMap] = useState<Record<string, CycleLoadingState>>({})
+  const [otpModalOpen, setOtpModalOpen] = useState(false)
+  const [paywallState, setPaywallState] = useState<{ open: boolean; reason?: PaywallReasonCode }>({ open: false })
+  const pendingActionRef = useRef<PendingQuotaAction | null>(null)
   const evalControllers = useRef<Map<string, AbortController>>(new Map())
+
+  function handleQuotaBlocked(errCode: ProgramFitErrorCode, pending: PendingQuotaAction) {
+    pendingActionRef.current = pending
+    if (errCode === 'otp_required') {
+      setOtpModalOpen(true)
+      return
+    }
+    if (
+      errCode === 'upgrade_required'
+      || errCode === 'playbook_slots_full'
+      || errCode === 'season_eval_cap_reached'
+      || errCode === 'clawback_suspended'
+    ) {
+      setPaywallState({ open: true, reason: errCode })
+    }
+  }
   const chatControllers = useRef<Map<string, AbortController>>(new Map())
   const confirmedKey = confirmed ? JSON.stringify(confirmed) : ''
   const advisorKey = (cycleId: string) => cycleId
@@ -483,7 +664,12 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       })
       if (!response.ok) {
         if (!controller.signal.aborted) {
-          updateLoading(cycleId, { evalError: response.status === 429 ? 'rate_limited' : 'generic' }, key)
+          const errorBody = await response.json().catch(() => ({})) as { code?: unknown; error?: unknown }
+          const errCode = parseProgramFitErrorCode(response.status, errorBody.code ?? errorBody.error)
+          updateLoading(cycleId, { evalError: errCode }, key)
+          if (response.status === 402) {
+            handleQuotaBlocked(errCode, { kind: 'evaluate', cycleId })
+          }
         }
         return
       }
@@ -572,8 +758,17 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       })
       if (!response.ok) {
         if (!controller.signal.aborted) {
-          updateLoading(cycleId, { chatError: response.status === 429 ? 'rate_limited' : 'generic' }, key)
-          updateAdvisor(cycleId, cur => ({ ...cur, draft: cur.draft || clean }), key)
+          const errorBody = await response.json().catch(() => ({})) as { code?: unknown; error?: unknown }
+          const errCode = parseProgramFitErrorCode(response.status, errorBody.code ?? errorBody.error)
+          updateLoading(cycleId, { chatError: errCode }, key)
+          updateAdvisor(cycleId, cur => ({
+            ...cur,
+            draft: cur.draft || clean,
+            messages: cur.messages.filter(msg => msg.id !== userMessage.id),
+          }), key)
+          if (response.status === 402) {
+            handleQuotaBlocked(errCode, { kind: 'chat', cycleId, message: clean, promptHint })
+          }
         }
         return
       }
@@ -597,7 +792,11 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
     } catch {
       if (!controller.signal.aborted) {
         updateLoading(cycleId, { chatError: 'generic' }, key)
-        updateAdvisor(cycleId, cur => ({ ...cur, draft: cur.draft || clean }), key)
+        updateAdvisor(cycleId, cur => ({
+          ...cur,
+          draft: cur.draft || clean,
+          messages: cur.messages.filter(msg => msg.id !== userMessage.id),
+        }), key)
       }
     } finally {
       if (chatControllers.current.get(key) === controller) {
@@ -760,6 +959,7 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
 
     {open && <MatchDetail key={open.match.row.cycleId} locale={locale} match={open.match} initialSection={open.initialSection}
       evaluatedOn={result.evaluatedOn} serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} confirmed={confirmed}
+      consentedExcerpt={consentedExcerpt}
       advisorState={advisorCache[advisorKey(open.match.row.cycleId)]}
       sharedFacts={sharedFacts}
       cycleLoading={loadingMap[advisorKey(open.match.row.cycleId)]}
@@ -769,8 +969,20 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       onDraftChange={(id, draft) => updateAdvisor(id, cur => ({ ...cur, draft }))}
       onAddFacts={handleAddFactsAndReevaluate}
       onRemoveFact={onRemoveFact}
+      onClearCycleError={id => updateLoading(id, { evalError: undefined, chatError: undefined })}
+      otpModalOpen={otpModalOpen}
+      paywallState={paywallState}
+      onOpenOtp={() => setOtpModalOpen(true)}
+      onCloseOtp={() => setOtpModalOpen(false)}
+      onOpenPaywall={reason => setPaywallState({ open: true, reason })}
+      onClosePaywall={() => setPaywallState(prev => ({ ...prev, open: false }))}
+      onConsumePendingAction={() => {
+        const pending = pendingActionRef.current
+        pendingActionRef.current = null
+        return pending
+      }}
       selected={activeSelectedIds.includes(open.match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
-      onToggleSelect={() => toggleSelect(open.match.row.cycleId)} onClose={() => setOpen(null)} />}
+      onToggleSelect={() => toggleSelect(open.match.row.cycleId)} onClose={() => { setOtpModalOpen(false); setPaywallState({ open: false }); setOpen(null) }} />}
 
     {checklistOpen && selectedCycles.length > 0 && <ApplicationChecklistSheet locale={locale} selectedCycles={selectedCycles}
       evaluatedOn={result.evaluatedOn} catalogVersion={result.catalogVersion}

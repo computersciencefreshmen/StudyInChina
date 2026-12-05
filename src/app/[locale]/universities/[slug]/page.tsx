@@ -1,5 +1,6 @@
 import { LocalizedProgramCard } from '@/components/features/LocalizedProgramCard'
 import { notFound } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { connection } from 'next/server'
 import { Badge, Card, LinkButton, PageHero, SectionHeading, VerificationBadge } from '@/components/ui'
 import { UniversityRankingLinks } from '@/components/features/RankingFilterFields'
@@ -8,21 +9,25 @@ import { SourceTransparency } from '@/components/features/SourceTransparency'
 import { FollowUpdates } from '@/components/features/FollowUpdates'
 import { UniversityProgramsPending } from '@/components/features/UniversityProgramsPending'
 import { CollectedProgramCard } from '@/components/features/CollectedProgram'
+import { RealityCheckCard } from '@/components/features/RealityCheckCard'
 import { queryUnifiedPrograms } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
 import { indexedLocales } from '@/i18n/config'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getMessages } from '@/i18n/messages'
+import { getEntitlements } from '@/lib/billing/entitlements'
 import { getApplicationState, selectAdmissionCycle } from '@/lib/data/admission'
 import { selectUniversityPrebuildSlugs } from '@/lib/data/detail-prebuild'
 import { formatDate, localize } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
 import { disciplineLabels, regionLabels } from '@/lib/data/labels'
 import { getCatalogData, getData } from '@/lib/data/load'
+import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { providerLabel } from '@/lib/data/scholarship'
 import { canonicalUniversitySlug } from '@/lib/data/slug-aliases'
 import { serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
+import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 
 export const dynamicParams = true
 export const dynamic = 'force-dynamic'
@@ -40,6 +45,21 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const university = data.universities.find((item) => item.slug === canonicalUniversitySlug(slug))
   if (!university) return {}
   return pageMetadata(locale, localize(university.name, locale), localize(university.summary, locale), `universities/${university.slug}`)
+}
+
+async function checkServerTier2Unlocked(): Promise<boolean> {
+  if (!studentWorkspaceConfigured()) return false
+  try {
+    const cookieStore = await cookies()
+    const cookieHeader = cookieStore.getAll().map(item => `${item.name}=${item.value}`).join('; ')
+    if (!cookieHeader) return false
+    const session = await loadStudentSession(new Request('https://localhost/', { headers: { cookie: cookieHeader } }))
+    if (!session) return false
+    const entitlement = await getEntitlements(session.subject ?? session.account)
+    return entitlement.tier === 'tier2_season' && entitlement.status === 'active'
+  } catch {
+    return false
+  }
 }
 
 export default async function UniversityDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -73,6 +93,8 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     || programs.some((program) => visibleProgramIds.has(program.id) && program.sourceIds.includes(source.id))
   ))
   const copy = messages.universities
+  const realityCheck = getUniversityRealityCheck(university.slug) ?? (city ? getCityRealityCheck(city.slug) : null)
+  const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const jsonLd = { '@context': 'https://schema.org', '@type': 'CollegeOrUniversity', name: localize(university.name, locale), url: university.officialUrl, address: city ? { '@type': 'PostalAddress', addressLocality: localize(city.name, locale), addressCountry: 'CN' } : undefined }
 
   return <>
@@ -103,6 +125,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
           {unifiedPrograms.total > 8 ? <div className="atlas-card__footer"><LinkButton href={`/${locale}/programs?institution=${encodeURIComponent(university.slug)}`} variant="secondary">{messages.common.explore} ({unifiedPrograms.total}) →</LinkButton></div> : null}
         </div>
         {visibleScholarships.length ? <div><SectionHeading title={copy.funding} level={2} /><div className="content-grid content-grid--two">{visibleScholarships.map((scholarship) => <Card key={scholarship.id}><Badge tone="gold">{providerLabel(scholarship.providerType, locale)}</Badge><h3 className="atlas-card__title">{localize(scholarship.name, locale)}</h3><p className="atlas-card__description">{localize(scholarship.summary, locale)}</p><div className="atlas-card__footer"><LinkButton href={`/${locale}/scholarships/${scholarship.slug}`} variant="quiet">{messages.common.viewDetails} →</LinkButton></div></Card>)}</div>{scholarships.length > visibleScholarships.length ? <div className="atlas-card__footer"><LinkButton href={`/${locale}/scholarships?institution=${encodeURIComponent(university.slug)}`} variant="secondary">{messages.common.explore} ({scholarships.length}) →</LinkButton></div> : null}</div> : null}
+        {realityCheck ? <RealityCheckCard locale={locale} summary={realityCheck} isTier2Unlocked={isTier2Unlocked} /> : null}
       </div>
       <aside className="detail-aside">
         <FollowUpdates locale={locale} targets={[{ kind: 'university', id: university.id, label: localize(university.name, locale) }]} />

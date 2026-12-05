@@ -153,3 +153,20 @@ export type DataBundle = {
   admissionCycles: AdmissionCycle[]
   scholarships: Scholarship[]
 }
+
+export type RealityCheckSummary = {
+  entityType: 'university' | 'city'
+  slug: string
+  monthlyLivingCostCny: { min: number; max: number; breakdown: LocalizedText }
+  dormReality: { rating: 1 | 2 | 3 | 4 | 5; offCampusRisk: boolean; summary: LocalizedText }
+  englishClassroomScore: 1 | 2 | 3 | 4 | 5
+  headlineWatchOut: LocalizedText
+  tier2Insights: {
+    dormBookingWindow: LocalizedText
+    supervisorOutreachNorms: LocalizedText
+    scholarshipRenewalTrap: LocalizedText
+    adminBottlenecks: LocalizedText
+  }
+  communitySourcesCount: number
+  updatedAt: string
+}

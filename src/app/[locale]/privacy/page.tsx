@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { PolicyPage } from '@/components/features/PolicyPage'
 import { getMessages } from '@/i18n/messages'
 import { getCityMapPrivacy } from '@/i18n/city-map'
-import { studentWorkspacePrivacy } from '@/i18n/student-workspace-privacy'
+import { studentBillingAndReminderPrivacy, studentWorkspacePrivacy } from '@/i18n/student-workspace-privacy'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { getNotificationPrivacy } from '@/lib/site-notifications'
 
@@ -17,6 +17,10 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   if (!locale) notFound()
   const copy = getMessages(locale).legal.privacy
   return <PolicyPage locale={locale} eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} sections={[
-    ...copy.sections, studentWorkspacePrivacy(locale), getCityMapPrivacy(locale), getNotificationPrivacy(locale),
+    ...copy.sections,
+    studentWorkspacePrivacy(locale),
+    studentBillingAndReminderPrivacy(locale),
+    getCityMapPrivacy(locale),
+    getNotificationPrivacy(locale),
   ]} />
 }

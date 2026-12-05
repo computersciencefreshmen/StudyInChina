@@ -1,3 +1,5 @@
+import { invalidateEntitlementCache } from '@/lib/billing/entitlements'
+import { getDurableLedger } from '@/lib/billing/ledger'
 import { feedbackChallengeSiteKey, readFeedbackJson } from '@/lib/feedback'
 import {
   deleteStudentWorkspace, loadStudentSession, readStudentWorkspace, studentReply, studentWorkspaceConfigured,
@@ -55,6 +57,13 @@ export async function DELETE(request: Request) {
   try {
     const session = await loadStudentSession(request)
     if (!session || !await deleteStudentWorkspace(session)) return studentReply({ error: 'unauthorized' }, 401)
+    const subject = session.subject ?? session.account
+    try {
+      await getDurableLedger().pseudonymizeSubject(subject)
+      await invalidateEntitlementCache(subject)
+    } catch {
+      // Preserve Redis workspace deletion when optional billing stores are unconfigured or mocked.
+    }
     return writeStudentCookie(writeStudentCookie(studentReply({ state: 'deleted' }), 'session', ''), 'challenge', '')
   } catch {
     return studentReply({ error: 'unavailable' }, 503)

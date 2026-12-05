@@ -26,6 +26,38 @@ export function studentWorkspaceCopy(locale: LaunchLocale) {
     fr: 'Restaurez votre sélection du cloud avant d’enregistrer les modifications.',
     es: 'Restaura tu selección de la nube antes de guardar los cambios.',
   }[locale]
+  const reminderOptInLabel = {
+    en: 'Optional: Email me deadline reminders (T-30d / T-7d / T-48h) for my shortlisted cycles',
+    zh: '可选：向我发送已选招生批次的截止提醒邮件（T-30天 / T-7天 / T-48小时）',
+    ru: 'Необязательно: присылать напоминания о дедлайнах (T-30д / T-7д / T-48ч) по выбранным программам',
+    de: 'Optional: Frist-Erinnerungen (T-30d / T-7d / T-48h) für gemerkte Runden per E-Mail erhalten',
+    fr: 'Facultatif : m’envoyer des rappels d’échéance (J-30 / J-7 / H-48) pour mes sessions sélectionnées',
+    es: 'Opcional: enviarme recordatorios de plazo (T-30d / T-7d / T-48h) para mis convocatorias guardadas',
+  }[locale]
+  const reminderUnsubscribeNotice = {
+    en: 'Reminders are off by default. Your email is stored encrypted (AES-256-GCM) only if you opt in or complete a paid order, with 1-click unsubscribe in every email.',
+    zh: '截止提醒默认关闭。仅在你主动勾选或完成付费订单时以 AES-256-GCM 加密保存邮箱，每封邮件均支持一键退订。',
+    ru: 'Напоминания отключены по умолчанию. Почта хранится в зашифрованном виде (AES-256-GCM) только при согласии или оплате заказа, с отпиской в 1 клик в каждом письме.',
+    de: 'Erinnerungen sind standardmäßig deaktiviert. Ihre E-Mail wird nur bei aktiver Einwilligung oder bezahlter Bestellung verschlüsselt (AES-256-GCM) gespeichert – mit 1-Klick-Abmeldung in jeder Mail.',
+    fr: 'Les rappels sont désactivés par défaut. Votre e-mail est stocké chiffré (AES-256-GCM) uniquement sur inscription volontaire ou commande payée, avec désinscription en 1 clic.',
+    es: 'Los recordatorios están desactivados por defecto. Tu correo se guarda cifrado (AES-256-GCM) solo si aceptas o completas un pago, con baja en 1 clic en cada mensaje.',
+  }[locale]
+  const tierBadges = {
+    en: { otpFree: 'Free OTP', tier1Single: 'Single-School Pack', tier2Season: '180-Day Season Pass' },
+    zh: { otpFree: '免费邮箱验证版', tier1Single: '单校精装包', tier2Season: '180 天申请季通行证' },
+    ru: { otpFree: 'Бесплатный OTP', tier1Single: 'Пакет на 1 вуз', tier2Season: 'Сезонный абонемент (180 дн.)' },
+    de: { otpFree: 'Kostenlos (OTP)', tier1Single: 'Einzelhochschul-Paket', tier2Season: '180-Tage Season Pass' },
+    fr: { otpFree: 'Gratuit (OTP)', tier1Single: 'Pack 1 Université', tier2Season: 'Pass Saison 180 jours' },
+    es: { otpFree: 'Gratis (OTP)', tier1Single: 'Pack 1 Universidad', tier2Season: 'Pase de Temporada 180 días' },
+  }[locale]
+  const privacySyncNote = {
+    en: 'Sync covers your favorites, confirmed study preferences, application checklist, added profile notes (sharedFacts), and Atlas AI advisor cache. Deleting your account purges all PII and reminder subscriptions while pseudonymizing non-PII billing/tax ledger IDs.',
+    zh: '云端同步涵盖收藏项目、已确认选校偏好、申请材料清单、补充背景备注及 Atlas AI 评估缓存。删除账户会彻底清除个人识别信息与提醒订阅，仅对不含个人身份的财务/税务订单流水做假名化保留。',
+    ru: 'Синхронизация охватывает избранные программы, подтверждённые предпочтения, чек-лист документов, заметки профиля и кэш оценок Atlas AI. Удаление аккаунта полностью стирает персональные данные и подписки, псевдонимизируя только обезличенные платёжные записи.',
+    de: 'Die Synchronisierung umfasst gemerkte Programme, bestätigte Studienwünsche, Ihre Checkliste, Profilhinweise und den Atlas-AI-Berater-Cache. Beim Löschen des Kontos werden alle personenbezogenen Daten und Erinnerungen entfernt; steuerlich relevante Bestell-IDs werden pseudonymisiert.',
+    fr: 'La synchronisation couvre vos favoris, préférences confirmées, checklist de candidature, notes de profil ajoutées et cache Atlas AI. La suppression du compte efface toutes vos données personnelles et rappels tout en pseudonymisant les références comptables non nominatives.',
+    es: 'La sincronización incluye tus favoritos, preferencias confirmadas, checklist de solicitud, notas de perfil añadidas y caché del asesor Atlas AI. Al eliminar tu cuenta se borran todos los datos personales y recordatorios, y se seudonimizan únicamente los registros contables sin PII.',
+  }[locale]
   const [
     title, explanation, unavailable, email, send, codePrompt, code, signIn, changeEmail, save, restore, clear, remove,
     signOut, saved, restored, cleared, removed, invalidCode, limits, conflict, error, confirm, cancel, confirmClear, confirmDelete,
@@ -33,5 +65,6 @@ export function studentWorkspaceCopy(locale: LaunchLocale) {
   return {
     title, explanation, unavailable, email, send, codePrompt, code, signIn, changeEmail, save, restore, clear, remove,
     signOut, saved, restored, cleared, removed, invalidCode, limits, conflict, error, confirm, cancel, confirmClear, confirmDelete, capacity, restoreFirst,
+    reminderOptInLabel, reminderUnsubscribeNotice, tierBadges, privacySyncNote,
   }
 }
