@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { FavoritesView } from '@/components/features/FavoritesView'
-import { PageHero } from '@/components/ui'
+import { LinkButton, PageHero } from '@/components/ui'
+import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { getMessages } from '@/i18n/messages'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
@@ -28,6 +29,7 @@ export default async function FavoritesPage({
       eyebrow={messages.common.compare}
       title={messages.favorites.title}
       description={messages.favorites.intro}
+      actions={<LinkButton href={`/${locale}/match`} variant="secondary">{cvMatchEntry(locale).title} →</LinkButton>}
     />
     <section className="atlas-container atlas-section">
       <FavoritesView locale={locale} messages={messages} />

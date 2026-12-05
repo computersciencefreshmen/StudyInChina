@@ -11,13 +11,22 @@ import { consultationLabels, programConsultationHref } from '@/i18n/program-cons
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
-import type { ProgramFitEvaluation } from '@/lib/cv-insights-types'
+import type {
+  ProgramCycleAdvisorState,
+  ProgramFitChatMessage,
+  ProgramFitChatResponse,
+  ProgramFitEvaluation,
+  ProgramFitFactCategory,
+  ProgramFitQuickPromptId,
+  ProgramFitSupplementaryFact,
+} from '@/lib/cv-insights-types'
 import { groupRequirements } from '@/lib/match-requirements'
 import type { MatchOpportunity, MatchReason, MatchReasonKey, StudentProfile } from '@/lib/student-matching'
 import { Badge, Button } from '@/components/ui'
 import { ApplicationChecklistSheet } from './ApplicationChecklistSheet'
 import { FavoriteButton } from './FavoriteButton'
 import { ProgramDeadlineCalendar } from './ProgramDeadlineCalendar'
+import { ProgramFitAdvisor } from './ProgramFitAdvisor'
 import styles from './StudentMatch.module.css'
 
 export type Match = { row: MatchOpportunity; reasons: MatchReason[] }
@@ -31,8 +40,25 @@ export type MatchResult = {
   totals: { matching: number; confirmed?: number; needsVerification?: number; conflicts: number }
 }
 
+type CycleLoadingState = {
+  evaluating: boolean
+  chatting: boolean
+  evalError?: 'generic' | 'rate_limited'
+  chatError?: 'generic' | 'rate_limited'
+}
+
 const stateIcon = { met: '✓', unknown: '?', conflict: '✕' } as const
 const sortKeys: readonly MatchSortMode[] = ['best', 'rank', 'deadline', 'tuition']
+
+function emptyAdvisorState(): ProgramCycleAdvisorState {
+  return {
+    evaluation: null,
+    evaluationVersion: 0,
+    evaluatedFactsSnapshot: [],
+    messages: [],
+    draft: '',
+  }
+}
 
 function sortMatches(items: Match[], mode: MatchSortMode): Match[] {
   if (mode === 'best') return items
@@ -93,11 +119,13 @@ function humanRound(round: string) {
   return /^[a-z0-9-]+$/u.test(round) ? round.replace(/-/gu, ' ').replace(/^\w/u, c => c.toUpperCase()) : round
 }
 
-function MatchCard({ locale, match, selected, disableSelect, onToggleSelect, onOpen }: {
+function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEvaluating, onToggleSelect, onOpen }: {
   locale: LaunchLocale
   match: Match
   selected: boolean
   disableSelect: boolean
+  cachedVerdict?: ProgramFitEvaluation['fitVerdict']
+  isEvaluating?: boolean
   onToggleSelect: () => void
   onOpen: () => void
 }) {
@@ -108,7 +136,12 @@ function MatchCard({ locale, match, selected, disableSelect, onToggleSelect, onO
   return <article className={styles.matchCard} data-testid="match-card" data-selected={selected ? 'true' : undefined}>
     <div className={styles.cardTop}>
       <p className={styles.school}>{row.university}</p>
-      {row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
+      <div className={styles.cardTopBadges}>
+        {isEvaluating
+          ? <span className={styles.cardEvalBadge}>{r.m4FitEvaluatingBadge}</span>
+          : cachedVerdict ? <span className={styles.m4Verdict} data-verdict={cachedVerdict}>{r.m4Verdicts[cachedVerdict]}</span> : null}
+        {row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
+      </div>
     </div>
     <h3 className={styles.programName}>
       <button type="button" className={styles.cardOpen} onClick={onOpen} aria-haspopup="dialog">{row.name}</button>
@@ -138,11 +171,19 @@ function MatchCard({ locale, match, selected, disableSelect, onToggleSelect, onO
   </article>
 }
 
-function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, m4FitEnabled, confirmed, consentedExcerpt,
-  cachedFit, onSaveFit, selected, disableSelect, onToggleSelect, onClose }: {
+function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, m4FitEnabled, confirmed,
+  advisorState, sharedFacts, cycleLoading, onRunEvaluate, onCancelEvaluate, onSendMessage,
+  onDraftChange, onAddFacts, onRemoveFact, selected, disableSelect, onToggleSelect, onClose }: {
   locale: LaunchLocale; match: Match; evaluatedOn: string; serviceRequestsEnabled: boolean
-  m4FitEnabled: boolean; confirmed: StudentProfile | null; consentedExcerpt?: string
-  cachedFit?: ProgramFitEvaluation; onSaveFit: (cycleId: string, evaluation: ProgramFitEvaluation) => void
+  m4FitEnabled: boolean; confirmed: StudentProfile | null
+  advisorState?: ProgramCycleAdvisorState; sharedFacts: ProgramFitSupplementaryFact[]
+  cycleLoading?: CycleLoadingState
+  onRunEvaluate: (cycleId: string) => void
+  onCancelEvaluate: (cycleId: string) => void
+  onSendMessage: (cycleId: string, message: string, promptHint?: ProgramFitQuickPromptId) => void
+  onDraftChange: (cycleId: string, draft: string) => void
+  onAddFacts: (facts: Array<{ category: ProgramFitFactCategory; text: string }>, reevaluateCycleId?: string) => void
+  onRemoveFact: (factId: string) => void
   selected: boolean; disableSelect: boolean; onToggleSelect: () => void; onClose: () => void
 }) {
   const { m, r, amount, tags, reasonValue } = useFormatters(locale)
@@ -150,9 +191,7 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, m4Fit
   const c = applicationChecklistCopy(locale)
   const statusLabels = useStatusLabels(locale)
   const dialog = useRef<HTMLDialogElement>(null)
-  const fitAbort = useRef<AbortController>(null)
-  const [fitLoading, setFitLoading] = useState(false)
-  const [fitError, setFitError] = useState(false)
+  const backdropDownRef = useRef(false)
   const { row, reasons } = match
   const groups = groupRequirements(row.education?.value ?? [])
   const labels: Record<MatchReasonKey, string> = {
@@ -164,45 +203,34 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, m4Fit
   const live = evaluatedOn === getTodayDate()
 
   useEffect(() => {
-    if (dialog.current && !dialog.current.open) dialog.current.showModal()
-    return () => { fitAbort.current?.abort() }
+    const el = dialog.current
+    if (!el) return
+    if (!el.open) el.showModal()
+
+    const vv = window.visualViewport
+    if (!vv) return
+    const syncViewport = () => {
+      const keyboardOpen = vv.height < window.innerHeight * 0.82
+      el.style.setProperty('--sheet-vvh', `${Math.round(vv.height)}px`)
+      el.style.setProperty('--sheet-vvo', `${Math.round(vv.offsetTop)}px`)
+      if (keyboardOpen) el.setAttribute('data-keyboard-open', 'true')
+      else el.removeAttribute('data-keyboard-open')
+    }
+    syncViewport()
+    vv.addEventListener('resize', syncViewport)
+    vv.addEventListener('scroll', syncViewport)
+    return () => {
+      vv.removeEventListener('resize', syncViewport)
+      vv.removeEventListener('scroll', syncViewport)
+    }
   }, [])
 
-  async function runDeepFit() {
-    if (!confirmed || fitLoading) return
-    fitAbort.current?.abort()
-    const controller = new AbortController()
-    fitAbort.current = controller
-    setFitLoading(true)
-    setFitError(false)
-    try {
-      const response = await fetch('/api/cv-program-fit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          locale,
-          cycleId: row.cycleId,
-          consent: true,
-          profile: confirmed,
-          ...(consentedExcerpt ? { excerpt: consentedExcerpt.slice(0, 1_400) } : {}),
-        }),
-      })
-      if (!response.ok) throw new Error('fit_unavailable')
-      const data = await response.json() as { evaluation: ProgramFitEvaluation }
-      if (!controller.signal.aborted) onSaveFit(row.cycleId, data.evaluation)
-    } catch {
-      if (!controller.signal.aborted) setFitError(true)
-    } finally {
-      if (fitAbort.current === controller) {
-        fitAbort.current = null
-        setFitLoading(false)
-      }
-    }
-  }
-
   return <dialog ref={dialog} className={styles.sheet} aria-labelledby="match-detail-title" onClose={onClose}
-    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
+    onPointerDown={event => { backdropDownRef.current = event.target === event.currentTarget }}
+    onClick={event => {
+      if (backdropDownRef.current && event.target === event.currentTarget) event.currentTarget.close()
+      backdropDownRef.current = false
+    }}>
     <div className={styles.sheetInner}>
       <header className={styles.sheetHeader}>
         <div>
@@ -243,41 +271,24 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, m4Fit
           </ul>
         </section>}
 
-        {m4FitEnabled && confirmed && <section className={styles.sheetSection} aria-labelledby="match-detail-m4">
-          <h3 id="match-detail-m4">{r.m4FitHeading}</h3>
-          {!cachedFit && <div className={styles.m4FitPrompt}>
-            <p className={styles.sheetNote}>{r.m4FitNote}</p>
-            <Button size="small" isLoading={fitLoading} loadingLabel={r.m4FitLoading} onClick={() => void runDeepFit()}>
-              {fitError ? r.m4FitRetry : r.m4FitButton}
-            </Button>
-            {fitError && <p role="status" className={styles.m4FitErr}>{r.m4FitError}</p>}
-          </div>}
-          {cachedFit && <div className={styles.m4FitCard} data-testid="m4-fit-result">
-            <div className={styles.m4VerdictRow}>
-              <span className={styles.m4Verdict} data-verdict={cachedFit.fitVerdict}>{r.m4Verdicts[cachedFit.fitVerdict]}</span>
-              <strong>{cachedFit.headline}</strong>
-            </div>
-            <div className={styles.m4Grid}>
-              {cachedFit.advantages.length > 0 && <div className={styles.requirementGroup}>
-                <h4>{r.m4Advantages}</h4>
-                <ul>{cachedFit.advantages.map((item, i) => <li key={i}>{item}</li>)}</ul>
-              </div>}
-              {cachedFit.risks.length > 0 && <div className={styles.requirementGroup}>
-                <h4>{r.m4Risks}</h4>
-                <ul>{cachedFit.risks.map((item, i) => <li key={i}>{item}</li>)}</ul>
-              </div>}
-            </div>
-            {cachedFit.actionPlan.length > 0 && <div className={styles.requirementGroup}>
-              <h4>{r.m4ActionPlan}</h4>
-              <ul>{cachedFit.actionPlan.map((item, i) => <li key={i}>{item}</li>)}</ul>
-            </div>}
-            {cachedFit.questionsForAdmissions.length > 0 && <div className={styles.requirementGroup}>
-              <h4>{r.m4Questions}</h4>
-              <ul>{cachedFit.questionsForAdmissions.map((item, i) => <li key={i}>{item}</li>)}</ul>
-            </div>}
-            <p className={styles.sheetNote}>{r.m4Disclaimer}</p>
-          </div>}
-        </section>}
+        {m4FitEnabled && confirmed && (
+          <ProgramFitAdvisor
+            locale={locale}
+            cycleId={row.cycleId}
+            advisorState={advisorState}
+            sharedFacts={sharedFacts}
+            evaluating={Boolean(cycleLoading?.evaluating)}
+            chatting={Boolean(cycleLoading?.chatting)}
+            evalError={cycleLoading?.evalError}
+            chatError={cycleLoading?.chatError}
+            onRunEvaluate={onRunEvaluate}
+            onCancelEvaluate={onCancelEvaluate}
+            onSendMessage={onSendMessage}
+            onDraftChange={onDraftChange}
+            onAddFacts={onAddFacts}
+            onRemoveFact={onRemoveFact}
+          />
+        )}
 
         <section className={styles.sheetSection} aria-labelledby="match-detail-requirements">
           <h3 id="match-detail-requirements">{r.requirements}</h3>
@@ -317,11 +328,14 @@ function MatchDetail({ locale, match, evaluatedOn, serviceRequestsEnabled, m4Fit
   </dialog>
 }
 
-export function MatchResults({ locale, result, confirmed, headingRef, serviceRequestsEnabled, m4FitEnabled = false, consentedExcerpt,
-  onReviewFilters, onPickDegree }: {
+export function MatchResults({ locale, result, confirmed, headingRef, serviceRequestsEnabled, m4FitEnabled = false,
+  consentedExcerpt, sharedFacts, onAddFacts, onRemoveFact, onReviewFilters, onPickDegree }: {
   locale: LaunchLocale; result: MatchResult; confirmed: StudentProfile | null
   headingRef: Ref<HTMLHeadingElement>; serviceRequestsEnabled: boolean
   m4FitEnabled?: boolean; consentedExcerpt?: string
+  sharedFacts: ProgramFitSupplementaryFact[]
+  onAddFacts: (facts: Array<{ category: ProgramFitFactCategory; text: string }>) => ProgramFitSupplementaryFact[]
+  onRemoveFact: (factId: string) => void
   onReviewFilters: () => void; onPickDegree: (degree: string) => void
 }) {
   const { m, r } = useFormatters(locale)
@@ -333,7 +347,197 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
   const [expandVerify, setExpandVerify] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [checklistOpen, setChecklistOpen] = useState(false)
-  const [fitCache, setFitCache] = useState<Record<string, ProgramFitEvaluation>>({})
+  const [advisorCache, setAdvisorCache] = useState<Record<string, ProgramCycleAdvisorState>>({})
+  const [loadingMap, setLoadingMap] = useState<Record<string, CycleLoadingState>>({})
+  const evalControllers = useRef<Map<string, AbortController>>(new Map())
+  const chatControllers = useRef<Map<string, AbortController>>(new Map())
+  const confirmedKey = confirmed ? JSON.stringify(confirmed) : ''
+  const scopedKey = (cycleId: string) => `${confirmedKey}::${cycleId}`
+
+  useEffect(() => {
+    const evals = evalControllers.current
+    const chats = chatControllers.current
+    return () => {
+      evals.forEach(controller => controller.abort())
+      chats.forEach(controller => controller.abort())
+    }
+  }, [confirmedKey])
+
+  function updateLoading(cycleId: string, patch: Partial<CycleLoadingState>, key = scopedKey(cycleId)) {
+    setLoadingMap(prev => ({
+      ...prev,
+      [key]: { ...(prev[key] ?? { evaluating: false, chatting: false }), ...patch },
+    }))
+  }
+
+  function updateAdvisor(cycleId: string, updater: (prev: ProgramCycleAdvisorState) => ProgramCycleAdvisorState, key = scopedKey(cycleId)) {
+    setAdvisorCache(prev => ({
+      ...prev,
+      [key]: updater(prev[key] ?? emptyAdvisorState()),
+    }))
+  }
+
+  function cancelEvaluate(cycleId: string) {
+    const key = scopedKey(cycleId)
+    evalControllers.current.get(key)?.abort()
+    evalControllers.current.delete(key)
+    updateLoading(cycleId, { evaluating: false }, key)
+  }
+
+  async function runEvaluate(cycleId: string, factsOverride?: ProgramFitSupplementaryFact[]) {
+    if (!confirmed) return
+    const key = scopedKey(cycleId)
+    evalControllers.current.get(key)?.abort()
+    const controller = new AbortController()
+    evalControllers.current.set(key, controller)
+    updateLoading(cycleId, { evaluating: true, evalError: undefined }, key)
+
+    const activeFacts = factsOverride ?? sharedFacts
+    const supplementaryNotes = activeFacts.map(fact => fact.text).slice(0, 6)
+    try {
+      const response = await fetch('/api/cv-program-fit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          action: 'evaluate',
+          locale,
+          cycleId,
+          consent: true,
+          profile: confirmed,
+          ...(consentedExcerpt ? { excerpt: consentedExcerpt.slice(0, 1_400) } : {}),
+          ...(supplementaryNotes.length ? { supplementaryNotes } : {}),
+        }),
+      })
+      if (!response.ok) {
+        if (!controller.signal.aborted) {
+          updateLoading(cycleId, { evalError: response.status === 429 ? 'rate_limited' : 'generic' }, key)
+        }
+        return
+      }
+      const data = await response.json() as { evaluation: ProgramFitEvaluation }
+      if (!controller.signal.aborted) {
+        updateAdvisor(cycleId, cur => {
+          const hadPrior = Boolean(cur.evaluation)
+          const milestone: ProgramFitChatMessage[] = hadPrior
+            ? [{ id: `reeval-${Date.now()}`, role: 'assistant', content: r.m4FitReevaluatedNote, createdAt: Date.now(), kind: 'reevaluated' }]
+            : []
+          return {
+            ...cur,
+            evaluation: data.evaluation,
+            evaluationVersion: (cur.evaluationVersion ?? 0) + 1,
+            evaluatedFactsSnapshot: supplementaryNotes,
+            messages: [...cur.messages, ...milestone],
+          }
+        }, key)
+      }
+    } catch {
+      if (!controller.signal.aborted) updateLoading(cycleId, { evalError: 'generic' }, key)
+    } finally {
+      if (evalControllers.current.get(key) === controller) {
+        evalControllers.current.delete(key)
+        updateLoading(cycleId, { evaluating: false }, key)
+      }
+    }
+  }
+
+  async function sendMessage(cycleId: string, message: string, promptHint?: ProgramFitQuickPromptId) {
+    if (!confirmed) return
+    const clean = message.trim().slice(0, 400)
+    if (!clean) return
+    const key = scopedKey(cycleId)
+
+    chatControllers.current.get(key)?.abort()
+    const controller = new AbortController()
+    chatControllers.current.set(key, controller)
+    updateLoading(cycleId, { chatting: true, chatError: undefined }, key)
+
+    const currentState = advisorCache[key] ?? emptyAdvisorState()
+    const history = currentState.messages
+      .filter(msg => msg.kind !== 'reevaluated')
+      .slice(-6)
+      .map(msg => ({ role: msg.role, content: msg.content.slice(0, 360) }))
+    const userMessage: ProgramFitChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: clean,
+      createdAt: Date.now(),
+    }
+    updateAdvisor(cycleId, cur => ({
+      ...cur,
+      draft: '',
+      messages: [...cur.messages, userMessage],
+    }), key)
+
+    const supplementaryNotes = sharedFacts.map(fact => fact.text).slice(0, 6)
+    const priorEvaluation = currentState.evaluation
+      ? {
+          fitVerdict: currentState.evaluation.fitVerdict,
+          headline: currentState.evaluation.headline.slice(0, 260),
+          risks: currentState.evaluation.risks.slice(0, 4),
+        }
+      : undefined
+
+    try {
+      const response = await fetch('/api/cv-program-fit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          action: 'chat',
+          locale,
+          cycleId,
+          consent: true,
+          profile: confirmed,
+          ...(consentedExcerpt ? { excerpt: consentedExcerpt.slice(0, 1_000) } : {}),
+          ...(supplementaryNotes.length ? { supplementaryNotes } : {}),
+          ...(priorEvaluation ? { priorEvaluation } : {}),
+          history,
+          message: clean,
+          ...(promptHint ? { promptHint } : {}),
+        }),
+      })
+      if (!response.ok) {
+        if (!controller.signal.aborted) {
+          updateLoading(cycleId, { chatError: response.status === 429 ? 'rate_limited' : 'generic' }, key)
+          updateAdvisor(cycleId, cur => ({ ...cur, draft: cur.draft || clean }), key)
+        }
+        return
+      }
+      const data = await response.json() as { chat: ProgramFitChatResponse }
+      if (!controller.signal.aborted) {
+        const replyMsg: ProgramFitChatMessage = {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: data.chat.reply,
+          createdAt: Date.now(),
+          groundedIn: data.chat.groundedIn,
+          unconfirmedNote: data.chat.unconfirmedNote,
+          detectedFacts: data.chat.detectedFacts,
+          suggestReevaluate: data.chat.suggestReevaluate,
+        }
+        updateAdvisor(cycleId, cur => ({
+          ...cur,
+          messages: [...cur.messages, replyMsg],
+        }), key)
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        updateLoading(cycleId, { chatError: 'generic' }, key)
+        updateAdvisor(cycleId, cur => ({ ...cur, draft: cur.draft || clean }), key)
+      }
+    } finally {
+      if (chatControllers.current.get(key) === controller) {
+        chatControllers.current.delete(key)
+        updateLoading(cycleId, { chatting: false }, key)
+      }
+    }
+  }
+
+  function handleAddFactsAndReevaluate(facts: Array<{ category: ProgramFitFactCategory; text: string }>, reevaluateCycleId?: string) {
+    const updatedFacts = onAddFacts(facts)
+    if (reevaluateCycleId) void runEvaluate(reevaluateCycleId, updatedFacts)
+  }
 
   const confirmedList = sortMatches(result.confirmedMatches ?? result.matches, sortMode)
   const verifyList = sortMatches(result.needsVerification ?? [], sortMode)
@@ -382,24 +586,14 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
           aria-pressed={sortMode === mode} onClick={() => setSortMode(mode)}>{r.sortModes[mode]}</Button>)}
       </div>
     </div>}
+    {totalNonConflicting > 0 && selectedCycles.length === 0 && (
+      <p className={styles.checklistHint}>{r.checklistHint}</p>
+    )}
     {askDegree && <div className={styles.degreePrompt} role="group" aria-labelledby="degree-prompt">
       <div><strong id="degree-prompt">{r.degreePrompt}</strong><p>{r.degreePromptDetail}</p></div>
       <div className={styles.degreeChoices}>
         {(['bachelor', 'master', 'doctorate'] as const).map(level => <Button key={level} variant="secondary" size="small"
           onClick={() => onPickDegree(level)}>{degree[level]}</Button>)}
-      </div>
-    </div>}
-
-    {selectedCycles.length > 0 && <div className={styles.checklistBar} data-testid="checklist-bar" role="region" aria-label={c.sheetTitle}>
-      <div className={styles.checklistBarCopy}>
-        <strong>{c.barTitle(selectedCycles.length)}</strong>
-        <p>{selectedCycles.length === 1 ? c.barHintOne : selectedCycles.map(row => `${row.university} · ${row.name}`).join(' / ')}</p>
-      </div>
-      <div className={styles.checklistBarActions}>
-        <Button size="small" onClick={() => setChecklistOpen(true)}>
-          {selectedCycles.length >= 2 ? c.openDiff : c.openSample}
-        </Button>
-        <Button variant="secondary" size="small" onClick={() => setSelectedIds([])}>{c.clearSelection}</Button>
       </div>
     </div>}
 
@@ -417,6 +611,8 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
         <div className={styles.cards}>
           {visibleConfirmed.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match}
             selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+            cachedVerdict={advisorCache[scopedKey(match.row.cycleId)]?.evaluation?.fitVerdict}
+            isEvaluating={Boolean(loadingMap[scopedKey(match.row.cycleId)]?.evaluating)}
             onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
         </div>
         {confirmedList.length > 5 && <Button variant="secondary" size="small" aria-expanded={expandConfirmed}
@@ -433,6 +629,8 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
         <div className={styles.cards}>
           {visibleVerify.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match}
             selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+            cachedVerdict={advisorCache[scopedKey(match.row.cycleId)]?.evaluation?.fitVerdict}
+            isEvaluating={Boolean(loadingMap[scopedKey(match.row.cycleId)]?.evaluating)}
             onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
         </div>
         {verifyList.length > 5 && <Button variant="secondary" size="small" aria-expanded={expandVerify}
@@ -448,14 +646,36 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       <div className={styles.cards}>
         {result.nearMatches.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match}
           selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+          cachedVerdict={advisorCache[match.row.cycleId]?.evaluation?.fitVerdict}
+          isEvaluating={Boolean(loadingMap[match.row.cycleId]?.evaluating)}
           onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
       </div>
     </details>}
 
+    {selectedCycles.length > 0 && <div className={styles.checklistDock} data-testid="checklist-bar" role="region" aria-label={c.sheetTitle}>
+      <div className={styles.checklistBarCopy}>
+        <strong>{c.barTitle(selectedCycles.length)}</strong>
+        <p>{selectedCycles.length === 1 ? c.barHintOne : selectedCycles.map(row => `${row.university} · ${row.name}`).join(' / ')}</p>
+      </div>
+      <div className={styles.checklistBarActions}>
+        <Button size="small" onClick={() => setChecklistOpen(true)}>
+          {selectedCycles.length >= 2 ? c.openDiff : c.openSample}
+        </Button>
+        <Button variant="secondary" size="small" onClick={() => setSelectedIds([])}>{c.clearSelection}</Button>
+      </div>
+    </div>}
+
     {open && <MatchDetail key={open.row.cycleId} locale={locale} match={open} evaluatedOn={result.evaluatedOn}
       serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} confirmed={confirmed}
-      consentedExcerpt={consentedExcerpt} cachedFit={fitCache[open.row.cycleId]}
-      onSaveFit={(cycleId, evaluation) => setFitCache(prev => ({ ...prev, [cycleId]: evaluation }))}
+      advisorState={advisorCache[scopedKey(open.row.cycleId)]}
+      sharedFacts={sharedFacts}
+      cycleLoading={loadingMap[scopedKey(open.row.cycleId)]}
+      onRunEvaluate={id => void runEvaluate(id)}
+      onCancelEvaluate={cancelEvaluate}
+      onSendMessage={(id, msg, hint) => void sendMessage(id, msg, hint)}
+      onDraftChange={(id, draft) => updateAdvisor(id, cur => ({ ...cur, draft }))}
+      onAddFacts={handleAddFactsAndReevaluate}
+      onRemoveFact={onRemoveFact}
       selected={activeSelectedIds.includes(open.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
       onToggleSelect={() => toggleSelect(open.row.cycleId)} onClose={() => setOpen(null)} />}
 

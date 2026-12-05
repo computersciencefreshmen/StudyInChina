@@ -1,10 +1,11 @@
 import { LocalizedProgramCard } from '@/components/features/LocalizedProgramCard'
 import { RoundedSelect } from '@/components/ui/RoundedSelect'
 import Link from 'next/link'
-import { Button, LinkButton } from '@/components/ui'
+import { Button, EmptyState, LinkButton } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
+import { matchNavCopy } from '@/i18n/cv-match-entry'
 import type { Messages } from '@/i18n/messages'
-import { programFieldTaxonomy } from '@/lib/data/fields'
+import { isProgramField, programFieldTaxonomy } from '@/lib/data/fields'
 import { rankingFilterKeys, rankingFilterLabel, rankingFilterOptions, type RankingFilterKey } from '@/lib/data/rankings'
 import { localize } from '@/lib/data/format'
 import { RankingFilterFields, RankingNotice } from './RankingFilterFields'
@@ -318,7 +319,7 @@ export function ProgramExplorerV2({
           ? <CollectedProgramCard key={item.collected.id} item={item} locale={locale} messages={messages} />
           : <LocalizedProgramCard key={item.program.id} program={item.program} university={item.university} cycle={item.cycle} latestTuitionReference={item.latestTuitionReference} locale={locale} messages={messages} today={today} />)}
       </div>
-    ) : <div className="empty-box">{messages.programs.noResults}</div>}
+    ) : <EmptyState title={messages.programs.noResults} action={<><LinkButton href={`/${locale}/programs`} variant="secondary" size="small">{messages.common.clear}</LinkButton><LinkButton href={`/${locale}/match${filters.degree || (filters.discipline && isProgramField(filters.discipline)) || filters.language === 'English' || filters.language === 'Chinese' ? `?${new URLSearchParams({ ...(filters.degree ? { degree: filters.degree } : {}), ...(filters.discipline && isProgramField(filters.discipline) ? { field: filters.discipline } : {}), ...(filters.language === 'English' || filters.language === 'Chinese' ? { language: filters.language } : {}) }).toString()}` : ''}`} size="small">{matchNavCopy(locale).tryAiMatch} →</LinkButton></>} />}
 
     <CatalogPagination
       ariaLabel={text.pagination}

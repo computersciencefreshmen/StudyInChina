@@ -1,6 +1,7 @@
 import { RoundedSelect } from '@/components/ui/RoundedSelect'
-import { Button, LinkButton } from '@/components/ui'
+import { Button, EmptyState, LinkButton } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
+import { matchNavCopy } from '@/i18n/cv-match-entry'
 import type { Messages } from '@/i18n/messages'
 import { localize } from '@/lib/data/format'
 import { rankingFilterKeys, rankingFilterLabel, rankingFilterOptions, type RankingFilterKey } from '@/lib/data/rankings'
@@ -233,7 +234,7 @@ export function ScholarshipExplorerV2({
           <ScholarshipCard key={scholarship.id} scholarship={scholarship} locale={locale} messages={messages} today={today} />
         ))}
       </div>
-    ) : <div className="empty-box">{text.noResults}</div>}
+    ) : <EmptyState title={text.noResults} action={<><LinkButton href={`/${locale}/scholarships`} variant="secondary" size="small">{messages.common.clear}</LinkButton><LinkButton href={`/${locale}/match`} size="small">{matchNavCopy(locale).tryAiMatch} →</LinkButton></>} />}
 
     <CatalogPagination
       ariaLabel={text.pagination}
