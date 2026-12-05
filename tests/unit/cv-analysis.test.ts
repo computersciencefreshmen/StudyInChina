@@ -320,8 +320,13 @@ describe('optional CV interpretation', () => {
       },
     }, 'synthetic-key', chatFetcher)
     const chatWire = JSON.parse(String(chatFetcher.mock.calls[0][1]?.body))
-    expect(chatWire).not.toHaveProperty('thinking')
-    expect(chatWire.max_tokens).toBe(1_400)
+    expect(chatWire).toMatchObject({
+      model: 'MiniMax-M4',
+      thinking: { type: 'adaptive' },
+      output_config: { effort: 'low' },
+      stream: false,
+      max_tokens: 8_192,
+    })
     expect(chatWire.messages).toHaveLength(1)
     expect(chatWire.messages[0].role).toBe('user')
     const wireUser = JSON.parse(chatWire.messages[0].content)
