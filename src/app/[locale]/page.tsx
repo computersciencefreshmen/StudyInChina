@@ -9,7 +9,7 @@ import { UniversityCard } from '@/components/features/RecordCards'
 import styles from '@/components/features/CraftHomeVisual.module.css'
 import { formatStudentCityTitle, getHomeExperienceCopy } from '@/i18n/home-experience'
 import { getMessages } from '@/i18n/messages'
-import { studentMatchCopy } from '@/i18n/student-match'
+import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { localize } from '@/lib/data/format'
 import { classifyProgramField, programFieldTaxonomy } from '@/lib/data/fields'
 import { getCatalogData } from '@/lib/data/load'
@@ -66,7 +66,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <h1 id="home-title">{messages.home.title}</h1>
       <p className={styles.intro}>{messages.home.intro}</p>
       <div className={styles.actions}>
-        <Link href={`/${locale}/match`}>{studentMatchCopy(locale).title}<span aria-hidden="true">↗</span></Link>
+        <Link href={`/${locale}/match`}>{cvMatchEntry(locale).title}<span aria-hidden="true">↗</span></Link>
         <Link href={`/${locale}/universities`}>{messages.home.findUniversity}</Link>
         <Link href={`/${locale}/programs`}>{messages.home.explorePrograms}</Link>
       </div>

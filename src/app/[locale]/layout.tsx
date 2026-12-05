@@ -9,6 +9,7 @@ import { AppHeader } from '@/components/layout/AppHeader'
 import { CraftBrandMark } from '@/components/ui/CraftBrandMark'
 import { localeDirection, launchLocales } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
+import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getReleaseAnnouncement } from '@/i18n/release-announcement'
 import { formatDate } from '@/lib/data/format'
 import { getCatalogData } from '@/lib/data/load'
@@ -69,10 +70,12 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
         creator={{ prefix: messages.shell.creatorPrefix, label: 'Henry Yang', href: 'https://yanghanyu2023.wixsite.com/henry' }}
         columns={[
           { title: messages.shell.footerExplore, links: [
+            { label: matchNavCopy(locale).navLabel, href: `/${locale}/match` },
             { label: messages.nav.universities, href: `/${locale}/universities` },
             { label: messages.nav.programs, href: `/${locale}/programs` },
             { label: messages.nav.scholarships, href: `/${locale}/scholarships` },
             { label: messages.nav.cities, href: `/${locale}/cities` },
+            { label: messages.nav.favorites, href: `/${locale}/favorites` },
           ] },
           { title: messages.shell.footerProject, links: [
             { label: messages.nav.guides, href: `/${locale}/guides` },

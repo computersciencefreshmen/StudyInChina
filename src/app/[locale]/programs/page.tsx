@@ -2,9 +2,10 @@ import Link from 'next/link'
 import { isVisualMediaQuery } from '@/lib/visual-media'
 import { notFound } from 'next/navigation'
 import { ProgramExplorerV2 } from '@/components/features/ProgramExplorerV2'
-import { PageHero } from '@/components/ui'
+import { LinkButton, PageHero } from '@/components/ui'
 import { getMessages } from '@/i18n/messages'
-import { studentMatchCopy } from '@/i18n/student-match'
+import { cvMatchEntry } from '@/i18n/cv-match-entry'
+import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { queryUnifiedPrograms } from '@/lib/unified-programs'
 import {
@@ -40,6 +41,11 @@ export default async function ProgramsPage({
   const today = getTodayDate()
   const filters = parseProgramCatalogFilters(await searchParams)
   const result = await queryUnifiedPrograms(filters, today)
+  const matchParams = new URLSearchParams()
+  if (filters.degree) matchParams.set('degree', filters.degree)
+  if (filters.discipline && isProgramField(filters.discipline)) matchParams.set('field', filters.discipline)
+  if (filters.language === 'English' || filters.language === 'Chinese') matchParams.set('language', filters.language)
+  const matchHref = matchParams.size ? `/${locale}/match?${matchParams.toString()}` : `/${locale}/match`
 
   return <>
     <PageHero
@@ -47,7 +53,7 @@ export default async function ProgramsPage({
       eyebrow={`${result.total} ${messages.nav.programs}`}
       title={messages.programs.title}
       description={messages.programs.intro}
-      actions={<Link className="text-link" href={`/${locale}/match`}>{studentMatchCopy(locale).title} →</Link>}
+      actions={<LinkButton href={matchHref} variant="primary">{cvMatchEntry(locale).title} →</LinkButton>}
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section">

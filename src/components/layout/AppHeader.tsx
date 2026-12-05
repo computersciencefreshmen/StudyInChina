@@ -9,6 +9,7 @@ import { useFavorites } from '@/components/features/useFavorites'
 import { cx } from '@/components/ui/cx'
 import { isBetaLocale, localeNames, localizeNavigationHref, publicLocales, type LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
+import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { betaContentFallbackNotice } from '@/i18n/navigation-experience'
 import { ThemePreference } from '@/components/ui/ThemePreference'
 import { followedSiteUpdates, getSiteNotificationCopy } from '@/lib/site-notifications'
@@ -22,6 +23,7 @@ function ShortlistLink({ href, label, active }: { href: string; label: string; a
     <Link
       className={cx('atlas-site-header__shortlist', active && 'is-active')}
       href={href}
+      aria-label={count > 0 ? `${label} (${count})` : label}
       aria-current={active ? 'page' : undefined}
     >
       <span aria-hidden="true">☆</span>
@@ -31,12 +33,28 @@ function ShortlistLink({ href, label, active }: { href: string; label: string; a
   )
 }
 
+function MatchLink({ locale, active }: { locale: LaunchLocale; active: boolean }) {
+  const nav = matchNavCopy(locale)
+  return (
+    <Link
+      className={cx('atlas-site-header__shortlist', active && 'is-active')}
+      href={`/${locale}/match`}
+      aria-label={nav.navLabel}
+      aria-current={active ? 'page' : undefined}
+    >
+      <span aria-hidden="true">✦</span>
+      <span>{nav.navPill}</span>
+    </Link>
+  )
+}
+
 function NotificationLink({ locale, active }: { locale: LaunchLocale; active: boolean }) {
   const { follows, events, readIds, now, ready } = useSiteNotifications()
+  const navLabel = getSiteNotificationCopy(locale).nav
   const count = ready ? followedSiteUpdates(follows, events).filter(event => event.publishedAt >= now - 30 * 86_400_000 && !readIds.includes(event.eventId)).length : 0
-  return <Link className={cx('atlas-site-header__shortlist', active && 'is-active')} href={`/${locale}/notifications`} aria-current={active ? 'page' : undefined}>
+  return <Link className={cx('atlas-site-header__shortlist', active && 'is-active')} href={`/${locale}/notifications`} aria-label={count > 0 ? `${navLabel} (${count})` : navLabel} aria-current={active ? 'page' : undefined}>
     <span aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-    <span>{getSiteNotificationCopy(locale).nav}</span>{count > 0 ? <strong aria-label={`${count}`}>{count}</strong> : null}
+    <span>{navLabel}</span>{count > 0 ? <strong aria-label={`${count}`}>{count}</strong> : null}
   </Link>
 }
 
@@ -86,7 +104,7 @@ function HeaderContent({
         href: localizeNavigationHref(pathname, searchParams, code),
         active: code === locale,
       }))}
-      actions={<><NotificationLink locale={locale} active={pathname.startsWith(`/${locale}/notifications`)} /><ShortlistLink href={favoritesHref} label={messages.nav.favorites} active={favoritesActive} /><ThemePreference locale={locale} compact defaultTheme="craft" /></>}
+      actions={<><MatchLink locale={locale} active={pathname.startsWith(`/${locale}/match`)} /><NotificationLink locale={locale} active={pathname.startsWith(`/${locale}/notifications`)} /><ShortlistLink href={favoritesHref} label={messages.nav.favorites} active={favoritesActive} /><ThemePreference locale={locale} compact defaultTheme="craft" /></>}
     />
     {isBetaLocale(locale) && showsCatalogData ? (
       <div className="atlas-container" role="note">
@@ -108,6 +126,12 @@ export function AppHeader({ locale }: { locale: LaunchLocale }) {
   useEffect(() => {
     document.cookie = `studycn-locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`
   }, [locale])
+
+  useEffect(() => {
+    document.querySelectorAll('details.atlas-site-header__mobile-menu[open]').forEach(el => {
+      el.removeAttribute('open')
+    })
+  }, [pathname])
 
   return <Suspense fallback={<HeaderContent locale={locale} pathname={pathname} searchParams={new URLSearchParams()} />}>
     <QueryAwareHeader locale={locale} pathname={pathname} />

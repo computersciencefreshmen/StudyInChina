@@ -10,7 +10,7 @@ import { matchResultsCopy } from '@/i18n/match-results'
 import { serviceConsultationHref } from '@/i18n/program-consultation'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel, programFieldTaxonomy } from '@/lib/data/fields'
-import type { CvDeepInsights } from '@/lib/cv-insights-types'
+import type { CvDeepInsights, ProgramFitFactCategory, ProgramFitSupplementaryFact } from '@/lib/cv-insights-types'
 import { cvAcademicExcerpt, cvAnalysisExcerptWithMeta, cvStudyField } from '@/lib/cv-profile'
 import { cvAcademicSummary, type CvAcademicSummary, type StudentProfile } from '@/lib/student-matching'
 import type { CVReadErrorCode } from '@/lib/cv-document'
@@ -46,8 +46,9 @@ function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | nu
   return next
 }
 
-export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false }: {
+export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false, initialFilters }: {
   locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; m4FitEnabled?: boolean; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
+  initialFilters?: Partial<StudentProfile>
 }) {
   const m = getMessages(locale), t = studentMatchCopy(locale), a = cvFeatureCopy(locale), ui = mobileMatchCopy(locale)
   const entry = cvMatchEntry(locale)
@@ -55,8 +56,9 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const summaryCopy = cvSummaryCopy(locale)
   const resCopy = matchResultsCopy(locale)
   const degree = degreeLabels(locale)
+  const hasInitialFilters = Boolean(initialFilters?.degree || initialFilters?.field || initialFilters?.language)
   const [suggestions, setSuggestions] = useState<Partial<StudentProfile>>({})
-  const [edits, setEdits] = useState<Partial<StudentProfile>>({})
+  const [edits, setEdits] = useState<Partial<StudentProfile>>(() => hasInitialFilters && initialFilters ? initialFilters : {})
   const profile = { ...initial, ...suggestions, ...edits }
   const [confirmed, setConfirmed] = useState<StudentProfile | null>(null)
   const [lastAttempted, setLastAttempted] = useState<StudentProfile | null>(null)
@@ -66,6 +68,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const [m4Conflict, setM4Conflict] = useState('')
   const [m4Insights, setM4Insights] = useState<CvDeepInsights | null>(null)
   const [consentedExcerpt, setConsentedExcerpt] = useState<string | undefined>(undefined)
+  const [sharedFacts, setSharedFacts] = useState<ProgramFitSupplementaryFact[]>([])
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
   const [verifying, setVerifying] = useState(false)
@@ -74,7 +77,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const [cvSummary, setCvSummary] = useState<RecognizedCv | null>(null)
   const [pasteOpen, setPasteOpen] = useState(false)
   const [pastedText, setPastedText] = useState('')
-  const [manualOpen, setManualOpen] = useState(false)
+  const [manualOpen, setManualOpen] = useState(hasInitialFilters)
   const [showQualification, setShowQualification] = useState(false)
   const [excerpt, setExcerpt] = useState<{ text: string; weakFallback: boolean; version: number } | null>(null)
   const readVersion = useRef(0)
@@ -119,8 +122,29 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setSearchError(false)
   }
 
+  function addSharedFacts(incoming: Array<{ category: ProgramFitFactCategory; text: string }>): ProgramFitSupplementaryFact[] {
+    let nextList: ProgramFitSupplementaryFact[] = sharedFacts
+    const seen = new Set(sharedFacts.map(item => item.text.toLowerCase()))
+    const added: ProgramFitSupplementaryFact[] = []
+    for (const entryFact of incoming) {
+      const clean = entryFact.text.trim().slice(0, 160)
+      if (!clean || seen.has(clean.toLowerCase())) continue
+      seen.add(clean.toLowerCase())
+      added.push({ id: `fact-${Date.now()}-${added.length}`, category: entryFact.category, text: clean })
+    }
+    if (added.length > 0) {
+      nextList = [...sharedFacts, ...added].slice(0, 6)
+      setSharedFacts(nextList)
+    }
+    return nextList
+  }
+
+  function removeSharedFact(factId: string) {
+    setSharedFacts(current => current.filter(fact => fact.id !== factId))
+  }
+
   function select(field: keyof StudentProfile, value: string) {
-    resetMatch()
+    setSearchError(false)
     setM4Conflict('')
     setEdits(current => ({ ...current, [field]: value }))
   }
@@ -134,6 +158,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setM4Conflict('')
     setM4Insights(null)
     setConsentedExcerpt(undefined)
+    setSharedFacts([])
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -248,7 +273,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   async function findPrograms(choices: StudentProfile) {
     const hasCore = Boolean(choices.education || choices.language || choices.budget || choices.intake || choices.degree || choices.field)
     if (reading || !hasCore || matchRequest.current) return
-    resetMatch()
+    setSearchError(false)
     setLastAttempted(choices)
     const request = new AbortController()
     matchRequest.current = request
@@ -264,7 +289,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       setConfirmed(choices)
       setResult(matches)
     } catch {
-      if (!request.signal.aborted) setSearchError(true)
+      if (!request.signal.aborted) {
+        setResult(null)
+        setSearchError(true)
+      }
     } finally {
       if (matchRequest.current === request) {
         matchRequest.current = null
@@ -525,6 +553,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
 
     {result && <MatchResults locale={locale} result={result} confirmed={confirmed} headingRef={resultHeading}
       serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} consentedExcerpt={consentedExcerpt}
+      sharedFacts={sharedFacts} onAddFacts={addSharedFacts} onRemoveFact={removeSharedFact}
       onReviewFilters={openManualProfile}
       onPickDegree={level => {
         const choices = enrichWithCvSignals({ ...(confirmed ?? profile), degree: level }, cvSummary, m4Insights)

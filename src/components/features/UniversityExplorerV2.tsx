@@ -1,7 +1,8 @@
 import { RoundedSelect } from '@/components/ui/RoundedSelect'
 import Link from 'next/link'
-import { Badge, Button, Card, LinkButton, VerificationBadge } from '@/components/ui'
+import { Badge, Button, Card, EmptyState, LinkButton, VerificationBadge } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
+import { matchNavCopy } from '@/i18n/cv-match-entry'
 import type { Messages } from '@/i18n/messages'
 import {
   normalizeProgramField,
@@ -233,7 +234,7 @@ export function UniversityExplorerV2({
           </Card>
         })}
       </div>
-    ) : <div className="empty-box">{messages.universities.noResults}</div>}
+    ) : <EmptyState title={messages.universities.noResults} action={<><LinkButton href={`/${locale}/universities`} variant="secondary" size="small">{messages.common.clear}</LinkButton><LinkButton href={`/${locale}/match`} size="small">{matchNavCopy(locale).tryAiMatch} →</LinkButton></>} />}
 
     <CatalogPagination
       ariaLabel={text.pagination}

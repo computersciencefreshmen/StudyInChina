@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { UniversityExplorerV2 } from '@/components/features/UniversityExplorerV2'
-import { PageHero } from '@/components/ui'
+import { LinkButton, PageHero } from '@/components/ui'
+import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { getMessages } from '@/i18n/messages'
 import { getCatalogRepository } from '@/lib/catalog'
 import { getCatalogData } from '@/lib/data/load'
@@ -74,7 +75,7 @@ export default async function UniversitiesPage({
       eyebrow={`${totalLabel} ${messages.nav.universities}`}
       title={messages.universities.title}
       description={messages.universities.intro}
-      actions={<a className="atlas-button atlas-button--primary atlas-button--medium" href={`/${locale}/double-first-class`}>{coverageLabel} →</a>}
+      actions={<><LinkButton href={`/${locale}/match`} variant="primary">{cvMatchEntry(locale).title} →</LinkButton><LinkButton href={`/${locale}/double-first-class`} variant="secondary">{coverageLabel} →</LinkButton></>}
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section">

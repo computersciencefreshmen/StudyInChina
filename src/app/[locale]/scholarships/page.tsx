@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import { ScholarshipExplorerV2 } from '@/components/features/ScholarshipExplorerV2'
 import { DiscoveryNotice } from '@/components/features/DiscoveryNotice'
-import { PageHero } from '@/components/ui'
+import { LinkButton, PageHero } from '@/components/ui'
+import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { getMessages } from '@/i18n/messages'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogRepository } from '@/lib/catalog'
@@ -46,6 +47,7 @@ export default async function ScholarshipsPage({
       eyebrow={`${result.total} ${messages.nav.scholarships}`}
       title={messages.scholarships.title}
       description={messages.scholarships.intro}
+      actions={<LinkButton href={`/${locale}/match`} variant="secondary">{cvMatchEntry(locale).title} →</LinkButton>}
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section">

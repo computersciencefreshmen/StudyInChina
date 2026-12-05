@@ -7,6 +7,7 @@ import { getProgramTranslations } from '@/lib/program-translations'
 import { collectedDisplayName } from '@/lib/program-display-name'
 import { containsHan, localize, localizeProgramText } from '@/lib/data/format'
 import { Badge, Card, LinkButton, PageHero } from '@/components/ui'
+import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { degreeLabels } from '@/lib/data/labels'
 import { FavoriteButton } from './FavoriteButton'
 import { getMessages } from '@/i18n/messages'
@@ -122,6 +123,7 @@ export async function CollectedProgramDetail({ item, locale }: { item: Collected
       eyebrow={record.fields.degree || undefined}
       meta={<><Badge tone="blue">{t.collected}</Badge><span>{record.provider}</span></>}
       actions={<><FavoriteButton programId={record.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
+        <LinkButton href={`/${locale}/match`} variant="ghost" size="small">{matchNavCopy(locale).checkFit} →</LinkButton>
         <Link className="text-link" href={programConsultationHref(locale, record.id)}>{consultationLabels[locale]}</Link>
         <Link className="text-link" href={`/${locale}/programs`}>← {t.back}</Link></>} />
     <section className={`atlas-container atlas-section ${styles.workspace}`} data-program-detail data-source-status="source-collected">
@@ -135,7 +137,7 @@ export async function CollectedProgramDetail({ item, locale }: { item: Collected
           {sections.filter(key => record.fields[key]).map(key => {
             const translated = key === 'fees' ? undefined : translations[key]
             return <section key={key} className={styles.detailSection} data-program-section={key}
-              data-translation-status={key === 'fees' ? 'source' : translated?.method || 'pending'}>
+              data-translation-status={key === 'fees' ? 'source' : translated?.method === 'minimax' ? 'ai' : translated?.method || 'pending'}>
               <h2>{t[key]}</h2>
               {record.fieldSources?.[key] && <small><a href={record.fieldSources[key].url} target="_blank" rel="noreferrer">{t.source} · {record.fieldSources[key].collectedAt.slice(0, 10)}</a></small>}
               {translated ? <>

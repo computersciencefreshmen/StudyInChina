@@ -14,9 +14,11 @@ import { FollowUpdates } from '@/components/features/FollowUpdates'
 import { ScholarshipCard } from '@/components/features/ScholarshipCard'
 import { SourceTransparency } from '@/components/features/SourceTransparency'
 import { OfficialFieldSources } from '@/components/features/OfficialFieldSources'
-import { Badge, Card, PageHero, SectionHeading, VerificationBadge } from '@/components/ui'
+import { Badge, Card, LinkButton, PageHero, SectionHeading, VerificationBadge } from '@/components/ui'
 import { indexedLocales } from '@/i18n/config'
+import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getDecisionExperienceCopy } from '@/i18n/decision-experience'
+import { classifyProgramField } from '@/lib/data/fields'
 import { officialReferenceTuitionCopy } from '@/i18n/tuition-reference'
 import { getMessages } from '@/i18n/messages'
 import { getApplicationState, isCurrentOfficialReferenceTuition, selectAdmissionCycle } from '@/lib/data/admission'
@@ -148,6 +150,14 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
       : formatCny(cycle.applicationFeeCny, locale, messages.common.unknown)
     const partialCanApply = isCurrentVerifiedRecord(program, today) && Boolean(cycle && isCurrentVerifiedRecord(cycle, today)) && (partialApplicationState === 'open' || partialApplicationState === 'rolling')
       && Boolean(applicationUrl)
+    const matchQuery = new URLSearchParams({
+      degree: program.degreeLevel,
+      field: classifyProgramField(program),
+      ...(program.teachingLanguages.length === 1 && (program.teachingLanguages[0] === 'English' || program.teachingLanguages[0] === 'Chinese')
+        ? { language: program.teachingLanguages[0] }
+        : {}),
+    })
+    const programMatchHref = `/${locale}/match?${matchQuery.toString()}`
     return <>
       <PageHero
         variant="compact"
@@ -162,6 +172,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
           : <a className="atlas-button atlas-button--secondary atlas-button--medium" href={program.programUrl} target="_blank" rel="noreferrer">
               {messages.common.officialSource} ↗
             </a>}
+          <LinkButton href={programMatchHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
           <FavoriteButton programId={program.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
           <a className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a></>}
         meta={<VerificationBadge collection="programs" recordId={program.id}
@@ -335,6 +346,15 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     timeToComplete: programIsoDuration(program),
   }
 
+  const verifiedMatchQuery = new URLSearchParams({
+    degree: program.degreeLevel,
+    field: classifyProgramField(program),
+    ...(program.teachingLanguages.length === 1 && (program.teachingLanguages[0] === 'English' || program.teachingLanguages[0] === 'Chinese')
+      ? { language: program.teachingLanguages[0] }
+      : {}),
+  })
+  const verifiedMatchHref = `/${locale}/match?${verifiedMatchQuery.toString()}`
+
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
     <PageHero
@@ -351,6 +371,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
           : <a className="atlas-button atlas-button--secondary atlas-button--medium" href={program.programUrl} target="_blank" rel="noreferrer">
           {messages.common.officialSource}{' \u2197'}
           </a>}
+        <LinkButton href={verifiedMatchHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
         <FavoriteButton programId={program.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
         <a className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a>
       </>}

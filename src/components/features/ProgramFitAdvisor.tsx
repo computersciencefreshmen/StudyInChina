@@ -1,0 +1,326 @@
+'use client'
+
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import type { LaunchLocale } from '@/i18n/config'
+import { matchResultsCopy } from '@/i18n/match-results'
+import type {
+  ProgramCycleAdvisorState,
+  ProgramFitQuickPromptId,
+  ProgramFitSupplementaryFact,
+} from '@/lib/cv-insights-types'
+import { Button } from '@/components/ui'
+import styles from './StudentMatch.module.css'
+
+export function ProgramFitAdvisor({
+  locale,
+  cycleId,
+  advisorState,
+  sharedFacts,
+  evaluating,
+  chatting,
+  evalError,
+  chatError,
+  onRunEvaluate,
+  onCancelEvaluate,
+  onSendMessage,
+  onDraftChange,
+  onAddFacts,
+  onRemoveFact,
+}: {
+  locale: LaunchLocale
+  cycleId: string
+  advisorState?: ProgramCycleAdvisorState
+  sharedFacts: ProgramFitSupplementaryFact[]
+  evaluating: boolean
+  chatting: boolean
+  evalError?: 'generic' | 'rate_limited'
+  chatError?: 'generic' | 'rate_limited'
+  onRunEvaluate: (cycleId: string) => void
+  onCancelEvaluate: (cycleId: string) => void
+  onSendMessage: (cycleId: string, message: string, promptHint?: ProgramFitQuickPromptId) => void
+  onDraftChange: (cycleId: string, draft: string) => void
+  onAddFacts: (facts: Array<{ category: ProgramFitSupplementaryFact['category']; text: string }>, reevaluateCycleId?: string) => void
+  onRemoveFact: (factId: string) => void
+}) {
+  const r = matchResultsCopy(locale)
+  const [activeHint, setActiveHint] = useState<ProgramFitQuickPromptId | undefined>(undefined)
+  const composerRef = useRef<HTMLTextAreaElement>(null)
+  const threadEndRef = useRef<HTMLDivElement>(null)
+
+  const evaluation = advisorState?.evaluation ?? null
+  const messages = advisorState?.messages ?? []
+  const draft = advisorState?.draft ?? ''
+  const version = advisorState?.evaluationVersion ?? 0
+  const currentSnapshot = sharedFacts.map(fact => fact.text)
+  const factsChanged = Boolean(
+    evaluation && JSON.stringify(currentSnapshot) !== JSON.stringify(advisorState?.evaluatedFactsSnapshot ?? []),
+  )
+
+  useEffect(() => {
+    if (messages.length > 0 || chatting) {
+      threadEndRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+  }, [messages.length, chatting])
+
+  useEffect(() => {
+    const el = composerRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 108)}px`
+  }, [draft])
+
+  function submitDraft() {
+    const clean = draft.trim()
+    if (!clean || chatting) return
+    onSendMessage(cycleId, clean, activeHint)
+    setActiveHint(undefined)
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.nativeEvent.isComposing || event.key !== 'Enter') return
+    const isCoarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+    if (isCoarse || event.shiftKey) return
+    event.preventDefault()
+    submitDraft()
+  }
+
+  function handleQuickPrompt(id: ProgramFitQuickPromptId) {
+    setActiveHint(id)
+    if (id === 'deadline') {
+      if (!chatting) onSendMessage(cycleId, r.m4QuickPrompts.deadline.question, 'deadline')
+      return
+    }
+    const template = r.m4QuickPrompts[id].template
+    onDraftChange(cycleId, template)
+    requestAnimationFrame(() => {
+      const el = composerRef.current
+      if (!el) return
+      el.focus()
+      const firstBracket = template.indexOf('[')
+      if (firstBracket >= 0) {
+        const endBracket = template.indexOf(']', firstBracket)
+        if (endBracket > firstBracket) el.setSelectionRange(firstBracket, endBracket + 1)
+      }
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    })
+  }
+
+  return (
+    <section className={styles.sheetSection} aria-labelledby="match-detail-m4">
+      <h3 id="match-detail-m4">{r.m4FitHeading}</h3>
+
+      {sharedFacts.length > 0 && (
+        <div className={styles.advisorFactsBox} data-testid="advisor-facts">
+          <span className={styles.advisorFactsLabel}>{r.m4FactsHeading}</span>
+          <ul className={styles.advisorFactChips}>
+            {sharedFacts.map(fact => (
+              <li key={fact.id} className={styles.advisorFactChip}>
+                <span>{fact.text}</span>
+                <button
+                  type="button"
+                  onClick={() => onRemoveFact(fact.id)}
+                  aria-label={`${r.m4FactsRemove}: ${fact.text}`}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {evaluating && (
+        <div className={styles.advisorProgress} role="status" data-testid="advisor-eval-loading">
+          <div className={styles.progressTrack} aria-hidden="true"><span /></div>
+          <div className={styles.advisorProgressHead}>
+            <strong>{r.m4FitLoading}</strong>
+            <Button variant="secondary" size="small" onClick={() => onCancelEvaluate(cycleId)}>
+              {r.m4FitCancel}
+            </Button>
+          </div>
+          <p className={styles.sheetNote}>{r.m4FitEta}</p>
+          <div className={styles.advisorSkeleton} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      )}
+
+      {!evaluating && !evaluation && (
+        <div className={styles.m4FitPrompt}>
+          <p className={styles.sheetNote}>{r.m4FitNote}</p>
+          <Button size="small" onClick={() => onRunEvaluate(cycleId)}>
+            {evalError ? r.m4FitRetry : r.m4FitButton}
+          </Button>
+          {evalError && (
+            <p role="status" className={styles.m4FitErr}>
+              {evalError === 'rate_limited' ? r.m4FitRateLimited : r.m4FitError}
+            </p>
+          )}
+        </div>
+      )}
+
+      {evaluation && (
+        <div className={styles.m4FitCard} data-testid="m4-fit-result">
+          <div className={styles.m4VerdictRow}>
+            <span className={styles.m4Verdict} data-verdict={evaluation.fitVerdict}>
+              {r.m4Verdicts[evaluation.fitVerdict]}
+            </span>
+            {version > 1 && <span className={styles.advisorVersionTag}>{r.m4FitUpdatedTag(version)}</span>}
+            <strong>{evaluation.headline}</strong>
+          </div>
+
+          {factsChanged && !evaluating && (
+            <div className={styles.advisorReevalBar}>
+              <Button size="small" variant="secondary" onClick={() => onRunEvaluate(cycleId)}>
+                {r.m4FitReevaluate}
+              </Button>
+            </div>
+          )}
+
+          {evalError && !evaluating && (
+            <p role="status" className={styles.m4FitErr}>
+              {evalError === 'rate_limited' ? r.m4FitRateLimited : r.m4FitError}
+            </p>
+          )}
+
+          <div className={styles.m4Grid}>
+            {evaluation.advantages.length > 0 && (
+              <div className={styles.requirementGroup}>
+                <h4>{r.m4Advantages}</h4>
+                <ul>{evaluation.advantages.map((item, i) => <li key={i}>{item}</li>)}</ul>
+              </div>
+            )}
+            {evaluation.risks.length > 0 && (
+              <div className={styles.requirementGroup}>
+                <h4>{r.m4Risks}</h4>
+                <ul>{evaluation.risks.map((item, i) => <li key={i}>{item}</li>)}</ul>
+              </div>
+            )}
+          </div>
+
+          {evaluation.actionPlan.length > 0 && (
+            <div className={styles.requirementGroup}>
+              <h4>{r.m4ActionPlan}</h4>
+              <ul>{evaluation.actionPlan.map((item, i) => <li key={i}>{item}</li>)}</ul>
+            </div>
+          )}
+          {evaluation.questionsForAdmissions.length > 0 && (
+            <div className={styles.requirementGroup}>
+              <h4>{r.m4Questions}</h4>
+              <ul>{evaluation.questionsForAdmissions.map((item, i) => <li key={i}>{item}</li>)}</ul>
+            </div>
+          )}
+          <p className={styles.sheetNote}>{r.m4Disclaimer}</p>
+        </div>
+      )}
+
+      <div className={styles.advisorChatBox} data-testid="advisor-chat">
+        <div className={styles.advisorChatHead}>
+          <h4>{r.m4ChatHeading}</h4>
+          <p className={styles.sheetNote}>{r.m4ChatIntro}</p>
+        </div>
+
+        <div className={styles.advisorQuickPrompts} role="group" aria-label={r.m4ChatHeading}>
+          {(['passport', 'scores', 'budget', 'deadline'] as const).map(id => (
+            <button
+              key={id}
+              type="button"
+              className={styles.advisorPromptChip}
+              disabled={chatting}
+              onClick={() => handleQuickPrompt(id)}
+            >
+              {r.m4QuickPrompts[id].label}
+            </button>
+          ))}
+        </div>
+
+        {messages.length > 0 && (
+          <div className={styles.advisorThread} aria-live="polite">
+            {messages.map(msg => {
+              if (msg.kind === 'reevaluated') {
+                return (
+                  <p key={msg.id} className={styles.advisorMilestone} role="status">
+                    {msg.content}
+                  </p>
+                )
+              }
+              return (
+                <div key={msg.id} className={styles.advisorBubble} data-role={msg.role}>
+                  <p>{msg.content}</p>
+                  {msg.role === 'assistant' && msg.groundedIn && msg.groundedIn.length > 0 && (
+                    <div className={styles.advisorGrounded}>
+                      <span>{r.m4ChatGrounded}:</span>
+                      {msg.groundedIn.map(src => (
+                        <small key={src}>{r.m4ChatSources[src]}</small>
+                      ))}
+                    </div>
+                  )}
+                  {msg.role === 'assistant' && msg.unconfirmedNote && (
+                    <p className={styles.advisorUnconfirmed}>{msg.unconfirmedNote}</p>
+                  )}
+                  {msg.role === 'assistant' && msg.detectedFacts && msg.detectedFacts.length > 0 && (
+                    <div className={styles.advisorDetectedBar}>
+                      <ul>
+                        {msg.detectedFacts.map((fact, idx) => (
+                          <li key={idx}>{fact.text}</li>
+                        ))}
+                      </ul>
+                      {msg.suggestReevaluate && !evaluating && (
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          onClick={() => onAddFacts(msg.detectedFacts!, cycleId)}
+                        >
+                          {r.m4ChatSaveFact}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+            <div ref={threadEndRef} />
+          </div>
+        )}
+
+        <div className={styles.advisorComposer}>
+          <textarea
+            ref={composerRef}
+            rows={1}
+            maxLength={400}
+            enterKeyHint="send"
+            placeholder={r.m4ChatPlaceholder}
+            aria-label={r.m4ChatHeading}
+            value={draft}
+            disabled={chatting}
+            onChange={event => onDraftChange(cycleId, event.target.value)}
+            onKeyDown={handleKeyDown}
+            onFocus={() => {
+              window.setTimeout(() => {
+                composerRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+              }, 160)
+            }}
+          />
+          <Button
+            size="small"
+            disabled={chatting || !draft.trim()}
+            isLoading={chatting}
+            loadingLabel={r.m4ChatSending}
+            onClick={submitDraft}
+          >
+            {r.m4ChatSend}
+          </Button>
+        </div>
+
+        <p className={styles.advisorPrivacy}>{r.m4ChatPrivacy}</p>
+        {chatError && (
+          <p role="status" className={styles.m4FitErr}>
+            {chatError === 'rate_limited' ? r.m4ChatRateLimited : r.m4ChatError}
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}

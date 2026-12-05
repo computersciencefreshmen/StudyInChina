@@ -14,13 +14,56 @@ export function cvMatchEntry(locale: LaunchLocale) {
   return { title, description, upload, manual, formats, local, identified, unclear, moreFilters, review }
 }
 
+const navCopy = {
+  en: {
+    navPill: 'AI Match',
+    navLabel: 'AI Agent program matching',
+    checkFit: 'Check fit with AI Agent',
+    tryAiMatch: 'Try AI CV & profile matching',
+  },
+  zh: {
+    navPill: 'AI 匹配',
+    navLabel: 'AI 顾问智能匹配项目',
+    checkFit: '用 AI 顾问评估匹配度',
+    tryAiMatch: '试试简历 / 条件智能匹配',
+  },
+  ru: {
+    navPill: 'AI-подбор',
+    navLabel: 'Подбор программ через AI-агента',
+    checkFit: 'Проверить шансы с AI',
+    tryAiMatch: 'Попробовать AI-подбор',
+  },
+  de: {
+    navPill: 'AI-Match',
+    navLabel: 'AI-Studienberater & Abgleich',
+    checkFit: 'Passung mit AI prüfen',
+    tryAiMatch: 'AI-Profilabgleich starten',
+  },
+  fr: {
+    navPill: 'Match IA',
+    navLabel: 'Recherche de programmes par Agent IA',
+    checkFit: 'Évaluer avec l’Agent IA',
+    tryAiMatch: 'Essayer l’Agent IA',
+  },
+  es: {
+    navPill: 'Agente IA',
+    navLabel: 'Búsqueda y evaluación con Agente IA',
+    checkFit: 'Evaluar con Agente IA',
+    tryAiMatch: 'Probar selección con IA',
+  },
+} as const satisfies Record<LaunchLocale, { navPill: string; navLabel: string; checkFit: string; tryAiMatch: string }>
+
+export function matchNavCopy(locale: LaunchLocale) {
+  return navCopy[locale]
+}
+
 const analysis = {
-  en: ['Analyze and find programs', 'Review the CV excerpt for MiniMax', 'Analyzing your CV', 'MiniMax is checking your academic qualifications and field of study.', 'Matching university programs', 'We’re comparing your profile with current, officially sourced intakes.', 'The analysis didn’t identify enough academic details. Add a study preference below to find programs.'],
-  zh: ['解读简历并匹配项目', '查看将发给 MiniMax 的简历片段', '正在分析你的简历', 'MiniMax 正在识别你的学历和学科背景。', '正在匹配大学项目', '正在用你的资料比对有官网依据的当期招生项目。', '这次解读没有识别出足够的学业信息。请在下方补充一个选校条件。'],
-  ru: ['Проанализировать и подобрать программы', 'Проверить фрагмент для MiniMax', 'Анализ резюме', 'MiniMax определяет вашу квалификацию и направление обучения.', 'Подбор университетских программ', 'Сравниваем ваш профиль с актуальными наборами из официальных источников.', 'Не удалось определить достаточно сведений. Добавьте предпочтение ниже.'],
-  de: ['Analysieren und Studiengänge finden', 'Auszug für MiniMax prüfen', 'Lebenslauf wird analysiert', 'MiniMax prüft Abschluss und Studienfach.', 'Studiengänge werden abgeglichen', 'Wir vergleichen Ihr Profil mit aktuellen, offiziell belegten Bewerbungsrunden.', 'Es fehlen Angaben zum Bildungsweg. Ergänzen Sie unten einen Studienwunsch.'],
-  fr: ['Analyser et trouver des programmes', 'Vérifier l’extrait destiné à MiniMax', 'Analyse de votre CV', 'MiniMax vérifie votre diplôme et votre domaine d’études.', 'Recherche de programmes compatibles', 'Nous comparons votre profil aux sessions en cours confirmées par les universités.', 'Les informations ne suffisent pas. Ajoutez une préférence ci-dessous pour lancer la recherche.'],
-  es: ['Analizar y buscar programas', 'Revisar el extracto para MiniMax', 'Analizando tu CV', 'MiniMax está comprobando tu titulación y área de estudio.', 'Buscando programas compatibles', 'Comparamos tu perfil con las convocatorias vigentes de fuentes oficiales.', 'Faltan datos académicos. Añade una preferencia abajo para buscar programas.'],
+  en: ['Analyze and find programs', 'Review the CV excerpt for the AI Agent', 'AI Agent analyzing your CV', 'Atlas AI Admissions Agent is reviewing your academic qualifications and field of study.', 'Matching university programs', 'We’re comparing your profile with current, officially sourced intakes.', 'The analysis didn’t identify enough academic details. Add a study preference below to find programs.'],
+  zh: ['解读简历并匹配项目', '查看将发给 AI 顾问的简历片段', 'AI 顾问正在分析你的简历', 'Atlas AI 留学顾问正在识别你的学历与学科方向。', '正在匹配大学项目', '正在用你的资料比对有官网依据的当期招生项目。', '这次解读没有识别出足够的学业信息。请在下方补充一个选校条件。'],
+  ru: ['Проанализировать и подобрать программы', 'Проверить фрагмент для AI-агента', 'Анализ резюме AI-агентом', 'AI-агент Atlas определяет вашу квалификацию и направление обучения.', 'Подбор университетских программ', 'Сравниваем ваш профиль с актуальными наборами из официальных источников.', 'Не удалось определить достаточно сведений. Добавьте предпочтение ниже.'],
+  de: ['Analysieren und Studiengänge finden', 'Auszug für den AI-Berater prüfen', 'AI-Berater analysiert Ihren Lebenslauf', 'Der Atlas AI-Studienberater prüft Abschluss und Studienfach.', 'Studiengänge werden abgeglichen', 'Wir vergleichen Ihr Profil mit aktuellen, offiziell belegten Bewerbungsrunden.', 'Es fehlen Angaben zum Bildungsweg. Ergänzen Sie unten einen Studienwunsch.'],
+  fr: ['Analyser et trouver des programmes', 'Vérifier l’extrait pour l’Agent IA', 'Analyse par l’Agent IA', 'L’Agent IA Atlas vérifie votre diplôme et votre domaine d’études.', 'Recherche de programmes compatibles', 'Nous comparons votre profil aux sessions en cours confirmées par les universités.', 'Les informations ne suffisent pas. Ajoutez une préférence ci-dessous pour lancer la recherche.'],
+  es: ['Analizar y buscar programas', 'Revisar el extracto para el Agente IA', 'Analizando tu CV con Agente IA', 'El Agente IA Atlas está comprobando tu titulación y área de estudio.', 'Buscando programas compatibles', 'Comparamos tu perfil con las convocatorias vigentes de fuentes oficiales.', 'Faltan datos académicos. Añade una preferencia abajo para buscar programas.'],
 } as const satisfies Record<LaunchLocale, readonly [string, string, string, string, string, string, string]>
 
 const verification = {
@@ -53,12 +96,12 @@ export function cvMatchAnalysis(locale: LaunchLocale) {
     es: 'Cancelado. Se conservan tus opciones actuales.',
   }[locale]
   const stages = {
-    en: { reading: 'Read file', verifying: 'Verify browser', analyzing: 'MiniMax M4', matching: 'Match catalog', ready: 'Shortlist' },
-    zh: { reading: '读取文件', verifying: '验证浏览器', analyzing: 'M4 解读', matching: '查询项目库', ready: '显示推荐' },
-    ru: { reading: 'Чтение файла', verifying: 'Проверка', analyzing: 'MiniMax M4', matching: 'Подбор', ready: 'Список' },
-    de: { reading: 'Datei lesen', verifying: 'Prüfung', analyzing: 'MiniMax M4', matching: 'Abgleich', ready: 'Auswahl' },
-    fr: { reading: 'Lecture', verifying: 'Vérification', analyzing: 'MiniMax M4', matching: 'Recherche', ready: 'Sélection' },
-    es: { reading: 'Leer archivo', verifying: 'Verificación', analyzing: 'MiniMax M4', matching: 'Buscar', ready: 'Lista' },
+    en: { reading: 'Read file', verifying: 'Verify browser', analyzing: 'AI Agent', matching: 'Match catalog', ready: 'Shortlist' },
+    zh: { reading: '读取文件', verifying: '验证浏览器', analyzing: 'AI 解读', matching: '查询项目库', ready: '显示推荐' },
+    ru: { reading: 'Чтение файла', verifying: 'Проверка', analyzing: 'AI-агент', matching: 'Подбор', ready: 'Список' },
+    de: { reading: 'Datei lesen', verifying: 'Prüfung', analyzing: 'AI-Berater', matching: 'Abgleich', ready: 'Auswahl' },
+    fr: { reading: 'Lecture', verifying: 'Vérification', analyzing: 'Agent IA', matching: 'Recherche', ready: 'Sélection' },
+    es: { reading: 'Leer archivo', verifying: 'Verificación', analyzing: 'Agente IA', matching: 'Buscar', ready: 'Lista' },
   }[locale]
   const weakExcerptWarning = {
     en: 'No clear education section was detected. These opening lines may include an unlabeled name or address—edit or select only academic text before sending.',
@@ -79,28 +122,28 @@ export function cvMatchAnalysis(locale: LaunchLocale) {
     es: 'No se pudo consultar el catálogo',
   }[locale]
   const searchFailedDetail = {
-    en: 'Your confirmed details are still here. Retrying only queries the catalog and does not call MiniMax M4 again.',
-    zh: '你已确认的条件已保留。点击「重试查项目」只会重新查询项目库，不会再次调用 MiniMax M4。',
-    ru: 'Ваши данные сохранены. Повторный запрос обратится только к каталогу, без повторного вызова MiniMax M4.',
-    de: 'Ihre Angaben bleiben erhalten. Ein neuer Versuch fragt nur den Katalog ab, ohne MiniMax M4 erneut aufzurufen.',
-    fr: 'Vos critères sont conservés. Réessayer interroge uniquement le catalogue sans rappeler MiniMax M4.',
-    es: 'Tus criterios se conservan. Reintentar solo consulta el catálogo y no vuelve a llamar a MiniMax M4.',
+    en: 'Your confirmed details are still here. Retrying only queries the catalog and does not invoke the AI Agent again.',
+    zh: '你已确认的条件已保留。点击「重试查项目」只会重新查询项目库，不会再次调用 AI 顾问。',
+    ru: 'Ваши данные сохранены. Повторный запрос обратится только к каталогу, без повторного вызова AI-агента.',
+    de: 'Ihre Angaben bleiben erhalten. Ein neuer Versuch fragt nur den Katalog ab, ohne den AI-Berater erneut aufzurufen.',
+    fr: 'Vos critères sont conservés. Réessayer interroge uniquement le catalogue sans rappeler l’Agent IA.',
+    es: 'Tus criterios se conservan. Reintentar solo consulta el catálogo y no vuelve a llamar al Agente IA.',
   }[locale]
   const conflictInProgress = {
-    en: 'MiniMax M4 suggested a degree that your CV lists as in progress or expected. We kept it out of “Highest completed qualification”—confirm your details below before matching.',
-    zh: 'MiniMax M4 识别到的学位在本机检测中为「在读 / 预计毕业」，已暂不计入「已取得的最高学历」。请核对下方资料后再匹配。',
-    ru: 'MiniMax M4 предложил степень, которая в резюме указана как незавершённая. Подтвердите данные ниже перед подбором.',
-    de: 'MiniMax M4 schlug einen laufenden Abschluss vor. Er wurde nicht als abgeschlossen übernommen – bitte unten prüfen.',
-    fr: 'MiniMax M4 a proposé un diplôme en cours. Il n’a pas été retenu comme obtenu : confirmez vos choix ci-dessous.',
-    es: 'MiniMax M4 sugirió un título en curso. No se ha contado como completado; confirma tus datos abajo antes de buscar.',
+    en: 'Our AI Agent suggested a degree that your CV lists as in progress or expected. We kept it out of “Highest completed qualification”—confirm your details below before matching.',
+    zh: 'AI 顾问识别到的学位在本机检测中为「在读 / 预计毕业」，已暂不计入「已取得的最高学历」。请核对下方资料后再匹配。',
+    ru: 'AI-агент предложил степень, которая в резюме указана как незавершённая. Подтвердите данные ниже перед подбором.',
+    de: 'Der AI-Berater schlug einen laufenden Abschluss vor. Er wurde nicht als abgeschlossen übernommen – bitte unten prüfen.',
+    fr: 'L’Agent IA a proposé un diplôme en cours. Il n’a pas été retenu comme obtenu : confirmez vos choix ci-dessous.',
+    es: 'El Agente IA sugirió un título en curso. No se ha contado como completado; confirma tus datos abajo antes de buscar.',
   }[locale]
   const conflictMismatch = {
-    en: 'MiniMax M4 and local parsing suggested different study details. Confirm your preferred choices below before matching.',
-    zh: 'MiniMax M4 与本机解析对学历或专业方向的识别存在差异，请先在下方确认后再匹配项目。',
-    ru: 'MiniMax M4 и локальный разбор дали разные варианты. Подтвердите нужные значения ниже перед поиском.',
-    de: 'MiniMax M4 und die lokale Auswertung weichen voneinander ab. Bitte bestätigen Sie Ihre Angaben unten.',
-    fr: 'MiniMax M4 et l’analyse locale diffèrent. Confirmez vos choix ci-dessous avant de lancer la recherche.',
-    es: 'MiniMax M4 y el análisis local difieren. Confirma tus opciones abajo antes de buscar.',
+    en: 'Our AI Agent and local parsing suggested different study details. Confirm your preferred choices below before matching.',
+    zh: 'AI 顾问与本机解析对学历或专业方向的识别存在差异，请先在下方确认后再匹配项目。',
+    ru: 'AI-агент и локальный разбор дали разные варианты. Подтвердите нужные значения ниже перед поиском.',
+    de: 'Der AI-Berater und die lokale Auswertung weichen voneinander ab. Bitte bestätigen Sie Ihre Angaben unten.',
+    fr: 'L’Agent IA et l’analyse locale diffèrent. Confirmez vos choix ci-dessous avant de lancer la recherche.',
+    es: 'El Agente IA y el análisis local difieren. Confirma tus opciones abajo antes de buscar.',
   }[locale]
   return { submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile, sourceReady, checking,
     verificationSlow, retryVerification, rateLimited, cancel, cancelled, stages, weakExcerptWarning, retrySearch, editFilters,

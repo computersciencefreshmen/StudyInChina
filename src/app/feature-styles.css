@@ -108,7 +108,7 @@
 .city-directory__count b { color: var(--jade-dark); font-family: var(--font-display); font-size: 1.35rem; font-variant-numeric: tabular-nums; line-height: 1; }
 .city-directory__count small { font-size: .62rem; }
 .city-directory__arrow { color: var(--vermilion-dark); }
-.compare-grid { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: .8rem; overflow-x: auto; padding-bottom: .5rem; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; overflow-x: auto; padding-bottom: .5rem; }
 .contact-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .65fr); gap: 2rem; }
 .form-stack { display: grid; gap: 1rem; }
 .checkbox-field { display: flex; align-items: flex-start; gap: .65rem; color: var(--ink-soft); line-height: 1.5; }

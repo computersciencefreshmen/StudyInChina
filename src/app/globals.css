@@ -1313,7 +1313,7 @@ body::before {
 
 .atlas-footer__grid {
   display: grid;
-  grid-template-columns: minmax(17rem, 1.55fr) repeat(3, minmax(8rem, 0.7fr));
+  grid-template-columns: minmax(17rem, 1.55fr) repeat(2, minmax(9rem, 0.75fr));
   gap: clamp(2rem, 5vw, 5rem);
   padding-block: clamp(3.75rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4rem);
 }

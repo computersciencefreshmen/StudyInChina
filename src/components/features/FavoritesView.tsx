@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Badge, Button, Card, EmptyState, LinkButton } from '@/components/ui'
 import { FactValue } from '@/components/ui/FactValue'
 import type { LaunchLocale } from '@/i18n/config'
+import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import type { Messages } from '@/i18n/messages'
 import { getDataTrustCopy } from '@/i18n/data-trust'
 import { getDecisionExperienceCopy } from '@/i18n/decision-experience'
@@ -270,7 +271,7 @@ export function FavoritesView({
   })
 
   if (!ready) return <p aria-live="polite">{copy.loading}</p>
-  if (!favorites.length) return <div className="atlas-stack"><OfflineViewTools locale={locale} /><EmptyState title={messages.favorites.empty} description={messages.favorites.localOnly} action={<LinkButton href={`/${locale}/programs`}>{messages.home.explorePrograms}</LinkButton>} /></div>
+  if (!favorites.length) return <div className="atlas-stack"><EmptyState title={messages.favorites.empty} description={messages.favorites.localOnly} action={<><LinkButton href={`/${locale}/match`} variant="primary">{cvMatchEntry(locale).title} →</LinkButton><LinkButton href={`/${locale}/programs`} variant="secondary">{messages.home.explorePrograms}</LinkButton></>} /><OfflineViewTools locale={locale} /></div>
   if (loadError) return <div className="atlas-stack"><OfflineViewTools locale={locale} /><div className="notice" role="alert"><p>{experience.loadError}</p><Button type="button" variant="secondary" onClick={() => setRetryKey((value) => value + 1)}>{experience.retry}</Button></div></div>
   if (loading && saved.length === 0 && savedCollected.length === 0) return <p aria-live="polite">{copy.loading}</p>
 
@@ -323,7 +324,12 @@ export function FavoritesView({
           <label className="checkbox-field"><input type="checkbox" checked={selected.includes(savedId)}
             disabled={!selected.includes(savedId) && selected.filter(id => favorites.includes(id)).length >= MAX_COMPARE}
             onChange={() => toggleCompare(savedId)} /><span>{copy.choose}</span></label>
-          <h2 className="record-card__title">{displayName || record.name}</h2><p>{record.schoolName} · {record.provider}</p>
+          <h2 className="record-card__title">{displayName || record.name}</h2>
+          <p className="record-card__place">{record.schoolName}</p>
+          <div className="tag-list">
+            <Badge tone="blue">{record.provider}</Badge>
+            {record.fields.degree ? <span>{record.fields.degree}</span> : null}
+          </div>
           <div className="record-card__actions"><LinkButton href={`/${locale}/programs/${record.id}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
             <FavoriteButton programId={savedId} saveLabel={messages.common.save} savedLabel={copy.remove} /></div>
         </Card>)}
