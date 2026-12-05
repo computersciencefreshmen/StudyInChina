@@ -1,15 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { matchResultsCopy } from '@/i18n/match-results'
 import type {
   ProgramCycleAdvisorState,
+  ProgramFitFactCategory,
   ProgramFitQuickPromptId,
   ProgramFitSupplementaryFact,
 } from '@/lib/cv-insights-types'
+import { stripCvContacts } from '@/lib/cv-profile'
 import { Button } from '@/components/ui'
 import styles from './StudentMatch.module.css'
+
+const NOTE_CATEGORIES: readonly ProgramFitFactCategory[] = ['other', 'passport', 'scores', 'budget', 'timeline']
 
 export function ProgramFitAdvisor({
   locale,
@@ -44,8 +48,12 @@ export function ProgramFitAdvisor({
 }) {
   const r = matchResultsCopy(locale)
   const [activeHint, setActiveHint] = useState<ProgramFitQuickPromptId | undefined>(undefined)
+  const [noteCategory, setNoteCategory] = useState<ProgramFitFactCategory>('other')
+  const [noteText, setNoteText] = useState('')
   const composerRef = useRef<HTMLTextAreaElement>(null)
   const threadEndRef = useRef<HTMLDivElement>(null)
+
+  const atFactsLimit = sharedFacts.length >= 6
 
   const evaluation = advisorState?.evaluation ?? null
   const messages = advisorState?.messages ?? []
@@ -68,6 +76,16 @@ export function ProgramFitAdvisor({
     el.style.height = 'auto'
     el.style.height = `${Math.min(el.scrollHeight, 108)}px`
   }, [draft])
+
+  function submitManualNote(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (atFactsLimit) return
+    const stripped = stripCvContacts(noteText).replace(/\s+/gu, ' ').trim().slice(0, 160)
+    const meaningful = stripped.replaceAll('[removed]', '').trim()
+    setNoteText('')
+    if (!meaningful) return
+    onAddFacts([{ category: noteCategory, text: stripped }])
+  }
 
   function submitDraft() {
     const clean = draft.trim()
@@ -109,9 +127,9 @@ export function ProgramFitAdvisor({
     <section className={styles.sheetSection} aria-labelledby="match-detail-m4">
       <h3 id="match-detail-m4">{r.m4FitHeading}</h3>
 
-      {sharedFacts.length > 0 && (
-        <div className={styles.advisorFactsBox} data-testid="advisor-facts">
-          <span className={styles.advisorFactsLabel}>{r.m4FactsHeading}</span>
+      <div className={styles.advisorFactsBox} data-testid="advisor-facts">
+        <span className={styles.advisorFactsLabel}>{r.m4FactsHeading}</span>
+        {sharedFacts.length > 0 && (
           <ul className={styles.advisorFactChips}>
             {sharedFacts.map(fact => (
               <li key={fact.id} className={styles.advisorFactChip}>
@@ -126,8 +144,41 @@ export function ProgramFitAdvisor({
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+        <form
+          className={styles.advisorAddFactForm}
+          data-testid="advisor-add-fact-form"
+          onSubmit={submitManualNote}
+        >
+          <select
+            aria-label={r.addNoteHeading}
+            value={noteCategory}
+            disabled={atFactsLimit}
+            onChange={event => setNoteCategory(event.target.value as ProgramFitFactCategory)}
+          >
+            {NOTE_CATEGORIES.map(cat => (
+              <option key={cat} value={cat}>{r.noteCategories[cat]}</option>
+            ))}
+          </select>
+          <input
+            type="text"
+            maxLength={160}
+            aria-label={r.addNotePlaceholder}
+            placeholder={r.addNotePlaceholder}
+            value={noteText}
+            disabled={atFactsLimit}
+            onChange={event => setNoteText(event.target.value)}
+          />
+          <Button
+            size="small"
+            type="submit"
+            disabled={atFactsLimit || !noteText.trim()}
+          >
+            {r.addNoteButton}
+          </Button>
+        </form>
+        {atFactsLimit && <p className={styles.sheetNote}>{r.addNoteLimitReached}</p>}
+      </div>
 
       {evaluating && (
         <div className={styles.advisorProgress} role="status" data-testid="advisor-eval-loading">

@@ -56,12 +56,13 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
     const state = getApplicationState(cycle, today)
     const durationField = p.durationText ? 'durationText' : 'durationMonths'
     const qsRank = latestUniversityRanking(school, 'qs', today)?.rankMin
-    const bestRank = currentUniversityRankings(school, today)
-      .map(entry => entry.rankMin)
-      .sort((a, b) => a - b)[0]
+    const bestRankEntry = currentUniversityRankings(school, today)
+      .sort((a, b) => a.rankMin - b.rankMin)[0]
+    const bestRank = bestRankEntry?.rankMin
+    const bestRankSystem = bestRankEntry?.system
     return [{ id: p.id, slug: p.slug, cycleId: cycle.id, name: localize(p.name, locale), university: localize(school.name, locale),
       ...(qsRank ? { qsRank } : {}),
-      ...(bestRank ? { bestRank } : {}),
+      ...(bestRank ? { bestRank, ...(bestRankSystem ? { bestRankSystem } : {}) } : {}),
       year: cycle.academicYear, track: cycle.teachingLanguage || '', round: cycle.applicationRound || '',
       officialUrl: cycle.sourceIds.map(id => sources.get(id)).find(Boolean),
       applicationUrl: state === 'open' || state === 'rolling'

@@ -1,17 +1,31 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { cvFeatureCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
 import { cvMatchAnalysis, cvMatchEntry, cvSummaryCopy } from '@/i18n/cv-match-entry'
-import { matchResultsCopy } from '@/i18n/match-results'
+import { matchResultsCopy, type PoolBannerCounts } from '@/i18n/match-results'
 import { serviceConsultationHref } from '@/i18n/program-consultation'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel, programFieldTaxonomy } from '@/lib/data/fields'
-import type { CvDeepInsights, ProgramFitFactCategory, ProgramFitSupplementaryFact } from '@/lib/cv-insights-types'
+import type {
+  CvDeepInsights,
+  ProgramCycleAdvisorState,
+  ProgramFitFactCategory,
+  ProgramFitSupplementaryFact,
+} from '@/lib/cv-insights-types'
 import { cvAcademicExcerpt, cvAnalysisExcerptWithMeta, cvStudyField } from '@/lib/cv-profile'
+import {
+  emptyPersistedMatchState,
+  MATCH_STORAGE_KEY,
+  readMatchStorage,
+  sanitizePersistedMatchState,
+  writeMatchStorage,
+  type PersistedChecklistState,
+  type PersistedMatchWorkspaceState,
+} from '@/lib/student-match-storage'
 import { cvAcademicSummary, type CvAcademicSummary, type StudentProfile } from '@/lib/student-matching'
 import type { CVReadErrorCode } from '@/lib/cv-document'
 import { Button, Card } from '@/components/ui'
@@ -22,6 +36,25 @@ import styles from './StudentMatch.module.css'
 
 const initial = { education: '', budget: '', language: '', intake: '', degree: '', field: '' } satisfies StudentProfile
 const pasteRecoveryCodes = new Set<CVReadErrorCode>(['imageOnly', 'noText', 'protectedPdf', 'legacyWord', 'unreadable'])
+const MATCH_STORAGE_EVENT = 'studycn:match:state:changed'
+const EMPTY_MATCH_SNAPSHOT = ''
+
+function subscribeMatchStorage(callback: () => void) {
+  window.addEventListener('storage', callback)
+  window.addEventListener(MATCH_STORAGE_EVENT, callback)
+  return () => {
+    window.removeEventListener('storage', callback)
+    window.removeEventListener(MATCH_STORAGE_EVENT, callback)
+  }
+}
+
+function getMatchStorageSnapshot(): string {
+  try {
+    return window.localStorage.getItem(MATCH_STORAGE_KEY) ?? EMPTY_MATCH_SNAPSHOT
+  } catch {
+    return EMPTY_MATCH_SNAPSHOT
+  }
+}
 
 type RecognizedCv = CvAcademicSummary & { field?: string; scannedPages?: number; ocrPages?: number }
 type ProgressStage = 'reading' | 'ocr' | 'verifying' | 'analyzing' | 'matching'
@@ -46,9 +79,9 @@ function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | nu
   return next
 }
 
-export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false, initialFilters }: {
+export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false, initialFilters, poolStats }: {
   locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; m4FitEnabled?: boolean; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
-  initialFilters?: Partial<StudentProfile>
+  initialFilters?: Partial<StudentProfile>; poolStats?: PoolBannerCounts
 }) {
   const m = getMessages(locale), t = studentMatchCopy(locale), a = cvFeatureCopy(locale), ui = mobileMatchCopy(locale)
   const entry = cvMatchEntry(locale)
@@ -68,7 +101,16 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const [m4Conflict, setM4Conflict] = useState('')
   const [m4Insights, setM4Insights] = useState<CvDeepInsights | null>(null)
   const [consentedExcerpt, setConsentedExcerpt] = useState<string | undefined>(undefined)
-  const [sharedFacts, setSharedFacts] = useState<ProgramFitSupplementaryFact[]>([])
+  const rawStored = useSyncExternalStore(subscribeMatchStorage, getMatchStorageSnapshot, () => EMPTY_MATCH_SNAPSHOT)
+  const persistedState = useMemo(() => {
+    if (!rawStored) return emptyPersistedMatchState()
+    try {
+      return sanitizePersistedMatchState(JSON.parse(rawStored))
+    } catch {
+      return emptyPersistedMatchState()
+    }
+  }, [rawStored])
+  const sharedFacts = persistedState.sharedFacts
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
   const [ocrState, setOcrState] = useState<{ page: number; totalPages: number } | null>(null)
@@ -123,9 +165,34 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setSearchError(false)
   }
 
+  const commitPersistedState = useCallback(
+    (updater: (prev: PersistedMatchWorkspaceState) => Partial<PersistedMatchWorkspaceState>) => {
+      const next = writeMatchStorage(updater(readMatchStorage()))
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(MATCH_STORAGE_EVENT))
+      }
+      return next
+    },
+    [],
+  )
+
+  const handleChecklistChange = useCallback(
+    (updater: (prev: PersistedChecklistState) => PersistedChecklistState) => {
+      commitPersistedState(prev => ({ ...prev, checklist: updater(prev.checklist) }))
+    },
+    [commitPersistedState],
+  )
+
+  const handleAdvisorCacheChange = useCallback(
+    (updater: (prev: Record<string, ProgramCycleAdvisorState>) => Record<string, ProgramCycleAdvisorState>) => {
+      commitPersistedState(prev => ({ ...prev, advisorCache: updater(prev.advisorCache) }))
+    },
+    [commitPersistedState],
+  )
+
   function addSharedFacts(incoming: Array<{ category: ProgramFitFactCategory; text: string }>): ProgramFitSupplementaryFact[] {
-    let nextList: ProgramFitSupplementaryFact[] = sharedFacts
-    const seen = new Set(sharedFacts.map(item => item.text.toLowerCase()))
+    const current = readMatchStorage().sharedFacts
+    const seen = new Set(current.map(item => item.text.toLowerCase()))
     const added: ProgramFitSupplementaryFact[] = []
     for (const entryFact of incoming) {
       const clean = entryFact.text.trim().slice(0, 160)
@@ -133,15 +200,19 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       seen.add(clean.toLowerCase())
       added.push({ id: `fact-${Date.now()}-${added.length}`, category: entryFact.category, text: clean })
     }
-    if (added.length > 0) {
-      nextList = [...sharedFacts, ...added].slice(0, 6)
-      setSharedFacts(nextList)
-    }
-    return nextList
+    if (added.length === 0) return current
+    const next = commitPersistedState(prev => ({
+      ...prev,
+      sharedFacts: [...prev.sharedFacts, ...added].slice(0, 6),
+    }))
+    return next.sharedFacts
   }
 
   function removeSharedFact(factId: string) {
-    setSharedFacts(current => current.filter(fact => fact.id !== factId))
+    commitPersistedState(prev => ({
+      ...prev,
+      sharedFacts: prev.sharedFacts.filter(fact => fact.id !== factId),
+    }))
   }
 
   function select(field: keyof StudentProfile, value: string) {
@@ -159,7 +230,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setM4Conflict('')
     setM4Insights(null)
     setConsentedExcerpt(undefined)
-    setSharedFacts([])
+    commitPersistedState(prev => ({ ...prev, sharedFacts: [] }))
     setSuggestions({})
     setCvSummary(null)
     setExcerpt(null)
@@ -543,6 +614,16 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       </div>}
     </section>
 
+    {poolStats && <aside className={styles.poolBanner} data-testid="match-pool-banner" aria-label={resCopy.poolBannerTitle}>
+      <div className={styles.poolBannerCopy}>
+        <strong>{resCopy.poolBannerTitle}</strong>
+        <p>{resCopy.poolBannerBody(poolStats)}</p>
+      </div>
+      <Link className={styles.poolBannerLink} href={`/${locale}/programs`}>
+        {resCopy.poolBannerCatalogCta} →
+      </Link>
+    </aside>}
+
     {showProfile && <Card as="section" className={styles.formCard} aria-labelledby="match-filters">
       <h2 id="match-filters" ref={filtersHeading} tabIndex={-1}>{fileName ? entry.review : ui.plans}</h2>
       <form className={styles.form} onSubmit={submitProfile} autoComplete="off">
@@ -580,6 +661,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     {result && <MatchResults locale={locale} result={result} confirmed={confirmed} headingRef={resultHeading}
       serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} consentedExcerpt={consentedExcerpt}
       sharedFacts={sharedFacts} onAddFacts={addSharedFacts} onRemoveFact={removeSharedFact}
+      persistedChecklist={persistedState.checklist} onChecklistChange={handleChecklistChange}
+      persistedAdvisorCache={persistedState.advisorCache} onAdvisorCacheChange={handleAdvisorCacheChange}
       onReviewFilters={openManualProfile}
       onPickDegree={level => {
         const choices = enrichWithCvSignals({ ...(confirmed ?? profile), degree: level }, cvSummary, m4Insights)
@@ -587,12 +670,21 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
         void findPrograms(choices)
       }} />}
 
-    {syncEnabled && <StudentWorkspace locale={locale} enabled={syncEnabled} confirmed={confirmed} onRestore={preferences => {
-      clearCv()
-      setEdits({ ...initial, ...preferences })
-      setManualOpen(true)
-      setNotice('')
-    }} />}
+    {syncEnabled && <StudentWorkspace locale={locale} enabled={syncEnabled} confirmed={confirmed}
+      matchState={persistedState}
+      onRestore={preferences => {
+        clearCv()
+        setEdits({ ...initial, ...preferences })
+        setManualOpen(true)
+        setNotice('')
+      }}
+      onRestoreWorkspace={restored => {
+        commitPersistedState(prev => ({
+          checklist: restored.checklist ?? prev.checklist,
+          sharedFacts: restored.sharedFacts ?? prev.sharedFacts,
+          advisorCache: restored.advisorCache ?? prev.advisorCache,
+        }))
+      }} />}
     {result?.matches.length && serviceRequestsEnabled ? <Card className={styles.formCard}>
       <h2>{a.serviceHeading}</h2>
       <p>{a.serviceDetail}</p>

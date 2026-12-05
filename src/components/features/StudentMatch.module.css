@@ -6,6 +6,60 @@
   padding-block: clamp(1.25rem, 5vw, 4rem);
 }
 
+.poolBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  padding: .95rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-line-strong) 75%, transparent);
+  border-radius: 1.35rem;
+  background: var(--atlas-blue-pale);
+}
+
+.poolBannerCopy {
+  display: grid;
+  gap: .2rem;
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.poolBannerCopy strong {
+  color: var(--atlas-ink);
+  font-size: .94rem;
+}
+
+.poolBannerCopy p {
+  margin: 0;
+  color: var(--atlas-ink-soft);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.poolBannerLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: .45rem 1rem;
+  border: 1px solid var(--atlas-line-strong);
+  border-radius: 999px;
+  background: var(--atlas-paper-bright);
+  color: var(--atlas-ink);
+  font-size: .85rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color .18s var(--atlas-ease), background-color .18s var(--atlas-ease);
+}
+
+.poolBannerLink:hover {
+  border-color: var(--atlas-jade);
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-jade-dark);
+}
+
 .entry {
   display: grid;
   justify-items: center;
@@ -538,7 +592,9 @@
   line-height: 1.5;
 }
 
-.tags li[data-rank='true'] {
+.tags li[data-rank='true'],
+.rankBadge {
+  border: 1px solid color-mix(in srgb, var(--atlas-ink) 16%, transparent);
   background: var(--atlas-blue-pale);
   color: var(--atlas-ink);
   font-weight: 650;
@@ -594,6 +650,7 @@
 
 .cardFoot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
@@ -609,6 +666,38 @@
   flex-wrap: wrap;
   align-items: center;
   gap: .4rem;
+}
+
+.cardFootCtas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .65rem;
+  margin-inline-start: auto;
+}
+
+.aiCtaButton {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.15rem;
+  padding: .3rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-jade) 45%, transparent);
+  border-radius: 999px;
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-jade-dark);
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .18s var(--atlas-ease), border-color .18s var(--atlas-ease);
+}
+
+.aiCtaButton:hover {
+  border-color: var(--atlas-jade);
+  background: color-mix(in srgb, var(--atlas-jade-pale) 76%, var(--atlas-jade) 24%);
 }
 
 .cardFoot > button {
@@ -944,6 +1033,14 @@
   .advisorPromptChip {
     flex: none;
     scroll-snap-align: start;
+  }
+
+  .advisorAddFactForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .poolBannerLink {
+    width: 100%;
   }
 }
 
@@ -1343,6 +1440,27 @@
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.advisorAddFactForm {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .25rem;
+}
+
+.advisorAddFactForm select,
+.advisorAddFactForm input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 2.35rem;
+  padding: .35rem .65rem;
+  border: 1px solid var(--atlas-line-strong);
+  border-radius: .85rem;
+  background: var(--atlas-paper-bright);
+  color: var(--atlas-ink);
+  font-size: .86rem;
 }
 
 .advisorProgress {

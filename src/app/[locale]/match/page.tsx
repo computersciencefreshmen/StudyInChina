@@ -1,11 +1,16 @@
 import { notFound } from 'next/navigation'
 import { StudentMatch } from '@/components/features/StudentMatch'
+import type { PoolBannerCounts } from '@/i18n/match-results'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
+import { getCatalogData } from '@/lib/data/load'
 import { feedbackChallengeSiteKey, feedbackDeliverySiteKey } from '@/lib/feedback/security'
+import { getProgramFeedIndex } from '@/lib/program-feed'
 import { requireLocale } from '@/lib/site'
 import { studentWorkspaceConfigured } from '@/lib/student-account'
 import type { StudentProfile } from '@/lib/student-matching'
+import { studentMatchCatalog } from '@/lib/student-matching-data'
+import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 const allowedDegrees = new Set(['bachelor', 'master', 'doctorate', 'language', 'foundation', 'other'])
 const allowedLanguages = new Set(['English', 'Chinese'])
@@ -36,11 +41,35 @@ export default async function MatchPage({
 }) {
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
-  const currentYear = Number(getTodayDate().slice(0, 4))
+  const today = getTodayDate()
+  const currentYear = Number(today.slice(0, 4))
   const intakeOptions = [currentYear, currentYear + 1, currentYear + 2].flatMap(year => [`${year}-spring`, `${year}-autumn`])
   const initialFilters = parseInitialFilters(searchParams ? await searchParams : undefined)
+
+  let poolStats: PoolBannerCounts | undefined
+  try {
+    const data = await getCatalogData()
+    const activeRows = studentMatchCatalog(data, locale, today)
+      .filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
+    const activeCycles = activeRows.length
+    const activePrograms = new Set(activeRows.map(row => row.id)).size
+    const activeUniversities = new Set(activeRows.map(row => row.university)).size
+    let fullCatalogTotal = data.programs.length
+    try {
+      const feed = await getProgramFeedIndex()
+      const revision = unifiedCatalogRevision(data, feed.revision, today)
+      fullCatalogTotal = combineProgramRecords(data, feed.programs, today, revision).items.length
+    } catch {
+      fullCatalogTotal = combineProgramRecords(data, [], today).items.length
+    }
+    poolStats = { activeCycles, activePrograms, activeUniversities, fullCatalogTotal }
+  } catch {
+    poolStats = undefined
+  }
+
   return <div className="atlas-container"><StudentMatch locale={locale} intakeOptions={intakeOptions}
       initialFilters={initialFilters}
+      poolStats={poolStats}
       cvSiteKey={process.env.CV_MINIMAX_API_KEY ? feedbackChallengeSiteKey() : undefined}
       m4FitEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}
       syncEnabled={studentWorkspaceConfigured()}
