@@ -1,7 +1,7 @@
 'use client'
 
 import Script from 'next/script'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { studentWorkspaceCopy } from '@/i18n/student-workspace'
 import { FAVORITES_EVENT, FAVORITES_KEY, parseFavorites } from '@/lib/favorites'
@@ -47,6 +47,7 @@ export function StudentWorkspace({
   const [confirmation, setConfirmation] = useState<'clear' | 'delete' | null>(null)
   const [mustRestore, setMustRestore] = useState(false)
   const active = useRef(false)
+  const ignoreSessionEvent = useRef(false)
   const challengeContainer = useRef<HTMLDivElement>(null)
   const siteKey = current?.available && !current.workspace && !sent ? current.siteKey : undefined
 
@@ -59,13 +60,34 @@ export function StudentWorkspace({
     return () => api.remove(id)
   }, [ready, siteKey, widgetVersion])
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     const response = await fetch('/api/student/workspace', { cache: 'no-store' })
     if (!response.ok) throw new Error()
     const payload = await response.json() as Availability
     setCurrent(payload)
     setMustRestore(payload.available && (payload.workspace?.revision ?? 0) > 0)
     return payload
+  }, [])
+
+  const hasLoaded = current !== null
+  useEffect(() => {
+    if (!hasLoaded || enabled === false) return
+    const onSessionChanged = () => {
+      if (ignoreSessionEvent.current) return
+      void refresh().catch(() => undefined)
+    }
+    window.addEventListener('studycn:student-session-changed', onSessionChanged)
+    return () => window.removeEventListener('studycn:student-session-changed', onSessionChanged)
+  }, [hasLoaded, enabled, refresh])
+
+  function emitSessionChanged() {
+    if (typeof window === 'undefined') return
+    ignoreSessionEvent.current = true
+    try {
+      window.dispatchEvent(new Event('studycn:student-session-changed'))
+    } finally {
+      ignoreSessionEvent.current = false
+    }
   }
 
   async function run(action: () => Promise<void>) {
@@ -103,6 +125,7 @@ export function StudentWorkspace({
     setCode('')
     setSent(false)
     await refresh()
+    emitSessionChanged()
   }
 
   async function save(workspace: StudentWorkspaceData, clear: boolean) {
@@ -161,6 +184,7 @@ export function StudentWorkspace({
     setConfirmation(null)
     setMustRestore(false)
     if (remove && response.ok) setNotice(t.removed)
+    emitSessionChanged()
   }
 
   const workspace = current?.available ? current.workspace : null

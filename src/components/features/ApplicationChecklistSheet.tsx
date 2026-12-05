@@ -2,13 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
+import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
 import { getMessages } from '@/i18n/messages'
 import { applicationChecklistCopy } from '@/i18n/application-checklist'
 import { matchResultsCopy } from '@/i18n/match-results'
 import { buildApplicationChecklist } from '@/lib/application-checklist'
 import { getTodayDate } from '@/lib/data/freshness'
+import { downloadPlaybookIcs, isValidIsoCalendarDate, type PlaybookCycleExport } from '@/lib/export/playbook-export'
 import type { MatchOpportunity } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
+import { InlineOtpModal } from './InlineOtpModal'
+import { PaywallPricingDrawer } from './PaywallPricingDrawer'
 import styles from './StudentMatch.module.css'
 
 export function ApplicationChecklistSheet({
@@ -31,8 +35,11 @@ export function ApplicationChecklistSheet({
   const m = getMessages(locale)
   const r = matchResultsCopy(locale)
   const c = applicationChecklistCopy(locale)
+  const bp = getBillingPlaybookCopy(locale)
   const dialog = useRef<HTMLDialogElement>(null)
   const [internalChecked, setInternalChecked] = useState<Record<string, boolean>>({})
+  const [paywallOpen, setPaywallOpen] = useState(false)
+  const [otpOpen, setOtpOpen] = useState(false)
   const resolvedChecked = checkedItems ?? internalChecked
   const checklist = useMemo(
     () => buildApplicationChecklist(selectedCycles, { evaluatedOn, catalogVersion }),
@@ -43,6 +50,27 @@ export function ApplicationChecklistSheet({
     [locale],
   )
   const live = evaluatedOn === getTodayDate()
+
+  const exportableCycles = useMemo<PlaybookCycleExport[]>(
+    () => selectedCycles.map(row => ({
+      cycleId: row.cycleId,
+      university: row.university,
+      name: row.name,
+      round: row.round,
+      closesOn: row.deadline?.value ?? null,
+      deadline: row.deadline,
+      tuitionCny: row.budget?.value ?? null,
+      budget: row.budget,
+      applicationFeeCny: row.applicationFee?.value ?? null,
+      applicationFee: row.applicationFee,
+      officialUrl: row.officialUrl,
+      applicationUrl: row.applicationUrl,
+      verifiedAt: row.verifiedAt,
+    })),
+    [selectedCycles],
+  )
+
+  const hasAnyDeadline = exportableCycles.some(item => isValidIsoCalendarDate(item.closesOn ?? item.deadline?.value))
 
   useEffect(() => {
     if (dialog.current && !dialog.current.open && typeof dialog.current.showModal === 'function') {
@@ -172,11 +200,55 @@ export function ApplicationChecklistSheet({
           </ul>
         </section>}
 
+        <aside className={styles.checklistUpgradeBanner} data-testid="checklist-upgrade-banner">
+          <div className={styles.checklistBarCopy}>
+            <strong>{bp.paywall.heading}</strong>
+            <p>{bp.paywall.antiAgencyBanner}</p>
+          </div>
+          <Button size="small" onClick={() => setPaywallOpen(true)} data-testid="checklist-upgrade-cta">
+            {bp.paywall.tier2Cta}
+          </Button>
+        </aside>
+
         <footer className={styles.checklistFooter}>
           <p className={styles.sheetNote}>{c.provenance(checklist.catalogVersion, checklist.evaluatedOn)}</p>
-          <Button variant="secondary" size="small" onClick={() => window.print()}>{c.print}</Button>
+          <div className={styles.checklistBarActions}>
+            {hasAnyDeadline && (
+              <Button
+                variant="secondary"
+                size="small"
+                data-testid="checklist-export-ics"
+                onClick={() => downloadPlaybookIcs(exportableCycles, 'studyinchina-shortlist-deadlines.ics')}
+              >
+                {bp.playbook.exportIcsCta}
+              </Button>
+            )}
+            <Button variant="secondary" size="small" onClick={() => window.print()}>{c.print}</Button>
+          </div>
         </footer>
       </div>
     </div>
+
+    <PaywallPricingDrawer
+      open={paywallOpen}
+      locale={locale}
+      activeCycleId={selectedCycles[0]?.cycleId}
+      onClose={() => setPaywallOpen(false)}
+      onRequireOtp={() => {
+        setPaywallOpen(false)
+        setOtpOpen(true)
+      }}
+    />
+
+    <InlineOtpModal
+      open={otpOpen}
+      locale={locale}
+      cycleIds={selectedCycles.map(item => item.cycleId)}
+      onClose={() => setOtpOpen(false)}
+      onAuthenticated={() => {
+        setOtpOpen(false)
+        setPaywallOpen(true)
+      }}
+    />
   </dialog>
 }

@@ -1,16 +1,21 @@
 import { notFound } from 'next/navigation'
+import { cookies } from 'next/headers'
 
 import { Badge, Card, LinkButton, PageHero, SectionHeading } from '@/components/ui'
 import { UniversityCard } from '@/components/features/RecordCards'
+import { RealityCheckCard } from '@/components/features/RealityCheckCard'
 import { indexedLocales, type PublicLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
+import { getEntitlements } from '@/lib/billing/entitlements'
 import { selectCityPrebuildSlugs } from '@/lib/data/detail-prebuild'
 import { formatDate, localize } from '@/lib/data/format'
 import { regionLabels } from '@/lib/data/labels'
 import { getCatalogData, getData } from '@/lib/data/load'
+import { getCityRealityCheck } from '@/lib/data/reality-checks'
 import type { Program, University } from '@/lib/data/types'
 import { isIndexableCity } from '@/lib/seo/indexability'
 import { pageMetadata, requireLocale } from '@/lib/site'
+import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 
 export const dynamicParams = true
 export const dynamic = 'force-dynamic'
@@ -66,6 +71,21 @@ export async function generateMetadata({
   )
 }
 
+async function checkServerTier2Unlocked(): Promise<boolean> {
+  if (!studentWorkspaceConfigured()) return false
+  try {
+    const cookieStore = await cookies()
+    const cookieHeader = cookieStore.getAll().map(item => `${item.name}=${item.value}`).join('; ')
+    if (!cookieHeader) return false
+    const session = await loadStudentSession(new Request('https://localhost/', { headers: { cookie: cookieHeader } }))
+    if (!session) return false
+    const entitlement = await getEntitlements(session.subject ?? session.account)
+    return entitlement.tier === 'tier2_season' && entitlement.status === 'active'
+  } catch {
+    return false
+  }
+}
+
 export default async function CityDetail({
   params,
 }: {
@@ -88,6 +108,8 @@ export default async function CityDetail({
   const visibleUniversities = universities.slice(0, CITY_DETAIL_UNIVERSITY_LIMIT)
   const hasMoreUniversities = universities.length > visibleUniversities.length
   const universityDirectoryHref = `/${locale}/universities?city=${encodeURIComponent(city.slug)}`
+  const realityCheck = getCityRealityCheck(city.slug)
+  const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
 
   return <>
     <PageHero
@@ -118,6 +140,7 @@ export default async function CityDetail({
           <h2>{messages.cities.sights}</h2>
           <ul>{city.sights.map((item, index) => <li key={index}>{localize(item, locale)}</li>)}</ul>
         </div>
+        {realityCheck ? <RealityCheckCard locale={locale} summary={realityCheck} isTier2Unlocked={isTier2Unlocked} /> : null}
         <div>
           <SectionHeading
             title={messages.cities.universities}

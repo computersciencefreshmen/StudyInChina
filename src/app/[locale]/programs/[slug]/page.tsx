@@ -2,6 +2,7 @@ import { LocalizedProgramCard } from '@/components/features/LocalizedProgramCard
 import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 import { notFound, permanentRedirect } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { CollectedProgramDetail, ProgramSourceReferences } from '@/components/features/CollectedProgram'
 import { resolveUnifiedProgram } from '@/lib/unified-programs'
 import { connection } from 'next/server'
@@ -11,6 +12,7 @@ import { DataFreshnessPanel } from '@/components/features/DataFreshnessPanel'
 import { DiscoveryNotice } from '@/components/features/DiscoveryNotice'
 import { FavoriteButton } from '@/components/features/FavoriteButton'
 import { FollowUpdates } from '@/components/features/FollowUpdates'
+import { RealityCheckCard } from '@/components/features/RealityCheckCard'
 import { ScholarshipCard } from '@/components/features/ScholarshipCard'
 import { SourceTransparency } from '@/components/features/SourceTransparency'
 import { OfficialFieldSources } from '@/components/features/OfficialFieldSources'
@@ -18,6 +20,7 @@ import { Badge, Card, LinkButton, PageHero, SectionHeading, VerificationBadge } 
 import { indexedLocales } from '@/i18n/config'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getDecisionExperienceCopy } from '@/i18n/decision-experience'
+import { getEntitlements } from '@/lib/billing/entitlements'
 import { classifyProgramField } from '@/lib/data/fields'
 import { officialReferenceTuitionCopy } from '@/i18n/tuition-reference'
 import { getMessages } from '@/i18n/messages'
@@ -30,10 +33,12 @@ import { degreeLabels, disciplineLabels, languageLabel } from '@/lib/data/labels
 import { getCatalogData, getData } from '@/lib/data/load'
 import { getProgramCycleDisplayDetails } from '@/lib/data/program-details'
 import { localizeProgramSource, programSourceHref } from '@/lib/data/program-source-labels'
+import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
 import { isIndexableProgram } from '@/lib/seo/indexability'
 import { serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
+import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 import styles from './ProgramDetail.module.css'
 
 export const dynamicParams = true
@@ -76,6 +81,21 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   )
 }
 
+async function checkServerTier2Unlocked(): Promise<boolean> {
+  if (!studentWorkspaceConfigured()) return false
+  try {
+    const cookieStore = await cookies()
+    const cookieHeader = cookieStore.getAll().map(item => `${item.name}=${item.value}`).join('; ')
+    if (!cookieHeader) return false
+    const session = await loadStudentSession(new Request('https://localhost/', { headers: { cookie: cookieHeader } }))
+    if (!session) return false
+    const entitlement = await getEntitlements(session.subject ?? session.account)
+    return entitlement.tier === 'tier2_season' && entitlement.status === 'active'
+  } catch {
+    return false
+  }
+}
+
 export default async function ProgramDetailPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   // Evaluate publication and admission dates for this request, not a cached build day.
   await connection()
@@ -98,6 +118,8 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const displayName = await officialDisplayName(program, university, locale)
 
   const city = data.cities.find((item) => item.id === university.cityId)
+  const realityCheck = getUniversityRealityCheck(university.slug) ?? (city ? getCityRealityCheck(city.slug) : null)
+  const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const today = getTodayDate()
   const cycle = selectAdmissionCycle(data.admissionCycles, program.id, today)
   const hasScopedCycles = data.admissionCycles.some(item => item.programId === program.id && (item.teachingLanguage || item.applicationRound))
@@ -221,6 +243,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
             {details.eligibility.length ? <section><h2>{messages.programs.eligibility}</h2><ul>{details.eligibility.map((item, index) => <li key={index}>{localize(item, locale)}</li>)}</ul></section> : null}
             {details.applicationMaterials.length ? <section><h2>{messages.programs.materials}</h2><ul>{details.applicationMaterials.map((item, index) => <li key={index}>{localize(item, locale)}</li>)}</ul></section> : null}
           </article> : null}
+          {realityCheck ? <RealityCheckCard locale={locale} summary={realityCheck} isTier2Unlocked={isTier2Unlocked} activeCycleId={cycle?.id} /> : null}
         </div>
         <aside className={styles.aside}>
           <ApplicationSummaryCard
@@ -479,6 +502,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
             />)}
           </div>
         </div> : null}
+        {realityCheck ? <RealityCheckCard locale={locale} summary={realityCheck} isTier2Unlocked={isTier2Unlocked} activeCycleId={cycle.id} /> : null}
       </div>
 
       <aside className={styles.aside}>
