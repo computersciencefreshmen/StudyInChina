@@ -5,18 +5,37 @@ const MAX_PDF_PAGES = 20
 const MAX_TEXT = 160_000
 const wordNamespaces = new Set(['http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'http://purl.oclc.org/ooxml/wordprocessingml/main'])
 const obsoleteWordText = new Set(['del', 'moveFrom'])
-const imageExtensions = new Set(['jpg', 'jpeg', 'png', 'webp'])
+const imageMimeTypes: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+}
 
 export type CVReadErrorCode = 'unsupported' | 'legacyWord' | 'tooLarge' | 'protectedPdf' | 'noText' | 'imageOnly' | 'unreadable'
 export class CVReadError extends Error {
   constructor(readonly code: CVReadErrorCode) { super(code) }
 }
 
+export type CVReadProgress = {
+  phase: 'reading' | 'ocr'
+  page?: number
+  totalPages?: number
+}
+
+export type CVReadOptions = {
+  signal?: AbortSignal
+  locale?: string
+  onProgress?: (progress: CVReadProgress) => void
+  enableOcr?: boolean
+}
+
 export type CVReadResult = {
   text: string
-  format: 'pdf' | 'docx' | 'txt'
+  format: 'pdf' | 'docx' | 'txt' | 'image'
   pages?: number
   scannedPages?: number
+  ocrPages?: number
 }
 
 type PositionedItem = { str: string; x: number; y: number; width: number; height: number; hasEOL: boolean }
@@ -105,7 +124,8 @@ export function reconstructPdfPageText(items: PositionedItem[], pageWidth: numbe
   return groupIntoLines(clean).join('\n')
 }
 
-async function readPdf(data: Uint8Array, signal?: AbortSignal): Promise<{ text: string; pages: number; scannedPages: number }> {
+async function readPdf(data: Uint8Array, options: CVReadOptions): Promise<{ text: string; pages: number; scannedPages: number; ocrPages: number }> {
+  const { signal, locale, onProgress, enableOcr = true } = options
   const { getDocument } = await import('unpdf/pdfjs')
   signal?.throwIfAborted()
   const task = getDocument({ data, useWorkerFetch: false, useWasm: false, disableFontFace: true,
@@ -117,9 +137,9 @@ async function readPdf(data: Uint8Array, signal?: AbortSignal): Promise<{ text: 
   try {
     const pdf = await task.promise
     if (pdf.numPages > MAX_PDF_PAGES) throw new CVReadError('tooLarge')
-    const pages: string[] = []
+    const pageTexts = new Map<number, string>()
+    const scannedPageIndices: number[] = []
     let size = 0
-    let scannedPages = 0
     for (let index = 1; index <= pdf.numPages; index++) {
       signal?.throwIfAborted()
       const page = await pdf.getPage(index)
@@ -140,15 +160,43 @@ async function readPdf(data: Uint8Array, signal?: AbortSignal): Promise<{ text: 
         }
         const text = reconstructPdfPageText(positioned, viewport.width || 612)
         if (!/[\p{L}\p{N}]/u.test(text)) {
-          scannedPages++
+          scannedPageIndices.push(index)
         } else {
           size += text.length
           if (size > MAX_TEXT) throw new CVReadError('tooLarge')
-          pages.push(text)
+          pageTexts.set(index, text)
         }
       } finally { page.cleanup() }
     }
-    return { text: pages.join('\n\n'), pages: pdf.numPages, scannedPages }
+
+    let ocrPages = 0
+    if (scannedPageIndices.length > 0 && canRunBrowserOcr(enableOcr)) {
+      try {
+        const { recognizePdfPages } = await import('./cv-ocr')
+        const recognized = await recognizePdfPages(pdf, scannedPageIndices, {
+          locale,
+          signal,
+          onProgress: progress => onProgress?.({ phase: 'ocr', page: progress.page, totalPages: progress.totalPages }),
+        })
+        for (const [pageNumber, ocrText] of recognized) {
+          size += ocrText.length
+          if (size > MAX_TEXT) throw new CVReadError('tooLarge')
+          pageTexts.set(pageNumber, ocrText)
+          ocrPages++
+        }
+      } catch (error) {
+        signal?.throwIfAborted()
+        if (error instanceof CVReadError && error.code === 'tooLarge') throw error
+      }
+    }
+
+    const orderedPages: string[] = []
+    for (let index = 1; index <= pdf.numPages; index++) {
+      const pageText = pageTexts.get(index)
+      if (pageText) orderedPages.push(pageText)
+    }
+    const remainingScannedPages = Math.max(0, scannedPageIndices.length - ocrPages)
+    return { text: orderedPages.join('\n\n'), pages: pdf.numPages, scannedPages: remainingScannedPages, ocrPages }
   } catch (error) {
     if (error instanceof Error && error.name === 'PasswordException') throw new CVReadError('protectedPdf')
     throw error
@@ -231,23 +279,71 @@ async function readWord(data: Uint8Array, signal?: AbortSignal) {
   return lines.join('\n')
 }
 
-/** Reads local document bytes and returns extracted text plus page metadata. */
-export async function readCVDocumentDetailed(file: Pick<File, 'name' | 'size' | 'arrayBuffer'>, signal?: AbortSignal): Promise<CVReadResult> {
+function canRunBrowserOcr(enableOcr: boolean) {
+  return enableOcr && typeof document !== 'undefined' && typeof Worker !== 'undefined'
+}
+
+function normalizeOptions(signalOrOptions?: AbortSignal | CVReadOptions): CVReadOptions {
+  if (!signalOrOptions) return {}
+  if ('aborted' in signalOrOptions) return { signal: signalOrOptions }
+  return signalOrOptions
+}
+
+/** Reads local document bytes and runs on-device OCR for images and scanned PDF pages when supported. */
+export async function readCVDocumentDetailed(
+  file: Pick<File, 'name' | 'size' | 'arrayBuffer'>,
+  signalOrOptions?: AbortSignal | CVReadOptions,
+): Promise<CVReadResult> {
+  const options = normalizeOptions(signalOrOptions)
+  const { signal, locale, onProgress, enableOcr = true } = options
   const extension = file.name.split('.').pop()?.toLowerCase()
   if (extension === 'doc') throw new CVReadError('legacyWord')
-  if (extension && imageExtensions.has(extension)) throw new CVReadError('imageOnly')
+
+  const imageMime = extension ? imageMimeTypes[extension] : undefined
+  if (imageMime) {
+    if (file.size > MAX_DOCUMENT_BYTES) throw new CVReadError('tooLarge')
+    if (!canRunBrowserOcr(enableOcr)) throw new CVReadError('imageOnly')
+    try {
+      signal?.throwIfAborted()
+      onProgress?.({ phase: 'ocr', page: 1, totalPages: 1 })
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      signal?.throwIfAborted()
+      const { recognizeImageBytes } = await import('./cv-ocr')
+      const text = await recognizeImageBytes(bytes, imageMime, {
+        locale,
+        signal,
+        onProgress: progress => onProgress?.({ phase: 'ocr', page: progress.page, totalPages: progress.totalPages }),
+      })
+      signal?.throwIfAborted()
+      if (text.length > MAX_TEXT) throw new CVReadError('tooLarge')
+      if (!/[\p{L}\p{N}]/u.test(text)) throw new CVReadError('imageOnly')
+      return { text, format: 'image', pages: 1, scannedPages: 0, ocrPages: 1 }
+    } catch (error) {
+      signal?.throwIfAborted()
+      if (error instanceof CVReadError) throw error
+      throw new CVReadError('imageOnly')
+    }
+  }
+
   if (!file.name.includes('.') || (extension !== 'txt' && extension !== 'pdf' && extension !== 'docx')) throw new CVReadError('unsupported')
   if (file.size > (extension === 'txt' ? MAX_TEXT_BYTES - 1 : MAX_DOCUMENT_BYTES)) throw new CVReadError('tooLarge')
   try {
     signal?.throwIfAborted()
+    onProgress?.({ phase: 'reading' })
     const bytes = new Uint8Array(await file.arrayBuffer())
     signal?.throwIfAborted()
     if (extension === 'pdf') {
-      const result = await readPdf(bytes, signal)
+      const result = await readPdf(bytes, options)
       signal?.throwIfAborted()
       if (result.text.length > MAX_TEXT) throw new CVReadError('tooLarge')
       if (!/[\p{L}\p{N}]/u.test(result.text)) throw new CVReadError('noText')
-      return { text: result.text, format: 'pdf', pages: result.pages, scannedPages: result.scannedPages }
+      return {
+        text: result.text,
+        format: 'pdf',
+        pages: result.pages,
+        scannedPages: result.scannedPages,
+        ...(result.ocrPages > 0 ? { ocrPages: result.ocrPages } : {}),
+      }
     }
     const text = extension === 'docx' ? await readWord(bytes, signal)
       : new TextDecoder('utf-8', { fatal: true }).decode(bytes)
@@ -263,6 +359,9 @@ export async function readCVDocumentDetailed(file: Pick<File, 'name' | 'size' | 
 }
 
 /** This reader takes local bytes and returns plain text. */
-export async function readCVDocument(file: Pick<File, 'name' | 'size' | 'arrayBuffer'>, signal?: AbortSignal) {
-  return (await readCVDocumentDetailed(file, signal)).text
+export async function readCVDocument(
+  file: Pick<File, 'name' | 'size' | 'arrayBuffer'>,
+  signalOrOptions?: AbortSignal | CVReadOptions,
+) {
+  return (await readCVDocumentDetailed(file, signalOrOptions)).text
 }

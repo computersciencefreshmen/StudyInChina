@@ -23,8 +23,8 @@ import styles from './StudentMatch.module.css'
 const initial = { education: '', budget: '', language: '', intake: '', degree: '', field: '' } satisfies StudentProfile
 const pasteRecoveryCodes = new Set<CVReadErrorCode>(['imageOnly', 'noText', 'protectedPdf', 'legacyWord', 'unreadable'])
 
-type RecognizedCv = CvAcademicSummary & { field?: string; scannedPages?: number }
-type ProgressStage = 'reading' | 'verifying' | 'analyzing' | 'matching'
+type RecognizedCv = CvAcademicSummary & { field?: string; scannedPages?: number; ocrPages?: number }
+type ProgressStage = 'reading' | 'ocr' | 'verifying' | 'analyzing' | 'matching'
 
 function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | null, insights: CvDeepInsights | null): StudentProfile {
   const next: StudentProfile = { ...choices }
@@ -71,6 +71,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const [sharedFacts, setSharedFacts] = useState<ProgramFitSupplementaryFact[]>([])
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
+  const [ocrState, setOcrState] = useState<{ page: number; totalPages: number } | null>(null)
   const [verifying, setVerifying] = useState(false)
   const [modelPhase, setModelPhase] = useState<'analyzing' | 'matching' | null>(null)
   const [fileName, setFileName] = useState('')
@@ -90,7 +91,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const chooseFile = useRef<HTMLButtonElement>(null)
   const showProfile = manualOpen || Boolean(fileName && !reading && !excerpt)
 
-  const activeStage: ProgressStage | null = reading ? 'reading'
+  const activeStage: ProgressStage | null = reading ? (ocrState ? 'ocr' : 'reading')
     : modelPhase === 'analyzing' ? 'analyzing'
       : modelPhase === 'matching' || waiting ? 'matching'
         : verifying ? 'verifying'
@@ -163,6 +164,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setCvSummary(null)
     setExcerpt(null)
     setReading(false)
+    setOcrState(null)
     setVerifying(false)
     setModelPhase(null)
     setFileName('')
@@ -179,6 +181,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       readRequest.current?.abort()
       readRequest.current = null
       setReading(false)
+      setOcrState(null)
       setFileName('')
       setNotice(ai.cancelled)
       return
@@ -192,7 +195,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     }
   }
 
-  function applyParsedCvText(text: string, version: number, scannedPages = 0) {
+  function applyParsedCvText(text: string, version: number, scannedPages = 0, ocrPages = 0) {
     const summary = cvAcademicSummary(text)
     const suggested: Partial<StudentProfile> = {}
     if (summary.completedEducation) suggested.education = summary.completedEducation
@@ -202,7 +205,12 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     if (field) suggested.field = field
     setSuggestions(suggested)
     setM4Conflict('')
-    setCvSummary({ ...summary, ...(field ? { field } : {}), ...(scannedPages > 0 ? { scannedPages } : {}) })
+    setCvSummary({
+      ...summary,
+      ...(field ? { field } : {}),
+      ...(scannedPages > 0 ? { scannedPages } : {}),
+      ...(ocrPages > 0 ? { ocrPages } : {}),
+    })
     setShowQualification(Boolean(suggested.education || summary.ambiguousEducation))
     const shareable = cvSiteKey ? cvAnalysisExcerptWithMeta(text) : { text: '', weakFallback: false }
     if (shareable.text) setExcerpt({ text: shareable.text, weakFallback: shareable.weakFallback, version })
@@ -225,6 +233,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setExcerpt(null)
     setNotice('')
     setReading(true)
+    setOcrState(null)
     setVerifying(false)
     setModelPhase(null)
     setPasteOpen(false)
@@ -232,9 +241,18 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setShowQualification(false)
     try {
       const { readCVDocumentDetailed } = await import('@/lib/cv-document')
-      const { text, scannedPages } = await readCVDocumentDetailed(file, request.signal)
+      const { text, scannedPages, ocrPages } = await readCVDocumentDetailed(file, {
+        signal: request.signal,
+        locale,
+        onProgress: progressEvent => {
+          if (request.signal.aborted || version !== readVersion.current) return
+          if (progressEvent.phase === 'ocr') {
+            setOcrState({ page: progressEvent.page ?? 1, totalPages: progressEvent.totalPages ?? 1 })
+          }
+        },
+      })
       if (request.signal.aborted || version !== readVersion.current) return
-      applyParsedCvText(text, version, scannedPages ?? 0)
+      applyParsedCvText(text, version, scannedPages ?? 0, ocrPages ?? 0)
     } catch (error) {
       if (request.signal.aborted || version !== readVersion.current) return
       const code = (error as { code?: CVReadErrorCode })?.code
@@ -244,6 +262,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       if (!request.signal.aborted && version === readVersion.current) {
         readRequest.current = null
         setReading(false)
+        setOcrState(null)
       }
     }
   }
@@ -263,6 +282,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setCvSummary(null)
     setExcerpt(null)
     setReading(false)
+    setOcrState(null)
     setVerifying(false)
     setModelPhase(null)
     setFileName(summaryCopy.pasteSource)
@@ -388,10 +408,12 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const hasSummaryDetails = Boolean(cvSummary && (
     cvSummary.completedEducation || cvSummary.inProgressEducation || cvSummary.field
     || cvSummary.languageScores.length || cvSummary.ambiguousEducation || (cvSummary.scannedPages ?? 0) > 0
+    || (cvSummary.ocrPages ?? 0) > 0
   ))
 
   const stageOrder: Array<{ key: ProgressStage | 'ready'; label: string }> = [
     ...(fileName || reading ? [{ key: 'reading' as const, label: ai.stages.reading }] : []),
+    ...(ocrState || (cvSummary?.ocrPages ?? 0) > 0 ? [{ key: 'ocr' as const, label: ai.stages.ocr }] : []),
     ...(cvSiteKey && excerpt ? [{ key: 'verifying' as const, label: ai.stages.verifying }, { key: 'analyzing' as const, label: ai.stages.analyzing }] : []),
     { key: 'matching', label: ai.stages.matching },
     { key: 'ready', label: ai.stages.ready },
@@ -409,7 +431,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
         <span className={styles.documentIcon} aria-hidden="true" />
         <div className={styles.uploadContent}>
           <input ref={cvFile} type="file" hidden aria-label={t.cv}
-            accept=".pdf,.docx,.doc,.txt,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png"
+            accept=".pdf,.docx,.doc,.txt,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png,image/webp"
             onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void readCV(file) }} />
           <Button ref={chooseFile} className={styles.uploadButton} size="large" onClick={() => cvFile.current?.click()}
             isLoading={reading} loadingLabel={t.reading} aria-describedby="cv-formats cv-local">{entry.upload}</Button>
@@ -457,6 +479,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
         </ul>
         {cvSummary.inProgressEducation && <p className={styles.cvSummaryNote}>{summaryCopy.inProgressNote}</p>}
         {cvSummary.ambiguousEducation && <p className={styles.cvSummaryNote}>{summaryCopy.ambiguousNote}</p>}
+        {(cvSummary.ocrPages ?? 0) > 0 && <p className={styles.cvSummaryNote}>{summaryCopy.ocrRecognized(cvSummary.ocrPages!)}</p>}
         {(cvSummary.scannedPages ?? 0) > 0 && <p className={styles.cvSummaryNote}>{summaryCopy.mixedPages(cvSummary.scannedPages!)}</p>}
       </div>}
       {m4Insights && (m4Insights.summary || m4Insights.focusKeywords.length || m4Insights.strengths.length || m4Insights.gapsToVerify.length) && <div className={styles.m4Insights} data-testid="m4-insights">
@@ -485,8 +508,11 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
             return <li key={stage.key} data-state={state}>{stage.label}</li>
           })}
         </ol>
-        <strong>{activeStage === 'reading' ? t.reading : activeStage === 'verifying' ? ai.checking
-          : activeStage === 'analyzing' ? ai.readingTitle : ai.matchingTitle}</strong>
+        <strong>{activeStage === 'ocr' ? ai.ocrTitle
+          : activeStage === 'reading' ? t.reading
+            : activeStage === 'verifying' ? ai.checking
+              : activeStage === 'analyzing' ? ai.readingTitle : ai.matchingTitle}</strong>
+        {activeStage === 'ocr' && ocrState && <p>{ai.ocrDetail(ocrState.page, ocrState.totalPages)}</p>}
         {activeStage === 'analyzing' && <p>{ai.readingDetail}</p>}
         {activeStage === 'matching' && <p>{ai.matchingDetail}</p>}
         {(reading || activeStage === 'matching') && <Button variant="secondary" size="small" onClick={cancelActiveWork}>{ai.cancel}</Button>}

@@ -21,7 +21,7 @@ import type {
   ProgramFitSupplementaryFact,
 } from '@/lib/cv-insights-types'
 import { groupRequirements } from '@/lib/match-requirements'
-import type { MatchOpportunity, MatchReason, MatchReasonKey, StudentProfile } from '@/lib/student-matching'
+import { selectDiversePreview, type MatchOpportunity, type MatchReason, type MatchReasonKey, type StudentProfile } from '@/lib/student-matching'
 import { Badge, Button } from '@/components/ui'
 import { ApplicationChecklistSheet } from './ApplicationChecklistSheet'
 import { FavoriteButton } from './FavoriteButton'
@@ -570,8 +570,20 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
   const levels = new Set([...confirmedList, ...verifyList].map(({ row }) => row.degree?.value).filter(Boolean))
   const askDegree = Boolean(confirmed && !confirmed.degree && levels.size > 1)
 
-  const visibleConfirmed = expandConfirmed ? confirmedList : confirmedList.slice(0, 5)
-  const visibleVerify = expandVerify ? verifyList : verifyList.slice(0, 5)
+  const confirmedSchools = new Set(confirmedList.map(item => item.row.university))
+  const verifySchools = new Set(verifyList.map(item => item.row.university))
+  const totalNonConflictingSchools = new Set([...confirmedSchools, ...verifySchools])
+
+  const visibleConfirmed = expandConfirmed
+    ? confirmedList
+    : sortMode === 'best' && totalNonConflictingSchools.size > 1
+      ? selectDiversePreview(confirmedList, 5, 2)
+      : confirmedList.slice(0, 5)
+  const visibleVerify = expandVerify
+    ? verifyList
+    : sortMode === 'best' && verifySchools.size > 1
+      ? selectDiversePreview(verifyList, 5, 2)
+      : verifyList.slice(0, 5)
 
   return <section className={styles.results} aria-labelledby="match-results">
     <div className={styles.resultHeading}>
@@ -615,7 +627,7 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
             isEvaluating={Boolean(loadingMap[scopedKey(match.row.cycleId)]?.evaluating)}
             onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
         </div>
-        {confirmedList.length > 5 && <Button variant="secondary" size="small" aria-expanded={expandConfirmed}
+        {(expandConfirmed || visibleConfirmed.length < confirmedList.length) && <Button variant="secondary" size="small" aria-expanded={expandConfirmed}
           onClick={() => setExpandConfirmed(v => !v)}>
           {expandConfirmed ? r.showFirstFive : r.showAll(confirmedList.length)}
         </Button>}
@@ -633,7 +645,7 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
             isEvaluating={Boolean(loadingMap[scopedKey(match.row.cycleId)]?.evaluating)}
             onToggleSelect={() => toggleSelect(match.row.cycleId)} onOpen={() => setOpen(match)} />)}
         </div>
-        {verifyList.length > 5 && <Button variant="secondary" size="small" aria-expanded={expandVerify}
+        {(expandVerify || visibleVerify.length < verifyList.length) && <Button variant="secondary" size="small" aria-expanded={expandVerify}
           onClick={() => setExpandVerify(v => !v)}>
           {expandVerify ? r.showFirstFive : r.showAll(verifyList.length)}
         </Button>}

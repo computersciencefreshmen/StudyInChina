@@ -1,12 +1,12 @@
 import type { LaunchLocale } from './config'
 
 const entries = {
-  en: ['Find programs with your CV', 'Start with your CV and get up to five recommendations you can check against university sources.', 'Upload CV', 'Enter details manually', 'PDF, Word (.docx) or TXT · up to 8 MB', 'Your original CV stays on this device.', 'CV read. Review the suggested details below.', 'CV read. We couldn’t confidently identify your study background. Add your details below.', 'More filters', 'Review your details'],
-  zh: ['用简历匹配留学项目', '从简历开始，找到最多五个可对照学校官网核实的项目。', '上传简历', '手动填写资料', 'PDF、Word（.docx）或 TXT · 最大 8 MB', '原始简历留在你的设备上。', '简历已读取，请核对下方的预填资料。', '简历已读取，暂时无法可靠识别你的学业背景。请在下方补充资料。', '更多筛选条件', '核对你的资料'],
-  ru: ['Подбор программ по резюме', 'Начните с резюме и получите до пяти рекомендаций со ссылками на сайты вузов.', 'Загрузить резюме', 'Заполнить вручную', 'PDF, Word (.docx) или TXT · до 8 МБ', 'Исходное резюме остаётся на устройстве.', 'Резюме прочитано. Проверьте предложенные данные ниже.', 'Резюме прочитано. Не удалось надёжно определить ваше образование. Добавьте данные ниже.', 'Дополнительные фильтры', 'Проверьте свои данные'],
-  de: ['Studiengänge mit Ihrem Lebenslauf finden', 'Beginnen Sie mit Ihrem Lebenslauf und erhalten Sie bis zu fünf Empfehlungen mit Hochschulquellen.', 'Lebenslauf hochladen', 'Daten manuell eingeben', 'PDF, Word (.docx) oder TXT · bis 8 MB', 'Ihr ursprünglicher Lebenslauf bleibt auf diesem Gerät.', 'Lebenslauf gelesen. Prüfen Sie unten die Vorschläge.', 'Lebenslauf gelesen. Ihre Studienangaben konnten wir nicht zuverlässig erkennen. Ergänzen Sie sie unten.', 'Weitere Filter', 'Angaben prüfen'],
-  fr: ['Trouvez des programmes avec votre CV', 'Partez de votre CV pour obtenir jusqu’à cinq suggestions vérifiables auprès des universités.', 'Importer mon CV', 'Saisir mes informations', 'PDF, Word (.docx) ou TXT · 8 Mo maximum', 'Votre CV original reste sur cet appareil.', 'CV lu. Vérifiez les informations proposées ci-dessous.', 'CV lu. Nous n’avons pas pu identifier votre parcours avec certitude. Ajoutez vos informations ci-dessous.', 'Plus de filtres', 'Vérifiez vos informations'],
-  es: ['Encuentra programas con tu CV', 'Empieza con tu CV y recibe hasta cinco sugerencias que puedes comprobar en las fuentes de cada universidad.', 'Subir CV', 'Introducir datos a mano', 'PDF, Word (.docx) o TXT · hasta 8 MB', 'Tu CV original permanece en este dispositivo.', 'CV leído. Revisa los datos sugeridos.', 'CV leído. No pudimos identificar tu formación con certeza. Añade tus datos abajo.', 'Más filtros', 'Revisa tus datos'],
+  en: ['Find programs with your CV', 'Start with your CV and get up to five recommendations you can check against university sources.', 'Upload CV', 'Enter details manually', 'PDF, Word (.docx), JPG/PNG or TXT · up to 8 MB', 'Your original CV stays on this device.', 'CV read. Review the suggested details below.', 'CV read. We couldn’t confidently identify your study background. Add your details below.', 'More filters', 'Review your details'],
+  zh: ['用简历匹配留学项目', '从简历开始，找到最多五个可对照学校官网核实的项目。', '上传简历', '手动填写资料', 'PDF、Word（.docx）、JPG/PNG 图片或 TXT · 最大 8 MB', '原始简历留在你的设备上。', '简历已读取，请核对下方的预填资料。', '简历已读取，暂时无法可靠识别你的学业背景。请在下方补充资料。', '更多筛选条件', '核对你的资料'],
+  ru: ['Подбор программ по резюме', 'Начните с резюме и получите до пяти рекомендаций со ссылками на сайты вузов.', 'Загрузить резюме', 'Заполнить вручную', 'PDF, Word (.docx), JPG/PNG или TXT · до 8 МБ', 'Исходное резюме остаётся на устройстве.', 'Резюме прочитано. Проверьте предложенные данные ниже.', 'Резюме прочитано. Не удалось надёжно определить ваше образование. Добавьте данные ниже.', 'Дополнительные фильтры', 'Проверьте свои данные'],
+  de: ['Studiengänge mit Ihrem Lebenslauf finden', 'Beginnen Sie mit Ihrem Lebenslauf und erhalten Sie bis zu fünf Empfehlungen mit Hochschulquellen.', 'Lebenslauf hochladen', 'Daten manuell eingeben', 'PDF, Word (.docx), JPG/PNG oder TXT · bis 8 MB', 'Ihr ursprünglicher Lebenslauf bleibt auf diesem Gerät.', 'Lebenslauf gelesen. Prüfen Sie unten die Vorschläge.', 'Lebenslauf gelesen. Ihre Studienangaben konnten wir nicht zuverlässig erkennen. Ergänzen Sie sie unten.', 'Weitere Filter', 'Angaben prüfen'],
+  fr: ['Trouvez des programmes avec votre CV', 'Partez de votre CV pour obtenir jusqu’à cinq suggestions vérifiables auprès des universités.', 'Importer mon CV', 'Saisir mes informations', 'PDF, Word (.docx), JPG/PNG ou TXT · 8 Mo maximum', 'Votre CV original reste sur cet appareil.', 'CV lu. Vérifiez les informations proposées ci-dessous.', 'CV lu. Nous n’avons pas pu identifier votre parcours avec certitude. Ajoutez vos informations ci-dessous.', 'Plus de filtres', 'Vérifiez vos informations'],
+  es: ['Encuentra programas con tu CV', 'Empieza con tu CV y recibe hasta cinco sugerencias que puedes comprobar en las fuentes de cada universidad.', 'Subir CV', 'Introducir datos a mano', 'PDF, Word (.docx), JPG/PNG o TXT · hasta 8 MB', 'Tu CV original permanece en este dispositivo.', 'CV leído. Revisa los datos sugeridos.', 'CV leído. No pudimos identificar tu formación con certeza. Añade tus datos abajo.', 'Más filtros', 'Revisa tus datos'],
 } as const satisfies Record<LaunchLocale, readonly [string, string, string, string, string, string, string, string, string, string]>
 
 export function cvMatchEntry(locale: LaunchLocale) {
@@ -96,13 +96,29 @@ export function cvMatchAnalysis(locale: LaunchLocale) {
     es: 'Cancelado. Se conservan tus opciones actuales.',
   }[locale]
   const stages = {
-    en: { reading: 'Read file', verifying: 'Verify browser', analyzing: 'AI Agent', matching: 'Match catalog', ready: 'Shortlist' },
-    zh: { reading: '读取文件', verifying: '验证浏览器', analyzing: 'AI 解读', matching: '查询项目库', ready: '显示推荐' },
-    ru: { reading: 'Чтение файла', verifying: 'Проверка', analyzing: 'AI-агент', matching: 'Подбор', ready: 'Список' },
-    de: { reading: 'Datei lesen', verifying: 'Prüfung', analyzing: 'AI-Berater', matching: 'Abgleich', ready: 'Auswahl' },
-    fr: { reading: 'Lecture', verifying: 'Vérification', analyzing: 'Agent IA', matching: 'Recherche', ready: 'Sélection' },
-    es: { reading: 'Leer archivo', verifying: 'Verificación', analyzing: 'Agente IA', matching: 'Buscar', ready: 'Lista' },
+    en: { reading: 'Read file', ocr: 'Scan text (OCR)', verifying: 'Verify browser', analyzing: 'AI Agent', matching: 'Match catalog', ready: 'Shortlist' },
+    zh: { reading: '读取文件', ocr: '识别图片/扫描页', verifying: '验证浏览器', analyzing: 'AI 解读', matching: '查询项目库', ready: '显示推荐' },
+    ru: { reading: 'Чтение файла', ocr: 'OCR-распознавание', verifying: 'Проверка', analyzing: 'AI-агент', matching: 'Подбор', ready: 'Список' },
+    de: { reading: 'Datei lesen', ocr: 'Texterkennung', verifying: 'Prüfung', analyzing: 'AI-Berater', matching: 'Abgleich', ready: 'Auswahl' },
+    fr: { reading: 'Lecture', ocr: 'OCR local', verifying: 'Vérification', analyzing: 'Agent IA', matching: 'Recherche', ready: 'Sélection' },
+    es: { reading: 'Leer archivo', ocr: 'OCR local', verifying: 'Verificación', analyzing: 'Agente IA', matching: 'Buscar', ready: 'Lista' },
   }[locale]
+  const ocrTitle = {
+    en: 'Recognizing text from image/scanned pages on this device…',
+    zh: '正在本机识别图片/扫描页文字…',
+    ru: 'Распознаём текст с изображения или скана на устройстве…',
+    de: 'Text wird auf diesem Gerät per OCR aus Bild/Scan erkannt…',
+    fr: 'Reconnaissance du texte sur cet appareil (OCR)…',
+    es: 'Reconociendo texto de imagen o escaneo en este dispositivo…',
+  }[locale]
+  const ocrDetail = (page: number, total: number) => ({
+    en: `Scanning page ${page} of ${total} locally. Images never leave your device.`,
+    zh: `正在本机识别第 ${page} / ${total} 页，原图不会上传到任何外部服务器。`,
+    ru: `Локальное распознавание страницы ${page} из ${total}. Изображение остаётся на устройстве.`,
+    de: `Seite ${page} von ${total} wird lokal gescannt. Bilder verlassen Ihr Gerät nicht.`,
+    fr: `Analyse locale de la page ${page} sur ${total}. Vos images restent sur cet appareil.`,
+    es: `Escaneando página ${page} de ${total} localmente. Las imágenes no salen de tu dispositivo.`,
+  }[locale])
   const weakExcerptWarning = {
     en: 'No clear education section was detected. These opening lines may include an unlabeled name or address—edit or select only academic text before sending.',
     zh: '本机未识别出明确教育段落，以下为简历开头摘录，可能包含未标注的姓名或地址；发送前请先删改，只保留学业相关文字。',
@@ -146,7 +162,7 @@ export function cvMatchAnalysis(locale: LaunchLocale) {
     es: 'El Agente IA y el análisis local difieren. Confirma tus opciones abajo antes de buscar.',
   }[locale]
   return { submit, reviewExcerpt, readingTitle, readingDetail, matchingTitle, matchingDetail, noProfile, sourceReady, checking,
-    verificationSlow, retryVerification, rateLimited, cancel, cancelled, stages, weakExcerptWarning, retrySearch, editFilters,
+    verificationSlow, retryVerification, rateLimited, cancel, cancelled, stages, ocrTitle, ocrDetail, weakExcerptWarning, retrySearch, editFilters,
     searchFailedTitle, searchFailedDetail, conflictInProgress, conflictMismatch }
 }
 
@@ -161,6 +177,7 @@ const summaryCopy = {
     inProgressNote: 'In-progress degrees are not counted as completed qualifications.',
     ambiguousNote: 'Multiple highest-degree labels were found; confirm your completed qualification below.',
     mixedPages: (n: number) => `${n} page(s) appeared to be scanned images without selectable text. You can paste any missing text below.`,
+    ocrRecognized: (n: number) => `Text was recognized locally via on-device OCR from ${n} image/scanned page(s). Double-check key degrees and scores below.`,
     pasteToggle: 'Paste CV text instead',
     pasteLabel: 'Paste academic background or CV text (stays on this device)',
     pastePlaceholder: 'Paste your education, major, graduation dates, or language scores…',
@@ -177,6 +194,7 @@ const summaryCopy = {
     inProgressNote: '在读或预计毕业学历不会计入「已取得学历」。',
     ambiguousNote: '检测到多个最高学历标注，请在下方确认已取得的学历。',
     mixedPages: (n: number) => `有 ${n} 页为无文字层的扫描页，已保留其余文字页内容；如有遗漏可在下方粘贴补充。`,
+    ocrRecognized: (n: number) => `已在本机通过 OCR 识别 ${n} 页图片/扫描内容，请核对下方提取出的学历与成绩。`,
     pasteToggle: '改为粘贴简历文字',
     pasteLabel: '粘贴学业背景或简历文字（仅在本机读取）',
     pastePlaceholder: '粘贴你的教育经历、专业、毕业时间或语言成绩…',
@@ -193,6 +211,7 @@ const summaryCopy = {
     inProgressNote: 'Незавершённые степени не засчитываются как полученные.',
     ambiguousNote: 'Найдены противоречивые указания степени — подтвердите ниже.',
     mixedPages: (n: number) => `${n} стр. без текстового слоя пропущены; недостающий текст можно вставить ниже.`,
+    ocrRecognized: (n: number) => `Текст распознан локально (OCR, стр.: ${n}). Проверьте степени и баллы ниже.`,
     pasteToggle: 'Вставить текст резюме',
     pasteLabel: 'Вставьте текст об образовании (остаётся на устройстве)',
     pastePlaceholder: 'Вставьте образование, специальность, годы окончания и языковые сертификаты…',
@@ -209,6 +228,7 @@ const summaryCopy = {
     inProgressNote: 'Laufende Abschlüsse werden nicht als abgeschlossen gewertet.',
     ambiguousNote: 'Mehrere Abschlussangaben gefunden – bitte unten bestätigen.',
     mixedPages: (n: number) => `${n} Seite(n) ohne Textebene übersprungen. Fehlenden Text können Sie unten einfügen.`,
+    ocrRecognized: (n: number) => `Text von ${n} Bild-/Scan-Seite(n) lokal per OCR erkannt. Bitte prüfen Sie Abschluss und Nachweise unten.`,
     pasteToggle: 'Lebenslauf-Text einfügen',
     pasteLabel: 'Akademischen Text einfügen (bleibt auf diesem Gerät)',
     pastePlaceholder: 'Studium, Fachrichtung, Abschlussdaten oder Sprachzertifikate einfügen…',
@@ -225,6 +245,7 @@ const summaryCopy = {
     inProgressNote: 'Les diplômes en cours ne sont pas comptés comme obtenus.',
     ambiguousNote: 'Plusieurs diplômes indiqués : confirmez votre diplôme obtenu ci-dessous.',
     mixedPages: (n: number) => `${n} page(s) sans couche de texte ignorée(s). Vous pouvez coller le texte manquant ci-dessous.`,
+    ocrRecognized: (n: number) => `Texte reconnu localement par OCR depuis ${n} page(s) scannée(s) ou image(s). Vérifiez vos diplômes et scores ci-dessous.`,
     pasteToggle: 'Coller le texte du CV',
     pasteLabel: 'Collez votre parcours académique (reste sur cet appareil)',
     pastePlaceholder: 'Collez vos diplômes, domaine, dates ou scores de langue…',
@@ -241,6 +262,7 @@ const summaryCopy = {
     inProgressNote: 'Los títulos en curso no cuentan como titulación completada.',
     ambiguousNote: 'Se detectaron varios títulos máximos; confirma tu titulación completada abajo.',
     mixedPages: (n: number) => `${n} página(s) sin capa de texto omitida(s). Puedes pegar el texto faltante abajo.`,
+    ocrRecognized: (n: number) => `Texto reconocido localmente por OCR en ${n} imagen/página(s). Revisa tus títulos y puntuaciones abajo.`,
     pasteToggle: 'Pegar texto del CV',
     pasteLabel: 'Pega tu formación académica o texto del CV (permanece en este dispositivo)',
     pastePlaceholder: 'Pega tus estudios, especialidad, fechas de graduación o certificados…',

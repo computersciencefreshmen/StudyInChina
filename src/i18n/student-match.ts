@@ -1,12 +1,12 @@
 import type { LaunchLocale } from './config'
 
 const copy = {
-  en: ['Find programs for my profile', 'Highest completed qualification', 'High school', 'Annual tuition budget (CNY)', 'Prefill from a CV (PDF, Word .docx or TXT, on this device only)', 'Confirm choices and find programs', 'Matches', 'Needs confirmation', 'No current program matches the confirmed preferences.', 'Only current official intakes are compared. Check all admission requirements on the source page.', 'No labeled qualification or language preference was found. Enter your choices in the form.'],
-  zh: ['按我的条件选专业', '已取得的最高学历', '高中', '每学年学费预算（人民币）', '用简历预填（PDF、Word .docx 或 TXT，仅在本机读取）', '确认条件并匹配项目', '符合', '待确认', '当前没有符合已确认偏好的当期项目。', '仅比较有官方依据的当期批次。申请前请核对完整招生条件。', '未找到明确标注的最高学历或意向授课语言，可在表单中填写。'],
-  ru: ['Подбор программ', 'Полученная квалификация', 'Средняя школа', 'Годовой бюджет (CNY)', 'Заполнить из резюме (PDF, Word .docx или TXT, только на устройстве)', 'Подтвердить и подобрать', 'Совпадает', 'Требует проверки', 'Подходящих программ не найдено.', 'Сравниваются действующие официальные наборы. Проверьте все условия в источнике.', 'Заполните квалификацию и язык вручную.'],
-  de: ['Passende Studiengänge finden', 'Höchster Abschluss', 'Schulabschluss', 'Jährliches Gebührenbudget (CNY)', 'Aus Lebenslauf ausfüllen (PDF, Word .docx oder TXT, nur lokal)', 'Angaben bestätigen und suchen', 'Erfüllt', 'Zu prüfen', 'Kein aktuelles Angebot passt.', 'Verglichen werden aktuelle offizielle Angebote. Prüfen Sie alle Zulassungsbedingungen in der Quelle.', 'Bitte Abschluss und Unterrichtssprache eingeben.'],
-  fr: ['Trouver des programmes adaptés', 'Diplôme obtenu', 'Secondaire', 'Budget annuel de scolarité (CNY)', 'Préremplir avec un CV (PDF, Word .docx ou TXT, sur cet appareil)', 'Confirmer et rechercher', 'Correspond', 'À confirmer', 'Aucun programme actuel ne correspond.', 'Seules les sessions officielles actuelles sont comparées. Vérifiez les conditions à la source.', 'Renseignez votre diplôme et la langue souhaitée.'],
-  es: ['Encontrar programas para mi perfil', 'Máxima titulación obtenida', 'Secundaria', 'Presupuesto anual de matrícula (CNY)', 'Rellenar desde un CV (PDF, Word .docx o TXT, solo en este dispositivo)', 'Confirmar y buscar', 'Coincide', 'Por confirmar', 'Ningún programa actual coincide.', 'Se comparan convocatorias oficiales vigentes. Consulte todos los requisitos en la fuente.', 'Introduzca su titulación y el idioma de preferencia.'],
+  en: ['Find programs for my profile', 'Highest completed qualification', 'High school', 'Annual tuition budget (CNY)', 'Prefill from a CV (PDF, Word .docx, JPG/PNG or TXT, on this device only)', 'Confirm choices and find programs', 'Matches', 'Needs confirmation', 'No current program matches the confirmed preferences.', 'Only current official intakes are compared. Check all admission requirements on the source page.', 'No labeled qualification or language preference was found. Enter your choices in the form.'],
+  zh: ['按我的条件选专业', '已取得的最高学历', '高中', '每学年学费预算（人民币）', '用简历预填（PDF、Word .docx、JPG/PNG 或 TXT，仅在本机读取）', '确认条件并匹配项目', '符合', '待确认', '当前没有符合已确认偏好的当期项目。', '仅比较有官方依据的当期批次。申请前请核对完整招生条件。', '未找到明确标注的最高学历或意向授课语言，可在表单中填写。'],
+  ru: ['Подбор программ', 'Полученная квалификация', 'Средняя школа', 'Годовой бюджет (CNY)', 'Заполнить из резюме (PDF, Word .docx, JPG/PNG или TXT, только на устройстве)', 'Подтвердить и подобрать', 'Совпадает', 'Требует проверки', 'Подходящих программ не найдено.', 'Сравниваются действующие официальные наборы. Проверьте все условия в источнике.', 'Заполните квалификацию и язык вручную.'],
+  de: ['Passende Studiengänge finden', 'Höchster Abschluss', 'Schulabschluss', 'Jährliches Gebührenbudget (CNY)', 'Aus Lebenslauf ausfüllen (PDF, Word .docx, JPG/PNG oder TXT, nur lokal)', 'Angaben bestätigen und suchen', 'Erfüllt', 'Zu prüfen', 'Kein aktuelles Angebot passt.', 'Verglichen werden aktuelle offizielle Angebote. Prüfen Sie alle Zulassungsbedingungen in der Quelle.', 'Bitte Abschluss und Unterrichtssprache eingeben.'],
+  fr: ['Trouver des programmes adaptés', 'Diplôme obtenu', 'Secondaire', 'Budget annuel de scolarité (CNY)', 'Préremplir avec un CV (PDF, Word .docx, JPG/PNG ou TXT, sur cet appareil)', 'Confirmer et rechercher', 'Correspond', 'À confirmer', 'Aucun programme actuel ne correspond.', 'Seules les sessions officielles actuelles sont comparées. Vérifiez les conditions à la source.', 'Renseignez votre diplôme et la langue souhaitée.'],
+  es: ['Encontrar programas para mi perfil', 'Máxima titulación obtenida', 'Secundaria', 'Presupuesto anual de matrícula (CNY)', 'Rellenar desde un CV (PDF, Word .docx, JPG/PNG o TXT, solo en este dispositivo)', 'Confirmar y buscar', 'Coincide', 'Por confirmar', 'Ningún programa actual coincide.', 'Se comparan convocatorias oficiales vigentes. Consulte todos los requisitos en la fuente.', 'Introduzca su titulación y el idioma de preferencia.'],
 } satisfies Record<LaunchLocale, string[]>
 
 const documents = {
@@ -23,12 +23,12 @@ export function studentMatchCopy(locale: LaunchLocale) {
   const conflict = { en: 'Conflicts with preference', zh: '与所选条件冲突', ru: 'Не соответствует', de: 'Abweichung', fr: 'Critère incompatible', es: 'Criterio incompatible' }[locale]
   const [reading, prefilled, unsupported, legacyWord, tooLarge, protectedPdf, noText, unreadable] = documents[locale]
   const imageOnly = {
-    en: 'Image files (JPG/PNG) do not contain selectable text. Paste your CV text below, upload a searchable PDF or Word .docx, or enter your details in the form.',
-    zh: '图片文件（JPG/PNG）不包含可提取的文字。你可以直接在下方粘贴简历文字，或改用带文字层的 PDF / Word .docx，或在表单中手动填写。',
-    ru: 'Изображения (JPG/PNG) не содержат текстового слоя. Вставьте текст резюме ниже, загрузите PDF с текстом / .docx или заполните форму вручную.',
-    de: 'Bilddateien (JPG/PNG) enthalten keinen auslesbaren Text. Fügen Sie Ihren Text unten ein, laden Sie eine durchsuchbare PDF/.docx-Datei hoch oder nutzen Sie das Formular.',
-    fr: 'Les images (JPG/PNG) ne contiennent pas de texte sélectionnable. Collez votre texte ci-dessous, importez un PDF textuel ou .docx, ou remplissez le formulaire.',
-    es: 'Las imágenes (JPG/PNG) no contienen texto seleccionable. Pega el texto de tu CV abajo, sube un PDF con texto o .docx, o rellena el formulario.',
+    en: 'Could not extract readable text from this image (JPG/PNG). Try a sharper, high-contrast copy, upload a PDF or Word .docx, or paste your CV text below.',
+    zh: '未能从这张图片（JPG/PNG）中识别出清晰文字。请换一张更清晰的高对比度图片、上传 PDF / Word .docx，或在下方直接粘贴简历文字。',
+    ru: 'Не удалось распознать разборчивый текст с изображения (JPG/PNG). Загрузите более чёткий файл, PDF / .docx или вставьте текст ниже.',
+    de: 'Aus diesem Bild (JPG/PNG) konnte kein lesbarer Text erkannt werden. Laden Sie ein schärferes Bild, eine PDF/.docx-Datei hoch oder fügen Sie den Text unten ein.',
+    fr: 'Impossible d’extraire un texte lisible de cette image (JPG/PNG). Essayez une image plus nette, un PDF/.docx ou collez votre texte ci-dessous.',
+    es: 'No se pudo reconocer texto legible en esta imagen (JPG/PNG). Prueba con una imagen más nítida, un PDF/.docx o pega tu texto abajo.',
   }[locale]
   return { title, education, secondary, budget, cv, submit, met, unknown, conflict, empty, note, noFields, reading, prefilled,
     fileErrors: { unsupported, legacyWord, tooLarge, protectedPdf, noText, imageOnly, unreadable } }

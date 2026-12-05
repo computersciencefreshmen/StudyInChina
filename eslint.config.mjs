@@ -15,6 +15,7 @@ export default defineConfig([
     'quality/deadline-sweep-20261019/**',
     'playwright-report/**',
     'test-results/**',
+    'public/ocr/**', // Vendored self-hosted Tesseract worker and WASM binaries.
     // One-off, idempotent data migrations are validated through schema and
     // regression tests; they intentionally use the CommonJS Node runtime.
     'scripts/ingestion/*.cjs',

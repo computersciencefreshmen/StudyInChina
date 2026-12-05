@@ -56,9 +56,38 @@ test('public headers fit all six languages on desktop and mobile', async ({ page
         expect(rect!.x + rect!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
       }
     }
+    const brandRect = await header.locator('.atlas-site-header__brand').boundingBox()
+    const nav = header.locator('.atlas-site-header__nav')
+    const tools = header.locator('.atlas-site-header__tools')
+    if (await nav.isVisible() && await tools.isVisible()) {
+      const navRect = await nav.boundingBox()
+      const toolsRect = await tools.boundingBox()
+      expect(brandRect!.x + brandRect!.width).toBeLessThanOrEqual(navRect!.x + 1)
+      expect(navRect!.x + navRect!.width).toBeLessThanOrEqual(toolsRect!.x + 1)
+    }
     if (testInfo.project.name === 'mobile') {
       await openMobileMenu(page, testInfo.project.name)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    }
+  }
+
+  if (testInfo.project.name !== 'mobile') {
+    for (const width of [1040, 1180, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      for (const locale of ['en', 'zh', 'de']) {
+        await page.goto(`/${locale}/match`, { waitUntil: 'domcontentloaded' })
+        const header = page.getByRole('banner')
+        const brandRect = await header.locator('.atlas-site-header__brand').boundingBox()
+        const nav = header.locator('.atlas-site-header__nav')
+        const tools = header.locator('.atlas-site-header__tools')
+        if (await nav.isVisible() && await tools.isVisible()) {
+          const navRect = await nav.boundingBox()
+          const toolsRect = await tools.boundingBox()
+          expect(brandRect!.x + brandRect!.width).toBeLessThanOrEqual(navRect!.x + 1)
+          expect(navRect!.x + navRect!.width).toBeLessThanOrEqual(toolsRect!.x + 1)
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      }
     }
   }
 })
