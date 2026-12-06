@@ -1,12 +1,13 @@
 import { notFound } from 'next/navigation'
 import { StudentMatch } from '@/components/features/StudentMatch'
 import type { PoolBannerCounts } from '@/i18n/match-results'
+import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { feedbackChallengeSiteKey, feedbackDeliverySiteKey } from '@/lib/feedback/security'
 import { getProgramFeedIndex } from '@/lib/program-feed'
-import { requireLocale } from '@/lib/site'
+import { pageMetadata, requireLocale } from '@/lib/site'
 import { studentWorkspaceConfigured } from '@/lib/student-account'
 import type { StudentProfile } from '@/lib/student-matching'
 import { studentMatchCatalog } from '@/lib/student-matching-data'
@@ -30,6 +31,12 @@ function parseInitialFilters(params?: Record<string, string | string[] | undefin
   if (field && isProgramField(field)) out.field = field
   if (allowedLanguages.has(language)) out.language = language
   return Object.keys(out).length > 0 ? out : undefined
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = requireLocale((await params).locale) || 'en'
+  const copy = cvMatchEntry(locale)
+  return pageMetadata(locale, copy.title, copy.description, 'match')
 }
 
 export default async function MatchPage({

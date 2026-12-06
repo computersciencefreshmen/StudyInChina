@@ -23,6 +23,7 @@ describe('localized sitemap', () => {
 
     for (const locale of ['en', 'zh', 'ru']) {
       expect(paths).toContain(`/${locale}`)
+      expect(paths).toContain(`/${locale}/match`)
     }
     expect(paths.some((path) => ['de', 'fr', 'es'].some((locale) => path === `/${locale}` || path.startsWith(`/${locale}/`)))).toBe(false)
     expect(paths.some((path) => path === '/pt' || path.startsWith('/pt/'))).toBe(false)
