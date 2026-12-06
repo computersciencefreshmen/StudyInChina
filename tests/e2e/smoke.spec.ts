@@ -32,24 +32,13 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test(releaseAnnouncementTestTitle, async ({ page }) => {
   await page.goto('/zh', { waitUntil: 'domcontentloaded' })
-
-  const dialog = page.getByRole('dialog', { name: getReleaseAnnouncement('zh').copy.title })
-  await expect(dialog).toBeVisible()
-  await expect(page.getByRole('button', { name: '关闭更新' })).toBeFocused()
-  await expect(dialog.getByText(publicData.universities.length.toLocaleString('en-US'), { exact: true })).toBeVisible()
-  await expect(dialog.getByText(publicData.programs.length.toLocaleString('en-US'), { exact: true })).toBeVisible()
-  await expect(dialog.getByText(publicData.scholarships.length.toLocaleString('en-US'), { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: '查看开放申请项目' }))
-    .toHaveAttribute('href', '/zh/programs?applicationState=open')
-
-  await page.getByRole('button', { name: '关闭更新' }).click()
-  await expect(dialog).toHaveCount(0)
-  await expect.poll(() => page.evaluate(
-    (key) => window.localStorage.getItem(key),
-    RELEASE_ANNOUNCEMENT_STORAGE_KEY,
-  )).toBe(LATEST_RELEASE_ANNOUNCEMENT_ID)
-  await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.goto('/en', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.goto('/zh/updates', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { level: 2, name: getReleaseAnnouncement('zh').copy.title })).toBeVisible()
 })
 
 for (const locale of locales) {
