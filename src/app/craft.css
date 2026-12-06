@@ -179,7 +179,7 @@ html[data-design="craft"] .atlas-public [role="dialog"] h2 { font-weight: 400; f
 html[data-design="craft"] .atlas-public #home-title { line-height: 1; letter-spacing: -.03em; }
 html[data-design="craft"]:lang(zh) .atlas-public #home-title { line-height: 1.22; letter-spacing: -.02em; }
 
-@media (max-width: 84rem) {
+@media (max-width: 90rem) {
   html[data-design="craft"] .atlas-public .atlas-site-header__inner { gap: .55rem; padding-inline: .95rem; }
   html[data-design="craft"] .atlas-public .atlas-site-header__nav ul { gap: .06rem; }
   html[data-design="craft"] .atlas-public .atlas-site-header__nav a { padding: .48rem .42rem; font-size: .84rem; }

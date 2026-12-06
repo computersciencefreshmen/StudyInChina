@@ -69,8 +69,6 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
             { label: messages.nav.about, href: `/${locale}/about` },
             { label: messages.nav.contact, href: `/${locale}/contact` },
             { label: 'GitHub', href: 'https://github.com/computersciencefreshmen/StudyInChina', external: true },
-            { label: locale === 'zh' ? '管理员工作台' : 'Admin workspace', href: '/admin' },
-            { label: locale === 'zh' ? '主题实验室' : 'Theme studio', href: '/themes' },
           ] },
         ]}
         legalLinks={[

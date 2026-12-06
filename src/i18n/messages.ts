@@ -34,6 +34,7 @@ const en = {
       { title: 'Official information takes priority', paragraphs: ['Cycles, fees, language requirements, scholarships and visa rules change. Reconfirm them on the linked official source before applying, paying or travelling.'] },
       { title: 'No admission or funding guarantee', paragraphs: ['Listing a university, program or scholarship is not an endorsement and does not guarantee eligibility, admission, a visa or funding.'] },
       { title: 'External links', paragraphs: ['External sites are controlled by their operators. This project cannot control their content, availability or privacy practices.'] },
+      { title: 'Paid digital services and refund policy', paragraphs: ['Optional one-time paid tools (such as deep AI evaluations and application playbooks) are billed transparently with no automatic subscriptions and processed through our authorized payment provider. Refunds may be requested within 14 days of purchase via the Contact page or your payment receipt; approved refunds revoke the associated paid unlocks or credits.'] },
     ] as PolicySection[] },
     dataPolicy: { eyebrow: 'Source-led methodology', title: 'Data sources and update policy', intro: 'Every changing admissions fact should have a source, verification date, review date and visible status.', sections: [
       { title: 'Source hierarchy', items: ['Prefer university international-admissions pages, official application systems and government pages.', 'Social media, reposts and third-party platforms are leads only; they cannot alone support fees, deadlines or requirements.'] },
@@ -85,6 +86,7 @@ const zh: BaseMessages = {
       { title: '官方信息优先', paragraphs: ['招生周期、费用、语言要求、奖学金和签证政策会变化。申请、付款或旅行安排前，必须在所链接的官方页面重新确认。'] },
       { title: '不保证录取或资助', paragraphs: ['收录某个学校、项目或奖学金不构成推荐，也不保证资格、录取、签证或资助。'] },
       { title: '外部链接', paragraphs: ['外部网站由其运营方负责。本站会检查链接，但无法控制其内容、可用性或隐私做法。'] },
+      { title: '付费数字服务与退款政策', paragraphs: ['可选的一次性付费工具（如深度 AI 评估与申请方案手册）采用透明一次性定价，不包含自动续费订阅，并通过授权支付服务商结算。如遇问题或需退款，可在购买后 14 天内通过联系页面或付款回执申请；退款完成后将回收对应的付费额度或解锁权限。'] },
     ] },
     dataPolicy: { eyebrow: '可信资料方法', title: '数据来源与更新政策', intro: '每条动态招生事实都应有来源、核验日期、复核日期和可见状态。', sections: [
       { title: '来源优先级', items: ['优先使用大学国际招生官网、官方申请系统和政府机构页面。', '社交媒体、转载和第三方平台只用于发现线索，不能单独支持费用、截止日期或要求。'] },
@@ -124,6 +126,7 @@ const ru: BaseMessages = {
       { title: 'Приоритет официальных данных', paragraphs: ['Сроки, цены, языковые требования, стипендии и визовые правила меняются. Перед подачей, оплатой или поездкой перепроверьте официальный источник.'] },
       { title: 'Нет гарантии поступления', paragraphs: ['Наличие в каталоге не является рекомендацией и не гарантирует право участия, поступление, визу или финансирование.'] },
       { title: 'Внешние ссылки', paragraphs: ['За внешние сайты отвечают их владельцы; этот проект не контролирует их содержание, доступность или приватность.'] },
+      { title: 'Платные цифровые услуги и политика возврата', paragraphs: ['Дополнительные разовые платные инструменты (глубокая AI-оценка и руководства по подаче) оплачиваются прозрачно без автопродления через уполномоченного платёжного провайдера. Возврат можно запросить в течение 14 дней с момента покупки через страницу контактов или квитанцию; после возврата соответствующие платные кредиты и доступы аннулируются.'] },
     ] },
     dataPolicy: { eyebrow: 'Методика данных', title: 'Источники и обновления', intro: 'У каждого изменяемого факта должны быть источник, дата проверки, срок пересмотра и видимый статус.', sections: [
       { title: 'Приоритет источников', items: ['Приоритет — международные страницы вузов, официальные системы подачи и государственные сайты.', 'Соцсети, репосты и сторонние платформы — только подсказки, не доказательство сроков, цен или требований.'] },
@@ -163,6 +166,7 @@ const de: BaseMessages = {
       { title: 'Offizielle Informationen haben Vorrang', paragraphs: ['Zulassungszeiträume, Gebühren, Sprachanforderungen, Stipendien und Visaregeln ändern sich. Prüfen Sie die verlinkte offizielle Quelle erneut, bevor Sie sich bewerben, zahlen oder reisen.'] },
       { title: 'Keine Zulassungs- oder Fördergarantie', paragraphs: ['Die Aufnahme einer Universität, eines Studiengangs oder Stipendiums ist keine Empfehlung und garantiert weder Berechtigung noch Zulassung, Visum oder Förderung.'] },
       { title: 'Externe Links', paragraphs: ['Externe Websites werden von ihren Betreibern kontrolliert. Dieses Projekt kann deren Inhalte, Verfügbarkeit oder Datenschutzpraktiken nicht steuern.'] },
+      { title: 'Kostenpflichtige digitale Dienste und Erstattungsrichtlinie', paragraphs: ['Optionale einmalige kostenpflichtige Werkzeuge (wie vertiefte AI-Auswertungen und Bewerbungsleitfäden) werden transparent ohne automatisches Abonnement über unseren autorisierten Zahlungsdienstleister abgerechnet. Erstattungen können innerhalb von 14 Tagen nach dem Kauf über die Kontaktseite oder den Zahlungsbeleg beantragt werden; nach einer Erstattung werden die zugehörigen Freischaltungen oder Guthaben widerrufen.'] },
     ] },
     dataPolicy: { eyebrow: 'Quellenbasierte Methodik', title: 'Datenquellen und Aktualisierungsrichtlinie', intro: 'Jede veränderliche Zulassungsangabe sollte eine Quelle, ein Prüfdatum, ein erneutes Prüfdatum und einen sichtbaren Status haben.', sections: [
       { title: 'Quellenhierarchie', items: ['Bevorzugt werden internationale Zulassungsseiten der Universitäten, offizielle Bewerbungssysteme und Regierungsseiten.', 'Soziale Medien, Weiterveröffentlichungen und Drittplattformen dienen nur als Hinweise; sie können Gebühren, Fristen oder Anforderungen nicht allein belegen.'] },
@@ -202,6 +206,7 @@ const fr: BaseMessages = {
       { title: 'Les informations officielles priment', paragraphs: ['Les cycles, frais, exigences linguistiques, bourses et règles de visa changent. Vérifiez-les à nouveau sur la source officielle liée avant de candidater, payer ou voyager.'] },
       { title: 'Aucune garantie d’admission ou de financement', paragraphs: ['La présence d’une université, d’un programme ou d’une bourse ne constitue pas une recommandation et ne garantit ni l’éligibilité, ni l’admission, ni le visa, ni le financement.'] },
       { title: 'Liens externes', paragraphs: ['Les sites externes sont gérés par leurs opérateurs. Ce projet ne contrôle ni leur contenu, ni leur disponibilité, ni leurs pratiques de confidentialité.'] },
+      { title: 'Services numériques payants et politique de remboursement', paragraphs: ['Les outils payants facultatifs à paiement unique (évaluations approfondies par IA et guides de candidature) sont facturés de manière transparente sans abonnement automatique via notre prestataire de paiement agréé. Un remboursement peut être demandé dans les 14 jours suivant l’achat via la page Contact ou votre reçu ; tout remboursement approuvé révoque les crédits ou accès associés.'] },
     ] },
     dataPolicy: { eyebrow: 'Méthode fondée sur les sources', title: 'Sources et politique de mise à jour', intro: 'Chaque donnée d’admission susceptible de changer doit avoir une source, une date de vérification, une date de révision et un statut visible.', sections: [
       { title: 'Hiérarchie des sources', items: ['Privilégier les pages d’admission internationale des universités, les systèmes officiels de candidature et les pages gouvernementales.', 'Les réseaux sociaux, republications et plateformes tierces servent uniquement de pistes ; ils ne peuvent pas justifier seuls des frais, dates ou exigences.'] },
@@ -241,6 +246,7 @@ const es: BaseMessages = {
       { title: 'La información oficial tiene prioridad', paragraphs: ['Los ciclos, tasas, requisitos lingüísticos, becas y normas de visado cambian. Confírmalos de nuevo en la fuente oficial enlazada antes de solicitar, pagar o viajar.'] },
       { title: 'Sin garantía de admisión o financiación', paragraphs: ['Incluir una universidad, programa o beca no supone una recomendación ni garantiza elegibilidad, admisión, visado o financiación.'] },
       { title: 'Enlaces externos', paragraphs: ['Los sitios externos están controlados por sus operadores. Este proyecto no puede controlar su contenido, disponibilidad o prácticas de privacidad.'] },
+      { title: 'Servicios digitales de pago y política de reembolso', paragraphs: ['Las herramientas opcionales de pago único (como evaluaciones profundas con IA y guías de solicitud) se cobran de forma transparente sin suscripciones automáticas mediante nuestro proveedor de pagos autorizado. Puedes solicitar un reembolso dentro de los 14 días posteriores a la compra a través de la página de Contacto o tu recibo; los reembolsos aprobados revocan los créditos o accesos correspondientes.'] },
     ] },
     dataPolicy: { eyebrow: 'Metodología basada en fuentes', title: 'Fuentes y política de actualización', intro: 'Cada dato cambiante de admisión debe tener fuente, fecha de verificación, fecha de revisión y estado visible.', sections: [
       { title: 'Jerarquía de fuentes', items: ['Se priorizan las páginas de admisiones internacionales de universidades, los sistemas oficiales de solicitud y las páginas gubernamentales.', 'Las redes sociales, republicaciones y plataformas de terceros solo sirven como pistas; no pueden respaldar por sí solas tasas, fechas o requisitos.'] },

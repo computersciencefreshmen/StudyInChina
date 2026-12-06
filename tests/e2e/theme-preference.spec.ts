@@ -72,7 +72,7 @@ test('public headers fit all six languages on desktop and mobile', async ({ page
   }
 
   if (testInfo.project.name !== 'mobile') {
-    for (const width of [1040, 1180, 1280]) {
+    for (const width of [1040, 1180, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 })
       for (const locale of ['en', 'zh', 'de']) {
         await page.goto(`/${locale}/match`, { waitUntil: 'domcontentloaded' })
