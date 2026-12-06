@@ -1,0 +1,936 @@
+{
+  "format": "studyinchina.publisher-baseline-bridge",
+  "version": 1,
+  "baseCommit": "48030779840e5bc4114d7fe0eb5fe147d3cb7ceb",
+  "liveCommit": "7ff35dd80d8b7c466ccdbdd66764f48ecd91c2db",
+  "baseCatalogSha256": "e9c6c79320aa9ba1d1c180475c5a36e9626703f780ef2e528953fe1bc53088dc",
+  "liveCatalogSha256": "aa5609d1101f4bf9aa9fa0aeb0ebe4c62e8f902c4cd2eff487513bc751818fb4",
+  "sourceBatchId": "maintenance-5ce67bf6-4536-4a6d-ba2e-cfb822c13ca5",
+  "sourceBatchSha256": "0866f3516e101479d175d14dc611665ca7800deb6d392ecb3a374f5c6f4db76e",
+  "validationBatchSha256": "01c1fd81cec11ed2501dce0b41b65d481ce484d1715e53bd605a9dae2d0f7f03",
+  "scopeRegistrySha256": "1481aee8a203ca4819eb3ccca17b6a76824f2d1521d6afdb98aaf2075e4710a4",
+  "delta": {
+    "sources": {
+      "added": [],
+      "changed": []
+    },
+    "cities": {
+      "added": [],
+      "changed": []
+    },
+    "universities": {
+      "added": [],
+      "changed": [
+        "uni-beijing-institute-of-technology",
+        "uni-china-university-of-petroleum-beijing",
+        "uni-city-university-of-hong-kong",
+        "uni-donghua-university",
+        "uni-east-china-normal-university",
+        "uni-fuzhou-university",
+        "uni-hong-kong-baptist-university",
+        "uni-hong-kong-polytechnic-university",
+        "uni-huaqiao-university",
+        "uni-jiangsu-university",
+        "uni-nanjing-forestry-university",
+        "uni-nanjing-university-of-information-science-and-technology",
+        "uni-northeast-normal-university",
+        "uni-northwest-a-and-f-university",
+        "uni-shanghai-university-of-finance-and-economics",
+        "uni-southwest-university",
+        "uni-tianjin-university",
+        "uni-tsinghua-university",
+        "uni-university-of-macau",
+        "uni-university-of-science-and-technology-beijing",
+        "uni-xiamen-university",
+        "uni-xian-jiaotong-liverpool-university",
+        "uni-xian-jiaotong-university",
+        "uni-zhejiang-normal-university",
+        "uni-zhejiang-university-of-technology"
+      ]
+    },
+    "programs": {
+      "added": [],
+      "changed": [
+        "program-vm-sjtu-design-international-master",
+        "program-vm-tsinghua-sigs-iadi-master"
+      ]
+    },
+    "admissionCycles": {
+      "added": [],
+      "changed": [
+        "cycle-vm-sjtu-design-international-2027-autumn",
+        "cycle-vm-tsinghua-sigs-iadi-2027-autumn"
+      ]
+    },
+    "scholarships": {
+      "added": [],
+      "changed": []
+    }
+  },
+  "eligible": [
+    {
+      "proposalId": "maintenance-scholarship-aafb2fd3e50257c00b8ca9b384736adf57d3a1709ce8ea551ed70d45cb95d6a7",
+      "dependencies": [
+        "cities:city-hangzhou",
+        "programs:prog-gap-confirmed-zju-chinese-language",
+        "programs:program-51c49d1720cfa8890de38fa1",
+        "programs:program-zhejiang-university-biomedical-engineering-bachelor",
+        "programs:program-zhejiang-university-business-administration-master",
+        "programs:program-zhejiang-university-china-studies-mcs-master",
+        "programs:program-zhejiang-university-chinese-language-program-language",
+        "programs:program-zhejiang-university-clinical-medicine-mbbs-bachelor",
+        "programs:program-zhejiang-university-computer-science-bachelor",
+        "programs:program-zhejiang-university-data-science-imds-master",
+        "programs:program-zhejiang-university-finance-imf-master",
+        "scholarships:scholarship-zhejiang-provincial-government",
+        "scholarships:scholarship-zhejiang-university-international-student",
+        "scholarships:scholarship-zju-zibs-hai-2026",
+        "sources:source-zju-2026-english-master-catalog",
+        "sources:source-zju-2026-english-undergraduate-catalog",
+        "sources:source-zju-2026-graduate-language-requirements",
+        "sources:source-zju-2026-master-guide",
+        "sources:source-zju-2026-undergraduate-guide",
+        "sources:src-city-hangzhou",
+        "sources:src-gap-program-confirmed-zju-chinese-language",
+        "sources:src-maintenance-identity-a9fb43e94a30434dc7d62b84",
+        "sources:src-program-zju-chinese-language-culture-autumn-2026",
+        "sources:src-uni-zhejiang-gongshang-university",
+        "sources:src-uni-zhejiang-sci-tech-university",
+        "sources:src-uni-zhejiang-university",
+        "universities:uni-zhejiang-gongshang-university",
+        "universities:uni-zhejiang-sci-tech-university",
+        "universities:uni-zhejiang-university"
+      ],
+      "auditSha256": "41abb442569b1d96d4572c18b97db4fc0aad2f1f72d09f20407129ceb195f681"
+    },
+    {
+      "proposalId": "maintenance-scholarship-b703e343daa0c3e7b5b1a2c27413ff374d1ad5ec23f1a6d91e36eab676102d4a",
+      "dependencies": [
+        "cities:city-hangzhou",
+        "programs:prog-gap-confirmed-zju-chinese-language",
+        "programs:program-51c49d1720cfa8890de38fa1",
+        "programs:program-zhejiang-university-biomedical-engineering-bachelor",
+        "programs:program-zhejiang-university-business-administration-master",
+        "programs:program-zhejiang-university-china-studies-mcs-master",
+        "programs:program-zhejiang-university-chinese-language-program-language",
+        "programs:program-zhejiang-university-clinical-medicine-mbbs-bachelor",
+        "programs:program-zhejiang-university-computer-science-bachelor",
+        "programs:program-zhejiang-university-data-science-imds-master",
+        "programs:program-zhejiang-university-finance-imf-master",
+        "scholarships:scholarship-zhejiang-provincial-government",
+        "scholarships:scholarship-zhejiang-university-international-student",
+        "scholarships:scholarship-zju-zibs-hai-2026",
+        "sources:source-zju-2026-english-master-catalog",
+        "sources:source-zju-2026-english-undergraduate-catalog",
+        "sources:source-zju-2026-graduate-language-requirements",
+        "sources:source-zju-2026-master-guide",
+        "sources:source-zju-2026-undergraduate-guide",
+        "sources:src-city-hangzhou",
+        "sources:src-gap-program-confirmed-zju-chinese-language",
+        "sources:src-maintenance-identity-a9fb43e94a30434dc7d62b84",
+        "sources:src-program-zju-chinese-language-culture-autumn-2026",
+        "sources:src-uni-zhejiang-gongshang-university",
+        "sources:src-uni-zhejiang-sci-tech-university",
+        "sources:src-uni-zhejiang-university",
+        "universities:uni-zhejiang-gongshang-university",
+        "universities:uni-zhejiang-sci-tech-university",
+        "universities:uni-zhejiang-university"
+      ],
+      "auditSha256": "41abb442569b1d96d4572c18b97db4fc0aad2f1f72d09f20407129ceb195f681"
+    },
+    {
+      "proposalId": "maintenance-scholarship-1a94c8b414f6ccc442a675f9bd684efef9dddb26c782800ea01dd744dde98c19",
+      "dependencies": [
+        "cities:city-haikou",
+        "programs:prog-gap-mew-scws-hainnu-international-chinese-education-master",
+        "programs:prog-gap-mew-scws-hainnu-international-journalism-bachelor",
+        "programs:prog-gap-mew-scws-hainnu-mechanical-automation-bachelor",
+        "programs:prog-gap-mew-scws-hainnu-standard-chinese-language",
+        "programs:prog-gap-mew-scws-hainnu-tcsol-bachelor",
+        "scholarships:sch-gap-mew-scws-hainnu-hainan-government-scholarship",
+        "scholarships:sch-gap-mew-scws-hainnu-iclt-scholarship-2026",
+        "scholarships:scholarship-d40918cc8df45aeaa6889f4d",
+        "scholarships:scholarship-ecc2d9ba882e03aefeb29559",
+        "sources:src-gap-program-mew-scws-hainnu-international-chinese-education-master",
+        "sources:src-gap-program-mew-scws-hainnu-international-journalism-bachelor",
+        "sources:src-gap-program-mew-scws-hainnu-mechanical-automation-bachelor",
+        "sources:src-gap-program-mew-scws-hainnu-standard-chinese-language",
+        "sources:src-gap-program-mew-scws-hainnu-tcsol-bachelor",
+        "sources:src-gap-scholarship-mew-scws-hainnu-hainan-government-scholarship",
+        "sources:src-gap-scholarship-mew-scws-hainnu-iclt-scholarship-2026",
+        "sources:src-maintenance-identity-caafc7ab9071da1f60d837d0",
+        "sources:src-maintenance-scholarship-b5eaf71d9d68dfda8e7da331",
+        "sources:src-maintenance-scholarship-dfdc3990ee1c14d514741942",
+        "sources:src-mew-scws-university-hainan-normal-university",
+        "sources:src-uni-hainan-university",
+        "universities:uni-hainan-normal-university"
+      ],
+      "auditSha256": "073fde6a940379bf3a6878accf53455c65b975e8cbdbe5271f884f5a90689d0b"
+    },
+    {
+      "proposalId": "maintenance-scholarship-0547f26e649bce19cc85add66b881a2f7aa722556094a4b18e4bee9d936f0f71",
+      "dependencies": [
+        "cities:city-haikou",
+        "programs:prog-gap-mew-scws-hainnu-international-chinese-education-master",
+        "programs:prog-gap-mew-scws-hainnu-international-journalism-bachelor",
+        "programs:prog-gap-mew-scws-hainnu-mechanical-automation-bachelor",
+        "programs:prog-gap-mew-scws-hainnu-standard-chinese-language",
+        "programs:prog-gap-mew-scws-hainnu-tcsol-bachelor",
+        "scholarships:sch-gap-mew-scws-hainnu-hainan-government-scholarship",
+        "scholarships:sch-gap-mew-scws-hainnu-iclt-scholarship-2026",
+        "scholarships:scholarship-d40918cc8df45aeaa6889f4d",
+        "scholarships:scholarship-ecc2d9ba882e03aefeb29559",
+        "sources:src-gap-program-mew-scws-hainnu-international-chinese-education-master",
+        "sources:src-gap-program-mew-scws-hainnu-international-journalism-bachelor",
+        "sources:src-gap-program-mew-scws-hainnu-mechanical-automation-bachelor",
+        "sources:src-gap-program-mew-scws-hainnu-standard-chinese-language",
+        "sources:src-gap-program-mew-scws-hainnu-tcsol-bachelor",
+        "sources:src-gap-scholarship-mew-scws-hainnu-hainan-government-scholarship",
+        "sources:src-gap-scholarship-mew-scws-hainnu-iclt-scholarship-2026",
+        "sources:src-maintenance-identity-caafc7ab9071da1f60d837d0",
+        "sources:src-maintenance-scholarship-b5eaf71d9d68dfda8e7da331",
+        "sources:src-maintenance-scholarship-dfdc3990ee1c14d514741942",
+        "sources:src-mew-scws-university-hainan-normal-university",
+        "sources:src-uni-hainan-university",
+        "universities:uni-hainan-normal-university"
+      ],
+      "auditSha256": "073fde6a940379bf3a6878accf53455c65b975e8cbdbe5271f884f5a90689d0b"
+    },
+    {
+      "proposalId": "maintenance-6b5a6f6f6f223e5e1e7895d3490e4836cdb11aabdbe39092d4ceee945074cdab",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:program-4132013573-bachelor-d269af4257e792d68ac3",
+        "sources:src-city-nanjing",
+        "sources:src-moe-4132013573-international-entry",
+        "sources:src-moe-4132013573-official-home",
+        "sources:src-new-school-program-e0216f89e8584ed07b8fd55d",
+        "universities:uni-moe-4132013573"
+      ],
+      "auditSha256": "ff38038f16b15316c7083cf05b4a3696f57ca96308dbfa65c2e45c08aca2f432"
+    },
+    {
+      "proposalId": "maintenance-cd96b5123213b69e417b6dc2989b8869eb5e7d11a2d23e96ad3fd2add13aea3a",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:program-4132013573-bachelor-d269af4257e792d68ac3",
+        "sources:src-city-nanjing",
+        "sources:src-moe-4132013573-international-entry",
+        "sources:src-moe-4132013573-official-home",
+        "sources:src-new-school-program-e0216f89e8584ed07b8fd55d",
+        "universities:uni-moe-4132013573"
+      ],
+      "auditSha256": "ff38038f16b15316c7083cf05b4a3696f57ca96308dbfa65c2e45c08aca2f432"
+    },
+    {
+      "proposalId": "maintenance-scholarship-3e574fa6afb266ce55002736f41bb0b45b8a8e8f10d68bf176110ac3c1a92cc2",
+      "dependencies": [
+        "cities:city-beijing",
+        "programs:program-8dafa4c02998d8d581b81720",
+        "programs:program-central-university-of-finance-and-economics-finance-master",
+        "programs:program-central-university-of-finance-and-economics-international-law-master",
+        "programs:program-central-university-of-finance-and-economics-investment-master",
+        "programs:program-cufe-accounting-bachelor-chinese",
+        "programs:program-cufe-auditing-bachelor-chinese",
+        "programs:program-cufe-finance-bachelor-chinese",
+        "programs:program-cufe-financial-management-bachelor-chinese",
+        "programs:program-cufe-public-finance-bachelor-chinese",
+        "sources:src-city-beijing",
+        "sources:src-cufe-application-portal-20261122",
+        "sources:src-cufe2027-guide-20261122",
+        "sources:src-cufe2027-index-20261122",
+        "sources:src-maintenance-identity-5bf2635493282b37382e5f9d",
+        "sources:src-program-review-792e7ca9405d",
+        "sources:src-uni-central-university-of-finance-and-economics",
+        "universities:uni-central-university-of-finance-and-economics"
+      ],
+      "auditSha256": "57c6f1cacf20d243f1f466307bc8ebc9912d314c7a713c9fdc1f25c98e7b59ae"
+    },
+    {
+      "proposalId": "maintenance-scholarship-6eddb64a827fafbc643f1d6dfbc21300c8b2a17669706043092ca74a72501c8b",
+      "dependencies": [
+        "cities:city-chongqing",
+        "programs:prog-gap-local-sisu-b-international-economics-trade",
+        "programs:prog-gap-local-sisu-b-tcsol-cn",
+        "programs:prog-gap-local-sisu-chinese-language-year",
+        "programs:prog-gap-prog-sisu-chinese-language-2026-2027",
+        "scholarships:sch-gap-sch-sisu-iclt-2026",
+        "scholarships:sch-gap-sch-sisu-moe-chongqing-joint-2026",
+        "scholarships:scholarship-1627642170955c546fe2d5db",
+        "scholarships:scholarship-c5da32fa9fbe397752bc4689",
+        "sources:src-city-chongqing",
+        "sources:src-gap-program-local-sisu-b-international-economics-trade",
+        "sources:src-gap-program-local-sisu-b-tcsol-cn",
+        "sources:src-gap-program-local-sisu-chinese-language-year",
+        "sources:src-gap-program-prog-sisu-chinese-language-2026-2027",
+        "sources:src-gap-scholarship-sch-sisu-iclt-2026",
+        "sources:src-gap-scholarship-sch-sisu-moe-chongqing-joint-2026",
+        "sources:src-institution-20260729-sichuan-international-studies-university",
+        "sources:src-maintenance-scholarship-07c3e0820303ff08fa2e85d6",
+        "sources:src-maintenance-scholarship-1d11b72acdf1a0aa377a4121",
+        "sources:src-maintenance-scholarship-3bdfc3a90c0f679439391cad",
+        "sources:src-maintenance-scholarship-63ac7d980046397227150541",
+        "sources:src-maintenance-scholarship-8a4313c0cb1648af73ad4ce5",
+        "sources:src-maintenance-scholarship-a0e71d00a4bc6a5463b487c2",
+        "sources:src-maintenance-scholarship-cd2f05526b81cd6521f97499",
+        "universities:uni-sichuan-international-studies-university"
+      ],
+      "auditSha256": "28ef978541c027b52dd9f68567a02020da80e12d0899ed53b2ac5fc2acf13609"
+    },
+    {
+      "proposalId": "maintenance-scholarship-af3baf238df534761c6d16b4ce4a65dca5d2b0008090c556288e9d728e64ab64",
+      "dependencies": [
+        "cities:city-chongqing",
+        "programs:prog-gap-local-sisu-b-international-economics-trade",
+        "programs:prog-gap-local-sisu-b-tcsol-cn",
+        "programs:prog-gap-local-sisu-chinese-language-year",
+        "programs:prog-gap-prog-sisu-chinese-language-2026-2027",
+        "scholarships:sch-gap-sch-sisu-iclt-2026",
+        "scholarships:sch-gap-sch-sisu-moe-chongqing-joint-2026",
+        "scholarships:scholarship-1627642170955c546fe2d5db",
+        "scholarships:scholarship-c5da32fa9fbe397752bc4689",
+        "sources:src-city-chongqing",
+        "sources:src-gap-program-local-sisu-b-international-economics-trade",
+        "sources:src-gap-program-local-sisu-b-tcsol-cn",
+        "sources:src-gap-program-local-sisu-chinese-language-year",
+        "sources:src-gap-program-prog-sisu-chinese-language-2026-2027",
+        "sources:src-gap-scholarship-sch-sisu-iclt-2026",
+        "sources:src-gap-scholarship-sch-sisu-moe-chongqing-joint-2026",
+        "sources:src-institution-20260729-sichuan-international-studies-university",
+        "sources:src-maintenance-scholarship-07c3e0820303ff08fa2e85d6",
+        "sources:src-maintenance-scholarship-1d11b72acdf1a0aa377a4121",
+        "sources:src-maintenance-scholarship-3bdfc3a90c0f679439391cad",
+        "sources:src-maintenance-scholarship-63ac7d980046397227150541",
+        "sources:src-maintenance-scholarship-8a4313c0cb1648af73ad4ce5",
+        "sources:src-maintenance-scholarship-a0e71d00a4bc6a5463b487c2",
+        "sources:src-maintenance-scholarship-cd2f05526b81cd6521f97499",
+        "universities:uni-sichuan-international-studies-university"
+      ],
+      "auditSha256": "28ef978541c027b52dd9f68567a02020da80e12d0899ed53b2ac5fc2acf13609"
+    },
+    {
+      "proposalId": "maintenance-scholarship-e32bd22a039ad879a7e9f4eaf19b3a3cd463b837a79a7d6c1d919d16f65b6a2f",
+      "dependencies": [
+        "cities:city-chongqing",
+        "programs:prog-gap-local-sisu-b-international-economics-trade",
+        "programs:prog-gap-local-sisu-b-tcsol-cn",
+        "programs:prog-gap-local-sisu-chinese-language-year",
+        "programs:prog-gap-prog-sisu-chinese-language-2026-2027",
+        "scholarships:sch-gap-sch-sisu-iclt-2026",
+        "scholarships:sch-gap-sch-sisu-moe-chongqing-joint-2026",
+        "scholarships:scholarship-1627642170955c546fe2d5db",
+        "scholarships:scholarship-c5da32fa9fbe397752bc4689",
+        "sources:src-city-chongqing",
+        "sources:src-gap-program-local-sisu-b-international-economics-trade",
+        "sources:src-gap-program-local-sisu-b-tcsol-cn",
+        "sources:src-gap-program-local-sisu-chinese-language-year",
+        "sources:src-gap-program-prog-sisu-chinese-language-2026-2027",
+        "sources:src-gap-scholarship-sch-sisu-iclt-2026",
+        "sources:src-gap-scholarship-sch-sisu-moe-chongqing-joint-2026",
+        "sources:src-institution-20260729-sichuan-international-studies-university",
+        "sources:src-maintenance-scholarship-07c3e0820303ff08fa2e85d6",
+        "sources:src-maintenance-scholarship-1d11b72acdf1a0aa377a4121",
+        "sources:src-maintenance-scholarship-3bdfc3a90c0f679439391cad",
+        "sources:src-maintenance-scholarship-63ac7d980046397227150541",
+        "sources:src-maintenance-scholarship-8a4313c0cb1648af73ad4ce5",
+        "sources:src-maintenance-scholarship-a0e71d00a4bc6a5463b487c2",
+        "sources:src-maintenance-scholarship-cd2f05526b81cd6521f97499",
+        "universities:uni-sichuan-international-studies-university"
+      ],
+      "auditSha256": "28ef978541c027b52dd9f68567a02020da80e12d0899ed53b2ac5fc2acf13609"
+    },
+    {
+      "proposalId": "maintenance-scholarship-2e09389e89a6b83645c60bff54095a133c7d26a5760fe11c0f7ddeafa11a5dbf",
+      "dependencies": [
+        "cities:city-chongqing",
+        "programs:prog-gap-local-sisu-b-international-economics-trade",
+        "programs:prog-gap-local-sisu-b-tcsol-cn",
+        "programs:prog-gap-local-sisu-chinese-language-year",
+        "programs:prog-gap-prog-sisu-chinese-language-2026-2027",
+        "scholarships:sch-gap-sch-sisu-iclt-2026",
+        "scholarships:sch-gap-sch-sisu-moe-chongqing-joint-2026",
+        "scholarships:scholarship-1627642170955c546fe2d5db",
+        "scholarships:scholarship-c5da32fa9fbe397752bc4689",
+        "sources:src-city-chongqing",
+        "sources:src-gap-program-local-sisu-b-international-economics-trade",
+        "sources:src-gap-program-local-sisu-b-tcsol-cn",
+        "sources:src-gap-program-local-sisu-chinese-language-year",
+        "sources:src-gap-program-prog-sisu-chinese-language-2026-2027",
+        "sources:src-gap-scholarship-sch-sisu-iclt-2026",
+        "sources:src-gap-scholarship-sch-sisu-moe-chongqing-joint-2026",
+        "sources:src-institution-20260729-sichuan-international-studies-university",
+        "sources:src-maintenance-scholarship-07c3e0820303ff08fa2e85d6",
+        "sources:src-maintenance-scholarship-1d11b72acdf1a0aa377a4121",
+        "sources:src-maintenance-scholarship-3bdfc3a90c0f679439391cad",
+        "sources:src-maintenance-scholarship-63ac7d980046397227150541",
+        "sources:src-maintenance-scholarship-8a4313c0cb1648af73ad4ce5",
+        "sources:src-maintenance-scholarship-a0e71d00a4bc6a5463b487c2",
+        "sources:src-maintenance-scholarship-cd2f05526b81cd6521f97499",
+        "universities:uni-sichuan-international-studies-university"
+      ],
+      "auditSha256": "28ef978541c027b52dd9f68567a02020da80e12d0899ed53b2ac5fc2acf13609"
+    },
+    {
+      "proposalId": "maintenance-scholarship-b1779fddc8a32a52cc4e522eaf52245f4197c202668311b302f7656b62b9e512",
+      "dependencies": [
+        "cities:city-chongqing",
+        "programs:prog-gap-local-sisu-b-international-economics-trade",
+        "programs:prog-gap-local-sisu-b-tcsol-cn",
+        "programs:prog-gap-local-sisu-chinese-language-year",
+        "programs:prog-gap-prog-sisu-chinese-language-2026-2027",
+        "scholarships:sch-gap-sch-sisu-iclt-2026",
+        "scholarships:sch-gap-sch-sisu-moe-chongqing-joint-2026",
+        "scholarships:scholarship-1627642170955c546fe2d5db",
+        "scholarships:scholarship-c5da32fa9fbe397752bc4689",
+        "sources:src-city-chongqing",
+        "sources:src-gap-program-local-sisu-b-international-economics-trade",
+        "sources:src-gap-program-local-sisu-b-tcsol-cn",
+        "sources:src-gap-program-local-sisu-chinese-language-year",
+        "sources:src-gap-program-prog-sisu-chinese-language-2026-2027",
+        "sources:src-gap-scholarship-sch-sisu-iclt-2026",
+        "sources:src-gap-scholarship-sch-sisu-moe-chongqing-joint-2026",
+        "sources:src-institution-20260729-sichuan-international-studies-university",
+        "sources:src-maintenance-scholarship-07c3e0820303ff08fa2e85d6",
+        "sources:src-maintenance-scholarship-1d11b72acdf1a0aa377a4121",
+        "sources:src-maintenance-scholarship-3bdfc3a90c0f679439391cad",
+        "sources:src-maintenance-scholarship-63ac7d980046397227150541",
+        "sources:src-maintenance-scholarship-8a4313c0cb1648af73ad4ce5",
+        "sources:src-maintenance-scholarship-a0e71d00a4bc6a5463b487c2",
+        "sources:src-maintenance-scholarship-cd2f05526b81cd6521f97499",
+        "universities:uni-sichuan-international-studies-university"
+      ],
+      "auditSha256": "28ef978541c027b52dd9f68567a02020da80e12d0899ed53b2ac5fc2acf13609"
+    },
+    {
+      "proposalId": "maintenance-field-682b0eec643b702dccd15b53abfdc58db2973e14354974b12532fdfd40cb26aa",
+      "dependencies": [
+        "cities:city-shanghai",
+        "programs:program-4131010856-bachelor-69719a006cffb4723324",
+        "sources:src-city-shanghai",
+        "sources:src-maintenance-field-26374454be87f9d9ce7b3c23",
+        "sources:src-moe-4131010856-international-entry",
+        "sources:src-moe-4131010856-official-home",
+        "sources:src-moe-4131010856-official-name",
+        "sources:src-new-school-program-26374454be87f9d9ce7b3c23",
+        "universities:uni-moe-4131010856"
+      ],
+      "auditSha256": "a925bb54aaa05531f1d67d525bb7f0bac97f65754a6ded3264ec54ab03213675"
+    },
+    {
+      "proposalId": "maintenance-field-e83961b74dd9b0583254f654d0e645b287adbb6a71adb74d225917be4d4eea6d",
+      "dependencies": [
+        "cities:city-ningbo",
+        "programs:program-4133010876-language-ed92040d9370c23bbd6d",
+        "sources:src-city-profile-20260729-ningbo",
+        "sources:src-moe-4133010876-international-entry",
+        "sources:src-moe-4133010876-official-home",
+        "sources:src-moe-4133010876-official-name",
+        "sources:src-new-school-program-2e2a6c3a275f5834f51bc7c1",
+        "sources:src-new-school-program-73c2f52ccaae315ff85f9cfa",
+        "universities:uni-moe-4133010876"
+      ],
+      "auditSha256": "c68f1989c049d2c51d5959e127179488f12aa5cf263ed54c0ecc3f0e34cff020"
+    },
+    {
+      "proposalId": "maintenance-field-ceb6b98434723e12356254821b54647bea543c5d74013a6716634a9efc86797e",
+      "dependencies": [
+        "cities:city-hangzhou",
+        "programs:program-4133013021-bachelor-08eb0062791aaa09f0ee",
+        "sources:src-city-hangzhou",
+        "sources:src-maintenance-field-3ce29de12e4e9cb9c02e2e35",
+        "sources:src-moe-4133013021-international-entry",
+        "sources:src-moe-4133013021-official-home",
+        "sources:src-new-school-program-3ce29de12e4e9cb9c02e2e35",
+        "universities:uni-moe-4133013021"
+      ],
+      "auditSha256": "0a13361d977eab9543fb88a6fff8f8df7645705c89e47787291eed29a4158339"
+    },
+    {
+      "proposalId": "maintenance-field-ae78ed84ca34796c52ac4d07a0bc9e69686b9cf255cde71462a614f6797ec207",
+      "dependencies": [
+        "cities:city-nanning",
+        "programs:program-guangxi-university-electrical-engineering-and-automation-bachelor",
+        "sources:src-program-review-83146a7d454a",
+        "sources:src-uni-guangxi-university",
+        "universities:uni-guangxi-university"
+      ],
+      "auditSha256": "07de271a6b5f4f4a1251c31db2a2a3fd9e0c42f9db7414b5455828d3ebe233a1"
+    },
+    {
+      "proposalId": "maintenance-field-eed64882f4c52c967e764991b71d0ff8a403dc1977b38b0670761bb0a78741e6",
+      "dependencies": [
+        "cities:city-nanning",
+        "programs:program-guangxi-university-electrical-engineering-master",
+        "sources:src-program-review-83146a7d454a",
+        "sources:src-uni-guangxi-university",
+        "universities:uni-guangxi-university"
+      ],
+      "auditSha256": "17b41a7b57f4020989f1b811cb604a751adebbfe4b88d9be6e079387cf9c9c8a"
+    },
+    {
+      "proposalId": "maintenance-field-50de9241a9aa4cc794d7b70da2d30b85d840c2cefb62d3c3877aa2e1589007b0",
+      "dependencies": [
+        "cities:city-beijing",
+        "programs:program-china-foreign-affairs-university-international-relations-master",
+        "sources:src-city-beijing",
+        "sources:src-maintenance-field-207b3c0a67e594234b2878e4",
+        "sources:src-maintenance-identity-b70664ee39ade4a88a6d581f",
+        "sources:src-program-review-207b3c0a67e5",
+        "sources:src-uni-china-foreign-affairs-university",
+        "universities:uni-china-foreign-affairs-university"
+      ],
+      "auditSha256": "8d8d15459bc6da1ac8c1c723d09e3dd67d95e062a6a1e407b16ff8688738f782"
+    },
+    {
+      "proposalId": "maintenance-field-5d8f874be92ef7cb4e7755de2abd3ac6b4e0a086dc3f5b4bc9c1a03b7589ca4b",
+      "dependencies": [
+        "cities:city-jinan",
+        "programs:program-shandong-university-clinical-medicine-bachelor",
+        "sources:src-maintenance-field-6cd3610b782899e000dbfed7",
+        "sources:src-program-review-6cd3610b7828",
+        "sources:src-uni-shandong-university",
+        "universities:uni-shandong-university"
+      ],
+      "auditSha256": "4ba6ae7156b4dbca0737aed55b077a1f3b963ca6a0da694e4defafe4d8d31c83"
+    },
+    {
+      "proposalId": "maintenance-field-90aade2df15245cc08032d3983f3a2c2c67fe115d72b975791b622ba34216ba3",
+      "dependencies": [
+        "cities:city-jinan",
+        "programs:program-shandong-university-stomatology-bachelor",
+        "sources:src-maintenance-field-6cd3610b782899e000dbfed7",
+        "sources:src-program-review-6cd3610b7828",
+        "sources:src-uni-shandong-university",
+        "universities:uni-shandong-university"
+      ],
+      "auditSha256": "ade1b64b6aeee3bed8f3e4d08bf6b0ca32dd58434381383ffdbe4e98554b5be4"
+    },
+    {
+      "proposalId": "maintenance-field-3968eb30c331452132e0eb45137a619ba248bb4fb0c2813a8f3382bd77f5fafe",
+      "dependencies": [
+        "cities:city-jining",
+        "programs:program-6e75d4e1e94614d8721b9c07",
+        "sources:src-gap-city-jining",
+        "sources:src-gap-university-jining-medical-university",
+        "sources:src-maintenance-identity-e7b5aef41f54406d9d8d73c4",
+        "universities:uni-jining-medical-university"
+      ],
+      "auditSha256": "1b819e6ab7660d7746a77afeed3f86a1821cc1dade9f568f17a31732cd15e088"
+    },
+    {
+      "proposalId": "maintenance-field-fe6ea823162aace7d985ee90437d4f7fda43555592328b5f4b6908df74a54d27",
+      "dependencies": [
+        "cities:city-jining",
+        "programs:program-9273f0b509fd63a89ece9f3c",
+        "sources:src-gap-city-jining",
+        "sources:src-gap-university-jining-medical-university",
+        "sources:src-maintenance-identity-e7b5aef41f54406d9d8d73c4",
+        "universities:uni-jining-medical-university"
+      ],
+      "auditSha256": "2eb0780f67294c1c32dfd2bfe6a3c542cb863250568bdf5cc532d73f3baab9b0"
+    },
+    {
+      "proposalId": "maintenance-field-9c3d2a0e80fe78d5dbd8619b91960c312635e9f00510f54238f4f3a07adb5d14",
+      "dependencies": [
+        "cities:city-shenyang",
+        "programs:prog-gap-wave3-sau-b-aeronautical-engineering",
+        "sources:src-gap-program-wave3-sau-b-aeronautical-engineering",
+        "sources:src-gap-program-wave3-sau-b-aeronautical-engineering-support-1",
+        "sources:src-maintenance-field-6bc15c1e6fd61b42674632eb",
+        "sources:src-uni-liaoning-university",
+        "sources:src-wave3-university-shenyang-aerospace-university",
+        "universities:uni-shenyang-aerospace-university"
+      ],
+      "auditSha256": "e2c7ac4ecf753c1c6235af357f51a0c0cb5aebc66de1d824fb566426b18dc0f3"
+    },
+    {
+      "proposalId": "maintenance-field-7c01a5278ea608c5e360935154b76d82d058a01e55a26d347787c3a5f0dae203",
+      "dependencies": [
+        "cities:city-hohhot",
+        "programs:prog-gap-prog-mew-ne-imu-chinese-one-semester-spring",
+        "programs:prog-gap-prog-mew-ne-imu-chinese-one-year",
+        "programs:program-9e7dec6a75f1a3c874afc996",
+        "programs:program-inner-mongolia-university-one-semester-study-program-chinese-medicine-an",
+        "programs:program-inner-mongolia-university-one-semester-study-program-international-chine",
+        "scholarships:sch-gap-sch-mew-ne-imu-autonomous-region-postgraduate",
+        "scholarships:sch-gap-sch-mew-ne-imu-international-chinese-teacher",
+        "sources:src-gap-program-prog-mew-ne-imu-chinese-one-semester-spring",
+        "sources:src-gap-program-prog-mew-ne-imu-chinese-one-year",
+        "sources:src-gap-scholarship-sch-mew-ne-imu-autonomous-region-postgraduate",
+        "sources:src-gap-scholarship-sch-mew-ne-imu-international-chinese-teacher",
+        "sources:src-maintenance-field-e1b2886b6b5548b3100d6c3b",
+        "sources:src-maintenance-identity-2a509dfebc072f934c73937f",
+        "sources:src-program-review-83b1cd51265d",
+        "sources:src-uni-inner-mongolia-university",
+        "universities:uni-inner-mongolia-university"
+      ],
+      "auditSha256": "9185c0b1f8865973ce68fc0ff6dbda257d8b8649c31d13171d9390643f942ef4"
+    },
+    {
+      "proposalId": "maintenance-field-55e754db32e354a9d629653559e8e67773e2b8425a9568399a4bdf54d9990b3e",
+      "dependencies": [
+        "cities:city-qingdao",
+        "programs:prog-gap-remaining-qdu-nondegree-chinese-language-fall-2025",
+        "programs:prog-gap-wave4-depth-qdu-international-chinese-education-master",
+        "programs:prog-gap-wave4-depth-qdu-textile-science-engineering-doctorate-english",
+        "programs:prog-gap-wave4-depth-qdu-textile-science-engineering-master-english",
+        "programs:program-5bbb3b6aac7146ec2fc9232f",
+        "programs:program-781f91c51bc4603c4bdf5d01",
+        "programs:program-8c14be14d69c92d55c78cb98",
+        "programs:program-c0004603c2ffde5d729425bb",
+        "programs:program-c9f566a4b9f2d090e4b18ea6",
+        "scholarships:sch-gap-wave4-depth-qdu-csc-silk-road-2026",
+        "scholarships:scholarship-bd5049676d49ebbdef32f739",
+        "sources:source-qdu-index-official-20261019",
+        "sources:source-qdu-spring-2027-official-20261019",
+        "sources:source-qdu-spring-2027-page-official-20261019",
+        "sources:src-gap-program-wave4-depth-qdu-international-chinese-education-master",
+        "sources:src-gap-program-wave4-depth-qdu-textile-science-engineering-doctorate-english",
+        "sources:src-gap-program-wave4-depth-qdu-textile-science-engineering-doctorate-english-support-1",
+        "sources:src-gap-program-wave4-depth-qdu-textile-science-engineering-master-english",
+        "sources:src-gap-program-wave4-depth-qdu-textile-science-engineering-master-english-support-1",
+        "sources:src-gap-scholarship-wave4-depth-qdu-csc-silk-road-2026",
+        "sources:src-gap-scholarship-wave4-depth-qdu-csc-silk-road-2026-support-1",
+        "sources:src-institution-20260729-qingdao-university",
+        "sources:src-maintenance-identity-3bfbb78d40c42401b28e324c",
+        "sources:src-maintenance-identity-3f8849456c2c8ef20ec6e491",
+        "sources:src-maintenance-identity-be02b79da51b642ce919e713",
+        "sources:src-maintenance-identity-e863024ebcb5e063e14255fd",
+        "sources:src-maintenance-scholarship-dc3894ffbd7eb82c55140aa7",
+        "sources:src-uni-ocean-university-of-china",
+        "universities:uni-qingdao-university"
+      ],
+      "auditSha256": "1396444bc864921a7e505119c1aa2e816204bcc23575a9904def0d04cca73e23"
+    },
+    {
+      "proposalId": "maintenance-scholarship-1ff6dac38d26caa9736bdc2d48bc9121a5add7a97322bc2c7e5f6f6fb8fa47cc",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "scholarships:sch-gap-mve-ecma-njucm-study-in-jiangsu-2026",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-gap-scholarship-mve-ecma-njucm-study-in-jiangsu-2026",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-220bafb21a6cb0493e7003cdd4c5c07276491dee7963068888c873a1ead87224",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-2d5830f4a06f1f17cef960f558232a1ad9b3fb55bbae9379fcb0b51358cae7df",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-2ef15a01a892f7e9ed2ad411b9cd5c03adb41d9dbf540091e5776286917632cc",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-3104af177e8bcea59c038dd46190edb8a60f9da0258160c88ee593edaa78e33c",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-353298d3caea39454fcabd7b1abdeacc606278187d8d113105896b882c7d70c5",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-5cd6ca63fa32d7e4d6f14a9be39939c610a74a4002af6d52373c0acdacfcb9b4",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-621294e9e215f34eefd3b1d108e4b95a8c82c638ceeeca2a0a0ce76cbfee771e",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-d0c62b95bd16c85572e33f93be2b397d86df31c498e2350b12e31000f1410eca",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-e043a1bdb046901937798d313b9d0b9c6e7ef93c3b1ba38412e57fb02fdd6809",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-e4017cee434fa62169476050f70bb98532e9439cf2f48024479dca85958bc2b6",
+      "dependencies": [
+        "cities:city-nanjing",
+        "programs:prog-gap-mve-ecma-njucm-health-preservation-bachelor",
+        "programs:prog-gap-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "programs:program-nanjing-university-of-chinese-medicine-acupuncture-moxibustion-and-tuina",
+        "programs:program-nanjing-university-of-chinese-medicine-traditional-chinese-medicine-bach",
+        "sources:source-review-njucm-admissions-2026-09-16",
+        "sources:source-review-njucm-profile-2026-09-16",
+        "sources:src-city-nanjing",
+        "sources:src-gap-program-mve-ecma-njucm-health-preservation-bachelor",
+        "sources:src-gap-program-mve-ecma-njucm-materia-medica-pharmacy-bachelor",
+        "sources:src-program-review-7d60d1e00e7b",
+        "sources:src-uni-nanjing-university-of-chinese-medicine",
+        "universities:uni-nanjing-university-of-chinese-medicine"
+      ],
+      "auditSha256": "b351c6a383680390a853cdfb195349626e56767990b359166031c21dd9aecceb"
+    },
+    {
+      "proposalId": "maintenance-602064be09edb8283a8564b8af14872433b2dee41bee25acccbe8e582caed345",
+      "dependencies": [
+        "cities:city-dongguan",
+        "programs:prog-gap-mew-scws-dgut-food-and-nutrition-master",
+        "programs:prog-gap-mew-scws-dgut-integrated-circuit-engineering-master",
+        "programs:prog-gap-mew-scws-dgut-social-work-master",
+        "programs:prog-gap-wave3-dgut-international-business-master",
+        "programs:prog-gap-wave3-dgut-software-engineering-master",
+        "programs:program-0f3cfb07a2f5b62735383ecf",
+        "programs:program-29540cb563eab8ebc6e4c10e",
+        "sources:src-gap-program-mew-scws-dgut-food-and-nutrition-master",
+        "sources:src-gap-program-mew-scws-dgut-food-and-nutrition-master-support-1",
+        "sources:src-gap-program-mew-scws-dgut-integrated-circuit-engineering-master",
+        "sources:src-gap-program-mew-scws-dgut-integrated-circuit-engineering-master-support-1",
+        "sources:src-gap-program-mew-scws-dgut-social-work-master",
+        "sources:src-gap-program-mew-scws-dgut-social-work-master-support-1",
+        "sources:src-gap-program-wave3-dgut-international-business-master",
+        "sources:src-gap-program-wave3-dgut-international-business-master-support-1",
+        "sources:src-gap-program-wave3-dgut-international-business-master-support-2",
+        "sources:src-gap-program-wave3-dgut-software-engineering-master",
+        "sources:src-gap-program-wave3-dgut-software-engineering-master-support-1",
+        "sources:src-gap-program-wave3-dgut-software-engineering-master-support-2",
+        "sources:src-maintenance-identity-49f0ce4ecd1d22554beaacb3",
+        "sources:src-maintenance-identity-c3c5f15287c3dc3fb2fca19c",
+        "sources:src-maintenance-identity-e191bf17ae1a5c9e1d4c220e",
+        "sources:src-wave3-east-south-city-dongguan",
+        "sources:src-wave3-east-south-university-dongguan-university-of-technology",
+        "universities:uni-dongguan-university-of-technology"
+      ],
+      "auditSha256": "739e3e76d9f8a2d1a50426293276240d70c320124b291033d1973e888b9830db"
+    },
+    {
+      "proposalId": "maintenance-6cb64f691235f690b0d8a9cce787d99538e17031a26a7db2ffa0bcdc8929244f",
+      "dependencies": [
+        "cities:city-dongguan",
+        "programs:prog-gap-mew-scws-dgut-food-and-nutrition-master",
+        "programs:prog-gap-mew-scws-dgut-integrated-circuit-engineering-master",
+        "programs:prog-gap-mew-scws-dgut-social-work-master",
+        "programs:prog-gap-wave3-dgut-international-business-master",
+        "programs:prog-gap-wave3-dgut-software-engineering-master",
+        "programs:program-0f3cfb07a2f5b62735383ecf",
+        "programs:program-29540cb563eab8ebc6e4c10e",
+        "sources:src-gap-program-mew-scws-dgut-food-and-nutrition-master",
+        "sources:src-gap-program-mew-scws-dgut-food-and-nutrition-master-support-1",
+        "sources:src-gap-program-mew-scws-dgut-integrated-circuit-engineering-master",
+        "sources:src-gap-program-mew-scws-dgut-integrated-circuit-engineering-master-support-1",
+        "sources:src-gap-program-mew-scws-dgut-social-work-master",
+        "sources:src-gap-program-mew-scws-dgut-social-work-master-support-1",
+        "sources:src-gap-program-wave3-dgut-international-business-master",
+        "sources:src-gap-program-wave3-dgut-international-business-master-support-1",
+        "sources:src-gap-program-wave3-dgut-international-business-master-support-2",
+        "sources:src-gap-program-wave3-dgut-software-engineering-master",
+        "sources:src-gap-program-wave3-dgut-software-engineering-master-support-1",
+        "sources:src-gap-program-wave3-dgut-software-engineering-master-support-2",
+        "sources:src-maintenance-identity-49f0ce4ecd1d22554beaacb3",
+        "sources:src-maintenance-identity-c3c5f15287c3dc3fb2fca19c",
+        "sources:src-maintenance-identity-e191bf17ae1a5c9e1d4c220e",
+        "sources:src-wave3-east-south-city-dongguan",
+        "sources:src-wave3-east-south-university-dongguan-university-of-technology",
+        "universities:uni-dongguan-university-of-technology"
+      ],
+      "auditSha256": "739e3e76d9f8a2d1a50426293276240d70c320124b291033d1973e888b9830db"
+    },
+    {
+      "proposalId": "maintenance-field-83d48b036a911691d5e7d9e3d7c612525a74791945d0d297c4b09ef1017b98d0",
+      "dependencies": [
+        "cities:city-harbin",
+        "programs:program-harbin-engineering-university-artificial-intelligence-bachelor",
+        "sources:src-city-harbin",
+        "sources:src-maintenance-field-d751e53345579411ec8f3598",
+        "sources:src-program-review-d751e5334557",
+        "sources:src-uni-harbin-engineering-university",
+        "universities:uni-harbin-engineering-university"
+      ],
+      "auditSha256": "56b2b32ae05a816255c643a5b4a14d8f85699e23e6942354f50a1987e565032c"
+    },
+    {
+      "proposalId": "maintenance-field-e3a4d39ee9e9523dcab9c97722be1ee6e32c15ac2080a37049f1791cd1e7770f",
+      "dependencies": [
+        "cities:city-harbin",
+        "programs:program-harbin-engineering-university-computer-science-and-technology-bachelor",
+        "sources:src-city-harbin",
+        "sources:src-maintenance-field-d751e53345579411ec8f3598",
+        "sources:src-program-review-d751e5334557",
+        "sources:src-uni-harbin-engineering-university",
+        "universities:uni-harbin-engineering-university"
+      ],
+      "auditSha256": "db6864282361ecc3d7d7a866e556608c697e4d1c3e486b015a417fe6699cd8e5"
+    },
+    {
+      "proposalId": "maintenance-field-fd6d2c6f7d635b7bd9b148af44854d484a73ed28b3e0115978e9a9b8f47c6390",
+      "dependencies": [
+        "cities:city-harbin",
+        "programs:program-harbin-engineering-university-civil-engineering-double-degree-bachelor",
+        "sources:src-city-harbin",
+        "sources:src-maintenance-field-d751e53345579411ec8f3598",
+        "sources:src-program-review-d751e5334557",
+        "sources:src-uni-harbin-engineering-university",
+        "universities:uni-harbin-engineering-university"
+      ],
+      "auditSha256": "f4157fb3a1f9d384e26db3bcd447c635190914cc0e6fbc541dae117a7472439a"
+    }
+  ],
+  "held": [
+    {
+      "proposalId": "maintenance-field-85ef19bf57174b4d66ceda56e7f7a5cb70250e0921cc800ddc15a67e6b7d15f7",
+      "reason": "publisher_baseline_bridge_dependency_changed:universities:uni-tianjin-university"
+    },
+    {
+      "proposalId": "maintenance-field-65d6481d91226c21cad86e82af85ddbda160d94fdf0dd27a93f4c9357c241ea5",
+      "reason": "publisher_baseline_bridge_dependency_changed:universities:uni-jiangsu-university"
+    }
+  ],
+  "acceptanceAuthorized": false,
+  "originalExportModified": false,
+  "gitBindingVerified": true,
+  "hasEligibleProposals": true,
+  "canApply": true,
+  "sha256": "878da1af44ab903e18630624e52cc901a28e9614cd9c3937b456d4f54eaf606c"
+}
