@@ -3,14 +3,12 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { ReleaseAnnouncement } from '@/components/features/ReleaseAnnouncement'
 import { SiteFooter } from '@/components/layout'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { CraftBrandMark } from '@/components/ui/CraftBrandMark'
 import { localeDirection, launchLocales } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
-import { getReleaseAnnouncement } from '@/i18n/release-announcement'
 import { formatDate } from '@/lib/data/format'
 import { getCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
@@ -44,22 +42,11 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   const catalog = await getCatalogData()
   const releaseDate = formatDate(getDataReleaseDate(catalog), locale, '—')
   const releaseLabel = `${messages.shell.dataRelease}: ${releaseDate}`
-  const announcement = getReleaseAnnouncement(locale)
 
   return <html lang={locale} dir={localeDirection(locale)} data-theme="craft" data-design="craft" suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
     <body className="atlas-public">
       <AppHeader locale={locale} />
-      <ReleaseAnnouncement
-        locale={locale}
-        announcement={announcement}
-        dataReleaseDate={releaseDate}
-        stats={{
-          universities: catalog.universities.length,
-          programs: catalog.programs.length,
-          scholarships: catalog.scholarships.length,
-        }}
-      />
       <main id="main-content" className="atlas-main" tabIndex={-1}>{children}</main>
       <SiteFooter
         locale={locale}
