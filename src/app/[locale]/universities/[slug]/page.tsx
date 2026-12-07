@@ -25,8 +25,8 @@ import { getCatalogData, getData } from '@/lib/data/load'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { providerLabel } from '@/lib/data/scholarship'
 import { canonicalUniversitySlug } from '@/lib/data/slug-aliases'
-import { serializeJsonLd } from '@/lib/seo/json-ld'
-import { pageMetadata, requireLocale } from '@/lib/site'
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
+import { pageMetadata, requireLocale, siteUrl } from '@/lib/site'
 import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 
 export const dynamicParams = true
@@ -95,7 +95,27 @@ export default async function UniversityDetailPage({ params }: { params: Promise
   const copy = messages.universities
   const realityCheck = getUniversityRealityCheck(university.slug) ?? (city ? getCityRealityCheck(city.slug) : null)
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'CollegeOrUniversity', name: localize(university.name, locale), url: university.officialUrl, address: city ? { '@type': 'PostalAddress', addressLocality: localize(city.name, locale), addressCountry: 'CN' } : undefined }
+  const uniName = localize(university.name, locale)
+  const canonicalUrl = new URL(`/${locale}/universities/${university.slug}`, siteUrl).toString()
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.universities, path: `/${locale}/universities` },
+    { name: uniName, path: `/${locale}/universities/${university.slug}` },
+  ])
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollegeOrUniversity',
+    name: uniName,
+    description: university.summary ? localize(university.summary, locale) : undefined,
+    url: canonicalUrl,
+    sameAs: [university.officialUrl, university.admissionsUrl].filter((value): value is string => Boolean(value)),
+    address: city ? { '@type': 'PostalAddress', addressLocality: localize(city.name, locale), addressCountry: 'CN' } : undefined,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+      breadcrumb: breadcrumbJsonLd,
+    },
+  }
 
   return <>
     <script type="application/ld+json" data-program-revision={unifiedPrograms.revision} data-public-program-count={unifiedPrograms.total} dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />

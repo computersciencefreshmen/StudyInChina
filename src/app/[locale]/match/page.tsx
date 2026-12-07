@@ -7,6 +7,7 @@ import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { feedbackChallengeSiteKey, feedbackDeliverySiteKey } from '@/lib/feedback/security'
 import { getProgramFeedIndex } from '@/lib/program-feed'
+import { buildMatchToolJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { studentWorkspaceConfigured } from '@/lib/student-account'
 import type { StudentProfile } from '@/lib/student-matching'
@@ -74,7 +75,9 @@ export default async function MatchPage({
     poolStats = undefined
   }
 
-  return <div className="atlas-container"><StudentMatch locale={locale} intakeOptions={intakeOptions}
+  const matchJsonLd = buildMatchToolJsonLd(locale)
+
+  return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch locale={locale} intakeOptions={intakeOptions}
       initialFilters={initialFilters}
       poolStats={poolStats}
       cvSiteKey={process.env.CV_MINIMAX_API_KEY ? feedbackChallengeSiteKey() : undefined}

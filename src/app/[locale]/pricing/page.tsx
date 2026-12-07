@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Card, PageHero, SectionHeading } from '@/components/ui'
 import { getPricingPageCopy } from '@/i18n/pricing-terms'
+import { buildPricingJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,9 +16,11 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   if (!locale) notFound()
   const copy = getPricingPageCopy(locale)
   const { freeTier, paywall } = copy
+  const pricingJsonLd = buildPricingJsonLd(locale)
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(pricingJsonLd) }} />
       <PageHero
         variant="compact"
         eyebrow={copy.eyebrow}

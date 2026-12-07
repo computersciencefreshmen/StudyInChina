@@ -20,11 +20,24 @@ import '../themes.css'
 import '../craft.css'
 import { THEME_INIT_SCRIPT } from '@/lib/site-themes'
 
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim()
+const yandexVerification = process.env.YANDEX_SITE_VERIFICATION?.trim()
+const bingVerification = process.env.BING_SITE_VERIFICATION?.trim()
+const verificationMetadata: Metadata['verification'] =
+  googleVerification || yandexVerification || bingVerification
+    ? {
+        ...(googleVerification ? { google: googleVerification } : {}),
+        ...(yandexVerification ? { yandex: yandexVerification } : {}),
+        ...(bingVerification ? { other: { 'msvalidate.01': bingVerification } } : {}),
+      }
+    : undefined
+
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   applicationName: 'Study in China Atlas',
   formatDetection: { email: false, address: false, telephone: false },
   icons: { icon: { url: '/atlas-icon.svg', type: 'image/svg+xml' }, apple: '/atlas-apple-icon.png' },
+  ...(verificationMetadata ? { verification: verificationMetadata } : {}),
 }
 
 export const revalidate = 86_400

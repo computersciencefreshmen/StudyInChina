@@ -13,6 +13,7 @@ import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { coverageLabel, providerLabel } from '@/lib/data/scholarship'
 import { isIndexableScholarship } from '@/lib/seo/indexability'
+import { buildBreadcrumbJsonLd, buildScholarshipJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { selectScholarshipCurrentCycle } from '@/lib/scholarship-catalog'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
@@ -89,7 +90,21 @@ export default async function ScholarshipDetail({
   const deadlineLabel = isStaleIdentity ? messages.common.stale : deadlineLabels[currentCycle.deadlineState]
   const deadlineTone = isStaleIdentity ? 'warning' as const : deadlineTones[currentCycle.deadlineState]
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.scholarships, path: `/${locale}/scholarships` },
+    { name: localize(item.name, locale), path: `/${locale}/scholarships/${item.slug}` },
+  ])
+  const scholarshipJsonLd = {
+    ...buildScholarshipJsonLd(locale, item, `/${locale}/scholarships/${item.slug}`),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      breadcrumb: breadcrumbJsonLd,
+    },
+  }
+
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(scholarshipJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={providerLabel(item.providerType, locale)}

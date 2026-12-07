@@ -7,7 +7,7 @@ import { getMessages } from '@/i18n/messages'
 import { formatDate, localize } from '@/lib/data/format'
 import { getGuideEnhancement } from '@/lib/guide-experience'
 import { getGuide, guides } from '@/lib/guides'
-import { serializeJsonLd } from '@/lib/seo/json-ld'
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale, siteUrl } from '@/lib/site'
 
 export function generateStaticParams() {
@@ -42,6 +42,11 @@ export default async function GuideDetail({ params }: { params: Promise<{ locale
     items: section.items,
   }))
   const canonicalUrl = new URL(`/${locale}/guides/${guide.slug}`, siteUrl).toString()
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.guides, path: `/${locale}/guides` },
+    { name: localize(guide.title, locale), path: `/${locale}/guides/${guide.slug}` },
+  ])
   const articleStructuredData = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -51,6 +56,11 @@ export default async function GuideDetail({ params }: { params: Promise<{ locale
     dateModified: updatedAt,
     inLanguage: locale,
     mainEntityOfPage: canonicalUrl,
+    isPartOf: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+      breadcrumb: breadcrumbJsonLd,
+    },
     author: { '@type': 'Organization', name: messages.brand },
     publisher: { '@type': 'Organization', name: messages.brand },
     articleSection: chapters.map((chapter) => localize(chapter.title, locale)),
