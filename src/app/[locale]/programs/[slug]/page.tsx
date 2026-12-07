@@ -37,7 +37,7 @@ import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reali
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
 import { isIndexableProgram } from '@/lib/seo/indexability'
 import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
-import { pageMetadata, requireLocale } from '@/lib/site'
+import { pageMetadata, requireLocale, siteUrl } from '@/lib/site'
 import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 import styles from './ProgramDetail.module.css'
 
@@ -369,6 +369,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     .slice(0, 3)
   const scholarships = data.scholarships.filter((item) => scholarshipAppliesToProgram(item, program))
 
+  const canonicalProgramUrl = new URL(`/${locale}/programs/${program.slug}`, siteUrl).toString()
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'EducationalOccupationalProgram',
@@ -384,6 +385,11 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     applicationDeadline: cycle.closesOn || undefined,
     educationalCredentialAwarded: details.qualification ? localize(details.qualification, locale) : undefined,
     timeToComplete: programIsoDuration(program),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalProgramUrl,
+      breadcrumb: breadcrumbJsonLd,
+    },
   }
 
   const verifiedMatchQuery = new URLSearchParams({
@@ -397,7 +403,6 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={`${degreeLabels(locale)[program.degreeLevel]} · ${disciplineLabels(locale)[program.discipline]}`}

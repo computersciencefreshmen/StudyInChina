@@ -42,6 +42,11 @@ export default async function GuideDetail({ params }: { params: Promise<{ locale
     items: section.items,
   }))
   const canonicalUrl = new URL(`/${locale}/guides/${guide.slug}`, siteUrl).toString()
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.guides, path: `/${locale}/guides` },
+    { name: localize(guide.title, locale), path: `/${locale}/guides/${guide.slug}` },
+  ])
   const articleStructuredData = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -51,6 +56,11 @@ export default async function GuideDetail({ params }: { params: Promise<{ locale
     dateModified: updatedAt,
     inLanguage: locale,
     mainEntityOfPage: canonicalUrl,
+    isPartOf: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+      breadcrumb: breadcrumbJsonLd,
+    },
     author: { '@type': 'Organization', name: messages.brand },
     publisher: { '@type': 'Organization', name: messages.brand },
     articleSection: chapters.map((chapter) => localize(chapter.title, locale)),
@@ -65,16 +75,9 @@ export default async function GuideDetail({ params }: { params: Promise<{ locale
     })),
   } : null
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: messages.nav.home, path: `/${locale}` },
-    { name: messages.nav.guides, path: `/${locale}/guides` },
-    { name: localize(guide.title, locale), path: `/${locale}/guides/${guide.slug}` },
-  ])
-
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleStructuredData) }} />
     {faqStructuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqStructuredData) }} />}
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={`${messages.common.lastVerified}: ${formatDate(updatedAt, locale, updatedAt)}`}

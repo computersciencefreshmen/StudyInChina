@@ -90,16 +90,21 @@ export default async function ScholarshipDetail({
   const deadlineLabel = isStaleIdentity ? messages.common.stale : deadlineLabels[currentCycle.deadlineState]
   const deadlineTone = isStaleIdentity ? 'warning' as const : deadlineTones[currentCycle.deadlineState]
 
-  const scholarshipJsonLd = buildScholarshipJsonLd(locale, item, `/${locale}/scholarships/${item.slug}`)
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: messages.nav.home, path: `/${locale}` },
     { name: messages.nav.scholarships, path: `/${locale}/scholarships` },
     { name: localize(item.name, locale), path: `/${locale}/scholarships/${item.slug}` },
   ])
+  const scholarshipJsonLd = {
+    ...buildScholarshipJsonLd(locale, item, `/${locale}/scholarships/${item.slug}`),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      breadcrumb: breadcrumbJsonLd,
+    },
+  }
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(scholarshipJsonLd) }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={providerLabel(item.providerType, locale)}

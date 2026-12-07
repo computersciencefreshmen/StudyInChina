@@ -112,16 +112,21 @@ export default async function CityDetail({
   const realityCheck = getCityRealityCheck(city.slug)
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
 
-  const cityJsonLd = buildCityJsonLd(locale, city, `/${locale}/cities/${city.slug}`)
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: messages.nav.home, path: `/${locale}` },
     { name: messages.nav.cities, path: `/${locale}/cities` },
     { name: localize(city.name, locale), path: `/${locale}/cities/${city.slug}` },
   ])
+  const cityJsonLd = {
+    ...buildCityJsonLd(locale, city, `/${locale}/cities/${city.slug}`),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      breadcrumb: breadcrumbJsonLd,
+    },
+  }
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(cityJsonLd) }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={`${city.region ? regionLabels(locale)[city.region] : messages.common.unknown} · ${localize(city.province, locale)}`}
