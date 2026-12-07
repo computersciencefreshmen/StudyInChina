@@ -23,6 +23,33 @@ export interface PaddleProviderOptions {
   nowSeconds?: () => number
 }
 
+export interface PublicPaddleConfig {
+  configured: boolean
+  env: 'sandbox' | 'production' | 'unconfigured'
+  clientToken: string | null
+}
+
+/** Return non-secret Paddle deployment status & client-side token for overlay checkout. */
+export function getPublicPaddleConfig(env: NodeJS.ProcessEnv = process.env): PublicPaddleConfig {
+  const hasApiKey = Boolean(env.PADDLE_API_KEY?.trim())
+  const hasPrices = Boolean(env.PADDLE_PRICE_TIER1?.trim() && env.PADDLE_PRICE_TIER2?.trim())
+  const hasWebhookSecret = Boolean(env.PADDLE_WEBHOOK_SECRET?.trim())
+  const clientToken = env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN?.trim()
+    || env.PADDLE_CLIENT_TOKEN?.trim()
+    || null
+  const rawEnv = env.PADDLE_ENV?.trim().toLowerCase()
+  const resolvedEnv: PublicPaddleConfig['env'] = !hasApiKey
+    ? 'unconfigured'
+    : rawEnv === 'sandbox'
+      ? 'sandbox'
+      : 'production'
+  return {
+    configured: hasApiKey && hasPrices && hasWebhookSecret,
+    env: resolvedEnv,
+    clientToken,
+  }
+}
+
 const VALID_CURRENCIES = new Set<BillingCurrency>(['USD', 'CNY', 'EUR', 'HKD'])
 const VALID_SKUS = new Set<ProductSku>([
   'tier1_single_eval',
@@ -274,7 +301,7 @@ export class PaddlePaymentProvider implements PaymentProvider {
     )
 
     const providerSessionId = txnResp.data?.id?.trim()
-    const checkoutUrl = txnResp.data?.checkout?.url?.trim() || input.successUrl
+    const checkoutUrl = txnResp.data?.checkout?.url?.trim() || ''
     if (!providerSessionId) {
       throw new BillingUnavailableError('paddle_transaction_missing_id')
     }

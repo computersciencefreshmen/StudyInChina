@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { computeUpgradeQuote, getEntitlements } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
+import { getPublicPaddleConfig } from '@/lib/billing/paddle-provider'
 import { loadStudentSession } from '@/lib/student-account'
 
 export const runtime = 'nodejs'
@@ -25,6 +26,13 @@ function resolveSessionSubject(session: NonNullable<Awaited<ReturnType<typeof lo
 export async function GET(request: Request) {
   try {
     const ledger = getDurableLedger()
+    const paddleConfig = getPublicPaddleConfig()
+    const billing = {
+      configured: paddleConfig.configured,
+      env: paddleConfig.env,
+      ledgerKind: ledger.kind,
+      hasClientToken: Boolean(paddleConfig.clientToken),
+    }
     const [availability, session] = await Promise.all([
       ledger.getTier3SlotAvailability(),
       loadStudentSession(request).catch(() => null),
@@ -37,6 +45,7 @@ export async function GET(request: Request) {
         upgradeQuote: null,
         slotsRemainingThisWeek: availability.slotsRemainingThisWeek,
         tier3Availability: availability,
+        billing,
       })
     }
 
@@ -53,6 +62,7 @@ export async function GET(request: Request) {
       upgradeQuote,
       slotsRemainingThisWeek: availability.slotsRemainingThisWeek,
       tier3Availability: availability,
+      billing,
     })
   } catch {
     return reply({ error: 'unavailable' }, 503)

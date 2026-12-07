@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { launchLocales } from '@/i18n/config'
+import { getPricingPageCopy, getTermsPageCopy } from '@/i18n/pricing-terms'
 import type { ApplicationChecklist } from '@/lib/application-checklist'
 import type { ProgramFitEvaluation } from '@/lib/cv-insights-types'
 import { UNIVERSITY_REALITY_CHECKS } from '@/lib/data/reality-checks'
@@ -1501,5 +1502,82 @@ describe('4. Checkout, Entitlements, Waitlist & Playbook Export', () => {
     expect(ics).toContain('UID:cycle-valid-mar-deadline@studyinchina.atlas\r\n')
     expect(ics).toContain('DTSTART;VALUE=DATE:20270315\r\n')
     expect(ics).toContain('DTEND;VALUE=DATE:20270316\r\n')
+  })
+
+  it('returns empty checkoutUrl (never successUrl) when Paddle returns checkout.url=null and exposes public Paddle config without secrets', async () => {
+    const provider = new PaddlePaymentProvider({
+      env: {
+        NODE_ENV: 'production',
+        PADDLE_API_KEY: 'pdl_sdbx_secret_key',
+        PADDLE_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET,
+        PADDLE_ENV: 'sandbox',
+        PADDLE_PRICE_TIER1: 'pri_t1_123',
+        PADDLE_PRICE_TIER2: 'pri_t2_456',
+      },
+      fetcher: async () => new Response(
+        JSON.stringify({ data: { id: 'txn_null_url_1', checkout: { url: null } } }),
+        { status: 201 },
+      ),
+    })
+
+    const out = await provider.createCheckout({
+      sku: 'tier1_single_eval',
+      subject: 'subj_student_1',
+      locale: 'en',
+      targetCycleIds: ['cycle-tsinghua-2027'],
+      successUrl: 'https://atlas.example/en/match?checkout=success',
+      cancelUrl: 'https://atlas.example/en/match?checkout=cancelled',
+    })
+    expect(out.providerSessionId).toBe('txn_null_url_1')
+    expect(out.checkoutUrl).toBe('')
+
+    vi.stubEnv('PADDLE_API_KEY', 'pdl_sdbx_secret_never_leak')
+    vi.stubEnv('PADDLE_WEBHOOK_SECRET', 'pdl_ntfset_never_leak')
+    vi.stubEnv('PADDLE_ENV', 'sandbox')
+    vi.stubEnv('PADDLE_PRICE_TIER1', 'pri_t1_123')
+    vi.stubEnv('PADDLE_PRICE_TIER2', 'pri_t2_456')
+    vi.stubEnv('NEXT_PUBLIC_PADDLE_CLIENT_TOKEN', 'test_client_tok_123')
+    hoisted.providerFactory.mockImplementation(() => provider)
+
+    const entResp = await entitlementsGet(new Request('https://atlas.example/api/billing/entitlements'))
+    const entJson = await entResp.json()
+    expect(entResp.status).toBe(200)
+    expect(entJson.billing).toEqual({
+      configured: true,
+      env: 'sandbox',
+      ledgerKind: 'memory',
+      hasClientToken: true,
+    })
+
+    const checkoutResp = await checkoutPost(
+      jsonRequest('https://atlas.example/api/billing/checkout', 'POST', {
+        sku: 'tier1_single_eval',
+        locale: 'zh',
+        targetCycleIds: ['cycle-tsinghua-2027'],
+      }),
+    )
+    const rawCheckout = await checkoutResp.text()
+    expect(checkoutResp.status).toBe(200)
+    expect(rawCheckout).not.toContain('pdl_sdbx_secret_never_leak')
+    expect(rawCheckout).not.toContain('pdl_ntfset_never_leak')
+    const checkoutJson = JSON.parse(rawCheckout)
+    expect(checkoutJson.checkoutUrl).toBeNull()
+    expect(checkoutJson.providerSessionId).toBe('txn_null_url_1')
+    expect(checkoutJson.paddle).toEqual({
+      env: 'sandbox',
+      clientToken: 'test_client_tok_123',
+    })
+  })
+
+  it('publishes six-locale pricing and terms copy free of internal vendor branding', () => {
+    for (const locale of launchLocales) {
+      const pricing = getPricingPageCopy(locale)
+      const terms = getTermsPageCopy(locale)
+      expect(pricing.title.length).toBeGreaterThan(0)
+      expect(pricing.billingFacts).toHaveLength(4)
+      expect(terms.sections.length).toBeGreaterThanOrEqual(5)
+      expect(JSON.stringify(pricing)).not.toMatch(FORBIDDEN_BRANDING)
+      expect(JSON.stringify(terms)).not.toMatch(FORBIDDEN_BRANDING)
+    }
   })
 })
