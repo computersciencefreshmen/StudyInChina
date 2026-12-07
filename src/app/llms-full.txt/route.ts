@@ -1,0 +1,95 @@
+import { NextResponse } from 'next/server'
+import { getCatalogData } from '@/lib/data/load'
+import { getDataReleaseDate } from '@/lib/data/release'
+import { guides } from '@/lib/guides'
+import { isIndexableScholarship } from '@/lib/seo/indexability'
+import { siteUrl } from '@/lib/site'
+
+export const revalidate = 3600
+
+function cleanCell(value: string | null | undefined): string {
+  return (value ?? '—').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim() || '—'
+}
+
+function absolute(path: string): string {
+  return new URL(path, siteUrl).toString()
+}
+
+export async function GET() {
+  const data = await getCatalogData()
+  const releaseDate = getDataReleaseDate(data)
+  const cityById = new Map(data.cities.map(city => [city.id, city]))
+
+  const topUniversities = [...data.universities]
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.slug.localeCompare(b.slug))
+    .slice(0, 40)
+
+  const verifiedScholarships = data.scholarships
+    .filter(isIndexableScholarship)
+    .slice(0, 50)
+
+  const lines: string[] = [
+    '# Study in China Atlas — Structured Knowledge Digest',
+    '',
+    `> Source-verified directory for international students studying in China. Snapshot date: ${releaseDate}. Independent project maintained by Henry Yang with 0% university commission kickbacks.`,
+    '',
+    '## Methodology & Freshness',
+    '',
+    '- Unannounced deadlines or tuition fees are never guessed or extrapolated across academic years; unconfirmed values remain explicitly marked.',
+    '- Every university, scholarship, and admission cycle links directly to official university admissions pages or government portals.',
+    '- CV parsing and image/scan OCR run locally in the student browser; original CV files stay on the user device.',
+    '',
+    '## Transparent Pricing & Plans (No Auto-Renewal)',
+    '',
+    '| Plan | Price | Access & Scope | Refund Policy | Link |',
+    '| :--- | :--- | :--- | :--- | :--- |',
+    `| Open Directory & Starter AI Match | $0 / ¥0 | Full directory (${data.universities.length} universities, ${data.scholarships.length} scholarships) + 1 anonymous & 2 email-verified AI evaluations | Free forever | ${absolute('/en/match')} |`,
+    `| Single-School Pack | $9.90 / ¥69 | 180-day deep AI evaluation, CV-grounded drafts & PDF/.ics export for 1 cycle (100% credited toward Season Pass) | 14-day refund | ${absolute('/en/pricing')} |`,
+    `| 180-Day Season Pass | $29.00 / ¥199 (PPP $14.90–$19.00) | 5 playbook schools, up to 20 deep AI evaluations, deadline alerts & full Student Reality Check | 14-day refund | ${absolute('/en/pricing')} |`,
+    '',
+    '## Featured & Verified Chinese Universities (Sample of 40)',
+    '',
+    '| University | City | Verified | Official Website | Atlas Page |',
+    '| :--- | :--- | :--- | :--- | :--- |',
+    ...topUniversities.map(uni => {
+      const city = cityById.get(uni.cityId)
+      const uniName = cleanCell(uni.name.en ?? uni.name.zh ?? uni.slug)
+      const cityName = cleanCell(city?.name.en ?? city?.name.zh ?? uni.region ?? 'China')
+      return `| ${uniName} | ${cityName} | ${cleanCell(uni.verifiedAt)} | ${cleanCell(uni.officialUrl)} | ${absolute(`/en/universities/${uni.slug}`)} |`
+    }),
+    '',
+    '## Verified Scholarships',
+    '',
+    '| Scholarship | Provider | Tuition Coverage | Monthly Stipend (CNY) | Deadline | Atlas Page |',
+    '| :--- | :--- | :--- | :--- | :--- | :--- |',
+    ...verifiedScholarships.map(item => {
+      const stipend = item.coverage.stipendCnyPerMonth !== null ? `¥${item.coverage.stipendCnyPerMonth}` : 'Not announced'
+      return `| ${cleanCell(item.name.en ?? item.name.zh ?? item.slug)} | ${cleanCell(item.providerType)} | ${cleanCell(item.coverage.tuition)} | ${stipend} | ${cleanCell(item.deadline)} | ${absolute(`/en/scholarships/${item.slug}`)} |`
+    }),
+    '',
+    '## Application Guides',
+    '',
+    ...guides.map(guide => {
+      const title = cleanCell(guide.title.en ?? guide.slug)
+      const summary = cleanCell(guide.summary.en)
+      return `### ${title}\n- Updated: ${guide.updatedAt}\n- URL: ${absolute(`/en/guides/${guide.slug}`)}\n- Summary: ${summary}\n`
+    }),
+    '## Canonical Sitemap & Policies',
+    '',
+    `- Sitemap XML: ${absolute('/sitemap.xml')}`,
+    `- Concise AI Overview: ${absolute('/llms.txt')}`,
+    `- Terms of Service: ${absolute('/en/terms')}`,
+    `- Privacy Policy: ${absolute('/en/privacy')}`,
+    `- Disclaimer & Refund Policy: ${absolute('/en/disclaimer')}`,
+    `- Data Verification Policy: ${absolute('/en/data-policy')}`,
+  ]
+
+  return new NextResponse(lines.join('\n'), {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'X-Robots-Tag': 'noindex',
+    },
+  })
+}

@@ -14,6 +14,7 @@ import { getCatalogData, getData } from '@/lib/data/load'
 import { getCityRealityCheck } from '@/lib/data/reality-checks'
 import type { Program, University } from '@/lib/data/types'
 import { isIndexableCity } from '@/lib/seo/indexability'
+import { buildBreadcrumbJsonLd, buildCityJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 
@@ -111,7 +112,16 @@ export default async function CityDetail({
   const realityCheck = getCityRealityCheck(city.slug)
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
 
+  const cityJsonLd = buildCityJsonLd(locale, city, `/${locale}/cities/${city.slug}`)
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.cities, path: `/${locale}/cities` },
+    { name: localize(city.name, locale), path: `/${locale}/cities/${city.slug}` },
+  ])
+
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(cityJsonLd) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={`${city.region ? regionLabels(locale)[city.region] : messages.common.unknown} · ${localize(city.province, locale)}`}

@@ -7,7 +7,7 @@ import { getMessages } from '@/i18n/messages'
 import { formatDate, localize } from '@/lib/data/format'
 import { getGuideEnhancement } from '@/lib/guide-experience'
 import { getGuide, guides } from '@/lib/guides'
-import { serializeJsonLd } from '@/lib/seo/json-ld'
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale, siteUrl } from '@/lib/site'
 
 export function generateStaticParams() {
@@ -65,9 +65,16 @@ export default async function GuideDetail({ params }: { params: Promise<{ locale
     })),
   } : null
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.guides, path: `/${locale}/guides` },
+    { name: localize(guide.title, locale), path: `/${locale}/guides/${guide.slug}` },
+  ])
+
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleStructuredData) }} />
     {faqStructuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqStructuredData) }} />}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={`${messages.common.lastVerified}: ${formatDate(updatedAt, locale, updatedAt)}`}

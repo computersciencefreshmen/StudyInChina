@@ -15,8 +15,10 @@ import { classifyProgramField, programFieldTaxonomy } from '@/lib/data/fields'
 import { getCatalogData } from '@/lib/data/load'
 import { getTodayDate } from '@/lib/data/freshness'
 import { guides } from '@/lib/guides'
+import { getDataReleaseDate } from '@/lib/data/release'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
+import { buildHomeJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { combineProgramRecords, queryUnifiedProgramData, unifiedCatalogRevision } from '@/lib/unified-programs'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
@@ -59,8 +61,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const latestSourceCheck = data.sources.reduce<string | null>((latest, source) => !latest || source.accessedAt > latest ? source.accessedAt : latest, null)
   const sourceCheckLabel = latestSourceCheck ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${latestSourceCheck}T00:00:00Z`)) : null
   const pathwayHrefs = ['universities', 'programs', 'guides/verify-admissions-data', 'programs?applicationState=open'] as const
+  const homeJsonLd = buildHomeJsonLd(locale, {
+    universities: data.universities.length,
+    programs: programs.total,
+    scholarships: data.scholarships.length,
+    cities: data.cities.length,
+    releaseDate: getDataReleaseDate(data),
+  })
 
   return <div className={styles.home} data-program-revision={programs.revision} data-public-program-count={programs.total}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }} />
     <section className={styles.hero} aria-labelledby="home-title">
       <p className={styles.eyebrow}>{messages.home.eyebrow}</p>
       <h1 id="home-title">{messages.home.title}</h1>

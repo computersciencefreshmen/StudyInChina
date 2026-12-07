@@ -25,8 +25,8 @@ import { getCatalogData, getData } from '@/lib/data/load'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { providerLabel } from '@/lib/data/scholarship'
 import { canonicalUniversitySlug } from '@/lib/data/slug-aliases'
-import { serializeJsonLd } from '@/lib/seo/json-ld'
-import { pageMetadata, requireLocale } from '@/lib/site'
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
+import { pageMetadata, requireLocale, siteUrl } from '@/lib/site'
 import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 
 export const dynamicParams = true
@@ -95,10 +95,25 @@ export default async function UniversityDetailPage({ params }: { params: Promise
   const copy = messages.universities
   const realityCheck = getUniversityRealityCheck(university.slug) ?? (city ? getCityRealityCheck(city.slug) : null)
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'CollegeOrUniversity', name: localize(university.name, locale), url: university.officialUrl, address: city ? { '@type': 'PostalAddress', addressLocality: localize(city.name, locale), addressCountry: 'CN' } : undefined }
+  const uniName = localize(university.name, locale)
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollegeOrUniversity',
+    name: uniName,
+    description: university.summary ? localize(university.summary, locale) : undefined,
+    url: new URL(`/${locale}/universities/${university.slug}`, siteUrl).toString(),
+    sameAs: [university.officialUrl, university.admissionsUrl].filter((value): value is string => Boolean(value)),
+    address: city ? { '@type': 'PostalAddress', addressLocality: localize(city.name, locale), addressCountry: 'CN' } : undefined,
+  }
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.universities, path: `/${locale}/universities` },
+    { name: uniName, path: `/${locale}/universities/${university.slug}` },
+  ])
 
   return <>
     <script type="application/ld+json" data-program-revision={unifiedPrograms.revision} data-public-program-count={unifiedPrograms.total} dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero variant="compact" eyebrow={city ? `${localize(city.name, locale)} · ${university.region ? regionLabels(locale)[university.region] : messages.common.unknown}` : university.region ? regionLabels(locale)[university.region] : messages.common.unknown} title={localize(university.name, locale)} description={localize(university.summary, locale)} actions={<><a className="atlas-button atlas-button--primary atlas-button--medium" href={university.admissionsUrl || university.officialUrl} target="_blank" rel="noreferrer">{university.admissionsUrl ? copy.admission : messages.common.officialSource} ↗</a><LinkButton href={`/${locale}/match`} variant="secondary" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton><a className="atlas-button atlas-button--ghost atlas-button--medium" href={university.officialUrl} target="_blank" rel="noreferrer">{copy.official} ↗</a></>} meta={<VerificationBadge collection="universities" recordId={university.id} status={university.status} verifiedAt={university.verifiedAt} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />} />
     <div className="atlas-container">
       <DataFreshnessPanel record={university} locale={locale} today={today} />

@@ -36,7 +36,7 @@ import { localizeProgramSource, programSourceHref } from '@/lib/data/program-sou
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
 import { isIndexableProgram } from '@/lib/seo/indexability'
-import { serializeJsonLd } from '@/lib/seo/json-ld'
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
 import styles from './ProgramDetail.module.css'
@@ -72,10 +72,21 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     ? `${displayName} — ${localize(university.name, locale)}`
     : displayName
 
+  const uniName = university ? localize(university.name, locale) : ''
+  const degreeText = degreeLabels(locale)[program.degreeLevel]
+  const disciplineText = disciplineLabels(locale)[program.discipline]
+  const langList = program.teachingLanguages.map((lang) => languageLabel(lang, locale)).join(' / ')
+  const durationText = hasConfirmedProgramDuration(program)
+    ? formatProgramDuration(program, locale, getMessages(locale).common.months)
+    : ''
+  const metaDescription = locale === 'zh'
+    ? `${uniName ? `${uniName} ` : ''}${displayName}（${degreeText} · ${disciplineText}${langList ? ` · ${langList}` : ''}${durationText ? ` · ${durationText}` : ''}）— 查看官方招生要求、学费与申请时间。`
+    : `${uniName ? `${uniName} — ` : ''}${displayName}: ${degreeText} in ${disciplineText}${langList ? `, ${langList}` : ''}${durationText ? `, ${durationText}` : ''}. Verified official requirements, tuition & dates.`
+
   return pageMetadata(
     locale,
     title,
-    `${degreeLabels(locale)[program.degreeLevel]} · ${disciplineLabels(locale)[program.discipline]}`,
+    metaDescription,
     `programs/${slug}`,
     { indexable: isIndexableProgram(program, data.admissionCycles, getTodayDate()) },
   )
@@ -125,6 +136,11 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const hasScopedCycles = data.admissionCycles.some(item => item.programId === program.id && (item.teachingLanguage || item.applicationRound))
   const details = getProgramCycleDisplayDetails(program, cycle, today, hasScopedCycles)
   const applicationUrl = cycle?.teachingLanguage || cycle?.applicationRound ? cycle.applyUrl : program.applyUrl
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: messages.nav.home, path: `/${locale}` },
+    { name: messages.nav.programs, path: `/${locale}/programs` },
+    { name: displayName, path: `/${locale}/programs/${program.slug}` },
+  ])
   if (!details || !hasConfirmedProgramDuration(program) || !cycle) {
     const partialSourceIds = new Set([...program.sourceIds, ...(cycle?.sourceIds ?? [])])
     const sources = data.sources.filter((source) => partialSourceIds.has(source.id))
@@ -181,6 +197,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     })
     const programMatchHref = `/${locale}/match?${matchQuery.toString()}`
     return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
       <PageHero
         variant="compact"
         eyebrow={`${degreeLabels(locale)[program.degreeLevel]} \u00b7 ${disciplineLabels(locale)[program.discipline]}`}
@@ -380,6 +397,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
     <PageHero
       variant="compact"
       eyebrow={`${degreeLabels(locale)[program.degreeLevel]} · ${disciplineLabels(locale)[program.discipline]}`}
