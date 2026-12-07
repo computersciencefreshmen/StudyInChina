@@ -657,7 +657,12 @@ class TursoSqlDriver implements SqlDriver {
         .map(s => s.trim())
         .filter(Boolean)
         .map(sql => ({ sql }))
-      this.schemaPromise = this.runPipeline(statements).then(() => undefined)
+      this.schemaPromise = this.runPipeline(statements)
+        .then(() => undefined)
+        .catch(error => {
+          this.schemaPromise = null
+          throw error
+        })
     }
     await this.schemaPromise
   }
@@ -771,7 +776,10 @@ class PostgresHttpSqlDriver implements SqlDriver {
         for (const stmt of statements) {
           await this.rawExec(stmt, [])
         }
-      })()
+      })().catch(error => {
+        this.schemaPromise = null
+        throw error
+      })
     }
     await this.schemaPromise
   }

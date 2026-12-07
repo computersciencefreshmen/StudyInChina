@@ -43,7 +43,7 @@ const en = {
       { title: 'Review cadence', items: ['Links are checked weekly; 403, 429 and timeouts become manual-review items.', 'A monthly data-health issue is created; full manual reviews happen in January and August–September.', 'Automation creates tasks but never publishes admissions facts automatically.'] },
     ] as PolicySection[] },
   },
-  footer: { project: 'An independent guide with a free directory. Official university notices always take priority.', creator: 'Created by Henry Yang', privacy: 'Privacy', disclaimer: 'Disclaimer', dataPolicy: 'Data policy', updates: 'Updates' },
+  footer: { project: 'An independent guide with a free directory. Official university notices always take priority.', creator: 'Created by Henry Yang', pricing: 'Pricing', terms: 'Terms', privacy: 'Privacy', disclaimer: 'Disclaimer', dataPolicy: 'Data policy', updates: 'Updates' },
 }
 
 type BaseMessages = typeof en
@@ -95,7 +95,7 @@ const zh: BaseMessages = {
       { title: '更新节奏', items: ['每周自动检查外链；403、429 和超时转为人工检查。', '每月生成数据健康清单；每年 1 月与 8–9 月全量人工复核。', '自动化只创建待办，不自动发布招生事实。'] },
     ] },
   },
-  footer: { project: '独立留学指南，目录免费查询。请以大学官方公告为准。', creator: '创作者 Henry Yang', privacy: '隐私', disclaimer: '免责声明', dataPolicy: '数据政策', updates: '更新记录' },
+  footer: { project: '独立留学指南，目录免费查询。请以大学官方公告为准。', creator: '创作者 Henry Yang', pricing: '定价', terms: '服务条款', privacy: '隐私', disclaimer: '免责声明', dataPolicy: '数据政策', updates: '更新记录' },
 }
 
 const ru: BaseMessages = {
@@ -135,7 +135,7 @@ const ru: BaseMessages = {
       { title: 'График обновлений', items: ['Ссылки проверяются еженедельно; 403, 429 и тайм-ауты направляются на ручную проверку.', 'Ежемесячно создаётся отчёт качества; полная ручная проверка — в январе и августе–сентябре.', 'Автоматизация создаёт задачи, но не публикует факты о приёме.'] },
     ] },
   },
-  footer: { project: 'Независимый справочник с бесплатным каталогом. Приоритет всегда у официальных объявлений вузов.', creator: 'Автор Henry Yang', privacy: 'Конфиденциальность', disclaimer: 'Отказ от ответственности', dataPolicy: 'Политика данных', updates: 'Обновления' },
+  footer: { project: 'Независимый справочник с бесплатным каталогом. Приоритет всегда у официальных объявлений вузов.', creator: 'Автор Henry Yang', pricing: 'Тарифы', terms: 'Условия', privacy: 'Конфиденциальность', disclaimer: 'Отказ от ответственности', dataPolicy: 'Политика данных', updates: 'Обновления' },
 }
 
 const de: BaseMessages = {
@@ -175,7 +175,7 @@ const de: BaseMessages = {
       { title: 'Prüfrhythmus', items: ['Links werden wöchentlich geprüft; 403-, 429- und Timeout-Fehler werden zur manuellen Prüfung vorgemerkt.', 'Monatlich wird ein Datenqualitätsbericht erstellt; vollständige manuelle Prüfungen erfolgen im Januar und August–September.', 'Automatisierung erstellt Aufgaben, veröffentlicht aber niemals Zulassungsfakten automatisch.'] },
     ] },
   },
-  footer: { project: 'Ein unabhängiger Wegweiser mit kostenlosem Verzeichnis. Offizielle Mitteilungen der Universitäten haben stets Vorrang.', creator: 'Erstellt von Henry Yang', privacy: 'Datenschutz', disclaimer: 'Haftungsausschluss', dataPolicy: 'Datenrichtlinie', updates: 'Aktualisierungen' },
+  footer: { project: 'Ein unabhängiger Wegweiser mit kostenlosem Verzeichnis. Offizielle Mitteilungen der Universitäten haben stets Vorrang.', creator: 'Erstellt von Henry Yang', pricing: 'Preise', terms: 'Nutzungsbedingungen', privacy: 'Datenschutz', disclaimer: 'Haftungsausschluss', dataPolicy: 'Datenrichtlinie', updates: 'Aktualisierungen' },
 }
 
 const fr: BaseMessages = {
@@ -215,7 +215,7 @@ const fr: BaseMessages = {
       { title: 'Rythme de révision', items: ['Les liens sont vérifiés chaque semaine ; les erreurs 403, 429 et délais dépassés deviennent des tâches manuelles.', 'Un rapport de santé des données est créé chaque mois ; une révision manuelle complète a lieu en janvier et en août–septembre.', 'L’automatisation crée des tâches mais ne publie jamais automatiquement des faits d’admission.'] },
     ] },
   },
-  footer: { project: 'Un guide indépendant avec un catalogue gratuit. Les avis officiels des universités priment toujours.', creator: 'Créé par Henry Yang', privacy: 'Confidentialité', disclaimer: 'Avertissement', dataPolicy: 'Politique des données', updates: 'Mises à jour' },
+  footer: { project: 'Un guide indépendant avec un catalogue gratuit. Les avis officiels des universités priment toujours.', creator: 'Créé par Henry Yang', pricing: 'Tarifs', terms: 'Conditions', privacy: 'Confidentialité', disclaimer: 'Avertissement', dataPolicy: 'Politique des données', updates: 'Mises à jour' },
 }
 
 const es: BaseMessages = {
@@ -255,7 +255,7 @@ const es: BaseMessages = {
       { title: 'Frecuencia de revisión', items: ['Los enlaces se revisan semanalmente; los errores 403, 429 y tiempos de espera generan tareas de revisión manual.', 'Cada mes se crea un informe de salud de datos; las revisiones manuales completas se realizan en enero y agosto–septiembre.', 'La automatización crea tareas, pero nunca publica datos de admisión automáticamente.'] },
     ] },
   },
-  footer: { project: 'Una guía independiente con un catálogo gratuito. Los avisos oficiales de las universidades siempre tienen prioridad.', creator: 'Creado por Henry Yang', privacy: 'Privacidad', disclaimer: 'Aviso legal', dataPolicy: 'Política de datos', updates: 'Actualizaciones' },
+  footer: { project: 'Una guía independiente con un catálogo gratuito. Los avisos oficiales de las universidades siempre tienen prioridad.', creator: 'Creado por Henry Yang', pricing: 'Precios', terms: 'Términos', privacy: 'Privacidad', disclaimer: 'Aviso legal', dataPolicy: 'Política de datos', updates: 'Actualizaciones' },
 }
 
 const baseDictionaries = { en, zh, ru, de, fr, es } satisfies Record<LaunchLocale, BaseMessages>

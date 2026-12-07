@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { isPublicLocale, type LaunchLocale } from '@/i18n/config'
 import { computeUpgradeQuote, invalidateEntitlementCache } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
-import { BillingUnavailableError, PaddlePaymentProvider } from '@/lib/billing/paddle-provider'
+import { BillingUnavailableError, getPublicPaddleConfig, PaddlePaymentProvider } from '@/lib/billing/paddle-provider'
 import { getPaymentProvider } from '@/lib/billing/provider'
 import { TIER2_LIST_PRICE_CENTS, type NormalizedPaymentEvent } from '@/lib/billing/types'
 import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
@@ -146,10 +146,16 @@ export async function POST(request: Request) {
         cancelUrl,
       })
 
+      const paddleConfig = getPublicPaddleConfig()
       return reply({
         instantUpgrade: false,
-        checkoutUrl: checkout.checkoutUrl,
+        checkoutUrl: checkout.checkoutUrl || null,
         providerSessionId: checkout.providerSessionId,
+        successUrl,
+        paddle: {
+          env: paddleConfig.env,
+          clientToken: paddleConfig.clientToken,
+        },
         quote,
       })
     }
@@ -166,10 +172,16 @@ export async function POST(request: Request) {
       cancelUrl,
     })
 
+    const paddleConfig = getPublicPaddleConfig()
     return reply({
       instantUpgrade: false,
-      checkoutUrl: checkout.checkoutUrl,
+      checkoutUrl: checkout.checkoutUrl || null,
       providerSessionId: checkout.providerSessionId,
+      successUrl,
+      paddle: {
+        env: paddleConfig.env,
+        clientToken: paddleConfig.clientToken,
+      },
       quote,
     })
   } catch (error) {

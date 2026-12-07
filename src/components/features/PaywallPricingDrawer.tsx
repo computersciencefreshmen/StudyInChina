@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
+import { openPaddleOverlayCheckout } from '@/lib/billing/paddle-client'
 import type { BillingCurrency, ProductSku, StudentEntitlementState, UpgradeQuote } from '@/lib/billing/types'
 import { Button } from '@/components/ui'
 import styles from './StudentMatch.module.css'
@@ -20,6 +21,11 @@ type CheckoutResponse = {
   instantUpgrade?: boolean
   checkoutUrl?: string | null
   providerSessionId?: string
+  successUrl?: string
+  paddle?: {
+    env?: 'sandbox' | 'production' | 'unconfigured'
+    clientToken?: string | null
+  }
   quote?: UpgradeQuote
   error?: string
 }
@@ -51,6 +57,7 @@ export function PaywallPricingDrawer({
 }) {
   const bp = getBillingPlaybookCopy(locale)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const suppressDialogCloseRef = useRef(false)
   const [loading, setLoading] = useState(false)
   const [payload, setPayload] = useState<EntitlementsPayload | null>(null)
   const [busySku, setBusySku] = useState<ProductSku | null>(null)
@@ -83,6 +90,7 @@ export function PaywallPricingDrawer({
     const dialog = dialogRef.current
     if (!dialog) return
     if (open) {
+      suppressDialogCloseRef.current = false
       if (!dialog.open && typeof dialog.showModal === 'function') {
         dialog.showModal()
       }
@@ -167,11 +175,65 @@ export function PaywallPricingDrawer({
         onClose()
         return
       }
-      if (data.checkoutUrl) {
+      if (
+        data.providerSessionId
+        && !data.providerSessionId.startsWith('mock_txn_')
+        && data.paddle?.clientToken
+        && (data.paddle.env === 'sandbox' || data.paddle.env === 'production')
+      ) {
+        const dialog = dialogRef.current
+        suppressDialogCloseRef.current = true
+        if (dialog?.open) {
+          dialog.close()
+        }
+        let settled = false
+        const finishOverlay = (refreshSession: boolean) => {
+          if (settled) return
+          settled = true
+          suppressDialogCloseRef.current = false
+          if (refreshSession) {
+            window.dispatchEvent(new Event('studycn:student-session-changed'))
+          }
+          onClose()
+        }
+        const opened = await openPaddleOverlayCheckout({
+          transactionId: data.providerSessionId,
+          clientToken: data.paddle.clientToken,
+          env: data.paddle.env,
+          locale,
+          successUrl: data.successUrl,
+          onCompleted: () => {
+            void (async () => {
+              let refreshed: EntitlementsPayload | null = null
+              for (let attempt = 0; attempt < 5; attempt += 1) {
+                refreshed = await fetchEntitlements()
+                if (
+                  refreshed?.entitlement?.tier === 'tier1_single'
+                  || refreshed?.entitlement?.tier === 'tier2_season'
+                ) {
+                  break
+                }
+                await new Promise(resolve => setTimeout(resolve, 1200))
+              }
+              onEntitlementChanged?.(refreshed?.entitlement ?? null)
+              finishOverlay(true)
+            })()
+          },
+          onClosed: () => finishOverlay(false),
+        })
+        if (opened) return
+        suppressDialogCloseRef.current = false
+        if (dialog && !dialog.open && typeof dialog.showModal === 'function') {
+          dialog.showModal()
+        }
+      }
+      if (data.checkoutUrl && /^https?:\/\//u.test(data.checkoutUrl)) {
         setCheckoutUrl(data.checkoutUrl)
-        if (typeof window !== 'undefined' && /^https?:\/\//u.test(data.checkoutUrl)) {
+        if (typeof window !== 'undefined') {
           window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer')
         }
+      } else {
+        setErrorMessage(bp.inlineOtp.error)
       }
     } catch {
       setErrorMessage(bp.inlineOtp.error)
@@ -221,7 +283,10 @@ export function PaywallPricingDrawer({
       className={`${styles.sheet} ${styles.paywallDrawer}`}
       data-testid="paywall-drawer"
       aria-labelledby="paywall-drawer-title"
-      onClose={onClose}
+      onClose={() => {
+        if (suppressDialogCloseRef.current) return
+        onClose()
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close()
       }}

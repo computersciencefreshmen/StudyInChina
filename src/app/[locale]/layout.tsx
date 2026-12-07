@@ -66,12 +66,14 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
           ] },
           { title: messages.shell.footerProject, links: [
             { label: messages.nav.guides, href: `/${locale}/guides` },
+            { label: messages.footer.pricing, href: `/${locale}/pricing` },
             { label: messages.nav.about, href: `/${locale}/about` },
             { label: messages.nav.contact, href: `/${locale}/contact` },
             { label: 'GitHub', href: 'https://github.com/computersciencefreshmen/StudyInChina', external: true },
           ] },
         ]}
         legalLinks={[
+          { label: messages.footer.terms, href: `/${locale}/terms` },
           { label: messages.footer.privacy, href: `/${locale}/privacy` },
           { label: messages.footer.disclaimer, href: `/${locale}/disclaimer` },
           { label: messages.footer.dataPolicy, href: `/${locale}/data-policy` },
