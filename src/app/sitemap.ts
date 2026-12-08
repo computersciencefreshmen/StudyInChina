@@ -13,7 +13,29 @@ import { siteUrl } from '@/lib/site'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await getCatalogData()
-  const staticPaths = ['', 'match', 'pricing', 'universities', 'double-first-class', 'programs', 'scholarships', 'cities', 'guides', 'about', 'contact', 'terms', 'privacy', 'disclaimer', 'data-policy', 'updates']
+  const staticPaths = [
+    '',
+    'match',
+    'pricing',
+    'universities',
+    'double-first-class',
+    'programs',
+    'scholarships',
+    'cities',
+    'collections',
+    'collections/english-taught-masters',
+    'collections/csc-scholarship-universities',
+    'collections/direct-application-vs-agencies',
+    'collections/top-study-cities',
+    'guides',
+    'about',
+    'contact',
+    'terms',
+    'privacy',
+    'disclaimer',
+    'data-policy',
+    'updates',
+  ]
   const releaseDate = getDataReleaseDate(data)
   const today = getTodayDate()
   const entries = [

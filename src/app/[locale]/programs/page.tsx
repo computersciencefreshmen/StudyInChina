@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ProgramExplorerV2 } from '@/components/features/ProgramExplorerV2'
 import { LinkButton, PageHero } from '@/components/ui'
 import { getMessages } from '@/i18n/messages'
+import { collectionsNavLabel, getCollectionsHubCopy } from '@/i18n/collections'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
@@ -46,6 +47,7 @@ export default async function ProgramsPage({
   if (filters.discipline && isProgramField(filters.discipline)) matchParams.set('field', filters.discipline)
   if (filters.language === 'English' || filters.language === 'Chinese') matchParams.set('language', filters.language)
   const matchHref = matchParams.size ? `/${locale}/match?${matchParams.toString()}` : `/${locale}/match`
+  const mastersCollection = getCollectionsHubCopy(locale).cards['english-taught-masters']
 
   return <>
     <PageHero
@@ -57,6 +59,11 @@ export default async function ProgramsPage({
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section">
+      <aside className="notice" aria-label={mastersCollection.eyebrow} data-testid="english-masters-collection-shortcut" style={{ marginBlockEnd: '1rem' }}>
+        <Link className="text-link" href={`/${locale}/collections/english-taught-masters`}>
+          {collectionsNavLabel(locale)} · {mastersCollection.title} — {mastersCollection.ctaLabel} →
+        </Link>
+      </aside>
       {isVisualMediaQuery(filters.query) ? <aside className="notice" data-testid="visual-media-collection-shortcut">
         <Link href={`/${locale}/visual-media`}>{locale === 'zh' ? 'Visual Media 硕士专题与英语优先申请简报' : 'Visual Media master’s collection and English-first applicant brief'} →</Link>
       </aside> : null}

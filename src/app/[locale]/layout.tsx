@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/layout'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { CraftBrandMark } from '@/components/ui/CraftBrandMark'
 import { localeDirection, launchLocales } from '@/i18n/config'
+import { collectionsNavLabel } from '@/i18n/collections'
 import { getMessages } from '@/i18n/messages'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { formatDate } from '@/lib/data/format'
@@ -75,6 +76,7 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
             { label: messages.nav.programs, href: `/${locale}/programs` },
             { label: messages.nav.scholarships, href: `/${locale}/scholarships` },
             { label: messages.nav.cities, href: `/${locale}/cities` },
+            { label: collectionsNavLabel(locale), href: `/${locale}/collections` },
             { label: messages.nav.favorites, href: `/${locale}/favorites` },
           ] },
           { title: messages.shell.footerProject, links: [

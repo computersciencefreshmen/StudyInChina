@@ -74,6 +74,14 @@ export async function GET() {
       const summary = cleanCell(guide.summary.en)
       return `### ${title}\n- Updated: ${guide.updatedAt}\n- URL: ${absolute(`/en/guides/${guide.slug}`)}\n- Summary: ${summary}\n`
     }),
+    '## Curated Comparison Collections',
+    '',
+    `- [Curated Comparison Collections Hub](${absolute('/en/collections')}): Central comparison hub linking English-taught Master's, CSC scholarships, direct portal applications, and student cities (0% commission).`,
+    `- [English-Taught Master's Programs in China](${absolute('/en/collections/english-taught-masters')}): Compares reviewed official English-medium Master's programs (confirmed and official-reference tuition, deadlines, official links) separately from collected third-party leads.`,
+    `- [CSC Scholarship Universities & Alternative Funding](${absolute('/en/collections/csc-scholarship-universities')}): Compares verified Chinese Government Scholarship (CSC) tracks alongside provincial, city, university, and other awards, separating official application routes from source pages.`,
+    `- [Direct Application vs. Commercial Agencies](${absolute('/en/collections/direct-application-vs-agencies')}): Compares commission-based agencies against direct university portal applications and Study in China Atlas's free directory and optional one-time CV tools.`,
+    `- [Top Study Cities in China](${absolute('/en/collections/top-study-cities')}): Compares reality-checked student hubs (monthly CNY living costs, dorm ratings, English classroom readiness) alongside national catalog university counts without fabricating unverified city budgets.`,
+    '',
     '## Canonical Sitemap & Policies',
     '',
     `- Sitemap XML: ${absolute('/sitemap.xml')}`,
