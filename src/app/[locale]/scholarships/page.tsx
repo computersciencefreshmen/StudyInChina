@@ -1,7 +1,9 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ScholarshipExplorerV2 } from '@/components/features/ScholarshipExplorerV2'
 import { DiscoveryNotice } from '@/components/features/DiscoveryNotice'
 import { LinkButton, PageHero } from '@/components/ui'
+import { collectionsNavLabel, getCollectionsHubCopy } from '@/i18n/collections'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { getMessages } from '@/i18n/messages'
 import { getTodayDate } from '@/lib/data/freshness'
@@ -40,6 +42,7 @@ export default async function ScholarshipsPage({
   const today = getTodayDate()
   const filters = parseScholarshipCatalogFilters(await searchParams)
   const result = await queryScholarshipCatalogRepository(getCatalogRepository(), filters, today)
+  const cscCollection = getCollectionsHubCopy(locale).cards['csc-scholarship-universities']
 
   return <>
     <PageHero
@@ -52,7 +55,12 @@ export default async function ScholarshipsPage({
     />
     <section className="atlas-container atlas-section">
       <DiscoveryNotice locale={locale} />
-      <div className="notice scholarship-notice">{messages.scholarships.catalogueNotice}</div>
+      <div className="notice" style={{ marginBlock: '0.75rem' }}>{messages.scholarships.catalogueNotice}</div>
+      <aside className="notice scholarship-notice" aria-label={cscCollection.eyebrow} data-testid="csc-scholarships-collection-shortcut">
+        <Link className="text-link" href={`/${locale}/collections/csc-scholarship-universities`}>
+          {collectionsNavLabel(locale)} · {cscCollection.title} — {cscCollection.ctaLabel} →
+        </Link>
+      </aside>
       <ScholarshipExplorerV2 result={result} locale={locale} messages={messages} today={today} />
     </section>
   </>

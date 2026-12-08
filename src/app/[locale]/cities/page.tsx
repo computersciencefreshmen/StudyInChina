@@ -1,6 +1,8 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CityExplorer } from '@/components/features/CityExplorer'
 import { PageHero, SectionHeading } from '@/components/ui'
+import { collectionsNavLabel, getCollectionsHubCopy } from '@/i18n/collections'
 import { formatStudentCityTitle } from '@/i18n/home-experience'
 import { getMessages } from '@/i18n/messages'
 import {
@@ -58,6 +60,7 @@ export default async function CitiesPage({
   for (const university of universities) {
     universityCounts[university.cityId] = (universityCounts[university.cityId] ?? 0) + 1
   }
+  const topCitiesCollection = getCollectionsHubCopy(locale).cards['top-study-cities']
 
   return <>
     <PageHero
@@ -67,6 +70,11 @@ export default async function CitiesPage({
       description={messages.cities.intro}
     />
     <section className="atlas-container atlas-section">
+      <aside className="notice" aria-label={topCitiesCollection.eyebrow} data-testid="top-cities-collection-shortcut" style={{ marginBlockEnd: '1.5rem' }}>
+        <Link className="text-link" href={`/${locale}/collections/top-study-cities`}>
+          {collectionsNavLabel(locale)} · {topCitiesCollection.title} — {topCitiesCollection.ctaLabel} →
+        </Link>
+      </aside>
       <SectionHeading title={formatStudentCityTitle(cities.length, locale)} description={messages.cities.mapNote} />
       <CityExplorer
         cities={explorerCities}

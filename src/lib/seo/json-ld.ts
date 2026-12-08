@@ -204,3 +204,97 @@ export function buildCityJsonLd(
       : undefined,
   }
 }
+
+export type CollectionJsonLdInput = {
+  locale: LaunchLocale
+  path: string
+  name: string
+  description: string
+  dateModified: string
+  breadcrumbs: Array<{ name: string; path: string }>
+  listName?: string
+  items: Array<{
+    name: string
+    path: string
+    description?: string
+  }>
+  faqs?: Array<{
+    question: string
+    answer: string
+  }>
+}
+
+function resolveJsonLdUrl(pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl
+  return absolute(pathOrUrl)
+}
+
+export function buildCollectionJsonLd({
+  locale,
+  path,
+  name,
+  description,
+  dateModified,
+  breadcrumbs,
+  listName,
+  items,
+  faqs,
+}: CollectionJsonLdInput) {
+  const canonicalUrl = absolute(path)
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${canonicalUrl}#collection`,
+      name,
+      description,
+      url: canonicalUrl,
+      inLanguage: locale,
+      dateModified,
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': `${siteUrl.origin}/#website-${locale}`,
+        url: absolute(`/${locale}`),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        item: resolveJsonLdUrl(item.path),
+      })),
+    },
+    {
+      '@type': 'ItemList',
+      name: listName ?? name,
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        url: resolveJsonLdUrl(item.path),
+        ...(item.description ? { description: item.description } : {}),
+      })),
+    },
+  ]
+
+  if (faqs && faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    })
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  }
+}
