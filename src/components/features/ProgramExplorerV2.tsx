@@ -164,6 +164,24 @@ export function ProgramExplorerV2({
     nextCursor: '',
   }, 1)
 
+  const presetLabels = {
+    en: { english: 'English-taught', chinese: 'Chinese-taught (HSK)', budget: 'Tuition ≤ ¥20,000', scholarship: 'Scholarship linked' },
+    zh: { english: '全英文授课', chinese: '中文授课 (HSK)', budget: '学费 ≤ ¥20,000', scholarship: '含关联奖学金' },
+    ru: { english: 'На английском', chinese: 'На китайском (HSK)', budget: 'До ¥20 000', scholarship: 'Со стипендией' },
+    de: { english: 'Englischsprachig', chinese: 'Chinesisch (HSK)', budget: '≤ ¥20.000', scholarship: 'Mit Stipendium' },
+    fr: { english: 'En anglais', chinese: 'En chinois (HSK)', budget: '≤ 20 000 ¥', scholarship: 'Avec bourse' },
+    es: { english: 'En inglés', chinese: 'En chino (HSK)', budget: '≤ ¥20 000', scholarship: 'Con beca' },
+  }[locale]
+
+  const presetHref = (patch: Partial<typeof filters>) => programCatalogHref(locale, {
+    ...filters,
+    ...patch,
+    page: 1,
+    cursor: '',
+    cursorHistory: [],
+    nextCursor: '',
+  }, 1)
+
   return <>
     <CatalogFreshnessNote locale={locale} today={today} />
     <nav className={styles.quickFilters} aria-label={text.statusShortcuts}>
@@ -178,6 +196,30 @@ export function ProgramExplorerV2({
           {state === '' ? messages.common.all : state === 'open' ? messages.common.openNow : messages.programs.upcoming}
         </Link>
       ))}
+      <Link
+        href={presetHref({ language: filters.language === 'English' ? '' : 'English' })}
+        className={`${styles.quickFilter} ${filters.language === 'English' ? styles.isActive : ''}`}
+      >
+        {presetLabels.english}
+      </Link>
+      <Link
+        href={presetHref({ language: filters.language === 'Chinese' ? '' : 'Chinese' })}
+        className={`${styles.quickFilter} ${filters.language === 'Chinese' ? styles.isActive : ''}`}
+      >
+        {presetLabels.chinese}
+      </Link>
+      <Link
+        href={presetHref({ tuition: filters.tuition === 'under-20000' ? '' : 'under-20000' })}
+        className={`${styles.quickFilter} ${filters.tuition === 'under-20000' ? styles.isActive : ''}`}
+      >
+        {presetLabels.budget}
+      </Link>
+      <Link
+        href={presetHref({ scholarship: filters.scholarship === 'linked' ? '' : 'linked' })}
+        className={`${styles.quickFilter} ${filters.scholarship === 'linked' ? styles.isActive : ''}`}
+      >
+        {presetLabels.scholarship}
+      </Link>
     </nav>
     <form
       className={`filter-panel filter-panel--programs ${styles.panel}`}
@@ -210,6 +252,17 @@ export function ProgramExplorerV2({
         <RoundedSelect id="program-language" name="language" defaultValue={filters.language}>
           <option value="">{messages.common.all}</option>
           {['Chinese', 'English', 'Bilingual'].map((value) => <option value={value} key={value}>{languageLabel(value, locale)}</option>)}
+        </RoundedSelect>
+      </div>
+      <div className="field">
+        <label htmlFor="program-tuition">{messages.programs.tuitionFilter}</label>
+        <RoundedSelect id="program-tuition" name="tuition" defaultValue={filters.tuition}>
+          <option value="">{messages.common.all}</option>
+          <option value="known">{messages.programs.known}</option>
+          <option value="unknown">{messages.programs.unannounced}</option>
+          <option value="under-20000">≤ ¥20,000</option>
+          <option value="20000-40000">¥20,001–40,000</option>
+          <option value="over-40000">&gt; ¥40,000</option>
         </RoundedSelect>
       </div>
       <RankingFilterFields filters={filters} locale={locale} prefix="program" allLabel={messages.common.all} />
@@ -246,17 +299,6 @@ export function ProgramExplorerV2({
         <RoundedSelect id="program-status" name="applicationState" defaultValue={filters.applicationState}>
           <option value="">{messages.common.all}</option>
           {statusOptions.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-tuition">{messages.programs.tuitionFilter}</label>
-        <RoundedSelect id="program-tuition" name="tuition" defaultValue={filters.tuition}>
-          <option value="">{messages.common.all}</option>
-          <option value="known">{messages.programs.known}</option>
-          <option value="unknown">{messages.programs.unannounced}</option>
-          <option value="under-20000">≤ ¥20,000</option>
-          <option value="20000-40000">¥20,001–40,000</option>
-          <option value="over-40000">&gt; ¥40,000</option>
         </RoundedSelect>
       </div>
       <div className="field">

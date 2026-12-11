@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { ApplicationSummaryCard } from '@/components/features/ApplicationSummaryCard'
+import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
 import { DiscoveryNotice } from '@/components/features/DiscoveryNotice'
 import { DataFreshnessPanel } from '@/components/features/DataFreshnessPanel'
 import { SourceTransparency } from '@/components/features/SourceTransparency'
@@ -15,6 +16,7 @@ import { coverageLabel, providerLabel } from '@/lib/data/scholarship'
 import { isIndexableScholarship } from '@/lib/seo/indexability'
 import { buildBreadcrumbJsonLd, buildScholarshipJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { selectScholarshipCurrentCycle } from '@/lib/scholarship-catalog'
+import { localizeScholarshipName } from '@/lib/scholarship-display-name'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
 export const dynamicParams = true
@@ -38,7 +40,7 @@ export async function generateMetadata({
 
   return pageMetadata(
     locale,
-    localize(item.name, locale),
+    localizeScholarshipName(item, locale),
     localize(item.summary, locale),
     `scholarships/${slug}`,
     { indexable: isIndexableScholarship(item) },
@@ -90,10 +92,11 @@ export default async function ScholarshipDetail({
   const deadlineLabel = isStaleIdentity ? messages.common.stale : deadlineLabels[currentCycle.deadlineState]
   const deadlineTone = isStaleIdentity ? 'warning' as const : deadlineTones[currentCycle.deadlineState]
 
+  const displayTitle = localizeScholarshipName(item, locale)
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: messages.nav.home, path: `/${locale}` },
     { name: messages.nav.scholarships, path: `/${locale}/scholarships` },
-    { name: localize(item.name, locale), path: `/${locale}/scholarships/${item.slug}` },
+    { name: displayTitle, path: `/${locale}/scholarships/${item.slug}` },
   ])
   const scholarshipJsonLd = {
     ...buildScholarshipJsonLd(locale, item, `/${locale}/scholarships/${item.slug}`),
@@ -108,7 +111,7 @@ export default async function ScholarshipDetail({
     <PageHero
       variant="compact"
       eyebrow={providerLabel(item.providerType, locale)}
-      title={localize(item.name, locale)}
+      title={displayTitle}
       description={item.summary ? localize(item.summary, locale) : undefined}
       actions={item.status === 'verified' && item.applicationUrl ? (
         <a
@@ -184,6 +187,7 @@ export default async function ScholarshipDetail({
         </div>
       </div>
       <aside className="detail-aside">
+        <DeadlineAlertCapture locale={locale} targetType="scholarship" targetId={item.slug} targetLabel={displayTitle} compact />
         <ApplicationSummaryCard
           eyebrow={providerLabel(item.providerType, locale)}
           title={decisionCopy.fundingSnapshot}

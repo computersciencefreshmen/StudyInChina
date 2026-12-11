@@ -27,6 +27,18 @@ import TopStudyCitiesPage, {
   dynamic as citiesDynamic,
   generateMetadata as citiesMetadata,
 } from '@/app/[locale]/collections/top-study-cities/page'
+import Csc2027DeadlinesPage, {
+  dynamic as csc2027Dynamic,
+  generateMetadata as csc2027Metadata,
+} from '@/app/[locale]/collections/csc-2027-deadlines/page'
+import MbbsInChinaPage, {
+  dynamic as mbbsDynamic,
+  generateMetadata as mbbsMetadata,
+} from '@/app/[locale]/collections/mbbs-in-china/page'
+import PakistanCscMbbsPage, {
+  dynamic as pakistanDynamic,
+  generateMetadata as pakistanMetadata,
+} from '@/app/[locale]/collections/pakistan-csc-mbbs-2027/page'
 import {
   COLLECTION_SLUGS,
   getCollectionPageCopy,
@@ -308,7 +320,7 @@ describe('Phase 2 sitemap, llms.txt, and SEO/GEO baseline docs', () => {
         }
       }
     }
-    expect(foundCount).toBe(15)
+    expect(foundCount).toBe(24)
 
     for (const excludedLocale of ['de', 'fr', 'es', 'pt', 'ar']) {
       expect(
@@ -456,6 +468,30 @@ describe('Phase 2 collection JSON-LD builder and all 5 Next.js collection routes
       dynamicExport: citiesDynamic,
       generateMetadata: citiesMetadata,
       Page: TopStudyCitiesPage,
+    },
+    {
+      name: 'csc-2027-deadlines',
+      path: '/en/collections/csc-2027-deadlines',
+      isHub: false,
+      dynamicExport: csc2027Dynamic,
+      generateMetadata: csc2027Metadata,
+      Page: Csc2027DeadlinesPage,
+    },
+    {
+      name: 'mbbs-in-china',
+      path: '/en/collections/mbbs-in-china',
+      isHub: false,
+      dynamicExport: mbbsDynamic,
+      generateMetadata: mbbsMetadata,
+      Page: MbbsInChinaPage,
+    },
+    {
+      name: 'pakistan-csc-mbbs-2027',
+      path: '/en/collections/pakistan-csc-mbbs-2027',
+      isHub: false,
+      dynamicExport: pakistanDynamic,
+      generateMetadata: pakistanMetadata,
+      Page: PakistanCscMbbsPage,
     },
   ] as const
 

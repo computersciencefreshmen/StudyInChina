@@ -107,6 +107,7 @@ function CollectedCard({ item, locale, messages, title }: CollectedCardProps & {
     <div className="record-card__actions">
       <LinkButton href={`/${locale}/programs/${encodeURIComponent(record.id)}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
       <FavoriteButton programId={record.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
+      <Link className="text-link" href={`/${locale}/match`}>{matchNavCopy(locale).checkFit} →</Link>
       {publicSourceHref(record.sourceUrl) ? <a className="text-link" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">{t.source} ↗</a> : null}
     </div>
   </Card>

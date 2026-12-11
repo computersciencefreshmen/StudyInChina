@@ -4,6 +4,7 @@ import type { PublicLocale } from '@/i18n/config'
 import { officialReferenceTuitionCopy } from '@/i18n/tuition-reference'
 import type { Messages } from '@/i18n/messages'
 import { getApplicationState, isCurrentOfficialReferenceTuition } from '@/lib/data/admission'
+import { getDeadlineUrgency } from '@/lib/data/deadline-urgency'
 import { hasCurrentDirectoryCycleDates, hasCurrentDirectoryField, hasCurrentDirectoryTuition, type DirectoryFieldRecord } from '@/lib/data/discovery-state'
 import { formatDate, formatTuition, localize } from '@/lib/data/format'
 import { formatProgramDuration } from '@/lib/data/duration'
@@ -12,6 +13,15 @@ import type { FactStatus, FieldMeta } from '@/lib/catalog-api/types'
 import type { AdmissionCycle, City, Program, University } from '@/lib/data/types'
 import styles from './DecisionRecordCards.module.css'
 import { FavoriteButton } from './FavoriteButton'
+
+const checkCycleWindowLabel: Record<PublicLocale, string> = {
+  en: 'Verify 2027 window',
+  zh: '核对 2027 窗口',
+  ru: 'Уточнить окно 2027',
+  de: '2027-Frist prüfen',
+  fr: 'Vérifier session 2027',
+  es: 'Verificar ciclo 2027',
+}
 
 type ProgramWithFieldMeta = Program & {
   fieldMeta?: Record<string, FieldMeta>
@@ -104,7 +114,7 @@ export function ProgramCard({ program, displayName, university, cycle, latestTui
   const durationValue = formatProgramDuration(program, locale, messages.common.months) ?? undefined
   const applicationState = getApplicationState(cycle, today)
   const canApply = !dynamicFactsAreStale && hasCurrentDirectoryField(program, 'applyUrl', today) && (applicationState === 'open' || applicationState === 'rolling') && Boolean(program.applyUrl)
-  const stateLabels = {
+    const stateLabels = {
     open: messages.common.openNow,
     upcoming: messages.programs.upcoming,
     closed: messages.programs.applicationsClosed,
@@ -113,9 +123,9 @@ export function ProgramCard({ program, displayName, university, cycle, latestTui
     'not-announced': messages.programs.notAnnounced,
     'previous-cycle': messages.programs.previousCycle,
   }
-  const stateLabel = dynamicFactsAreStale ? messages.common.stale : stateLabels[applicationState]
+  const stateLabel = dynamicFactsAreStale ? checkCycleWindowLabel[locale] : stateLabels[applicationState]
   const stateTone = dynamicFactsAreStale
-    ? 'warning' as const
+    ? 'blue' as const
     : applicationState === 'open' || applicationState === 'rolling'
     ? 'jade' as const
     : applicationState === 'upcoming'
@@ -123,6 +133,9 @@ export function ProgramCard({ program, displayName, university, cycle, latestTui
       : applicationState === 'closed'
         ? 'neutral' as const
         : 'blue' as const
+  const deadlineUrgency = !dynamicFactsAreStale && cycle?.closesOn
+    ? getDeadlineUrgency(cycle.closesOn, today, locale)
+    : null
 
   return <Card className={`record-card ${styles.card} ${styles.programCard}`} data-program-preview>
     <div className={styles.identityRow}>
@@ -133,7 +146,7 @@ export function ProgramCard({ program, displayName, university, cycle, latestTui
     {dynamicFactsAreStale || applicationState !== 'not-announced' || cycle?.closesOn ? <dl className={styles.signal}>
       {dynamicFactsAreStale || applicationState !== 'not-announced' ? <div><dt>{messages.programs.applicationStatus}</dt><dd><Badge tone={stateTone}>{stateLabel}</Badge></dd></div> : null}
       {cycle?.closesOn ? <div><dt>{messages.common.deadline}</dt><dd><FactValue status={deadlineStatus} locale={locale} value={cycle.closesOn
-        ? <time dateTime={cycle.closesOn}>{formatDate(cycle.closesOn, locale, messages.common.unknown)}</time>
+        ? <><time dateTime={cycle.closesOn}>{formatDate(cycle.closesOn, locale, messages.common.unknown)}</time>{deadlineUrgency && deadlineUrgency.state !== 'unknown' ? <> <Badge tone={deadlineUrgency.tone}>{deadlineUrgency.label}</Badge></> : null}</>
         : undefined} /></dd></div> : null}
     </dl> : null}
     <dl className={`record-facts ${styles.supportingFacts}`}>

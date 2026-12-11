@@ -9,6 +9,7 @@ import { connection } from 'next/server'
 import { AdmissionTrackCards } from '@/components/features/AdmissionTrackCards'
 import { ApplicationSummaryCard } from '@/components/features/ApplicationSummaryCard'
 import { DataFreshnessPanel } from '@/components/features/DataFreshnessPanel'
+import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
 import { DiscoveryNotice } from '@/components/features/DiscoveryNotice'
 import { FavoriteButton } from '@/components/features/FavoriteButton'
 import { FollowUpdates } from '@/components/features/FollowUpdates'
@@ -283,6 +284,8 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               : <a className="atlas-button atlas-button--secondary atlas-button--small" href={program.programUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>}
           />
           <FollowUpdates locale={locale} targets={[{ kind: 'program', id: program.id, label: displayName }]} />
+        <DeadlineAlertCapture locale={locale} targetType="program" targetId={program.slug} targetLabel={displayName} compact />
+          <DeadlineAlertCapture locale={locale} targetType="program" targetId={program.slug} targetLabel={displayName} compact />
           <Card accent="jade" id="official-evidence">
             <h2 className="atlas-card__title">{messages.programs.sources}</h2>
             <OfficialFieldSources locale={locale} records={[program, cycle]} />
@@ -549,6 +552,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
             : <a className="atlas-button atlas-button--secondary atlas-button--small" href={program.programUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>}
         />
         <FollowUpdates locale={locale} targets={[{ kind: 'program', id: program.id, label: displayName }]} />
+        <DeadlineAlertCapture locale={locale} targetType="program" targetId={program.slug} targetLabel={displayName} compact />
         <Card accent="jade" id="official-evidence">
           <h2 className="atlas-card__title">{messages.programs.sources}</h2>
           <OfficialFieldSources locale={locale} records={[program, cycle]} />

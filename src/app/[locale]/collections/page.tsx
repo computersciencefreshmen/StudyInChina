@@ -7,10 +7,13 @@ import {
   getCollectionUiLabels,
   getCollectionsHubCopy,
 } from '@/i18n/collections'
+import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
+import { getProgramFeedIndex } from '@/lib/program-feed'
 import { buildCollectionJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
+import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,7 +38,10 @@ export default async function CollectionsHubPage({
 
   const copy = getCollectionsHubCopy(locale)
   const ui = getCollectionUiLabels(locale)
-  const data = await getCatalogData()
+  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const today = getTodayDate()
+  const revision = unifiedCatalogRevision(data, feed.revision, today)
+  const projection = combineProgramRecords(data, feed.programs, today, revision)
   const releaseDate = getDataReleaseDate(data)
 
   const verifiedScholarshipsCount = data.scholarships.length
@@ -43,7 +49,7 @@ export default async function CollectionsHubPage({
 
   const stats: [string, string, string, string] = [
     data.universities.length.toLocaleString(locale),
-    data.programs.length.toLocaleString(locale),
+    projection.items.length.toLocaleString(locale),
     verifiedScholarshipsCount.toLocaleString(locale),
     officialSourcesCount.toLocaleString(locale),
   ]

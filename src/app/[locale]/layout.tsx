@@ -75,6 +75,7 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
             { label: messages.nav.universities, href: `/${locale}/universities` },
             { label: messages.nav.programs, href: `/${locale}/programs` },
             { label: messages.nav.scholarships, href: `/${locale}/scholarships` },
+            { label: 'CSC 2027', href: `/${locale}/collections/csc-2027-deadlines` },
             { label: messages.nav.cities, href: `/${locale}/cities` },
             { label: collectionsNavLabel(locale), href: `/${locale}/collections` },
             { label: messages.nav.favorites, href: `/${locale}/favorites` },
@@ -82,6 +83,7 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
           { title: messages.shell.footerProject, links: [
             { label: messages.nav.guides, href: `/${locale}/guides` },
             { label: messages.footer.pricing, href: `/${locale}/pricing` },
+            { label: locale === 'zh' ? '高校与机构合作' : 'For Universities & Partners', href: `/${locale}/partners` },
             { label: messages.nav.about, href: `/${locale}/about` },
             { label: messages.nav.contact, href: `/${locale}/contact` },
             { label: 'GitHub', href: 'https://github.com/computersciencefreshmen/StudyInChina', external: true },

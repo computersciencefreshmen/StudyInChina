@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
+import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { guides } from '@/lib/guides'
+import { getProgramFeedIndex } from '@/lib/program-feed'
 import { siteUrl } from '@/lib/site'
+import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 export const revalidate = 3600
 
@@ -11,7 +14,13 @@ function absolute(path: string): string {
 }
 
 export async function GET() {
-  const data = await getCatalogData()
+  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const today = getTodayDate()
+  const revision = unifiedCatalogRevision(data, feed.revision, today)
+  const projection = combineProgramRecords(data, feed.programs, today, revision)
+  const totalPrograms = projection.items.length
+  const reviewedPrograms = data.programs.length
+  const collectedLeads = Math.max(0, totalPrograms - reviewedPrograms)
   const releaseDate = getDataReleaseDate(data)
   const officialSources = data.sources.filter(source => source.official).length
 
@@ -24,7 +33,7 @@ export async function GET() {
     `- Full machine-readable digest: ${absolute('/llms-full.txt')}`,
     `- XML Sitemap: ${absolute('/sitemap.xml')}`,
     `- Public interface languages: en, zh, ru, de, fr, es (en/zh/ru fully indexed)`,
-    `- Dataset snapshot (${releaseDate}): ${data.universities.length} universities, ${data.programs.length} cataloged programs, ${data.scholarships.length} scholarships, ${data.cities.length} study cities, ${officialSources} official sources`,
+    `- Dataset snapshot (${releaseDate}): ${data.universities.length} universities, ${totalPrograms} total indexed programs (${reviewedPrograms} editorially reviewed official-source programs + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities, ${officialSources} official sources`,
     '',
     '## Core Tools & Pricing',
     '',
@@ -41,13 +50,17 @@ export async function GET() {
     `- [Scholarships Directory](${absolute('/en/scholarships')}): CSC, provincial, municipal, and university scholarships with tuition/stipend coverage.`,
     `- [Student Cities & Reality Checks](${absolute('/en/cities')}): Monthly living cost ranges, climate, and campus life overview.`,
     '',
-    '## Curated Comparison Collections',
+    '## Curated Comparison Collections & Partnerships',
     '',
     `- [Collections Hub](${absolute('/en/collections')}): Source-backed comparisons for international self-applicants with 0% commission.`,
+    `- [CSC Scholarship 2027 Deadlines, Type A/B & CSCA Guide](${absolute('/en/collections/csc-2027-deadlines')}): Type A vs Type B rules, Agency Numbers, CSCA exam mandate, RMB stipends, and verified 2027 deadlines.`,
     `- [English-Taught Master's in China](${absolute('/en/collections/english-taught-masters')}): Reviewed English-medium Master's tuition, 2027 deadlines, and separated third-party leads.`,
+    `- [MBBS in China (2027 English-Taught Medical Programs & Licensing)](${absolute('/en/collections/mbbs-in-china')}): Verified medical programs, NMC/PMDC/BMDC home-country licensing realities, and anti-scam checks.`,
+    `- [Pakistan Students: CSC & MBBS 2027 Guide](${absolute('/en/collections/pakistan-csc-mbbs-2027')}): HEC Type A quota, Type B university track, self-funded options, and $0 direct portal savings.`,
     `- [CSC Scholarship Universities & Routes](${absolute('/en/collections/csc-scholarship-universities')}): Chinese Government Scholarship tracks compared alongside provincial, municipal, and university awards.`,
     `- [Direct Application vs. Commercial Agencies](${absolute('/en/collections/direct-application-vs-agencies')}): Side-by-side breakdown of direct university admissions portals, commercial agencies, and transparent directory tools.`,
     `- [Top Study Cities in China](${absolute('/en/collections/top-study-cities')}): Verified monthly CNY living cost ranges, dorm reality scores, and catalog university counts.`,
+    `- [For Universities, Education Bureaus & Partners](${absolute('/en/partners')}): Verified university profiles, compliant European/SEA outreach pilots, free counselor fact sheets, and SLA data licensing.`,
     '',
     '## Application Guides',
     '',
