@@ -1,4 +1,4 @@
-const KEY = '8f3c9a4b7d2e1056c4a9b2f8e7d31604'
+const KEY = 'c4d91a7e5b3f8024d6a1c8e3f9b27405'
 const HOST = 'studyinchinaatlas.com'
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`
 
@@ -13,6 +13,14 @@ const PATHS = [
   '/zh/pricing',
   '/en/partners',
   '/zh/partners',
+  '/en/contact',
+  '/zh/contact',
+  '/en/tools',
+  '/zh/tools',
+  '/ru/tools',
+  '/en/countries/thailand',
+  '/en/countries/vietnam',
+  '/en/countries/indonesia',
   '/en/collections',
   '/zh/collections',
   '/en/collections/csc-2027-deadlines',
