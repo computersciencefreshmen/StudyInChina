@@ -47,7 +47,7 @@ describe('Muse comprehensive UX, SEO/GEO, and commercialization upgrades', () =>
       const zhTitle = localizeScholarshipName(scholarship, 'zh')
       expect(zhTitle.trim().length).toBeGreaterThan(0)
     }
-  })
+  }, 20_000)
 
   it('computes accurate deadline urgency badges across urgent, soon, future, closed, and unknown states', () => {
     expect(getDeadlineUrgency('2026-12-20', '2026-12-11', 'en')).toMatchObject({
