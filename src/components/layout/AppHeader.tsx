@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { SiteHeader } from '@/components/layout'
@@ -14,6 +14,7 @@ import { betaContentFallbackNotice } from '@/i18n/navigation-experience'
 import { ThemePreference } from '@/components/ui/ThemePreference'
 import { followedSiteUpdates, getSiteNotificationCopy } from '@/lib/site-notifications'
 import { useSiteNotifications } from '@/components/features/useSiteNotifications'
+import { HeaderAccountModal, HeaderAccountTrigger } from './HeaderAccountControl'
 
 function ShortlistLink({ href, label, active }: { href: string; label: string; active: boolean }) {
   const { favorites, ready } = useFavorites()
@@ -62,10 +63,14 @@ function HeaderContent({
   locale,
   pathname,
   searchParams,
+  signedIn,
+  onOpenAccount,
 }: {
   locale: LaunchLocale
   pathname: string
   searchParams: URLSearchParams
+  signedIn: boolean
+  onOpenAccount: () => void
 }) {
   const messages = getMessages(locale)
   const nav = [
@@ -104,7 +109,15 @@ function HeaderContent({
         href: localizeNavigationHref(pathname, searchParams, code),
         active: code === locale,
       }))}
-      actions={<><MatchLink locale={locale} active={pathname.startsWith(`/${locale}/match`)} /><NotificationLink locale={locale} active={pathname.startsWith(`/${locale}/notifications`)} /><ShortlistLink href={favoritesHref} label={messages.nav.favorites} active={favoritesActive} /><ThemePreference locale={locale} compact defaultTheme="craft" /></>}
+      actions={
+        <>
+          <MatchLink locale={locale} active={pathname.startsWith(`/${locale}/match`)} />
+          <NotificationLink locale={locale} active={pathname.startsWith(`/${locale}/notifications`)} />
+          <ShortlistLink href={favoritesHref} label={messages.nav.favorites} active={favoritesActive} />
+          <HeaderAccountTrigger locale={locale} signedIn={signedIn} onOpen={onOpenAccount} />
+          <ThemePreference locale={locale} compact defaultTheme="craft" />
+        </>
+      }
     />
     {isBetaLocale(locale) && showsCatalogData ? (
       <div className="atlas-container" role="note">
@@ -114,13 +127,33 @@ function HeaderContent({
   </>
 }
 
-function QueryAwareHeader({ locale, pathname }: { locale: LaunchLocale; pathname: string }) {
+function QueryAwareHeader({
+  locale,
+  pathname,
+  signedIn,
+  onOpenAccount,
+}: {
+  locale: LaunchLocale
+  pathname: string
+  signedIn: boolean
+  onOpenAccount: () => void
+}) {
   const searchParams = useSearchParams()
-  return <HeaderContent locale={locale} pathname={pathname} searchParams={new URLSearchParams(searchParams.toString())} />
+  return (
+    <HeaderContent
+      locale={locale}
+      pathname={pathname}
+      searchParams={new URLSearchParams(searchParams.toString())}
+      signedIn={signedIn}
+      onOpenAccount={onOpenAccount}
+    />
+  )
 }
 
 export function AppHeader({ locale }: { locale: LaunchLocale }) {
   const pathname = usePathname()
+  const [signedIn, setSignedIn] = useState(false)
+  const [accountModalOpen, setAccountModalOpen] = useState(false)
   useSiteNotifications(true)
 
   useEffect(() => {
@@ -133,7 +166,58 @@ export function AppHeader({ locale }: { locale: LaunchLocale }) {
     })
   }, [pathname])
 
-  return <Suspense fallback={<HeaderContent locale={locale} pathname={pathname} searchParams={new URLSearchParams()} />}>
-    <QueryAwareHeader locale={locale} pathname={pathname} />
-  </Suspense>
+  useEffect(() => {
+    const handleSessionChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ authenticated?: boolean }>).detail
+      if (detail && typeof detail.authenticated === 'boolean') {
+        setSignedIn(detail.authenticated)
+        return
+      }
+      if (typeof fetch !== 'function') return
+      void fetch('/api/student/session', { cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : null))
+        .then((data: { authenticated?: boolean } | null) => {
+          if (data && typeof data.authenticated === 'boolean') {
+            setSignedIn(data.authenticated)
+          }
+        })
+        .catch(() => undefined)
+    }
+
+    window.addEventListener('studycn:student-session-changed', handleSessionChanged)
+    return () => window.removeEventListener('studycn:student-session-changed', handleSessionChanged)
+  }, [])
+
+  const handleOpenAccount = useCallback(() => setAccountModalOpen(true), [])
+  const handleCloseAccount = useCallback(() => setAccountModalOpen(false), [])
+  const handleSessionChange = useCallback((authenticated: boolean) => setSignedIn(authenticated), [])
+
+  return (
+    <>
+      <Suspense
+        fallback={
+          <HeaderContent
+            locale={locale}
+            pathname={pathname}
+            searchParams={new URLSearchParams()}
+            signedIn={signedIn}
+            onOpenAccount={handleOpenAccount}
+          />
+        }
+      >
+        <QueryAwareHeader
+          locale={locale}
+          pathname={pathname}
+          signedIn={signedIn}
+          onOpenAccount={handleOpenAccount}
+        />
+      </Suspense>
+      <HeaderAccountModal
+        open={accountModalOpen}
+        locale={locale}
+        onClose={handleCloseAccount}
+        onSessionChange={handleSessionChange}
+      />
+    </>
+  )
 }

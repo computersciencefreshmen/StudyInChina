@@ -14,6 +14,28 @@ export type PartnerSegment = {
   body: string
 }
 
+export type B2bMatrixRow = {
+  packageTitle: string
+  price: string
+  scope: string
+}
+
+export type B2bPackagesMatrixCopy = {
+  eyebrow: string
+  title: string
+  description: string
+  agencyCardTitle: string
+  agencyCardBadge: string
+  agencyRows: B2bMatrixRow[]
+  agencyFootnote: string
+  slaCardTitle: string
+  slaCardBadge: string
+  slaRows: B2bMatrixRow[]
+  slaFootnote: string
+  ctaInquiry: string
+  ctaSampleCsv: string
+}
+
 export type PartnersPageCopy = {
   metaTitle: string
   metaDescription: string
@@ -28,6 +50,7 @@ export type PartnersPageCopy = {
   tiersTitle: string
   tiersDescription: string
   tiers: PartnerTier[]
+  b2bMatrix: B2bPackagesMatrixCopy
   charterTitle: string
   charterItems: string[]
   formTitle: string
@@ -108,6 +131,66 @@ const enCopy: PartnersPageCopy = {
       ],
     },
   ],
+  b2bMatrix: {
+    eyebrow: 'Agency Lead Packages & Data SLA Licensing',
+    title: 'Source-country agency leads & auditable admissions data feeds',
+    description:
+      'Transparent pricing for licensed recruitment agencies (country-exclusive opt-in leads) and EdTech/counselor buyers needing field-level SLA provenance (source_url, verified_at, changelog).',
+    agencyCardTitle: 'Source-Country Agency Lead Packages',
+    agencyCardBadge: '30-agency free pilot open',
+    agencyRows: [
+      {
+        packageTitle: 'Qualified opt-in lead',
+        price: '$15–$40 / lead',
+        scope: 'Verified contact, target degree, intake, budget band & explicit applicant consent (TH/VN/ID/PK/BD/NG)',
+      },
+      {
+        packageTitle: 'Application-ready lead',
+        price: '$50–$120 / lead',
+        scope: 'Completed 5-question eligibility check, language readiness & confirmed self-funded budget',
+      },
+      {
+        packageTitle: 'Enrolled settlement',
+        price: '$200–$400 / student',
+        scope: 'Confirmed enrollment milestone with opt-in consent audit trail',
+      },
+      {
+        packageTitle: 'CSC advisory lead',
+        price: '$5–$20 / lead',
+        scope: 'Priced separately (no university tuition commissions); zero "guaranteed CSC" claims',
+      },
+      {
+        packageTitle: 'Agency portal & feed subscription',
+        price: '$49–$199 / mo',
+        scope: 'Verified deadline alerts, CSV/JSON snapshots & country-exclusive track allocation',
+      },
+    ],
+    agencyFootnote:
+      'Country exclusivity available after 30-day pilot validation (5–10 free qualified pilot leads for 30 agencies).',
+    slaCardTitle: 'Deadline & Program Data Subscription / API SLA',
+    slaCardBadge: '23,324+ listed · 135 deeply verified',
+    slaRows: [
+      {
+        packageTitle: 'Internal research & advisory feed',
+        price: '$49–$199 / mo',
+        scope: 'Internal use for agencies, counselors & analysts; weekly CSV/JSON + changelog digest',
+      },
+      {
+        packageTitle: 'Redistribution & platform API license',
+        price: '$5,000–$20,000+ / yr',
+        scope: 'Commercial redistribution rights with source attribution & custom webhook/delta exports',
+      },
+      {
+        packageTitle: 'Field-level SLA provenance',
+        price: 'Included in all SLA tiers',
+        scope: 'Every record carries source_url, verified_at, changelog diff & 48h peak-window correction SLA',
+      },
+    ],
+    slaFootnote:
+      'Dataset separation guarantee: collected third-party listings are never mislabeled as university-verified official cycles.',
+    ctaInquiry: 'Request pilot or SLA quote',
+    ctaSampleCsv: 'Download sample CSC 2027 CSV',
+  },
   charterTitle: 'Non-Negotiable Neutrality & Compliance Charter',
   charterItems: [
     'No Paid Rankings: Paying partners never buy higher placement in university, ranking, or AI match results.',
@@ -210,6 +293,66 @@ const zhCopy: PartnersPageCopy = {
       ],
     },
   ],
+  b2bMatrix: {
+    eyebrow: '生源国机构线索包与 SLA 数据订阅矩阵',
+    title: '合规海外留学机构线索包 & 带官方溯源 SLA 数据许可',
+    description:
+      '面向泰国、越南、印尼、巴基斯坦、孟加拉、尼日利亚等生源国合规机构的授权自费线索方案，以及向教育平台/升学顾问开放的带 source_url 与 verified_at 溯源数据订阅。',
+    agencyCardTitle: '生源国机构线索与月度订阅包',
+    agencyCardBadge: '开放 30 家机构免费试点',
+    agencyRows: [
+      {
+        packageTitle: '合格意向线索（Qualified）',
+        price: '$15–$40 / 条',
+        scope: '含有效联系方式、目标学历、入学季、预算区间及申请人明确勾选授权',
+      },
+      {
+        packageTitle: '申请就绪线索（Application-Ready）',
+        price: '$50–$120 / 条',
+        scope: '已完成 5 问资格自检、语言成绩核对与明确自费预算确认',
+      },
+      {
+        packageTitle: '按入学结算（Enrolled）',
+        price: '$200–$400 / 人',
+        scope: '双方核对确认实际注册入学，全程保留学生授权记录',
+      },
+      {
+        packageTitle: 'CSC 咨询线索（单独定价）',
+        price: '$5–$20 / 条',
+        scope: '因高校不对奖学金生支付返佣故独立计价；严禁任何“保证 CSC”宣传',
+      },
+      {
+        packageTitle: '机构数据与入口月度订阅',
+        price: '$49–$199 / 月',
+        scope: '持续获取核验截止日 CSV/JSON 数据与按国家独家赛道配额',
+      },
+    ],
+    agencyFootnote:
+      '首批 30 家合规机构可申请 30 天免费试点（5–10 条经授权合格线索），验证转化后可签按国家独家协议。',
+    slaCardTitle: '截止日与项目数据订阅 / API SLA',
+    slaCardBadge: '23,324+ 收录 · 135 深度核验',
+    slaRows: [
+      {
+        packageTitle: '机构/顾问内部使用订阅',
+        price: '$49–$199 / 月',
+        scope: '适合留学机构、海外高中顾问与研究团队内部检索与月度变更日志（不可对外再分发）',
+      },
+      {
+        packageTitle: '商业平台再分发许可',
+        price: '$5,000–$20,000+ / 年',
+        scope: '授予商业平台合法再分发权，附带出处署名规范与定制化增量同步接口',
+      },
+      {
+        packageTitle: '字段级 SLA 溯源保障',
+        price: '全部订阅均包含',
+        scope: '每条记录提供 source_url、verified_at、changelog 变更记录与旺季 48 小时纠错响应',
+      },
+    ],
+    slaFootnote:
+      '口径严格隔离：第三方采集条目与高校官网深度核验条目永不混标。',
+    ctaInquiry: '申请机构试点或 SLA 报价',
+    ctaSampleCsv: '下载 CSC 2027 样本 CSV',
+  },
   charterTitle: '不可逾越的中立与合规四项原则',
   charterItems: [
     '绝不售卖排名：付费合作不改变学校排名筛选结果，也不影响 AI 简历匹配客观评分。',
@@ -246,33 +389,273 @@ export const partnersCopyByLocale: Record<LaunchLocale, PartnersPageCopy> = {
   ru: {
     ...enCopy,
     metaTitle: 'Для университетов Китая, школ и институциональных партнёров',
-    metaDescription: 'Партнёрство со Study in China Atlas: верифицированные профили вузов (¥29,800–¥79,800), материалы для зарубежных школ и лицензирование каталога по SLA.',
+    metaDescription: 'Партнёрство со Study in China Atlas: верифицированные профили вузов (¥29,800–¥79,800), пакеты лидов для агентств ($15–$120) и лицензирование каталога по SLA ($49–$199/мес).',
     eyebrow: 'Партнёрский раздел · 100 % редакционная независимость',
     title: 'Привлекайте мотивированных абитуриентов из Европы и мира прозрачно',
     formTitle: 'Отправить партнёрский запрос',
+    b2bMatrix: {
+      eyebrow: 'Пакеты лидов и лицензирование данных по SLA',
+      title: 'Лиды для зарубежных агентств и проверяемые каналы данных о сроках',
+      description:
+        'Прозрачные условия для лицензированных агентств (эксклюзив по стране с согласия абитуриента) и покупателей SLA-данных с полями source_url, verified_at и changelog.',
+      agencyCardTitle: 'Пакеты лидов для агентств',
+      agencyCardBadge: 'Открыт бесплатный пилот для 30 агентств',
+      agencyRows: [
+        {
+          packageTitle: 'Квалифицированный лид',
+          price: '$15–$40 / лид',
+          scope: 'Проверенный контакт, целевая степень, бюджет и явное согласие абитуриента',
+        },
+        {
+          packageTitle: 'Готовый к подаче лид',
+          price: '$50–$120 / лид',
+          scope: 'Пройдена проверка права на подачу, готовность по языку и самофинансирование',
+        },
+        {
+          packageTitle: 'Оплата за зачисление',
+          price: '$200–$400 / студент',
+          scope: 'Подтверждённое зачисление с аудируемым согласием кандидата',
+        },
+        {
+          packageTitle: 'Консультационный лид CSC',
+          price: '$5–$20 / лид',
+          scope: 'Отдельный тариф без комиссий вузов; запрещены обещания гарантированного гранта',
+        },
+        {
+          packageTitle: 'Подписка на портал и фиды',
+          price: '$49–$199 / мес',
+          scope: 'Обновляемый трекер дедлайнов и выделенная квота по стране',
+        },
+      ],
+      agencyFootnote:
+        'Страновой эксклюзив доступен после 30-дневного пилота (5–10 бесплатных квалифицированных лидов).',
+      slaCardTitle: 'Подписка на данные и API по SLA',
+      slaCardBadge: '23,324+ в каталоге · 135 глубоко проверено',
+      slaRows: [
+        {
+          packageTitle: 'Внутренний доступ (агентства и аналитики)',
+          price: '$49–$199 / мес',
+          scope: 'Внутренняя работа с CSV/JSON-снимками и ежемесячным журналом изменений',
+        },
+        {
+          packageTitle: 'Коммерческая лицензия на редистрибуцию',
+          price: '$5,000–$20,000+ / год',
+          scope: 'Право публикации на платформах с указанием источника и SLA-синхронизацией',
+        },
+        {
+          packageTitle: 'Полевая трассировка SLA',
+          price: 'Во всех SLA-тарифах',
+          scope: 'Каждая запись содержит source_url, verified_at и историю изменений changelog',
+        },
+      ],
+      slaFootnote:
+        'Строгое разделение данных: сторонние листинги никогда не выдаются за официальные циклы вузов.',
+      ctaInquiry: 'Запросить пилот или SLA',
+      ctaSampleCsv: 'Скачать пример CSV CSC 2027',
+    },
   },
   de: {
     ...enCopy,
     metaTitle: 'Für Hochschulen, Bildungsbüros, Studienberater & Datenpartner',
-    metaDescription: 'Kooperationen mit Study in China Atlas: geprüfte Hochschulprofile (¥29,800–¥79,800), kostenlose Materialien für europäische Schulen und SLA-Datenlizenzen.',
+    metaDescription: 'Kooperationen mit Study in China Atlas: geprüfte Hochschulprofile (¥29,800–¥79,800), Agentur-Lead-Pakete ($15–$120) und SLA-Datenlizenzen ($49–$199/Monat).',
     eyebrow: 'Hochschulen & Partner · 100 % Redaktionelle Unabhängigkeit',
     title: 'Internationale & europäische Studieninteressierte transparent erreichen',
     formTitle: 'Partneranfrage senden',
+    b2bMatrix: {
+      eyebrow: 'Agentur-Lead-Pakete & SLA-Datenlizenzen',
+      title: 'Einwilligungsbasierte Bewerber-Leads & nachweisbare Fristendaten',
+      description:
+        'Klare Konditionen für lizenzierte Bildungsagenturen (Länder-Exklusivität) sowie Datenkunden mit Feldebene source_url, verified_at und changelog.',
+      agencyCardTitle: 'Agentur-Lead-Pakete',
+      agencyCardBadge: 'Kostenloser Pilot für 30 Agenturen',
+      agencyRows: [
+        {
+          packageTitle: 'Qualifizierter Lead',
+          price: '$15–$40 / Lead',
+          scope: 'Verifizierter Kontakt, Zielabschluss, Budgetband und ausdrückliche Einwilligung',
+        },
+        {
+          packageTitle: 'Bewerbungsbereiter Lead',
+          price: '$50–$120 / Lead',
+          scope: 'Abgeschlossener 5-Fragen-Check, Sprachstatus und Selbstzahler-Budget',
+        },
+        {
+          packageTitle: 'Immatrikulations-Abrechnung',
+          price: '$200–$400 / Student',
+          scope: 'Bestätigte Einschreibung mit dokumentierter Bewerber-Zustimmung',
+        },
+        {
+          packageTitle: 'CSC-Beratungs-Lead',
+          price: '$5–$20 / Lead',
+          scope: 'Separater Tarif ohne Hochschulprovision; keine CSC-Garantieversprechen',
+        },
+        {
+          packageTitle: 'Monatliches Agentur-Abo',
+          price: '$49–$199 / Mon.',
+          scope: 'Laufende Fristen-Feeds und regionale Exklusiv-Zuteilung',
+        },
+      ],
+      agencyFootnote:
+        'Länder-Exklusivität nach erfolgreichem 30-Tage-Piloten (5–10 kostenlose Pilot-Leads).',
+      slaCardTitle: 'Fristen- & Programmdaten-Abo / API SLA',
+      slaCardBadge: '23,324+ gelistet · 135 tiefengeprüft',
+      slaRows: [
+        {
+          packageTitle: 'Interne Nutzung & Beratung',
+          price: '$49–$199 / Mon.',
+          scope: 'Interne Recherche mit CSV/JSON-Snapshots und monatlichem Changelog',
+        },
+        {
+          packageTitle: 'Kommerzielle Weiterverbreitung',
+          price: '$5,000–$20,000+ / Jahr',
+          scope: 'Rechte zur Plattform-Einbindung mit Quellenangabe und SLA-Exporten',
+        },
+        {
+          packageTitle: 'SLA-Nachweisfelder',
+          price: 'In allen SLA-Tarifen',
+          scope: 'Jeder Datensatz enthält source_url, verified_at und Changelog-Protokoll',
+        },
+      ],
+      slaFootnote:
+        'Klare Datentrennung: Gesammelte Drittanbieter-Einträge bleiben sichtbar von offiziellen Prüfdaten getrennt.',
+      ctaInquiry: 'Pilot oder SLA anfragen',
+      ctaSampleCsv: 'CSC-2027-Beispiel-CSV laden',
+    },
   },
   fr: {
     ...enCopy,
     metaTitle: 'Pour les universités, conseillers scolaires et partenaires institutionnels',
-    metaDescription: 'Partenariats Study in China Atlas : profils universitaires vérifiés (¥29,800–¥79,800), fiches gratuites pour lycées et licences de données sous SLA.',
+    metaDescription: 'Partenariats Study in China Atlas : profils vérifiés (¥29,800–¥79,800), packs de prospects pour agences ($15–$120) et licences de données SLA ($49–$199/mois).',
     eyebrow: 'Espace Partenaires · Indépendance éditoriale totale',
     title: 'Touchez directement des candidats européens et internationaux motivés',
     formTitle: 'Envoyer une demande de partenariat',
+    b2bMatrix: {
+      eyebrow: 'Packs Agences & Licences de Données SLA',
+      title: 'Prospects qualifiés sur consentement et flux vérifiés sous SLA',
+      description:
+        'Tarification transparente pour agences agréées (exclusivité pays) et acheteurs de données exigeant source_url, verified_at et changelog.',
+      agencyCardTitle: 'Packs Prospects Agences',
+      agencyCardBadge: 'Pilote gratuit pour 30 agences',
+      agencyRows: [
+        {
+          packageTitle: 'Prospect qualifié',
+          price: '$15–$40 / prospect',
+          scope: 'Contact vérifié, diplôme visé, budget et consentement explicite du candidat',
+        },
+        {
+          packageTitle: 'Prospect prêt à candidater',
+          price: '$50–$120 / prospect',
+          scope: 'Test d’éligibilité complété, niveau linguistique et budget autofinancé confirmé',
+        },
+        {
+          packageTitle: 'Règlement à l’inscription',
+          price: '$200–$400 / étudiant',
+          scope: 'Inscription confirmée avec preuve de consentement traçable',
+        },
+        {
+          packageTitle: 'Prospect conseil CSC',
+          price: '$5–$20 / prospect',
+          scope: 'Tarif distinct sans commission universitaire ; zéro promesse de bourse garantie',
+        },
+        {
+          packageTitle: 'Abonnement portail & flux',
+          price: '$49–$199 / mois',
+          scope: 'Suivi d’échéances vérifiées et allocation exclusive par pays',
+        },
+      ],
+      agencyFootnote:
+        'Exclusivité nationale accessible après pilote gratuit de 30 jours (5 à 10 prospects offerts).',
+      slaCardTitle: 'Abonnement Données & API sous SLA',
+      slaCardBadge: '23,324+ listés · 135 vérifiés en profondeur',
+      slaRows: [
+        {
+          packageTitle: 'Usage interne & conseil',
+          price: '$49–$199 / mois',
+          scope: 'Consultation interne CSV/JSON et journal mensuel des mises à jour',
+        },
+        {
+          packageTitle: 'Licence de redistribution',
+          price: '$5,000–$20,000+ / an',
+          scope: 'Redistribution commerciale avec attribution des sources et flux delta',
+        },
+        {
+          packageTitle: 'Traçabilité SLA par champ',
+          price: 'Inclus dans tous les SLA',
+          scope: 'Chaque fiche inclut source_url, verified_at et historique changelog',
+        },
+      ],
+      slaFootnote:
+        'Séparation stricte : les annonces collectées ne sont jamais présentées comme vérifiées par l’université.',
+      ctaInquiry: 'Demander un pilote ou devis SLA',
+      ctaSampleCsv: 'Télécharger l’exemple CSV CSC 2027',
+    },
   },
   es: {
     ...enCopy,
     metaTitle: 'Para universidades, orientadores escolares y socios institucionales',
-    metaDescription: 'Alianzas con Study in China Atlas: perfiles universitarios verificados (¥29,800–¥79,800), guías gratuitas para orientadores y datos bajo SLA.',
+    metaDescription: 'Alianzas con Study in China Atlas: perfiles verificados (¥29,800–¥79,800), paquetes de leads para agencias ($15–$120) y datos bajo SLA ($49–$199/mes).',
     eyebrow: 'Hub Institucional · 100 % Independencia Editorial',
     title: 'Conecta de forma transparente con postulantes de Europa y todo el mundo',
     formTitle: 'Enviar consulta institucional',
+    b2bMatrix: {
+      eyebrow: 'Paquetes para Agencias y Licencias de Datos SLA',
+      title: 'Leads con consentimiento explícito y feeds auditables bajo SLA',
+      description:
+        'Precios transparentes para agencias autorizadas (exclusividad por país) y compradores de datos con trazabilidad source_url, verified_at y changelog.',
+      agencyCardTitle: 'Paquetes de Leads para Agencias',
+      agencyCardBadge: 'Piloto gratuito para 30 agencias',
+      agencyRows: [
+        {
+          packageTitle: 'Lead calificado',
+          price: '$15–$40 / lead',
+          scope: 'Contacto verificado, grado objetivo, presupuesto y consentimiento explícito',
+        },
+        {
+          packageTitle: 'Lead listo para postular',
+          price: '$50–$120 / lead',
+          scope: 'Autoevaluación de 5 preguntas completada, idioma y presupuesto autofinanciado',
+        },
+        {
+          packageTitle: 'Liquidación por matrícula',
+          price: '$200–$400 / estudiante',
+          scope: 'Matrícula confirmada con registro auditable de consentimiento',
+        },
+        {
+          packageTitle: 'Lead de asesoría CSC',
+          price: '$5–$20 / lead',
+          scope: 'Tarifa separada sin comisión universitaria; prohibida toda promesa de beca garantizada',
+        },
+        {
+          packageTitle: 'Suscripción mensual',
+          price: '$49–$199 / mes',
+          scope: 'Rastreador verificado de plazos y cupo exclusivo por país',
+        },
+      ],
+      agencyFootnote:
+        'Exclusividad por país tras piloto gratuito de 30 días (5–10 leads calificados sin coste).',
+      slaCardTitle: 'Suscripción de Datos y API SLA',
+      slaCardBadge: '23,324+ listados · 135 verificados a fondo',
+      slaRows: [
+        {
+          packageTitle: 'Uso interno y asesoría',
+          price: '$49–$199 / mes',
+          scope: 'Uso operativo interno con CSV/JSON y resumen mensual de cambios',
+        },
+        {
+          packageTitle: 'Licencia de redistribución',
+          price: '$5,000–$20,000+ / año',
+          scope: 'Redistribución comercial con atribución de fuentes y exportaciones SLA',
+        },
+        {
+          packageTitle: 'Trazabilidad SLA por campo',
+          price: 'Incluido en todo SLA',
+          scope: 'Cada registro incluye source_url, verified_at y registro changelog',
+        },
+      ],
+      slaFootnote:
+        'Separación estricta de datos: los listados recopilados nunca se etiquetan como verificados oficialmente.',
+      ctaInquiry: 'Solicitar piloto o cotización SLA',
+      ctaSampleCsv: 'Descargar CSV de muestra CSC 2027',
+    },
   },
 }

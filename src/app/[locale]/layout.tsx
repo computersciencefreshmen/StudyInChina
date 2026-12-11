@@ -56,6 +56,57 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   const catalog = await getCatalogData()
   const releaseDate = formatDate(getDataReleaseDate(catalog), locale, '—')
   const releaseLabel = `${messages.shell.dataRelease}: ${releaseDate}`
+  const toolsFooterLabel = ({
+    en: 'Decision tools',
+    zh: '申请决策工具',
+    ru: 'Инструменты',
+    de: 'Entscheidungshilfen',
+    fr: 'Outils de décision',
+    es: 'Herramientas',
+  })[locale]
+  const partnerFooterLabel = ({
+    en: 'For Universities & Partners',
+    zh: '高校与机构合作',
+    ru: 'Для вузов и партнёров',
+    de: 'Für Hochschulen & Partner',
+    fr: 'Universités & Partenaires',
+    es: 'Universidades y socios',
+  })[locale]
+  const seaCountryLinks = [
+    {
+      label: ({
+        en: 'Thailand track (EN)',
+        zh: '泰国自费通道 (EN)',
+        ru: 'Таиланд (EN)',
+        de: 'Thailand-Track (EN)',
+        fr: 'Parcours Thaïlande (EN)',
+        es: 'Guía Tailandia (EN)',
+      })[locale],
+      href: '/en/countries/thailand',
+    },
+    {
+      label: ({
+        en: 'Vietnam track (EN)',
+        zh: '越南自费通道 (EN)',
+        ru: 'Вьетнам (EN)',
+        de: 'Vietnam-Track (EN)',
+        fr: 'Parcours Vietnam (EN)',
+        es: 'Guía Vietnam (EN)',
+      })[locale],
+      href: '/en/countries/vietnam',
+    },
+    {
+      label: ({
+        en: 'Indonesia track (EN)',
+        zh: '印尼自费通道 (EN)',
+        ru: 'Индонезия (EN)',
+        de: 'Indonesien-Track (EN)',
+        fr: 'Parcours Indonésie (EN)',
+        es: 'Guía Indonesia (EN)',
+      })[locale],
+      href: '/en/countries/indonesia',
+    },
+  ]
 
   return <html lang={locale} dir={localeDirection(locale)} data-theme="craft" data-design="craft" suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
@@ -72,6 +123,7 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
         columns={[
           { title: messages.shell.footerExplore, links: [
             { label: matchNavCopy(locale).navLabel, href: `/${locale}/match` },
+            { label: toolsFooterLabel, href: `/${locale}/tools` },
             { label: messages.nav.universities, href: `/${locale}/universities` },
             { label: messages.nav.programs, href: `/${locale}/programs` },
             { label: messages.nav.scholarships, href: `/${locale}/scholarships` },
@@ -82,8 +134,9 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
           ] },
           { title: messages.shell.footerProject, links: [
             { label: messages.nav.guides, href: `/${locale}/guides` },
+            ...seaCountryLinks,
             { label: messages.footer.pricing, href: `/${locale}/pricing` },
-            { label: locale === 'zh' ? '高校与机构合作' : 'For Universities & Partners', href: `/${locale}/partners` },
+            { label: partnerFooterLabel, href: `/${locale}/partners` },
             { label: messages.nav.about, href: `/${locale}/about` },
             { label: messages.nav.contact, href: `/${locale}/contact` },
             { label: 'GitHub', href: 'https://github.com/computersciencefreshmen/StudyInChina', external: true },

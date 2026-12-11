@@ -7,7 +7,7 @@ import {
   CollectionTableSection,
 } from '@/components/features/CollectionPageView'
 import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
-import { Badge } from '@/components/ui'
+import { Badge, Card } from '@/components/ui'
 import { getCollectionPageCopy, getCollectionUiLabels } from '@/i18n/collections'
 import { formatDate } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
@@ -67,6 +67,51 @@ export default async function Csc2027DeadlinesPage({
     ['Tuition & monthly stipend', 'Full tuition + dorm/subsidy + ¥2,500–¥3,500/mo stipend', 'Same CSC funding package administered by the admitting school', 'Compare against tier-2 vs. Beijing/Shanghai living costs'],
   ]
 
+  const toolbarCopy = ({
+    en: {
+      badge: 'Export & interactive tools',
+      title: 'Download CSC 2027 deadline dataset (CSV) & check Type A/B rules',
+      description: 'Open-data CSV snapshot with verified dates, monthly stipends, and official source URLs, plus our interactive Type A vs. Type B & Agency Number checker.',
+      csvLabel: 'Download CSC 2027 Deadlines CSV',
+      toolsLabel: 'Open Type A/B & Agency Number Tool',
+    },
+    zh: {
+      badge: '开放数据导出与交互工具',
+      title: '下载 CSC 2027 截止日 CSV 数据表 & 核验 Type A/B 机构代码',
+      description: '一键导出含官方来源 URL、月津贴标准与核验日期的开放 CSV 表，并可进入交互工具核对 Type A/B 限报与机构代码。',
+      csvLabel: '下载 CSC 2027 截止日 CSV',
+      toolsLabel: '打开 Type A/B 与机构代码工具',
+    },
+    ru: {
+      badge: 'Экспорт данных и инструменты',
+      title: 'Скачать таблицу сроков CSC 2027 (CSV) и проверить Type A/B',
+      description: 'Открытый CSV-снимок с подтверждёнными датами, стипендиями и официальными URL, а также калькулятор Type A/B и Agency Number.',
+      csvLabel: 'Скачать CSV сроков CSC 2027',
+      toolsLabel: 'Инструмент Type A/B и Agency Number',
+    },
+    de: {
+      badge: 'Datenexport & Werkzeuge',
+      title: 'CSC-2027-Fristen als CSV laden & Typ A/B prüfen',
+      description: 'Offener CSV-Datensatz mit geprüften Fristen, Stipendien und offiziellen Quellen-URLs sowie interaktiver Typ-A/B- & Agency-Number-Check.',
+      csvLabel: 'CSC-2027-Fristen als CSV herunterladen',
+      toolsLabel: 'Typ-A/B- & Agency-Number-Tool öffnen',
+    },
+    fr: {
+      badge: 'Export & outils interactifs',
+      title: 'Télécharger les échéances CSC 2027 (CSV) & vérifier Type A/B',
+      description: 'Export CSV ouvert avec dates vérifiées, allocations mensuelles et sources officielles, plus l’assistant Type A/B et Agency Number.',
+      csvLabel: 'Télécharger le CSV CSC 2027',
+      toolsLabel: 'Ouvrir l’outil Type A/B & Agency Number',
+    },
+    es: {
+      badge: 'Exportación y herramientas',
+      title: 'Descargar plazos CSC 2027 (CSV) y revisar Tipo A/B',
+      description: 'Archivo CSV abierto con fechas verificadas, estipendios y fuentes oficiales, junto al asistente de Tipo A/B y Agency Number.',
+      csvLabel: 'Descargar CSV de plazos CSC 2027',
+      toolsLabel: 'Abrir herramienta Tipo A/B y Agency Number',
+    },
+  })[locale]
+
   const jsonLd = buildCollectionJsonLd({
     locale,
     path: `/${locale}/collections/csc-2027-deadlines`,
@@ -97,6 +142,30 @@ export default async function Csc2027DeadlinesPage({
       secondaryCtaHref={`/${locale}/scholarships`}
       jsonLd={jsonLd}
     >
+      <section className="atlas-container atlas-section section-block--tight">
+        <Card accent="jade">
+          <Badge tone="jade">{toolbarCopy.badge}</Badge>
+          <h2 className="atlas-card__title" style={{ marginTop: '0.45rem' }}>{toolbarCopy.title}</h2>
+          <p className="atlas-card__description">{toolbarCopy.description}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.85rem' }}>
+            <a
+              href="/api/collections/csc-2027-deadlines/csv"
+              download="csc-2027-deadlines.csv"
+              data-testid="csc-csv-download"
+              className="atlas-button atlas-button--primary atlas-button--small"
+            >
+              {toolbarCopy.csvLabel} ↓
+            </a>
+            <Link
+              href={`/${locale}/tools#agency-type-ab`}
+              className="atlas-button atlas-button--secondary atlas-button--small"
+            >
+              {toolbarCopy.toolsLabel} →
+            </Link>
+          </div>
+        </Card>
+      </section>
+
       <CollectionTableSection
         id="csc-type-ab-rules"
         title={copy.primaryTableTitle}

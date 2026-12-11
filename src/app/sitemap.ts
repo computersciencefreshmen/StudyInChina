@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
     'match',
     'pricing',
+    'tools',
     'universities',
     'double-first-class',
     'programs',
@@ -56,8 +57,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map((item) => ({ path: `cities/${item.slug}`, lastModified: item.verifiedAt })),
     ...guides.map((item) => ({ path: `guides/${item.slug}`, lastModified: item.updatedAt })),
   ]
-  return entries.flatMap(({ path, lastModified }) => indexedLocales.map((locale) => {
-    const localized = `/${locale}${path ? `/${path}` : ''}`
-    return { url: new URL(localized, siteUrl).toString(), lastModified: new Date(`${lastModified}T00:00:00Z`), changeFrequency: path.startsWith('programs') || path.startsWith('scholarships') ? 'weekly' as const : 'monthly' as const, priority: path === '' ? 1 : path.includes('/') ? 0.7 : 0.8, alternates: { languages: Object.fromEntries(indexedLocales.map((code) => [code, new URL(`/${code}${path ? `/${path}` : ''}`, siteUrl).toString()])) } }
-  }))
+  const enOnlyCountryEntries: MetadataRoute.Sitemap = (
+    ['thailand', 'vietnam', 'indonesia'] as const
+  ).map((slug) => {
+    const enUrl = new URL(`/en/countries/${slug}`, siteUrl).toString()
+    return {
+      url: enUrl,
+      lastModified: new Date(`${releaseDate}T00:00:00Z`),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      alternates: {
+        languages: {
+          en: enUrl,
+          'x-default': enUrl,
+        },
+      },
+    }
+  })
+
+  return [
+    ...entries.flatMap(({ path, lastModified }) => indexedLocales.map((locale) => {
+      const localized = `/${locale}${path ? `/${path}` : ''}`
+      return { url: new URL(localized, siteUrl).toString(), lastModified: new Date(`${lastModified}T00:00:00Z`), changeFrequency: path.startsWith('programs') || path.startsWith('scholarships') ? 'weekly' as const : 'monthly' as const, priority: path === '' ? 1 : path.includes('/') ? 0.7 : 0.8, alternates: { languages: Object.fromEntries(indexedLocales.map((code) => [code, new URL(`/${code}${path ? `/${path}` : ''}`, siteUrl).toString()])) } }
+    })),
+    ...enOnlyCountryEntries,
+  ]
 }

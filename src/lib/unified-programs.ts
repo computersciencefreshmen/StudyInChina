@@ -1,12 +1,14 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
+import { getApplicationState, selectAdmissionCycle, selectLatestTuitionReference } from './data/admission'
+import { hasCurrentDirectoryCycleDates, hasCurrentDirectoryTuition } from './data/discovery-state'
 import { getCatalogData } from './data/load'
 import { findReviewedProgramTranslation } from './data/format'
 import { classifyProgramField } from './data/fields'
 import { matchesUniversityRankings, rankingFilterKeys } from './data/rankings'
 import { getTodayDate, isCurrentVerifiedRecord } from './data/freshness'
 import { scholarshipAppliesToProgram } from './data/scholarship-scope'
-import type { DataBundle, DegreeLevel, University } from './data/types'
+import type { AdmissionCycle, DataBundle, DegreeLevel, University } from './data/types'
 import { getProgramFeedIndex, getProgramFeedRecord } from './program-feed'
 import { publicThirdPartyProgram } from './third-party-public'
 import { programWithdrawalReason } from './program-publication-policy.mjs'
@@ -16,7 +18,13 @@ import { parseProgramCatalogFilters, selectProgramCatalogItems, PROGRAM_CATALOG_
 export type CollectedProgramItem = { collected: ThirdPartyProgram; university?: University; degree?: DegreeLevel; languages: string[]; sources: ThirdPartyProgram[] }
 export type ReviewedProgramItem = ProgramCatalogItem & { sources?: ThirdPartyProgram[] }
 export type UnifiedProgramItem = ReviewedProgramItem | CollectedProgramItem
-export type UnifiedProgramResult = Omit<ProgramCatalogResult, 'items'> & { items: UnifiedProgramItem[]; revision: string; sourceConditionsUnknown: number }
+export type UnifiedProgramResult = Omit<ProgramCatalogResult, 'items'> & {
+  items: UnifiedProgramItem[]
+  partialItems: UnifiedProgramItem[]
+  partialTotal: number
+  revision: string
+  sourceConditionsUnknown: number
+}
 type ProgramProjection = { items: UnifiedProgramItem[]; aliases: Map<string, string>; bySlug: Map<string, UnifiedProgramItem> }
 
 // The feed replaces its array only after validating a complete new snapshot.
@@ -158,6 +166,38 @@ export async function getUnifiedUniversityProgramCounts(today = getTodayDate(), 
   return countUnifiedUniversityPrograms(data, feed.programs, today, unifiedCatalogRevision(data, feed.revision, today))
 }
 
+const NON_ANNUAL_TUITION_UNIT = /\b(?:course|semester|term|month|week|day|hour|credit|total|program(?:me)?)\b|每学期|每月|每学分|全程/i
+const ANNUAL_TUITION_UNIT = /(?:\b(?:per\s+(?:academic\s+)?year|academic\s+year|year|yr)\b|\/\s*(?:academic\s+)?year\b|\/\s*yr\b|p\.?\s*a\.?|每年|每学年)/i
+const TUITION_RANGE_PATTERN = /\d[\d,]*(?:\.\d+)?\s*(?:-|–|~|\bto\b)\s*\d[\d,]*/i
+const ANNUAL_CNY_PATTERNS = [
+  /(?:RMB|CNY|¥|￥)\s*([0-9][0-9,]*(?:\.[0-9]+)?)/i,
+  /([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:RMB|CNY|元)/i,
+]
+
+export function parseAnnualTuitionCny(raw?: string): number | null {
+  if (!raw) return null
+  const text = raw.normalize('NFKC').trim()
+  if (!text) return null
+  if (!ANNUAL_TUITION_UNIT.test(text) || NON_ANNUAL_TUITION_UNIT.test(text)) return null
+  if (TUITION_RANGE_PATTERN.test(text)) return null
+  for (const pattern of ANNUAL_CNY_PATTERNS) {
+    const match = pattern.exec(text)
+    if (!match?.[1]) continue
+    const parsed = Number(match[1].replaceAll(',', ''))
+    if (Number.isFinite(parsed) && parsed > 0 && parsed <= 1_000_000) {
+      return Math.round(parsed)
+    }
+  }
+  return null
+}
+
+function matchesTuitionBand(amount: number, band: string): boolean {
+  if (band === 'under-20000') return amount <= 20_000
+  if (band === '20000-40000') return amount > 20_000 && amount <= 40_000
+  if (band === 'over-40000') return amount > 40_000
+  return false
+}
+
 function matchesCollected(item: CollectedProgramItem, filters: ProgramCatalogFilters, data: DataBundle, today: string, queryTokens: string[]) {
   const record = item.collected, university = item.university
   const city = university ? data.cities.find(candidate => candidate.id === university.cityId) : undefined
@@ -177,8 +217,69 @@ function matchesCollected(item: CollectedProgramItem, filters: ProgramCatalogFil
   if (filters.intake || filters.scholarship || filters.applicationState && filters.applicationState !== 'not-announced') unknown = true
   const hasTuition = Boolean(record.fields.tuition?.trim()) && !/^(unknown|not provided|n\/a|not available)$/i.test(record.fields.tuition!.trim())
   if (filters.tuition === 'known' && !hasTuition || filters.tuition === 'unknown' && hasTuition) return false
-  if (filters.tuition && !['known', 'unknown'].includes(filters.tuition)) unknown = true
+  if (filters.tuition && !['known', 'unknown'].includes(filters.tuition)) {
+    const annualTuition = parseAnnualTuitionCny(record.fields.tuition)
+    if (annualTuition === null) {
+      unknown = true
+    } else if (!matchesTuitionBand(annualTuition, filters.tuition)) {
+      return false
+    }
+  }
   return unknown ? 'unknown' : true
+}
+
+function reviewedCyclePartialMatch(
+  program: ReviewedProgramItem['program'],
+  cycle: AdmissionCycle | undefined,
+  referenceTuitionCycle: AdmissionCycle | undefined,
+  filters: ProgramCatalogFilters,
+  today: string,
+): boolean {
+  if (filters.intake) {
+    if (cycle && cycle.intake !== filters.intake) return false
+  }
+  if (filters.applicationState) {
+    const state = getApplicationState(cycle, today)
+    const trustedDates = program.status === 'verified'
+      || ('discovery' in program && hasCurrentDirectoryCycleDates(cycle, today))
+    const matchesExact = trustedDates && (filters.applicationState === 'open'
+      ? state === 'open' || state === 'rolling'
+      : state === filters.applicationState)
+    if (!matchesExact && state !== 'not-announced' && state !== 'previous-cycle' && trustedDates) {
+      return false
+    }
+  }
+  if (filters.tuition) {
+    const tuitionTrusted = program.status === 'verified'
+      || ('discovery' in program && hasCurrentDirectoryTuition(cycle, today))
+    const effectiveCycle = cycle?.tuitionCny !== null && cycle?.tuitionCny !== undefined
+      ? cycle
+      : referenceTuitionCycle
+    const amount = effectiveCycle?.tuitionCny
+    if (filters.tuition === 'unknown') {
+      if (amount !== null && amount !== undefined && effectiveCycle?.tuitionStatus !== 'reference') return false
+    } else if (filters.tuition !== 'known') {
+      if (amount !== null && amount !== undefined && !matchesTuitionBand(amount, filters.tuition)) {
+        return false
+      }
+    } else if (amount === null || amount === undefined) {
+      // Unknown tuition can still surface in partial results when tuition=known is active.
+      return true
+    } else if (tuitionTrusted && effectiveCycle?.tuitionStatus === 'confirmed') {
+      return true
+    }
+  }
+  return true
+}
+
+const PARTIAL_EVIDENCE_LIMIT = 24
+
+function partialEvidencePriority(item: UnifiedProgramItem): number {
+  if (!('collected' in item)) return 0
+  if (parseAnnualTuitionCny(item.collected.fields.tuition) !== null) return 1
+  const rawTuition = item.collected.fields.tuition?.trim()
+  if (rawTuition && !/^(unknown|not provided|n\/a|not available)$/i.test(rawTuition)) return 2
+  return 3
 }
 
 export function queryUnifiedProgramData(data: DataBundle, captured: ThirdPartyProgram[], filters: ProgramCatalogFilters, today: string, revision: string,
@@ -192,12 +293,56 @@ export function queryUnifiedProgramData(data: DataBundle, captured: ThirdPartyPr
     programs: data.programs.filter(program => currentScholarships.some(scholarship => scholarshipAppliesToProgram(scholarship, program))),
   } : data
   const reviewedMatches = new Map(selectProgramCatalogItems(reviewedData, effectiveFilters, today).map(item => [item.program.id, item]))
+  const hasNarrowingFilter = Boolean(effectiveFilters.tuition || effectiveFilters.intake || effectiveFilters.applicationState)
+  const coreReviewedMatches = hasNarrowingFilter
+    ? new Map(
+      selectProgramCatalogItems(
+        reviewedData,
+        { ...effectiveFilters, intake: '', tuition: '', applicationState: '' },
+        today,
+      ).map(item => [item.program.id, item]),
+    )
+    : new Map<string, ProgramCatalogItem>()
+  const cyclesByProgram = new Map<string, AdmissionCycle[]>()
+  if (hasNarrowingFilter) {
+    for (const cycle of data.admissionCycles) {
+      const list = cyclesByProgram.get(cycle.programId) || []
+      list.push(cycle)
+      cyclesByProgram.set(cycle.programId, list)
+    }
+  }
+
   let sourceConditionsUnknown = 0
+  const partialCandidates: UnifiedProgramItem[] = []
   const queryTokens = normalizeProgramIdentity(effectiveFilters.query).split(' ').filter(Boolean)
   const matching = combined.items.filter(item => {
-    if (!('collected' in item)) return reviewedMatches.has(item.program.id)
+    if (!('collected' in item)) {
+      if (reviewedMatches.has(item.program.id)) return true
+      if (hasNarrowingFilter && coreReviewedMatches.has(item.program.id)) {
+        const programCycles = cyclesByProgram.get(item.program.id) || []
+        const trackCycles = programCycles.filter(c => !effectiveFilters.language || !c.teachingLanguage
+          || (effectiveFilters.language !== 'Bilingual' && c.teachingLanguage === effectiveFilters.language))
+        const refCycle = selectLatestTuitionReference(trackCycles, item.program.id)
+        const candidates = trackCycles.length ? trackCycles : (programCycles.length === 0 ? [undefined] : [])
+        const matchingCycle = candidates.find(candidate =>
+          reviewedCyclePartialMatch(item.program, candidate, refCycle, effectiveFilters, today),
+        )
+        if (candidates.some(candidate => reviewedCyclePartialMatch(item.program, candidate, refCycle, effectiveFilters, today))) {
+          const pickedCycle = matchingCycle ?? selectAdmissionCycle(trackCycles, item.program.id, today)
+          partialCandidates.push({
+            ...item,
+            cycle: pickedCycle,
+            ...(refCycle ? { latestTuitionReference: refCycle } : {}),
+          })
+        }
+      }
+      return false
+    }
     const result = matchesCollected(item, effectiveFilters, data, today, queryTokens)
-    if (result === 'unknown') sourceConditionsUnknown++
+    if (result === 'unknown') {
+      sourceConditionsUnknown++
+      if (hasNarrowingFilter) partialCandidates.push(item)
+    }
     return result === true
   }).map(item => 'collected' in item ? item : { ...item, ...reviewedMatches.get(item.program.id)! })
   if (filters.sort === 'name') matching.sort((a, b) => title(a).localeCompare(title(b), 'en') || unifiedProgramSlug(a).localeCompare(unifiedProgramSlug(b)))
@@ -212,6 +357,19 @@ export function queryUnifiedProgramData(data: DataBundle, captured: ThirdPartyPr
     for (let offset = 0; ordered.length < matching.length; offset++) for (const group of values) if (group[offset]) ordered.push(group[offset])
     matching.splice(0, matching.length, ...ordered)
   }
+
+  let partialItems: UnifiedProgramItem[] = []
+  let partialTotal = 0
+  if (hasNarrowingFilter && partialCandidates.length > 0) {
+    partialCandidates.sort((a, b) =>
+      partialEvidencePriority(a) - partialEvidencePriority(b)
+      || title(a).localeCompare(title(b), 'en')
+      || unifiedProgramSlug(a).localeCompare(unifiedProgramSlug(b)),
+    )
+    partialTotal = partialCandidates.length
+    partialItems = partialCandidates.slice(0, PARTIAL_EVIDENCE_LIMIT)
+  }
+
   const pageCount = Math.ceil(matching.length / PROGRAM_CATALOG_PAGE_SIZE)
   const stale = Boolean(filters.cursor) || Boolean(filters.revision && filters.revision !== revision)
   const page = pageCount ? Math.min(stale ? 1 : filters.page, pageCount) : 1
@@ -224,7 +382,7 @@ export function queryUnifiedProgramData(data: DataBundle, captured: ThirdPartyPr
     if (university) cityIds.add(university.cityId)
     if ('collected' in item && item.collected.schoolId === filters.institution) options.set(filters.institution, { value: filters.institution, name: { en: item.collected.schoolName } })
   }
-  return { items: matching.slice((page - 1) * PROGRAM_CATALOG_PAGE_SIZE, page * PROGRAM_CATALOG_PAGE_SIZE), total: matching.length, totalExact: true, page, pageCount, pageSize: PROGRAM_CATALOG_PAGE_SIZE, revision, sourceConditionsUnknown,
+  return { items: matching.slice((page - 1) * PROGRAM_CATALOG_PAGE_SIZE, page * PROGRAM_CATALOG_PAGE_SIZE), partialItems, partialTotal, total: matching.length, totalExact: true, page, pageCount, pageSize: PROGRAM_CATALOG_PAGE_SIZE, revision, sourceConditionsUnknown,
     filters: { ...filters, page, cursor: '', cursorHistory: [], nextCursor: undefined, paginationMode: 'offset', revision },
     universityOptions: [...options.values()].sort((a, b) => (a.name.en || '').localeCompare(b.name.en || '')),
     cityOptions: data.cities.filter(city => cityIds.has(city.id)).map(city => ({ value: city.slug, name: city.name })) }
@@ -238,8 +396,16 @@ export async function resolveUnifiedProgram(slug: string, today: string, catalog
   const [data, feed] = await Promise.all([catalogData ?? getCatalogData(), getProgramFeedIndex()])
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const combined = combineProgramRecords(data, feed.programs, today, revision)
-  const canonical = combined.aliases.get(slug) || slug
-  const item = combined.bySlug.get(canonical)
+  let canonical = combined.aliases.get(slug) || slug
+  let item = combined.bySlug.get(canonical)
+  if (!item) {
+    item = combined.items.find(candidate =>
+      'program' in candidate ? candidate.program.id === slug : candidate.collected.id === slug,
+    )
+    if (item) {
+      canonical = 'program' in item ? item.program.slug : item.collected.id
+    }
+  }
   if (!item) return undefined
   if ('collected' in item) {
     const record = await getProgramFeedRecord(item.collected.id)

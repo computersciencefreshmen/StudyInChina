@@ -2,15 +2,22 @@ import { resolveUnifiedProgram } from '@/lib/unified-programs'
 import { getTodayDate } from '@/lib/data/freshness'
 import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { applicationServices, consultationLabels } from '@/i18n/program-consultation'
+import { getContactChannelCopy } from '@/i18n/contact-channels'
 import { cvFeatureCopy } from '@/i18n/student-match'
 import { notFound } from 'next/navigation'
 import { Card, PageHero } from '@/components/ui'
 import { ContactForm } from '@/components/features/ContactForm'
 import { getMessages } from '@/i18n/messages'
 import { pageMetadata, requireLocale } from '@/lib/site'
-import { feedbackDeliverySiteKey } from '@/lib/feedback/security'
+import { getContactFallbackChannels } from '@/lib/feedback/channels'
+import { feedbackChallengeSiteKey } from '@/lib/feedback/security'
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) { const locale = requireLocale((await params).locale) || 'en'; const m = getMessages(locale); return pageMetadata(locale, m.contact.title, m.contact.intro, 'contact') }
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = requireLocale((await params).locale) || 'en'
+  const m = getMessages(locale)
+  return pageMetadata(locale, m.contact.title, m.contact.intro, 'contact')
+}
+
 export default async function ContactPage({ params, searchParams }: {
   params: Promise<{ locale: string }>
   searchParams: Promise<{ program?: string | string[]; service?: string | string[] }>
@@ -18,7 +25,9 @@ export default async function ContactPage({ params, searchParams }: {
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
   const { program: ref, service: requestedService } = await searchParams
-  const messages = getMessages(locale), copy = cvFeatureCopy(locale)
+  const messages = getMessages(locale)
+  const copy = cvFeatureCopy(locale)
+  const channelCopy = getContactChannelCopy(locale)
   const category = applicationServices.find(service => service === requestedService)
   if (requestedService !== undefined && !category) notFound()
   const service = category && { category, label: category === 'application-writing' ? copy.writing : copy.selection }
@@ -27,18 +36,67 @@ export default async function ContactPage({ params, searchParams }: {
     if (typeof ref !== 'string' || !/^[a-z0-9][a-z0-9:_-]{0,199}$/.test(ref)) notFound()
     const result = await resolveUnifiedProgram(ref, getTodayDate())
     if (!result) notFound()
-    program = 'collected' in result.item ? { id: result.item.collected.id, name: await collectedDisplayName(result.item.collected, locale) }
+    program = 'collected' in result.item
+      ? { id: result.item.collected.id, name: await collectedDisplayName(result.item.collected, locale) }
       : { id: result.item.program.id, name: await officialDisplayName(result.item.program, result.item.university, locale) }
   }
+  const channels = getContactFallbackChannels(process.env, program?.name ?? service?.label)
+  const challengeSiteKey = feedbackChallengeSiteKey()
+
   return <>
-    <PageHero variant="compact" eyebrow={messages.nav.contact} title={service?.label ?? (program ? consultationLabels[locale] : messages.contact.title)}
-      description={service ? copy.serviceDetail : program?.name || messages.contact.intro} />
+    <PageHero
+      variant="compact"
+      eyebrow={messages.nav.contact}
+      title={service?.label ?? (program ? consultationLabels[locale] : messages.contact.title)}
+      description={service ? copy.serviceDetail : program?.name || messages.contact.intro}
+    />
     <section className="atlas-container atlas-section contact-layout">
-      <Card accent="vermilion"><ContactForm messages={messages} program={program} service={service || undefined} locale={locale} siteKey={feedbackDeliverySiteKey()} /></Card>
-      <aside className="detail-aside"><Card accent="jade"><h2 className="atlas-card__title">{messages.contact.privacyTitle}</h2>
-        <p>{messages.contact.sensitiveNotice}</p>{!program && <p className="atlas-card__description">{messages.contact.sourceSuggestion}</p>}</Card>
-        <Card><h2 className="atlas-card__title">Henry Yang</h2><p>{messages.about.creatorText}</p>
-          <a className="text-link" href="https://yanghanyu2023.wixsite.com/henry" target="_blank" rel="noreferrer">{messages.contact.creatorWebsite} ↗</a></Card>
+      <Card accent="vermilion">
+        <ContactForm
+          messages={messages}
+          program={program}
+          service={service || undefined}
+          locale={locale}
+          challengeSiteKey={challengeSiteKey}
+          channels={channels}
+        />
+      </Card>
+      <aside className="detail-aside">
+        <Card accent="jade" data-testid="contact-fallback-channels">
+          <h2 className="atlas-card__title">{channelCopy.heading}</h2>
+          <p>{channelCopy.helper}</p>
+          <dl className="record-facts">
+            <div>
+              <dt>{channelCopy.emailLabel}</dt>
+              <dd>
+                <a className="text-link" href={channels.mailtoHref}>
+                  {channels.email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>{channelCopy.whatsappLabel}</dt>
+              <dd>
+                <a className="text-link" href={channels.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  {channelCopy.whatsappAction} ↗
+                </a>
+              </dd>
+            </div>
+          </dl>
+          <p className="atlas-card__description">{channelCopy.whatsappShareHint}</p>
+        </Card>
+        <Card accent="jade">
+          <h2 className="atlas-card__title">{messages.contact.privacyTitle}</h2>
+          <p>{messages.contact.sensitiveNotice}</p>
+          {!program && <p className="atlas-card__description">{messages.contact.sourceSuggestion}</p>}
+        </Card>
+        <Card>
+          <h2 className="atlas-card__title">Henry Yang</h2>
+          <p>{messages.about.creatorText}</p>
+          <a className="text-link" href="https://yanghanyu2023.wixsite.com/henry" target="_blank" rel="noreferrer">
+            {messages.contact.creatorWebsite} ↗
+          </a>
+        </Card>
       </aside>
     </section>
   </>

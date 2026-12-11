@@ -284,7 +284,6 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               : <a className="atlas-button atlas-button--secondary atlas-button--small" href={program.programUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>}
           />
           <FollowUpdates locale={locale} targets={[{ kind: 'program', id: program.id, label: displayName }]} />
-        <DeadlineAlertCapture locale={locale} targetType="program" targetId={program.slug} targetLabel={displayName} compact />
           <DeadlineAlertCapture locale={locale} targetType="program" targetId={program.slug} targetLabel={displayName} compact />
           <Card accent="jade" id="official-evidence">
             <h2 className="atlas-card__title">{messages.programs.sources}</h2>

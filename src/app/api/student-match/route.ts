@@ -5,8 +5,9 @@ import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
+import { getProgramFeedIndex } from '@/lib/program-feed'
 import { buildStudentMatches } from '@/lib/student-matching'
-import { studentMatchCatalog } from '@/lib/student-matching-data'
+import * as matchingData from '@/lib/student-matching-data'
 
 const languageScoreSchema = z.string().regex(/^(?:IELTS \d(?:\.\d)?|TOEFL \d{2,3}|HSK [1-9](?: \(\d{2,3}\))?|Duolingo \d{2,3})$/)
 const focusKeywordSchema = z.string().trim().min(2).max(40).regex(/^[\p{L}\p{N}\s.&+/-]+$/u)
@@ -45,7 +46,25 @@ export async function POST(request: Request) {
   const evaluatedOn = getTodayDate()
   try {
     const data = await getCatalogData()
-    const rows = studentMatchCatalog(data, locale, evaluatedOn)
+    let expandedFn: typeof matchingData.expandedStudentMatchCatalog | undefined
+    try {
+      expandedFn = matchingData.expandedStudentMatchCatalog
+    } catch {
+      expandedFn = undefined
+    }
+    let rows
+    if (typeof expandedFn === 'function') {
+      const feed = await getProgramFeedIndex().catch(() => ({ programs: [], revision: 'fallback' }))
+      rows = expandedFn(
+        data,
+        feed.programs,
+        locale,
+        evaluatedOn,
+        feed.revision,
+      )
+    } else {
+      rows = matchingData.studentMatchCatalog(data, locale, evaluatedOn)
+    }
     const catalogVersion = Array.isArray(data?.sources) ? getDataReleaseDate(data) : evaluatedOn
     return Response.json({ ...buildStudentMatches(profile, rows), evaluatedOn, catalogVersion }, { headers })
   } catch {

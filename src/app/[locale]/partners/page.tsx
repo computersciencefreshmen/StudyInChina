@@ -112,6 +112,95 @@ export default async function PartnersPage({
         </div>
       </section>
 
+      <section
+        className="atlas-container atlas-section section-block--tight"
+        id="b2b-packages-matrix"
+        data-testid="b2b-packages-matrix"
+      >
+        <SectionHeading
+          eyebrow={copy.b2bMatrix.eyebrow}
+          title={copy.b2bMatrix.title}
+          description={copy.b2bMatrix.description}
+          level={2}
+        />
+        <div className="content-grid content-grid--two">
+          <Card accent="jade">
+            <Badge tone="jade">{copy.b2bMatrix.agencyCardBadge}</Badge>
+            <h3 className="atlas-card__title" style={{ marginTop: '0.55rem' }}>
+              {copy.b2bMatrix.agencyCardTitle}
+            </h3>
+            <div style={{ overflowX: 'auto', marginTop: '0.5rem' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <tbody>
+                  {copy.b2bMatrix.agencyRows.map((row) => (
+                    <tr key={row.packageTitle}>
+                      <th scope="row" style={{ textAlign: 'left', padding: '0.5rem 0.5rem 0.5rem 0', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', verticalAlign: 'top' }}>
+                        {row.packageTitle}
+                      </th>
+                      <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', fontWeight: 700, whiteSpace: 'nowrap', verticalAlign: 'top' }}>
+                        {row.price}
+                      </td>
+                      <td style={{ padding: '0.5rem 0 0.5rem 0.5rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', opacity: 0.85, verticalAlign: 'top' }}>
+                        {row.scope}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p style={{ marginTop: '0.75rem', fontSize: '0.84rem', opacity: 0.85 }}>
+              {copy.b2bMatrix.agencyFootnote}
+            </p>
+            <div className="atlas-card__footer">
+              <LinkButton href="#partner-inquiry" variant="primary" size="small">
+                {copy.b2bMatrix.ctaInquiry} →
+              </LinkButton>
+            </div>
+          </Card>
+
+          <Card accent="vermilion">
+            <Badge tone="gold">{copy.b2bMatrix.slaCardBadge}</Badge>
+            <h3 className="atlas-card__title" style={{ marginTop: '0.55rem' }}>
+              {copy.b2bMatrix.slaCardTitle}
+            </h3>
+            <div style={{ overflowX: 'auto', marginTop: '0.5rem' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <tbody>
+                  {copy.b2bMatrix.slaRows.map((row) => (
+                    <tr key={row.packageTitle}>
+                      <th scope="row" style={{ textAlign: 'left', padding: '0.5rem 0.5rem 0.5rem 0', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', verticalAlign: 'top' }}>
+                        {row.packageTitle}
+                      </th>
+                      <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', fontWeight: 700, whiteSpace: 'nowrap', verticalAlign: 'top' }}>
+                        {row.price}
+                      </td>
+                      <td style={{ padding: '0.5rem 0 0.5rem 0.5rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', opacity: 0.85, verticalAlign: 'top' }}>
+                        {row.scope}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p style={{ marginTop: '0.75rem', fontSize: '0.84rem', opacity: 0.85 }}>
+              {copy.b2bMatrix.slaFootnote}
+            </p>
+            <div className="atlas-card__footer" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+              <a
+                href="/api/collections/csc-2027-deadlines/csv"
+                download="csc-2027-deadlines.csv"
+                className="atlas-button atlas-button--secondary atlas-button--small"
+              >
+                {copy.b2bMatrix.ctaSampleCsv} ↓
+              </a>
+              <LinkButton href="#partner-inquiry" variant="ghost" size="small">
+                {copy.b2bMatrix.ctaInquiry} →
+              </LinkButton>
+            </div>
+          </Card>
+        </div>
+      </section>
+
       <section className="atlas-container atlas-section section-block--tight" id="neutrality-charter">
         <Card>
           <Badge tone="gold">Charter</Badge>

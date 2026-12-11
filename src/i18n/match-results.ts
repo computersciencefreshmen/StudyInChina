@@ -11,6 +11,7 @@ export type PoolBannerCounts = {
   activePrograms: number
   activeUniversities: number
   fullCatalogTotal: number
+  evaluatedTotal?: number
 }
 import type { RequirementGroup } from '@/lib/match-requirements'
 import type { MatchReasonKey } from '@/lib/student-matching'
@@ -35,6 +36,13 @@ type Copy = {
   poolBannerTitle: string
   poolBannerBody: (counts: PoolBannerCounts) => string
   poolBannerCatalogCta: string
+  verificationBadges: {
+    verified: string
+    collected: string
+    partial: string
+  }
+  unverifiedAiNote: string
+  externalSourceLink: string
   evaluateWithAtlasAi: string
   addNoteHeading: string
   addNotePlaceholder: string
@@ -123,9 +131,16 @@ const copy: Record<LaunchLocale, Copy> = {
     sortModes: { best: 'Best overall', rank: 'University rank', deadline: 'Earliest deadline', tuition: 'Lowest tuition' },
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Best', rank, system),
-    poolBannerTitle: 'Deeply verified instant matching pool',
-    poolBannerBody: counts => `Instant AI eligibility matching covers ${counts.activeCycles} deeply verified active cycles (${counts.activePrograms} programs across ${counts.activeUniversities} universities); ${counts.fullCatalogTotal} total directory programs are searchable in the Catalog.`,
+    poolBannerTitle: 'Expanded AI matching pool with verification separation',
+    poolBannerBody: counts => `Instant AI eligibility matching screens ${counts.activeCycles} deeply verified active cycles (${counts.activePrograms} programs across ${counts.activeUniversities} universities) plus ${counts.evaluatedTotal ?? counts.fullCatalogTotal} catalog programs (${counts.fullCatalogTotal} total in directory, separately labeled for official check).`,
     poolBannerCatalogCta: 'Browse full catalog',
+    verificationBadges: {
+      verified: 'Verified official',
+      collected: 'Source collected · Unverified',
+      partial: 'Official · Partial evidence',
+    },
+    unverifiedAiNote: 'Needs official check: AI deep fit evaluation is restricted to verified official cycles. Review the full program page or external source below before applying.',
+    externalSourceLink: 'Open source listing',
     evaluateWithAtlasAi: 'Evaluate with Atlas AI',
     addNoteHeading: '+ Add profile note',
     addNotePlaceholder: 'e.g. GPA 3.7/4.0, non-Chinese passport, target CSC track',
@@ -214,9 +229,16 @@ const copy: Record<LaunchLocale, Copy> = {
     sortModes: { best: '综合推荐', rank: '学校排名优先', deadline: '截止日期最近', tuition: '学费最低' },
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('最佳', rank, system),
-    poolBannerTitle: '深度核验即时匹配池说明',
-    poolBannerBody: counts => `即时 AI 条件匹配覆盖 ${counts.activeCycles} 个深度核验当期招生批次（涉及 ${counts.activeUniversities} 所高校的 ${counts.activePrograms} 个项目）；完整项目库共收录 ${counts.fullCatalogTotal} 个项目可供检索。`,
+    poolBannerTitle: '扩展 AI 匹配池与官方核验分层说明',
+    poolBannerBody: counts => `即时 AI 条件匹配现已覆盖 ${counts.activeCycles} 个深度核验当期招生批次（涉及 ${counts.activeUniversities} 所高校的 ${counts.activePrograms} 个项目），并同步筛查 ${counts.evaluatedTotal ?? counts.fullCatalogTotal} 个已采集目录项目（完整库共 ${counts.fullCatalogTotal} 个，已与官方核验项目分层展示）。`,
     poolBannerCatalogCta: '浏览完整项目库',
+    verificationBadges: {
+      verified: '官方已核验',
+      collected: '第三方来源采集 · 待核验',
+      partial: '官方部分信息',
+    },
+    unverifiedAiNote: '需官网核实：AI 深度适配评估仅针对官方已核验当期批次开放。请查看完整项目页或下方原始来源链接确认条件。',
+    externalSourceLink: '查看来源页面',
     evaluateWithAtlasAi: 'Atlas AI 评估',
     addNoteHeading: '+ 添加补充背景',
     addNotePlaceholder: '例如：GPA 3.7/4.0、持非中国籍护照、计划申请奖学金',
@@ -306,9 +328,16 @@ const copy: Record<LaunchLocale, Copy> = {
     sortModes: { best: 'Лучшее совпадение', rank: 'Рейтинг вуза', deadline: 'Ближайший срок', tuition: 'Ниже стоимость' },
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Топ', rank, system),
-    poolBannerTitle: 'База углублённой проверки для мгновенного подбора',
-    poolBannerBody: counts => `Мгновенный AI-подбор охватывает ${counts.activeCycles} тщательно проверенных наборов (${counts.activePrograms} программ в ${counts.activeUniversities} вузах); ещё ${counts.fullCatalogTotal} программ доступно для поиска в полном каталоге.`,
+    poolBannerTitle: 'Расширенный пул AI-подбора с разделением по уровню проверки',
+    poolBannerBody: counts => `Мгновенный AI-подбор охватывает ${counts.activeCycles} тщательно проверенных наборов (${counts.activePrograms} программ в ${counts.activeUniversities} вузах), а также ${counts.evaluatedTotal ?? counts.fullCatalogTotal} программ каталога (всего ${counts.fullCatalogTotal}, отмечены отдельно для проверки).`,
     poolBannerCatalogCta: 'Открыть весь каталог',
+    verificationBadges: {
+      verified: 'Официально проверено',
+      collected: 'Из внешнего источника · не проверено',
+      partial: 'Официально · неполные данные',
+    },
+    unverifiedAiNote: 'Требуется официальная проверка: глубокая AI-оценка доступна только для проверенных официальных наборов. Откройте страницу программы или внешний источник ниже.',
+    externalSourceLink: 'Открыть источник',
     evaluateWithAtlasAi: 'Оценка Atlas AI',
     addNoteHeading: '+ Добавить заметку о профиле',
     addNotePlaceholder: 'Например: GPA 3.7/4.0, паспорт не КНР, нужен грант',
@@ -398,9 +427,16 @@ const copy: Record<LaunchLocale, Copy> = {
     sortModes: { best: 'Beste Empfehlung', rank: 'Hochschulranking', deadline: 'Nächste Frist', tuition: 'Niedrigste Gebühr' },
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
-    poolBannerTitle: 'Tiefgeprüfter Matching-Pool',
-    poolBannerBody: counts => `Das sofortige AI-Matching deckt ${counts.activeCycles} tiefgeprüfte aktive Runden ab (${counts.activePrograms} Programme an ${counts.activeUniversities} Hochschulen); insgesamt ${counts.fullCatalogTotal} Programme sind im Katalog durchsuchbar.`,
+    poolBannerTitle: 'Erweiterter Matching-Pool mit Prüfstatus-Trennung',
+    poolBannerBody: counts => `Das sofortige AI-Matching prüft ${counts.activeCycles} tiefgeprüfte aktive Runden (${counts.activePrograms} Programme an ${counts.activeUniversities} Hochschulen) sowie ${counts.evaluatedTotal ?? counts.fullCatalogTotal} Katalogprogramme (insgesamt ${counts.fullCatalogTotal}, getrennt zur Prüfung markiert).`,
     poolBannerCatalogCta: 'Gesamtkatalog öffnen',
+    verificationBadges: {
+      verified: 'Offiziell geprüft',
+      collected: 'Aus Quelle erfasst · Ungeprüft',
+      partial: 'Offiziell · Teilnachweis',
+    },
+    unverifiedAiNote: 'Offizielle Prüfung nötig: Die AI-Detailbewertung ist nur für offiziell geprüfte Runden verfügbar. Prüfen Sie die Programmseite oder den Quelllink unten.',
+    externalSourceLink: 'Quelle öffnen',
     evaluateWithAtlasAi: 'Mit Atlas AI prüfen',
     addNoteHeading: '+ Profilhinweis hinzufügen',
     addNotePlaceholder: 'z. B. GPA 3,7/4,0, nicht-chinesischer Pass, Stipendienziel',
@@ -490,9 +526,16 @@ const copy: Record<LaunchLocale, Copy> = {
     sortModes: { best: 'Meilleur choix', rank: 'Classement', deadline: 'Échéance proche', tuition: 'Frais les plus bas' },
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
-    poolBannerTitle: 'Base vérifiée pour le matching instantané',
-    poolBannerBody: counts => `Le matching IA instantané couvre ${counts.activeCycles} sessions actives vérifiées (${counts.activePrograms} programmes dans ${counts.activeUniversities} universités) ; ${counts.fullCatalogTotal} programmes au total sont consultables dans le catalogue.`,
+    poolBannerTitle: 'Base de matching élargie avec séparation de vérification',
+    poolBannerBody: counts => `Le matching IA instantané couvre ${counts.activeCycles} sessions actives vérifiées (${counts.activePrograms} programmes dans ${counts.activeUniversities} universités) ainsi que ${counts.evaluatedTotal ?? counts.fullCatalogTotal} programmes collectés (${counts.fullCatalogTotal} au total dans le catalogue, distingués pour vérification).`,
     poolBannerCatalogCta: 'Voir tout le catalogue',
+    verificationBadges: {
+      verified: 'Vérifié officiel',
+      collected: 'Collecté · Non vérifié',
+      partial: 'Officiel · Partiel',
+    },
+    unverifiedAiNote: 'Vérification officielle requise : l’évaluation approfondie par l’Agent IA est réservée aux sessions officielles vérifiées. Consultez la fiche du programme ou la source ci-dessous.',
+    externalSourceLink: 'Voir la source',
     evaluateWithAtlasAi: 'Évaluer (Atlas AI)',
     addNoteHeading: '+ Ajouter une note de profil',
     addNotePlaceholder: 'ex. GPA 3,7/4,0, passeport non chinois, objectif bourse',
@@ -582,9 +625,16 @@ const copy: Record<LaunchLocale, Copy> = {
     sortModes: { best: 'Mejor encaje', rank: 'Ranking universitario', deadline: 'Plazo más próximo', tuition: 'Menor matrícula' },
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
-    poolBannerTitle: 'Base verificada de coincidencia instantánea',
-    poolBannerBody: counts => `La evaluación instantánea con IA cubre ${counts.activeCycles} convocatorias activas verificadas (${counts.activePrograms} programas en ${counts.activeUniversities} universidades); hay ${counts.fullCatalogTotal} programas en total disponibles en el Catálogo.`,
+    poolBannerTitle: 'Base ampliada de coincidencia con separación por verificación',
+    poolBannerBody: counts => `La evaluación instantánea con IA analiza ${counts.activeCycles} convocatorias activas verificadas (${counts.activePrograms} programas en ${counts.activeUniversities} universidades) junto con ${counts.evaluatedTotal ?? counts.fullCatalogTotal} programas recopilados (${counts.fullCatalogTotal} en el catálogo, separados para verificación oficial).`,
     poolBannerCatalogCta: 'Explorar catálogo completo',
+    verificationBadges: {
+      verified: 'Verificado oficial',
+      collected: 'Fuente recopilada · Sin verificar',
+      partial: 'Oficial · Evidencia parcial',
+    },
+    unverifiedAiNote: 'Requiere revisión oficial: la evaluación profunda con IA solo está disponible para convocatorias oficiales verificadas. Consulta la ficha del programa o la fuente externa abajo.',
+    externalSourceLink: 'Abrir fuente',
     evaluateWithAtlasAi: 'Evaluar con Atlas AI',
     addNoteHeading: '+ Añadir nota de perfil',
     addNotePlaceholder: 'ej. GPA 3.7/4.0, pasaporte extranjero, objetivo beca',

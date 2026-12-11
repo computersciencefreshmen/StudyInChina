@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { LaunchLocale } from '@/i18n/config'
+import type { CertaintyTierId } from './certainty-tiers'
 import {
   ENTITLEMENT_DURATION_MS,
   OTP_FREE_EVAL_LIMIT,
   TIER2_EVAL_CAP,
   TIER2_PLAYBOOK_SLOTS_LIMIT,
   type BillingCurrency,
+  type CertaintyInquiryRecord,
   type EntitlementStatus,
   type EntitlementTier,
   type NormalizedPaymentEvent,
@@ -94,6 +96,19 @@ CREATE TABLE IF NOT EXISTS human_service_slots (
 );
 
 CREATE INDEX IF NOT EXISTS idx_human_service_slots_week ON human_service_slots(week_key);
+
+CREATE TABLE IF NOT EXISTS certainty_inquiries (
+  id TEXT PRIMARY KEY,
+  tier_id TEXT NOT NULL,
+  email_enc TEXT,
+  locale TEXT NOT NULL,
+  target_track_or_programs TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  consent_no_guarantee INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_certainty_inquiries_created ON certainty_inquiries(created_at);
 `.trim()
 
 export interface OrderMutationResult {
@@ -109,6 +124,17 @@ export interface AddWaitlistInput {
   emailEnc: string | null
   locale: LaunchLocale
   targetCycleIds: string[]
+  consentNoGuarantee: true
+  createdAt?: string
+}
+
+export interface RecordCertaintyInquiryInput {
+  id?: string
+  tierId: CertaintyTierId
+  emailEnc: string | null
+  locale: LaunchLocale
+  targetTrackOrPrograms: string
+  notes: string
   consentNoGuarantee: true
   createdAt?: string
 }
@@ -134,6 +160,8 @@ export interface DurableLedger {
   addTier3WaitlistEntry(
     entry: AddWaitlistInput,
   ): Promise<{ entry: Tier3WaitlistEntry; availability: Tier3SlotAvailability }>
+  recordCertaintyInquiry(input: RecordCertaintyInquiryInput): Promise<CertaintyInquiryRecord>
+  listCertaintyInquiries(limit?: number): Promise<CertaintyInquiryRecord[]>
 }
 
 export function createDefaultEntitlement(subject: string, nowIso = new Date().toISOString()): StudentEntitlementState {
@@ -335,6 +363,7 @@ export class MemoryDurableLedger implements DurableLedger {
   private readonly waitlistEntries: Array<
     Tier3WaitlistEntry & { status: 'waitlisted' | 'reserved'; weekKey: string }
   > = []
+  private readonly certaintyInquiries: CertaintyInquiryRecord[] = []
 
   async recordWebhookEventIfNew(
     provider: PaymentProviderId,
@@ -624,6 +653,29 @@ export class MemoryDurableLedger implements DurableLedger {
     const availability = await this.getTier3SlotAvailability()
     return { entry, availability }
   }
+
+  async recordCertaintyInquiry(input: RecordCertaintyInquiryInput): Promise<CertaintyInquiryRecord> {
+    const record: CertaintyInquiryRecord = {
+      id: input.id ?? `cert_${randomUUID()}`,
+      tierId: input.tierId,
+      emailEnc: input.emailEnc,
+      locale: input.locale,
+      targetTrackOrPrograms: input.targetTrackOrPrograms.trim(),
+      notes: input.notes.trim(),
+      consentNoGuarantee: true,
+      createdAt: input.createdAt ?? new Date().toISOString(),
+    }
+    this.certaintyInquiries.unshift(record)
+    if (this.certaintyInquiries.length > 500) {
+      this.certaintyInquiries.length = 500
+    }
+    return { ...record }
+  }
+
+  async listCertaintyInquiries(limit = 50): Promise<CertaintyInquiryRecord[]> {
+    const safeLimit = Math.max(1, Math.min(200, Math.trunc(limit)))
+    return this.certaintyInquiries.slice(0, safeLimit).map(item => ({ ...item }))
+  }
 }
 
 // ---------- Turso / libSQL HTTP & Postgres HTTP SQL Adapters ----------
@@ -876,6 +928,19 @@ function rowToReminder(row: Record<string, SqlValue>): ReminderSubscriptionRecor
     unsubscribedAt: row.unsubscribed_at ? String(row.unsubscribed_at) : null,
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
+  }
+}
+
+function rowToCertaintyInquiry(row: Record<string, SqlValue>): CertaintyInquiryRecord {
+  return {
+    id: String(row.id),
+    tierId: String(row.tier_id) as CertaintyTierId,
+    emailEnc: row.email_enc ? String(row.email_enc) : null,
+    locale: String(row.locale) as LaunchLocale,
+    targetTrackOrPrograms: String(row.target_track_or_programs ?? ''),
+    notes: String(row.notes ?? ''),
+    consentNoGuarantee: true,
+    createdAt: String(row.created_at),
   }
 }
 
@@ -1263,6 +1328,43 @@ class SqlDurableLedger implements DurableLedger {
     const availability = await this.getTier3SlotAvailability()
     return { entry, availability }
   }
+
+  async recordCertaintyInquiry(input: RecordCertaintyInquiryInput): Promise<CertaintyInquiryRecord> {
+    const record: CertaintyInquiryRecord = {
+      id: input.id ?? `cert_${randomUUID()}`,
+      tierId: input.tierId,
+      emailEnc: input.emailEnc,
+      locale: input.locale,
+      targetTrackOrPrograms: input.targetTrackOrPrograms.trim(),
+      notes: input.notes.trim(),
+      consentNoGuarantee: true,
+      createdAt: input.createdAt ?? new Date().toISOString(),
+    }
+    await this.driver.exec(
+      `INSERT INTO certainty_inquiries (
+        id, tier_id, email_enc, locale, target_track_or_programs, notes, consent_no_guarantee, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
+      [
+        record.id,
+        record.tierId,
+        record.emailEnc,
+        record.locale,
+        record.targetTrackOrPrograms,
+        record.notes,
+        record.createdAt,
+      ],
+    )
+    return record
+  }
+
+  async listCertaintyInquiries(limit = 50): Promise<CertaintyInquiryRecord[]> {
+    const safeLimit = Math.max(1, Math.min(200, Math.trunc(limit)))
+    const res = await this.driver.exec(
+      'SELECT * FROM certainty_inquiries ORDER BY created_at DESC LIMIT ?',
+      [safeLimit],
+    )
+    return res.rows.map(rowToCertaintyInquiry)
+  }
 }
 
 // ---------- Upstash Redis Durable Adapter ----------
@@ -1301,6 +1403,7 @@ class UpstashDurableLedger implements DurableLedger {
     `${this.prefix}:webhook:${provider}:${eventId}`
   private reminderKey = (subject: string) => `${this.prefix}:reminder:${subject}`
   private tier3WeekKey = (weekKey: string) => `${this.prefix}:t3_week:${weekKey}`
+  private certaintyInquiriesKey = () => `${this.prefix}:certainty_inquiries`
 
   async recordWebhookEventIfNew(
     provider: PaymentProviderId,
@@ -1609,6 +1712,29 @@ class UpstashDurableLedger implements DurableLedger {
     ])
     const availability = await this.getTier3SlotAvailability()
     return { entry, availability }
+  }
+
+  async recordCertaintyInquiry(input: RecordCertaintyInquiryInput): Promise<CertaintyInquiryRecord> {
+    const record: CertaintyInquiryRecord = {
+      id: input.id ?? `cert_${randomUUID()}`,
+      tierId: input.tierId,
+      emailEnc: input.emailEnc,
+      locale: input.locale,
+      targetTrackOrPrograms: input.targetTrackOrPrograms.trim(),
+      notes: input.notes.trim(),
+      consentNoGuarantee: true,
+      createdAt: input.createdAt ?? new Date().toISOString(),
+    }
+    const key = this.certaintyInquiriesKey()
+    await this.redis(['LPUSH', key, JSON.stringify(record)])
+    await this.redis(['LTRIM', key, '0', '499'])
+    return record
+  }
+
+  async listCertaintyInquiries(limit = 50): Promise<CertaintyInquiryRecord[]> {
+    const safeLimit = Math.max(1, Math.min(200, Math.trunc(limit)))
+    const rawEntries = await this.redis<string[]>(['LRANGE', this.certaintyInquiriesKey(), '0', String(safeLimit - 1)])
+    return rawEntries.map(raw => JSON.parse(raw) as CertaintyInquiryRecord)
   }
 }
 

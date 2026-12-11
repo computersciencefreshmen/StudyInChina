@@ -5,13 +5,13 @@ import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
-import { feedbackChallengeSiteKey, feedbackDeliverySiteKey } from '@/lib/feedback/security'
+import { feedbackChallengeSiteKey } from '@/lib/feedback/security'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { buildMatchToolJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { studentWorkspaceConfigured } from '@/lib/student-account'
 import type { StudentProfile } from '@/lib/student-matching'
-import { studentMatchCatalog } from '@/lib/student-matching-data'
+import { expandedStudentMatchCatalog, studentMatchCatalog } from '@/lib/student-matching-data'
 import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 const allowedDegrees = new Set(['bachelor', 'master', 'doctorate', 'language', 'foundation', 'other'])
@@ -63,14 +63,17 @@ export default async function MatchPage({
     const activePrograms = new Set(activeRows.map(row => row.id)).size
     const activeUniversities = new Set(activeRows.map(row => row.university)).size
     let fullCatalogTotal = data.programs.length
+    let evaluatedTotal = activeCycles
     try {
       const feed = await getProgramFeedIndex()
       const revision = unifiedCatalogRevision(data, feed.revision, today)
       fullCatalogTotal = combineProgramRecords(data, feed.programs, today, revision).items.length
+      evaluatedTotal = expandedStudentMatchCatalog(data, feed.programs, locale, today, feed.revision)
+        .filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle').length
     } catch {
       fullCatalogTotal = combineProgramRecords(data, [], today).items.length
     }
-    poolStats = { activeCycles, activePrograms, activeUniversities, fullCatalogTotal }
+    poolStats = { activeCycles, activePrograms, activeUniversities, fullCatalogTotal, evaluatedTotal }
   } catch {
     poolStats = undefined
   }
@@ -83,5 +86,5 @@ export default async function MatchPage({
       cvSiteKey={process.env.CV_MINIMAX_API_KEY ? feedbackChallengeSiteKey() : undefined}
       m4FitEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}
       syncEnabled={studentWorkspaceConfigured()}
-      serviceRequestsEnabled={Boolean(feedbackDeliverySiteKey())} /></div>
+      serviceRequestsEnabled={true} /></div>
 }
