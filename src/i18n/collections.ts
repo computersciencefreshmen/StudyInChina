@@ -1,10 +1,17 @@
 import type { LaunchLocale } from './config'
+import {
+  extraHubCardsByLocale,
+  extraPageCopiesByLocale,
+} from './collections-extra'
 
 export const COLLECTION_SLUGS = [
   'english-taught-masters',
   'csc-scholarship-universities',
   'direct-application-vs-agencies',
   'top-study-cities',
+  'csc-2027-deadlines',
+  'mbbs-in-china',
+  'pakistan-csc-mbbs-2027',
 ] as const
 
 export type CollectionSlug = (typeof COLLECTION_SLUGS)[number]
@@ -39,7 +46,7 @@ export type CollectionsHubCopy = {
   statLabels: [string, string, string, string]
   cardsTitle: string
   cardsDescription: string
-  cards: Record<CollectionSlug, CollectionCardCopy>
+  cards: Record<string, CollectionCardCopy>
   specialCollectionsTitle: string
   specialCollectionsDescription: string
   doubleFirstClassCard: {
@@ -474,7 +481,7 @@ const hubCopyByLocale: Record<LaunchLocale, CollectionsHubCopy> = {
     primaryCtaLabel: 'Start free AI CV match',
     secondaryCtaLabel: 'Browse universities',
     methodologyNotice: 'Every comparison below is compiled directly from the live Study in China Atlas catalog. Unannounced fees, deadlines, or city costs remain marked "Not announced", and collected third-party leads stay visually separated from reviewed official university records.',
-    statLabels: ['Universities in catalog', 'Reviewed official programs', 'Verified scholarships', 'Official sources checked'],
+    statLabels: ['Universities in catalog', 'Indexed programs', 'Verified scholarships', 'Official sources checked'],
     cardsTitle: 'Four decision comparisons for self-applicants',
     cardsDescription: 'Choose a structured comparison table built for transparent verification and direct official application.',
     cards: {
@@ -531,7 +538,7 @@ const hubCopyByLocale: Record<LaunchLocale, CollectionsHubCopy> = {
     primaryCtaLabel: '免费开始简历匹配',
     secondaryCtaLabel: '浏览高校目录',
     methodologyNotice: '本页全部数据均直接读取中国留学指南实时目录。官方尚未公布的项目学费、截止时间或城市开销均明确保留「尚未公布」标记；第三方平台采集线索与官方核验记录严格分区呈现。',
-    statLabels: ['收录中国高校', '官方核验项目', '已核验奖学金', '已核验官方来源'],
+    statLabels: ['收录中国高校', '在库收录项目', '已核验奖学金', '已核验官方来源'],
     cardsTitle: '面向自主申请者的四组核心对比',
     cardsDescription: '按申请决策场景整理的对比数据表，每条记录均保留核验日期与官方源链接。',
     cards: {
@@ -588,7 +595,7 @@ const hubCopyByLocale: Record<LaunchLocale, CollectionsHubCopy> = {
     primaryCtaLabel: 'Подобрать программу по CV',
     secondaryCtaLabel: 'Смотреть вузы',
     methodologyNotice: 'Все таблицы формируются напрямую из актуального каталога Атласа. Необъявленные сборы, дедлайны и расходы отмечены как «Не объявлено», а сторонние записи отделены от официально проверенных.',
-    statLabels: ['Вузов в каталоге', 'Проверенных программ', 'Проверенных стипендий', 'Официальных источников'],
+    statLabels: ['Вузов в каталоге', 'Программ в каталоге', 'Проверенных стипендий', 'Официальных источников'],
     cardsTitle: 'Четыре ключевых сравнения для самостоятельных абитуриентов',
     cardsDescription: 'Структурированные таблицы с датами проверки и прямыми ссылками на сайты университетов.',
     cards: {
@@ -645,7 +652,7 @@ const hubCopyByLocale: Record<LaunchLocale, CollectionsHubCopy> = {
     primaryCtaLabel: 'Kostenlosen KI-CV-Match starten',
     secondaryCtaLabel: 'Hochschulen durchsuchen',
     methodologyNotice: 'Jede Übersicht stammt direkt aus dem aktuellen Verzeichnis von Study in China Atlas. Nicht veröffentlichte Gebühren oder Fristen bleiben als „Nicht bekannt gegeben“ markiert; Drittanbieter-Hinweise sind klar getrennt.',
-    statLabels: ['Hochschulen im Katalog', 'Geprüfte Studiengänge', 'Geprüfte Stipendien', 'Offizielle Quellen'],
+    statLabels: ['Hochschulen im Katalog', 'Erfasste Studiengänge', 'Geprüfte Stipendien', 'Offizielle Quellen'],
     cardsTitle: 'Vier Entscheidungshilfen für Selbstbewerber',
     cardsDescription: 'Strukturierte Vergleichstabellen mit Prüfdatum und direktem Link zu offiziellen Hochschulportalen.',
     cards: {
@@ -702,7 +709,7 @@ const hubCopyByLocale: Record<LaunchLocale, CollectionsHubCopy> = {
     primaryCtaLabel: 'Lancer le match CV gratuit',
     secondaryCtaLabel: 'Explorer les universités',
     methodologyNotice: 'Chaque comparatif est généré directement depuis le catalogue actif de Study in China Atlas. Les frais ou dates non publiés restent marqués « Non annoncé » et les pistes tierces sont séparées des fiches officielles.',
-    statLabels: ['Universités au catalogue', 'Programmes vérifiés', 'Bourses vérifiées', 'Sources officielles'],
+    statLabels: ['Universités au catalogue', 'Programmes indexés', 'Bourses vérifiées', 'Sources officielles'],
     cardsTitle: 'Quatre comparatifs pour candidater en autonomie',
     cardsDescription: 'Des tableaux structurés avec dates de vérification et liens directs vers les sites officiels.',
     cards: {
@@ -759,7 +766,7 @@ const hubCopyByLocale: Record<LaunchLocale, CollectionsHubCopy> = {
     primaryCtaLabel: 'Iniciar ajuste gratuito de CV',
     secondaryCtaLabel: 'Explorar universidades',
     methodologyNotice: 'Cada comparativa se genera directamente desde el catálogo vivo de Study in China Atlas. Los importes o plazos sin publicar permanecen como «No anunciado» y los registros de terceros se muestran por separado.',
-    statLabels: ['Universidades en catálogo', 'Programas revisados', 'Becas verificadas', 'Fuentes oficiales'],
+    statLabels: ['Universidades en catálogo', 'Programas indexados', 'Becas verificadas', 'Fuentes oficiales'],
     cardsTitle: 'Cuatro comparativas clave para postular por tu cuenta',
     cardsDescription: 'Tablas estructuradas con fecha de verificación y enlace directo a portales oficiales.',
     cards: {
@@ -810,7 +817,14 @@ const hubCopyByLocale: Record<LaunchLocale, CollectionsHubCopy> = {
 }
 
 export function getCollectionsHubCopy(locale: LaunchLocale): CollectionsHubCopy {
-  return hubCopyByLocale[locale]
+  const base = hubCopyByLocale[locale]
+  return {
+    ...base,
+    cards: {
+      ...base.cards,
+      ...extraHubCardsByLocale[locale],
+    },
+  }
 }
 
 const englishTaughtMastersCopy: Record<LaunchLocale, CollectionPageCopy> = {
@@ -2270,6 +2284,7 @@ const pageCopies: Record<CollectionSlug, Record<LaunchLocale, CollectionPageCopy
   'csc-scholarship-universities': cscScholarshipCopy,
   'direct-application-vs-agencies': directVsAgenciesCopy,
   'top-study-cities': topStudyCitiesCopy,
+  ...extraPageCopiesByLocale,
 }
 
 export function getCollectionPageCopy(

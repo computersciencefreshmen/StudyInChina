@@ -5,11 +5,13 @@ import { connection } from 'next/server'
 import { Badge, Card, LinkButton, PageHero, SectionHeading, VerificationBadge } from '@/components/ui'
 import { UniversityRankingLinks } from '@/components/features/RankingFilterFields'
 import { DataFreshnessPanel } from '@/components/features/DataFreshnessPanel'
+import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
 import { SourceTransparency } from '@/components/features/SourceTransparency'
 import { FollowUpdates } from '@/components/features/FollowUpdates'
 import { UniversityProgramsPending } from '@/components/features/UniversityProgramsPending'
 import { CollectedProgramCard } from '@/components/features/CollectedProgram'
 import { RealityCheckCard } from '@/components/features/RealityCheckCard'
+import { localizeScholarshipName } from '@/lib/scholarship-display-name'
 import { queryUnifiedPrograms } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
 import { indexedLocales } from '@/i18n/config'
@@ -76,6 +78,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
   const programs = data.programs.filter((item) => item.universityId === university.id)
   const fields = [...new Set(programs.map((item) => item.discipline))]
   const scholarships = data.scholarships.filter((item) => item.universityIds.includes(university.id))
+  const nationalPathways = data.scholarships.filter((item) => item.universityIds.length === 0).slice(0, 4)
   const today = getTodayDate()
   const unifiedPrograms = await queryUnifiedPrograms(parseProgramCatalogFilters({ institution: university.slug }), today, data)
   const stateScores = { open: 7, rolling: 6, upcoming: 5, 'dates-published': 4, 'not-announced': 3, closed: 2, 'previous-cycle': 1 } as const
@@ -127,7 +130,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     <section className="atlas-container atlas-section">
       <div className="stat-strip">
         <div className="stat"><strong>{unifiedPrograms.total}</strong><span>{copy.programs}</span></div>
-        <div className="stat"><strong>{scholarships.length}</strong><span>{copy.funding}</span></div>
+        <div className="stat"><strong>{scholarships.length > 0 ? scholarships.length : (locale === 'zh' ? 'CSC / 省校' : 'CSC & National')}</strong><span>{copy.funding}</span></div>
         <div className="stat"><strong>{fields.length}</strong><span>{messages.programs.discipline}</span></div>
         <div className="stat"><strong>{city ? localize(city.name, locale) : '—'}</strong><span>{messages.common.city}</span></div>
       </div>
@@ -144,11 +147,12 @@ export default async function UniversityDetailPage({ params }: { params: Promise
           </div> : <UniversityProgramsPending locale={locale} universityName={localize(university.name, locale)} officialUrl={university.admissionsUrl || university.officialUrl} />}
           {unifiedPrograms.total > 8 ? <div className="atlas-card__footer"><LinkButton href={`/${locale}/programs?institution=${encodeURIComponent(university.slug)}`} variant="secondary">{messages.common.explore} ({unifiedPrograms.total}) →</LinkButton></div> : null}
         </div>
-        {visibleScholarships.length ? <div><SectionHeading title={copy.funding} level={2} /><div className="content-grid content-grid--two">{visibleScholarships.map((scholarship) => <Card key={scholarship.id}><Badge tone="gold">{providerLabel(scholarship.providerType, locale)}</Badge><h3 className="atlas-card__title">{localize(scholarship.name, locale)}</h3><p className="atlas-card__description">{localize(scholarship.summary, locale)}</p><div className="atlas-card__footer"><LinkButton href={`/${locale}/scholarships/${scholarship.slug}`} variant="quiet">{messages.common.viewDetails} →</LinkButton></div></Card>)}</div>{scholarships.length > visibleScholarships.length ? <div className="atlas-card__footer"><LinkButton href={`/${locale}/scholarships?institution=${encodeURIComponent(university.slug)}`} variant="secondary">{messages.common.explore} ({scholarships.length}) →</LinkButton></div> : null}</div> : null}
+        {visibleScholarships.length ? <div id="scholarship-pathways"><SectionHeading title={copy.funding} level={2} /><div className="content-grid content-grid--two">{visibleScholarships.map((scholarship) => <Card key={scholarship.id}><Badge tone="gold">{providerLabel(scholarship.providerType, locale)}</Badge><h3 className="atlas-card__title">{localizeScholarshipName(scholarship, locale)}</h3><p className="atlas-card__description">{localize(scholarship.summary, locale)}</p><div className="atlas-card__footer"><LinkButton href={`/${locale}/scholarships/${scholarship.slug}`} variant="quiet">{messages.common.viewDetails} →</LinkButton></div></Card>)}</div>{scholarships.length > visibleScholarships.length ? <div className="atlas-card__footer"><LinkButton href={`/${locale}/scholarships?institution=${encodeURIComponent(university.slug)}`} variant="secondary">{messages.common.explore} ({scholarships.length}) →</LinkButton></div> : null}</div> : <div id="scholarship-pathways"><SectionHeading title={copy.funding} description={locale === 'zh' ? '该校未在本地目录单独绑定校级奖学金条目，但国际学生通常可通过以下国家级/公开奖学金渠道及院校官方招生网核实资助名额。' : 'No school-specific award record is separately cataloged here yet; check national CSC / language-teacher tracks and the university official admissions portal below.'} level={2} />{nationalPathways.length ? <div className="content-grid content-grid--two">{nationalPathways.map((scholarship) => <Card key={scholarship.id}><Badge tone="gold">{providerLabel(scholarship.providerType, locale)}</Badge><h3 className="atlas-card__title">{localizeScholarshipName(scholarship, locale)}</h3><p className="atlas-card__description">{localize(scholarship.summary, locale)}</p><div className="atlas-card__footer"><LinkButton href={`/${locale}/scholarships/${scholarship.slug}`} variant="quiet">{messages.common.viewDetails} →</LinkButton></div></Card>)}</div> : null}<div className="atlas-card__footer" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}><LinkButton href={`/${locale}/collections/csc-2027-deadlines`} variant="secondary">{locale === 'zh' ? '查看 CSC 2027 奖学金与截止全指南 →' : 'CSC 2027 Deadlines & Eligibility Guide →'}</LinkButton><a className="atlas-button atlas-button--ghost atlas-button--medium" href={university.admissionsUrl || university.officialUrl} target="_blank" rel="noreferrer">{university.admissionsUrl ? copy.admission : messages.common.officialSource} ↗</a></div></div>}
         {realityCheck ? <RealityCheckCard locale={locale} summary={realityCheck} isTier2Unlocked={isTier2Unlocked} /> : null}
       </div>
       <aside className="detail-aside">
         <FollowUpdates locale={locale} targets={[{ kind: 'university', id: university.id, label: localize(university.name, locale) }]} />
+        <DeadlineAlertCapture locale={locale} targetType="university" targetId={university.slug} targetLabel={localize(university.name, locale)} compact />
         <Card accent="jade" id="official-evidence">
           <h2 className="atlas-card__title">{copy.sources}</h2>
           <ul className="source-list">{sources.map((source) => <li key={source.id}>

@@ -47,6 +47,15 @@ const labels: Record<LaunchLocale, ExplorerLabels> = {
   es: { apply: 'Aplicar filtros', defaultOrder: 'Orden predeterminado', nameOrder: 'Universidad A–Z', next: 'Siguiente', pagination: 'Páginas del catálogo de universidades', previous: 'Anterior', programsMost: 'Más programas', scholarshipsMost: 'Más becas', sortBy: 'Ordenar por', programsPending: 'Información de programas pendiente' },
 }
 
+const cscRoutesLabel: Record<LaunchLocale, string> = {
+  en: 'CSC & national routes →',
+  zh: 'CSC 及国家级奖学金通道 →',
+  ru: 'CSC и нац. стипендии →',
+  de: 'CSC & nationale Wege →',
+  fr: 'CSC et bourses d’État →',
+  es: 'CSC y rutas nacionales →',
+}
+
 type SelectOption = { value: string; label: string }
 type UniversityFilterKey = 'query' | 'city' | 'region' | 'discipline' | 'sort' | RankingFilterKey
 
@@ -223,7 +232,11 @@ export function UniversityExplorerV2({
                   ? <Link href={`/${locale}/programs?institution=${encodeURIComponent(institution.slug)}`}>{programCount}</Link>
                   : <span data-testid="university-program-information-pending">{text.programsPending}</span>}
               </dd></div>
-              <div><dt>{messages.universities.funding}</dt><dd>{scholarshipCount}</dd></div>
+              <div><dt>{messages.universities.funding}</dt><dd data-scholarship-count={scholarshipCount}>
+                {scholarshipCount > 0
+                  ? <Link href={`/${locale}/scholarships?institution=${encodeURIComponent(institution.slug)}`}>{scholarshipCount}</Link>
+                  : <Link href={`/${locale}/collections/csc-2027-deadlines`}>{cscRoutesLabel[locale]}</Link>}
+              </dd></div>
             </dl>
             <div className="record-card__actions">
               <LinkButton href={`/${locale}/universities/${institution.slug}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>

@@ -5,8 +5,10 @@ import { connection } from 'next/server'
 import { CityConstellation } from '@/components/features/CityConstellation'
 import { CollectedProgramCard } from '@/components/features/CollectedProgram'
 import { CraftHomeVisual } from '@/components/features/CraftHomeVisual'
+import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
 import { UniversityCard } from '@/components/features/RecordCards'
 import styles from '@/components/features/CraftHomeVisual.module.css'
+import { COLLECTIONS_QUICK_STARTS, VALUE_AND_PARTNER_STRIP } from '@/i18n/home-funnel-extra'
 import { formatStudentCityTitle, getHomeExperienceCopy } from '@/i18n/home-experience'
 import { getMessages } from '@/i18n/messages'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
@@ -60,7 +62,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const officialSourceCount = data.sources.filter(source => source.official).length
   const latestSourceCheck = data.sources.reduce<string | null>((latest, source) => !latest || source.accessedAt > latest ? source.accessedAt : latest, null)
   const sourceCheckLabel = latestSourceCheck ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${latestSourceCheck}T00:00:00Z`)) : null
-  const pathwayHrefs = ['universities', 'programs', 'guides/verify-admissions-data', 'programs?applicationState=open'] as const
+  const pathwayHrefs = ['match', 'programs', 'collections/csc-2027-deadlines', 'pricing'] as const
+  const quickStarts = COLLECTIONS_QUICK_STARTS[locale]
+  const valueStrip = VALUE_AND_PARTNER_STRIP[locale]
   const homeJsonLd = buildHomeJsonLd(locale, {
     universities: data.universities.length,
     programs: programs.total,
@@ -92,6 +96,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <section className={styles.section} aria-labelledby="applicant-pathway-title">
       <header className={styles.sectionHeading}><span className={styles.eyebrow}>{experience.pathwayEyebrow}</span><h2 id="applicant-pathway-title">{experience.pathwayTitle}</h2><p>{experience.pathwayIntro}</p></header>
       <ol className={styles.pathway}>{experience.steps.map((step, index) => <li key={step.title}><Link href={`/${locale}/${pathwayHrefs[index]}`}><div className={styles.stepTop}><span>0{index + 1}</span><span aria-hidden="true">↗</span></div><h3>{step.title}</h3><p>{step.description}</p></Link></li>)}</ol>
+    </section>
+
+    <section className={styles.section} aria-labelledby="quick-starts-2027-title">
+      <header className={styles.sectionHeading}><span className={styles.eyebrow}>{quickStarts.eyebrow}</span><h2 id="quick-starts-2027-title">{quickStarts.title}</h2><p>{quickStarts.intro}</p><Link href={`/${locale}/collections`}>{messages.common.explore} ↗</Link></header>
+      <div className={styles.guideGrid}>{quickStarts.cards.map((card, index) => <Link className={styles.guideCard} href={`/${locale}/${card.href}`} key={card.href}><span className={styles.guideNumber}>0{index + 1}</span><h3>{card.title}</h3><p>{card.description}</p><span>{card.cta}<span aria-hidden="true">↗</span></span></Link>)}</div>
+    </section>
+
+    <section className={styles.section} aria-label={valueStrip.title}>
+      <DeadlineAlertCapture locale={locale} targetType="general" targetId="home-2027" />
+      <div className="notice" style={{ marginTop: '1rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div>
+          <strong>{valueStrip.title}</strong> — <span>{valueStrip.body}</span>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <Link className="text-link" href={`/${locale}/pricing`}>{valueStrip.pricingCta} →</Link>
+          <Link className="text-link" href={`/${locale}/partners`}>{valueStrip.partnersCta} →</Link>
+        </div>
+      </div>
     </section>
 
     <section className={styles.section} aria-labelledby="featured-schools-title">

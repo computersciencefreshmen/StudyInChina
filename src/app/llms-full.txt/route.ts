@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server'
+import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { guides } from '@/lib/guides'
+import { getProgramFeedIndex } from '@/lib/program-feed'
+import { localizeScholarshipName } from '@/lib/scholarship-display-name'
 import { isIndexableScholarship } from '@/lib/seo/indexability'
 import { siteUrl } from '@/lib/site'
+import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 export const revalidate = 3600
 
@@ -16,7 +20,13 @@ function absolute(path: string): string {
 }
 
 export async function GET() {
-  const data = await getCatalogData()
+  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const today = getTodayDate()
+  const revision = unifiedCatalogRevision(data, feed.revision, today)
+  const projection = combineProgramRecords(data, feed.programs, today, revision)
+  const totalPrograms = projection.items.length
+  const reviewedPrograms = data.programs.length
+  const collectedLeads = Math.max(0, totalPrograms - reviewedPrograms)
   const releaseDate = getDataReleaseDate(data)
   const cityById = new Map(data.cities.map(city => [city.id, city]))
 
@@ -31,10 +41,11 @@ export async function GET() {
   const lines: string[] = [
     '# Study in China Atlas — Structured Knowledge Digest',
     '',
-    `> Source-verified directory for international students studying in China. Snapshot date: ${releaseDate}. Independent project maintained by Henry Yang with 0% university commission kickbacks.`,
+    `> Source-verified directory for international students studying in China. Snapshot date: ${releaseDate}. Coverage: ${data.universities.length} universities, ${totalPrograms} total indexed programs (${reviewedPrograms} editorially reviewed official-source programs + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities. Independent project maintained by Henry Yang with 0% university commission kickbacks.`,
     '',
     '## Methodology & Freshness',
     '',
+    `- Two-tier program index: ${reviewedPrograms} official-source reviewed programs carry verified cycle dates/tuition; ${collectedLeads} source-collected listings are clearly separated and flagged to verify on the university portal.`,
     '- Unannounced deadlines or tuition fees are never guessed or extrapolated across academic years; unconfirmed values remain explicitly marked.',
     '- Every university, scholarship, and admission cycle links directly to official university admissions pages or government portals.',
     '- CV parsing and image/scan OCR run locally in the student browser; original CV files stay on the user device.',
@@ -64,7 +75,7 @@ export async function GET() {
     '| :--- | :--- | :--- | :--- | :--- | :--- |',
     ...verifiedScholarships.map(item => {
       const stipend = item.coverage.stipendCnyPerMonth !== null ? `¥${item.coverage.stipendCnyPerMonth}` : 'Not announced'
-      return `| ${cleanCell(item.name.en ?? item.name.zh ?? item.slug)} | ${cleanCell(item.providerType)} | ${cleanCell(item.coverage.tuition)} | ${stipend} | ${cleanCell(item.deadline)} | ${absolute(`/en/scholarships/${item.slug}`)} |`
+      return `| ${cleanCell(localizeScholarshipName(item, 'en'))} | ${cleanCell(item.providerType)} | ${cleanCell(item.coverage.tuition)} | ${stipend} | ${cleanCell(item.deadline)} | ${absolute(`/en/scholarships/${item.slug}`)} |`
     }),
     '',
     '## Application Guides',
@@ -74,13 +85,17 @@ export async function GET() {
       const summary = cleanCell(guide.summary.en)
       return `### ${title}\n- Updated: ${guide.updatedAt}\n- URL: ${absolute(`/en/guides/${guide.slug}`)}\n- Summary: ${summary}\n`
     }),
-    '## Curated Comparison Collections',
+    '## Curated Comparison Collections & Partnerships',
     '',
-    `- [Curated Comparison Collections Hub](${absolute('/en/collections')}): Central comparison hub linking English-taught Master's, CSC scholarships, direct portal applications, and student cities (0% commission).`,
+    `- [Curated Comparison Collections Hub](${absolute('/en/collections')}): Central comparison hub linking English-taught Master's, CSC scholarships, MBBS programs, direct portal applications, and student cities (0% commission).`,
+    `- [CSC Scholarship 2027 Deadlines, Type A/B & CSCA Guide](${absolute('/en/collections/csc-2027-deadlines')}): Type A vs Type B rules, Agency Numbers, CSCA exam mandate, RMB stipends, and live verified deadlines.`,
     `- [English-Taught Master's Programs in China](${absolute('/en/collections/english-taught-masters')}): Compares reviewed official English-medium Master's programs (confirmed and official-reference tuition, deadlines, official links) separately from collected third-party leads.`,
+    `- [MBBS in China (2027 Medical Programs & Licensing Reality)](${absolute('/en/collections/mbbs-in-china')}): Verified English-taught medical programs, home-country medical licensing checks (NMC/PMDC/BMDC), and anti-scam protection.`,
+    `- [Pakistan Students: CSC & MBBS 2027 Guide](${absolute('/en/collections/pakistan-csc-mbbs-2027')}): HEC Type A quota, Type B university track, self-funded CS/Engineering/MBBS options, and $0 direct portal savings.`,
     `- [CSC Scholarship Universities & Alternative Funding](${absolute('/en/collections/csc-scholarship-universities')}): Compares verified Chinese Government Scholarship (CSC) tracks alongside provincial, city, university, and other awards, separating official application routes from source pages.`,
     `- [Direct Application vs. Commercial Agencies](${absolute('/en/collections/direct-application-vs-agencies')}): Compares commission-based agencies against direct university portal applications and Study in China Atlas's free directory and optional one-time CV tools.`,
     `- [Top Study Cities in China](${absolute('/en/collections/top-study-cities')}): Compares reality-checked student hubs (monthly CNY living costs, dorm ratings, English classroom readiness) alongside national catalog university counts without fabricating unverified city budgets.`,
+    `- [For Universities, Education Bureaus & Institutional Partners](${absolute('/en/partners')}): Verified university profiles, compliant European/SEA recruitment pilots, free overseas counselor kits, and SLA-backed data licensing.`,
     '',
     '## Canonical Sitemap & Policies',
     '',
