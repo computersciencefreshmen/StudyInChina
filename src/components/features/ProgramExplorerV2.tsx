@@ -1,13 +1,14 @@
 import { LocalizedProgramCard } from '@/components/features/LocalizedProgramCard'
 import { RoundedSelect } from '@/components/ui/RoundedSelect'
 import Link from 'next/link'
-import { Button, EmptyState, LinkButton } from '@/components/ui'
+import { Badge, Button, EmptyState, LinkButton } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import type { Messages } from '@/i18n/messages'
+import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 import { isProgramField, programFieldTaxonomy } from '@/lib/data/fields'
 import { rankingFilterKeys, rankingFilterLabel, rankingFilterOptions, type RankingFilterKey } from '@/lib/data/rankings'
-import { localize } from '@/lib/data/format'
+import { formatCny, localize, localizeProgramText } from '@/lib/data/format'
 import { RankingFilterFields, RankingNotice } from './RankingFilterFields'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import {
@@ -22,7 +23,7 @@ import {
 import { CatalogPagination } from './CatalogPagination'
 import { CatalogFreshnessNote } from './DataFreshnessPanel'
 import { CollectedProgramCard } from './CollectedProgram'
-import type { UnifiedProgramResult } from '@/lib/unified-programs'
+import type { UnifiedProgramItem, UnifiedProgramResult } from '@/lib/unified-programs'
 import styles from './ProgramExplorerV2.module.css'
 
 const labels: Record<LaunchLocale, {
@@ -51,6 +52,49 @@ const incompleteMatch: Record<LaunchLocale, string> = {
   de: 'Weitere Angebote mit unzureichenden Angaben für diese Filter',
   ru: 'Другие программы с недостаточными данными для этих фильтров',
   es: 'Otros programas con información insuficiente para estos filtros',
+}
+const partialSectionCopy: Record<LaunchLocale, {
+  heading: string
+  notice: string
+  officialBadge: string
+  collectedBadge: string
+}> = {
+  en: {
+    heading: 'Partial-evidence listings matching your core criteria',
+    notice: 'Partial-evidence listings matching your core criteria (unconfirmed tuition/dates — verify on official page)',
+    officialBadge: 'Official · Unconfirmed cycle details',
+    collectedBadge: 'Source collected · Unverified',
+  },
+  zh: {
+    heading: '符合核心条件的待核验 / 部分信息项目',
+    notice: '以下项目符合您的核心条件，但学费或招生日期尚未完全确认（请前往项目页及官网核实）',
+    officialBadge: '官方 · 周期详情待确认',
+    collectedBadge: '来源采集 · 待官网核验',
+  },
+  ru: {
+    heading: 'Программы с неполными данными, подходящие по основным критериям',
+    notice: 'Совпадают по основным критериям, но стоимость или даты приёма не подтверждены (проверьте на официальной странице)',
+    officialBadge: 'Официально · данные уточняются',
+    collectedBadge: 'Из источника · не проверено',
+  },
+  de: {
+    heading: 'Angebote mit Teilnachweis für Ihre Hauptkriterien',
+    notice: 'Passend zu Ihren Hauptkriterien, aber Gebühren oder Fristen sind noch unbestätigt (bitte auf der Originalseite prüfen)',
+    officialBadge: 'Offiziell · Details unbestätigt',
+    collectedBadge: 'Aus Quelle · Ungeprüft',
+  },
+  fr: {
+    heading: 'Programmes à informations partielles correspondant à vos critères principaux',
+    notice: 'Correspondent à vos critères principaux, mais frais ou dates non confirmés (vérifiez sur la page officielle)',
+    officialBadge: 'Officiel · Détails à confirmer',
+    collectedBadge: 'Collecté · Non vérifié',
+  },
+  es: {
+    heading: 'Programas con evidencia parcial que coinciden con tus criterios principales',
+    notice: 'Coinciden con tus criterios principales, pero matrícula o fechas sin confirmar (verifica en la página oficial)',
+    officialBadge: 'Oficial · Ciclo por confirmar',
+    collectedBadge: 'Recopilado · Sin verificar',
+  },
 }
 type ProgramFilterKey =
   | 'query'
@@ -378,5 +422,88 @@ export function ProgramExplorerV2({
       previousLabel={text.previous}
       text={controls}
     />
+    {'partialItems' in result && result.partialItems.length > 0 ? (() => {
+      const partialCopy = partialSectionCopy[locale]
+      const partialTotal = result.partialTotal ?? result.partialItems.length
+      const degLabels = degreeLabels(locale)
+      const renderPartialCard = (item: UnifiedProgramItem) => {
+        if ('collected' in item) {
+          const record = item.collected
+          const slug = record.id
+          const programName = localizeProgramText(record.name, locale)
+          const school = item.university ? localize(item.university.name, locale) : record.schoolName
+          const degreeText = item.degree && item.degree !== 'other' ? degLabels[item.degree] : record.fields.degree
+          return (
+            <article key={slug} className="atlas-card" data-testid="partial-evidence-card">
+              <div className="atlas-card__meta">
+                <Badge tone="neutral">{partialCopy.collectedBadge} · {record.provider}</Badge>
+                {degreeText ? <Badge tone="blue">{degreeText}</Badge> : null}
+              </div>
+              <h3 className="atlas-card__title">{programName}</h3>
+              <p className="atlas-card__description">{school}</p>
+              <dl className="record-facts">
+                {record.fields.language ? <div><dt>{messages.common.language}</dt><dd>{record.fields.language}</dd></div> : null}
+                {record.fields.tuition ? <div><dt>{messages.common.tuition}</dt><dd>{record.fields.tuition}</dd></div> : null}
+              </dl>
+              <div className="record-card__actions">
+                <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
+                  {messages.common.viewDetails}
+                </LinkButton>
+                <Link className="text-link" href={programConsultationHref(locale, slug)}>
+                  {consultationLabels[locale]}
+                </Link>
+              </div>
+            </article>
+          )
+        }
+        const slug = item.program.slug
+        const programName = localize(item.program.name, locale)
+        const school = localize(item.university.name, locale)
+        const refTuitionCny = item.cycle?.tuitionCny ?? item.latestTuitionReference?.tuitionCny ?? null
+        const tuitionText = refTuitionCny !== null ? formatCny(refTuitionCny, locale, messages.common.unknown) : null
+        return (
+          <article key={item.program.id} className="atlas-card" data-testid="partial-evidence-card">
+            <div className="atlas-card__meta">
+              <Badge tone="gold">{partialCopy.officialBadge}</Badge>
+              <Badge tone="blue">{degLabels[item.program.degreeLevel]}</Badge>
+            </div>
+            <h3 className="atlas-card__title">{programName}</h3>
+            <p className="atlas-card__description">{school}</p>
+            <dl className="record-facts">
+              {item.program.teachingLanguages.length ? (
+                <div>
+                  <dt>{messages.common.language}</dt>
+                  <dd>{item.program.teachingLanguages.map(lang => languageLabel(lang, locale)).join(' · ')}</dd>
+                </div>
+              ) : null}
+              {tuitionText ? <div><dt>{messages.common.tuition}</dt><dd>{tuitionText}</dd></div> : null}
+            </dl>
+            <div className="record-card__actions">
+              <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
+                {messages.common.viewDetails}
+              </LinkButton>
+              <Link className="text-link" href={programConsultationHref(locale, slug)}>
+                {consultationLabels[locale]}
+              </Link>
+            </div>
+          </article>
+        )
+      }
+      return (
+        <section
+          className="atlas-section"
+          data-testid="partial-evidence-results"
+          aria-labelledby="partial-evidence-heading"
+        >
+          <h2 id="partial-evidence-heading">
+            {partialCopy.heading} ({partialTotal.toLocaleString(locale)})
+          </h2>
+          <p className="notice">{partialCopy.notice}</p>
+          <div className="content-grid">
+            {result.partialItems.map(renderPartialCard)}
+          </div>
+        </section>
+      )
+    })() : null}
   </>
 }

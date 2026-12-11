@@ -110,7 +110,7 @@ html[data-design="craft"] .atlas-public .atlas-site-header__nav a::after { displ
 html[data-design="craft"] .atlas-public .atlas-site-header__nav a:is(:hover,.is-active) { background: var(--atlas-paper-muted); color: var(--atlas-ink); }
 html[data-design="craft"] .atlas-public .atlas-site-header__tools { grid-column: 3; grid-row: 1; gap: .35rem; }
 html[data-design="craft"] .atlas-public .atlas-site-header__actions { gap: .2rem; }
-html[data-design="craft"] .atlas-public .atlas-site-header__shortlist { gap: .25rem; border: 0; border-radius: 2rem; padding: .6rem .5rem; font-size: .8rem; font-weight: 450; }
+html[data-design="craft"] .atlas-public .atlas-site-header__shortlist { gap: .25rem; border: 0; border-radius: 2rem; padding: .6rem .5rem; min-width: 1.65rem; min-height: 1.65rem; justify-content: center; font-size: .8rem; font-weight: 450; }
 html[data-design="craft"] .atlas-public .atlas-language-switcher summary { border: 0; background: transparent; font-size: .85rem; }
 html[data-design="craft"] .atlas-public .atlas-site-header__mobile-panel { top: calc(100% + .55rem); inset-inline: 0; border-radius: 1.5rem; border: 1px solid var(--atlas-line); box-shadow: var(--atlas-shadow-md); }
 html[data-design="craft"] .atlas-public .atlas-site-header__mobile-links a { border-radius: .75rem; font-size: 1rem; }
@@ -184,7 +184,7 @@ html[data-design="craft"]:lang(zh) .atlas-public #home-title { line-height: 1.22
   html[data-design="craft"] .atlas-public .atlas-site-header__nav ul { gap: .06rem; }
   html[data-design="craft"] .atlas-public .atlas-site-header__nav a { padding: .48rem .42rem; font-size: .84rem; }
   html[data-design="craft"] .atlas-public .atlas-site-header__brand-copy strong { font-size: 1.12rem; }
-  html[data-design="craft"] .atlas-public .atlas-site-header__actions > a span:not([aria-hidden]) { display: none; }
+  html[data-design="craft"] .atlas-public .atlas-site-header__actions > :is(a, button) span:not([aria-hidden]) { display: none; }
 }
 @media (max-width: 72rem) {
   html[data-design="craft"] .atlas-public .atlas-site-header__inner { display: flex; justify-content: space-between; gap: .5rem; }

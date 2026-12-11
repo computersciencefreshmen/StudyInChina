@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { CertaintyTiersSection } from '@/components/features/CertaintyTiersSection'
 import { Card, PageHero, SectionHeading } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
 import { getPricingPageCopy } from '@/i18n/pricing-terms'
@@ -199,6 +200,8 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           </div>
         </Card>
       </section>
+
+      <CertaintyTiersSection locale={locale} />
 
       <section className="atlas-container atlas-section section-block--tight">
         <SectionHeading title={copy.billingFactsTitle} />

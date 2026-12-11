@@ -195,10 +195,20 @@ function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEv
   const c = applicationChecklistCopy(locale)
   const { row, reasons } = match
   const statusLabels = useStatusLabels(locale)
-  return <article className={styles.matchCard} data-testid="match-card" data-selected={selected ? 'true' : undefined}>
+  const tier = row.verificationTier ?? 'verified'
+  const isVerifiedRow = tier === 'verified'
+  const tierBadgeLabel = tier === 'verified'
+    ? r.verificationBadges.verified
+    : tier === 'partial_official'
+      ? r.verificationBadges.partial
+      : `${r.verificationBadges.collected}${row.evidenceLabel ? ` · ${row.evidenceLabel}` : ''}`
+  return <article className={styles.matchCard} data-testid="match-card" data-verification-tier={tier} data-selected={selected ? 'true' : undefined}>
     <div className={styles.cardTop}>
       <p className={styles.school}>{row.university}</p>
       <div className={styles.cardTopBadges}>
+        <Badge tone={tier === 'verified' ? 'jade' : tier === 'partial_official' ? 'gold' : 'neutral'} data-verification-tier={tier}>
+          {tierBadgeLabel}
+        </Badge>
         {isEvaluating
           ? <span className={styles.cardEvalBadge}>{r.m4FitEvaluatingBadge}</span>
           : cachedVerdict ? <span className={styles.m4Verdict} data-verdict={cachedVerdict}>{r.m4Verdicts[cachedVerdict]}</span> : null}
@@ -229,15 +239,28 @@ function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEv
           onClick={onToggleSelect}>{selected ? c.added : c.add}</Button>
       </div>
       <div className={styles.cardFootCtas}>
-        <button
-          type="button"
-          className={styles.aiCtaButton}
-          data-testid="card-ask-atlas"
-          onClick={onOpenAdvisor}
-        >
-          {r.evaluateWithAtlasAi} →
-        </button>
-        <span className={styles.more} aria-hidden="true">{r.viewDetails} →</span>
+        {isVerifiedRow ? (
+          <>
+            <button
+              type="button"
+              className={styles.aiCtaButton}
+              data-testid="card-ask-atlas"
+              onClick={onOpenAdvisor}
+            >
+              {r.evaluateWithAtlasAi} →
+            </button>
+            <span className={styles.more} aria-hidden="true">{r.viewDetails} →</span>
+          </>
+        ) : (
+          <button
+            type="button"
+            className={styles.aiCtaButton}
+            data-testid="card-view-unverified"
+            onClick={onOpen}
+          >
+            {r.viewDetails} →
+          </button>
+        )}
       </div>
     </div>
   </article>
@@ -276,8 +299,15 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
   const backdropDownRef = useRef(false)
   const [sessionState, setSessionState] = useState<StudentSessionResponse | null>(null)
   const { row, reasons } = match
-  const realityCheck = getUniversityRealityCheck(row.university)
-  const showAdvisorSection = m4FitEnabled || initialSection === 'advisor' || Boolean(advisorState?.evaluation || advisorState?.messages.length)
+  const tier = row.verificationTier ?? 'verified'
+  const isVerifiedRow = tier === 'verified'
+  const tierBadgeLabel = tier === 'verified'
+    ? r.verificationBadges.verified
+    : tier === 'partial_official'
+      ? r.verificationBadges.partial
+      : `${r.verificationBadges.collected}${row.evidenceLabel ? ` · ${row.evidenceLabel}` : ''}`
+  const realityCheck = isVerifiedRow ? getUniversityRealityCheck(row.university) : null
+  const showAdvisorSection = isVerifiedRow && (m4FitEnabled || initialSection === 'advisor' || Boolean(advisorState?.evaluation || advisorState?.messages.length))
   const advisorMounted = showAdvisorSection && Boolean(confirmed)
   const groups = groupRequirements(row.education?.value ?? [])
   const labels: Record<MatchReasonKey, string> = {
@@ -339,7 +369,7 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
   useEffect(() => {
     const el = dialog.current
     if (!el) return
-    if (!el.open) el.showModal()
+    if (!el.open && typeof el.showModal === 'function') el.showModal()
 
     let scrollFrame = 0
     if (initialSection === 'advisor') {
@@ -392,6 +422,9 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
       </header>
       <div className={styles.sheetBody}>
         <div className={styles.sheetMeta}>
+          <Badge tone={tier === 'verified' ? 'jade' : tier === 'partial_official' ? 'gold' : 'neutral'} data-verification-tier={tier}>
+            {tierBadgeLabel}
+          </Badge>
           {row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
           <ul className={styles.tags}>
             {tags(row).map(tag => <li key={tag.text} data-rank={tag.rank ? 'true' : undefined}>{tag.text}</li>)}
@@ -421,6 +454,22 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
             </li>)}
           </ul>
         </section>}
+
+        {!isVerifiedRow && (
+          <section className={styles.sheetSection} data-testid="unverified-match-notice">
+            <p className="notice">{r.unverifiedAiNote}</p>
+            <div className={styles.actions}>
+              <Link className="text-link" href={`/${locale}/programs/${encodeURIComponent(row.slug)}`}>
+                {r.fullPage} →
+              </Link>
+              {row.sourceUrl && /^https:\/\//.test(row.sourceUrl) && (
+                <a className="text-link" href={row.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {r.externalSourceLink} ↗
+                </a>
+              )}
+            </div>
+          </section>
+        )}
 
         {showAdvisorSection && (
           confirmed ? (
@@ -536,7 +585,7 @@ function MatchDetail({ locale, match, initialSection = 'overview', evaluatedOn, 
   </dialog>
 }
 
-export function MatchResults({ locale, result, confirmed, headingRef, serviceRequestsEnabled, m4FitEnabled = false,
+export function MatchResults({ locale, result, confirmed, headingRef, serviceRequestsEnabled = true, m4FitEnabled = false,
   consentedExcerpt, sharedFacts, persistedChecklist, onChecklistChange, persistedAdvisorCache, onAdvisorCacheChange,
   onAddFacts, onRemoveFact, onReviewFilters, onPickDegree }: {
   locale: LaunchLocale; result: MatchResult; confirmed: StudentProfile | null

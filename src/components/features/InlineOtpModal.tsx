@@ -23,6 +23,7 @@ export function InlineOtpModal({
   open,
   locale,
   siteKey: initialSiteKey,
+  skipSessionProbe = false,
   cycleIds = [],
   onClose,
   onAuthenticated,
@@ -30,6 +31,7 @@ export function InlineOtpModal({
   open: boolean
   locale: LaunchLocale
   siteKey?: string
+  skipSessionProbe?: boolean
   cycleIds?: string[]
   onClose: () => void
   onAuthenticated: () => void | Promise<void>
@@ -61,7 +63,7 @@ export function InlineOtpModal({
       if (!dialog.open && typeof dialog.showModal === 'function') {
         dialog.showModal()
       }
-      if (!initialSiteKey) {
+      if (!initialSiteKey && !skipSessionProbe) {
         let cancelled = false
         void fetch('/api/student/session', { cache: 'no-store' })
           .then(res => (res.ok ? res.json() : null))
@@ -76,7 +78,7 @@ export function InlineOtpModal({
     } else if (dialog.open) {
       dialog.close()
     }
-  }, [open, initialSiteKey])
+  }, [open, initialSiteKey, skipSessionProbe])
 
   useEffect(() => {
     const api = widgetApi()

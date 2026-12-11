@@ -1,4 +1,5 @@
 import type { LaunchLocale } from '@/i18n/config'
+import type { CertaintyTierId } from './certainty-tiers'
 
 export type BillingCurrency = 'USD' | 'CNY' | 'EUR' | 'HKD'
 
@@ -159,4 +160,15 @@ export interface UpgradeQuote {
   effectiveTier2PriceCents: number
   deltaCents: number
   existingTier1ExpiresAt: string | null
+}
+
+export interface CertaintyInquiryRecord {
+  id: string
+  tierId: CertaintyTierId
+  emailEnc: string | null
+  locale: LaunchLocale
+  targetTrackOrPrograms: string
+  notes: string
+  consentNoGuarantee: true
+  createdAt: string
 }

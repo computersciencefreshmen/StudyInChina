@@ -1,0 +1,179 @@
+.complianceBanner {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.25rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-vermilion, #b83b28) 38%, var(--atlas-line, #d9d2c5));
+  background: color-mix(in srgb, var(--atlas-vermilion, #b83b28) 7%, var(--atlas-paper-bright, #ffffff));
+}
+
+.complianceTitle {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--atlas-vermilion, #b83b28);
+}
+
+.complianceLead {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--atlas-ink, #171717);
+}
+
+.complianceBody {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--atlas-muted, #57534e);
+}
+
+.tiersGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tierCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tierCardSelected {
+  outline: 2px solid var(--atlas-jade, #1b5e4a);
+  outline-offset: 2px;
+}
+
+.price {
+  font-size: 1.65rem;
+  font-weight: 700;
+  margin: 0.35rem 0 0.15rem;
+  color: var(--atlas-ink, #171717);
+}
+
+.cadence {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  color: var(--atlas-muted, #57534e);
+}
+
+.summary {
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--atlas-ink, #171717);
+}
+
+.formPanel {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-jade, #1b5e4a) 28%, var(--atlas-line, #d9d2c5));
+  background: color-mix(in srgb, var(--atlas-jade-pale, #eef6f2) 42%, var(--atlas-paper-bright, #ffffff));
+}
+
+.form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.7rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--atlas-ink, #171717);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.5rem 0.72rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--atlas-ink, #171717);
+  background: var(--atlas-paper-bright, #ffffff);
+  border: 1px solid var(--atlas-line, #d9d2c5);
+  border-radius: 0.55rem;
+}
+
+.field input,
+.field select {
+  min-height: 2.55rem;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.consentRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--atlas-line, #d9d2c5);
+  background: var(--atlas-paper-bright, #ffffff);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--atlas-ink, #171717);
+  cursor: pointer;
+}
+
+.consentRow input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--atlas-muted, #57534e);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.successBox {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--atlas-jade, #1b5e4a) 12%, var(--atlas-paper-bright, #ffffff));
+  color: var(--atlas-jade, #1b5e4a);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.errorText {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--atlas-vermilion, #b83b28);
+}

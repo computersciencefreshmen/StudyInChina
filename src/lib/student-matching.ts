@@ -31,6 +31,9 @@ export type MatchOpportunity = {
   qsRank?: number
   bestRank?: number
   bestRankSystem?: 'qs' | 'the' | 'usnews' | 'arwu'
+  verificationTier?: 'verified' | 'partial_official' | 'collected_third_party'
+  evidenceLabel?: string
+  sourceUrl?: string
 }
 export type MatchReasonKey = 'education' | 'language' | 'budget' | 'intake' | 'degree' | 'field' | 'languageProof'
 export type MatchReason = { key: MatchReasonKey; state: 'met' | 'conflict' | 'unknown'; url?: string; detail?: string }
@@ -217,6 +220,7 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
 }
 
 const MAX_GROUP_RESULTS = 24
+const MAX_VERIFY_RESULTS = 48
 const MAX_NEAR_RESULTS = 10
 
 export function opportunityCompleteness(row: MatchOpportunity) {
@@ -294,6 +298,7 @@ export function selectDiversePreview<T extends { row: MatchOpportunity }>(
 }
 
 export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[]) {
+  const isVerified = (row: MatchOpportunity) => !row.verificationTier || row.verificationTier === 'verified'
   const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
     : row.applicationState === 'upcoming' ? 1 : 2
   const ranked = rows.filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
@@ -307,7 +312,8 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
       return { row, reasons, met, unknown, conflicts, focus, quality }
     })
     .sort((a, b) => a.conflicts - b.conflicts
-      || (a.unknown === 0 ? 0 : 1) - (b.unknown === 0 ? 0 : 1)
+      || (a.unknown === 0 && isVerified(a.row) ? 0 : 1) - (b.unknown === 0 && isVerified(b.row) ? 0 : 1)
+      || (isVerified(a.row) ? 0 : 1) - (isVerified(b.row) ? 0 : 1)
       || b.met - a.met
       || a.unknown - b.unknown
       || b.focus - a.focus
@@ -327,12 +333,12 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
     if ((!result.met && !result.conflicts) || selected.has(row.id)) continue
     selected.add(row.id)
     if (result.conflicts === 0) {
-      if (result.unknown === 0) {
+      if (result.unknown === 0 && isVerified(row)) {
         confirmed++
         if (rawConfirmed.length < MAX_GROUP_RESULTS) rawConfirmed.push({ row, reasons })
       } else {
         needsVerificationCount++
-        if (rawVerify.length < MAX_GROUP_RESULTS) rawVerify.push({ row, reasons })
+        if (rawVerify.length < MAX_VERIFY_RESULTS) rawVerify.push({ row, reasons })
       }
     } else {
       conflicts++

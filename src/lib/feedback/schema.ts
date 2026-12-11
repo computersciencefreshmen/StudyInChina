@@ -53,7 +53,7 @@ export const feedbackRequestSchema = z
         .regex(/^[A-Za-z0-9:_-]+$/),
     ),
     consent: z.literal(true),
-    turnstileToken: z.string().trim().min(1).max(2_048),
+    turnstileToken: z.string().trim().max(2_048).optional().default(''),
     website: z.string().trim().max(256).optional().default(''),
   })
   .strict()
