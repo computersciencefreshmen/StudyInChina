@@ -51,6 +51,83 @@ export const guides: Guide[] = [
       { title: t('When information conflicts', '出现冲突时', 'Если данные расходятся'), items: [t('Prefer the newest official notice for the same program and contact the university admissions office if ambiguity remains.', '优先采用同一项目最新的官方通知；仍不明确时联系学校招生办公室。', 'Отдавайте приоритет новейшему официальному объявлению по той же программе; при сомнениях свяжитесь с приёмной комиссией.')] },
     ],
   },
+  {
+    slug: 'professor-outreach-email-templates',
+    updatedAt: '2026-12-12',
+    title: t(
+      'Professor outreach & acceptance letter templates (10 disciplines)',
+      '中国高校导师套磁信与预接收沟通模板库（10大学科）',
+      'Шаблоны писем профессорам КНР для согласия научного руководителя (10 дисциплин)',
+    ),
+    summary: t(
+      '10 field-tested supervisor outreach templates (CS/AI, Engineering, Medicine, Science, Economics & Business), subject-line formulas, and CSC acceptance letter verification checks.',
+      '覆盖计算机/AI、工程、临床医学、理科与经管等10大学科的导师套磁模板、标题公式、简历/研究计划附件规范与预接收函防骗核验。',
+      '10 шаблонов писем профессорам по ключевым направлениям (IT/ИИ, инженерия, медицина, естественные науки, экономика), правила темы письма и проверка писем согласия CSC.',
+    ),
+    sections: [
+      {
+        title: t('Subject formula & attachment discipline', '标题公式与附件规范', 'Формула темы письма и вложения'),
+        items: [
+          t(
+            'Use a scannable subject line: "Prospective CSC PhD/Master Applicant (2027) — [Your Name] — Alignment with [2–4 words on Prof. Paper]".',
+            '使用一眼可读的标题格式：“2027 CSC 博/硕申请自荐 — 姓名 — 拟跟进研究：[教授近期论文关键词2–4词]”。',
+            'Используйте чёткую тему: «Prospective CSC PhD/Master Applicant (2027) — Имя — Alignment with [ключевая тема статьи профессора]».',
+          ),
+          t(
+            'Attach strictly two concise PDFs (under 2 MB each): a 1-page Academic CV and a 1-page Research Proposal tailored to two recent papers from that supervisor’s lab.',
+            '最多附带两份精简 PDF（各不超过 2MB）：1页英文学术简历 + 1页紧密结合该教授近期两篇论文的研究设想（Research Proposal）。',
+            'Прикрепляйте не более двух компактных PDF (до 2 МБ): 1-страничное академическое CV и 1-страничный Research Proposal по двум свежим статьям лаборатории.',
+          ),
+        ],
+      },
+      {
+        title: t('10 discipline templates & supervisor verification', '十大学科套磁模板与导师资格核验', '10 шаблонов по направлениям и проверка научрука'),
+        items: [
+          t(
+            'Verify on the university’s official .edu.cn faculty directory that the professor holds Master/PhD supervisor eligibility before requesting a CSC Pre-Acceptance Letter.',
+            '在索取 CSC 预接收意向函前，先在学院 .edu.cn 师资主页核实该教师是否具备硕士生或博士生导师招生资格（博导/硕导名单）。',
+            'До запроса письма согласия (Acceptance Letter) проверьте на факультете в домене .edu.cn, имеет ли профессор право руководства магистрантами или аспирантами в 2027 году.',
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'csca-2027-exam-preparation-guide',
+    updatedAt: '2026-12-12',
+    title: t(
+      'CSCA 2027 exam preparation & subject mapping guide',
+      '2027 来华留学本科入学学业水平测试（CSCA）备考与科目对照指南',
+      'Подготовка к экзамену CSCA 2027 и выбор предметов для бакалавриата в КНР',
+    ),
+    summary: t(
+      'Understand who must take the 2026/27 CSCA exam for CSC undergraduate scholarships, how majors map to CSCA test subjects, and how to align exam windows with Jan–Mar deadlines.',
+      '梳理 2026/27 学年起 CSC 奖学金本科申请人参与 CSCA 测试的适用范围、各大类专业对应科目对照、中英文卷规则及与 1–3 月截止日衔接的时间线。',
+      'Разбор правил экзамена CSCA 2026/27 для поступающих в бакалавриат по стипендии CSC: кому обязателен тест, карта предметов по специальностям и график сдачи до дедлайнов.',
+    ),
+    sections: [
+      {
+        title: t('Who must take CSCA in 2026/27', '谁需要参加 2026/27 CSCA 考试', 'Кому обязателен экзамен CSCA в 2026/27 году'),
+        items: [
+          t(
+            'International students applying for Chinese Government Scholarship (CSC) undergraduate degrees are subject to CSCA subject testing under the 2026/27 national rollout; graduate MS/PhD applicants should verify exemption rules on their university .edu.cn notice.',
+            '2026/27 学年起，申请中国政府奖学金（CSC）本科项目的国际学生须按要求参加 CSCA 科目考试；硕士与博士申请人仍以目标高校 .edu.cn 简章是否免试为准。',
+            'С цикла 2026/27 претенденты на бакалавриат по стипендии CSC проходят профильное тестирование CSCA; поступающие в магистратуру и PhD ориентируются на правила конкретного вуза (.edu.cn).',
+          ),
+        ],
+      },
+      {
+        title: t('Align test dates with CSC deadlines', '考试时间与 CSC 截止日衔接', 'Согласование дат CSCA с дедлайнами CSC'),
+        items: [
+          t(
+            'CSC Type A bilateral windows often close in January while Type B and provincial portals run Jan–Mar: sit CSCA early enough so official score reports arrive before your target deadline.',
+            '多国 CSC Type A 双边窗口在 1 月即截止，Type B 集中于 1–3 月：务必提前报考早场 CSCA，避免出分晚于网申截止。',
+            'Двусторонние приёмы CSC Type A часто закрываются уже в январе, а Type B — с января по март: сдавайте CSCA заблаговременно, чтобы результаты пришли до дедлайна.',
+          ),
+        ],
+      },
+    ],
+  },
 ]
 
 export function getGuide(slug: string) { return guides.find((guide) => guide.slug === slug) }
