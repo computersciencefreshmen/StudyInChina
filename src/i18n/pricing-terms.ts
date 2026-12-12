@@ -457,7 +457,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
       {
         title: '3. Kostenpflichtige Pakete & Paddle',
         paragraphs: [
-          'Single-School Pack ($9.90) und 180-Day Season Pass ($29.00) sind einmalige Käufe mit 180 Tagen Laufzeit ohne automatische Verlängerung. Die Abwicklung als Merchant of Record übernimmt Paddle.com; ein Single-School-Kauf wird beim Upgrade zu 100 % angerechnet.',
+          'Das Einzelhochschul-Paket ($9.90) und der 180-Tage-Saisonpass ($29.00) sind einmalige Käufe mit 180 Tagen Laufzeit ohne automatische Verlängerung. Die Abwicklung als Merchant of Record übernimmt Paddle.com; ein Einzelhochschul-Paket wird beim Upgrade zu 100 % angerechnet.',
         ],
       },
       {
@@ -500,7 +500,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
       {
         title: '3. Packs payants et Paddle',
         paragraphs: [
-          'Le Pack 1 École ($9.90) et le Season Pass 180 jours ($29.00) sont des achats uniques valables 180 jours sans renouvellement automatique. Paddle.com intervient en qualité de Merchant of Record ; un Pack 1 École est crédité à 100 % lors du passage au Season Pass.',
+          'Le Pack 1 École ($9.90) et le Pass Saison 180 jours ($29.00) sont des achats uniques valables 180 jours sans renouvellement automatique. Paddle.com intervient en qualité de Merchant of Record ; un Pack 1 École est crédité à 100 % lors du passage au Pass Saison.',
         ],
       },
       {

@@ -253,9 +253,358 @@ const visaAndArrival: GuideEnhancement = {
   ],
 }
 
+const professorOutreachTemplates: GuideEnhancement = {
+  updatedAt: '2026-12-12',
+  readTimeMinutes: 16,
+  chapters: [
+    {
+      id: 'outreach-formula-and-attachments',
+      title: t('Subject-line formula and attachment rules', '套磁邮件标题公式与附件规范', 'Формула темы письма и правила вложений'),
+      introduction: t(
+        'Chinese supervisors receive hundreds of generic messages during Dec–Mar. Personalizing the research link and keeping attachments light triples reply rates.',
+        '每年 12 月至次年 3 月，中国高校导师会收到海量群发套磁信。精准对应教授近期论文并控制附件体积，是获得回复的关键。',
+        'В декабре–марте китайские научные руководители получают сотни шаблонных писем. Конкретная ссылка на свежие публикации лаборатории и лёгкие PDF кратно повышают шанс ответа.',
+      ),
+      items: [
+        t(
+          'Subject Formula: Prospective CSC 2027 [PhD/Master] Applicant — [Your Name, Degree, GPA] — Research Alignment: [Exact Lab Topic / Paper Keyword].',
+          '标题公式：Prospective CSC 2027 [PhD/Master] Applicant — [姓名/毕业院校/GPA] — Research Alignment: [教授实验室方向/论文关键词]。',
+          'Формула темы: Prospective CSC 2027 [PhD/Master] Applicant — [Имя, диплом, GPA] — Research Alignment: [тема лаборатории / статьи].',
+        ),
+        t(
+          'Include a 4-paragraph email body (under 220 words): (1) Academic background + scholarship track; (2) Specific citation of 2 papers from 2024–2026 by the professor; (3) Concrete skill/method you bring; (4) Polite request for a brief 10-minute video chat or supervision availability check.',
+          '正文控制在 220 词以内分 4 段：（1）个人学历背景与拟申请奖学金通道；（2）准确引用教授 2024–2026 年的两篇论文及方法切入点；（3）你的核心科研工具/实验技能；（4）礼貌询问是否招收 2027 级新生或能否约 10 分钟线上简短沟通。',
+          'Текст до 220 слов в 4 абзацах: (1) образование и трек (CSC / вуз); (2) точная ссылка на 2 работы профессора 2024–2026 гг.; (3) ваши методы и инструменты; (4) вежливый запрос о наличии мест на 2027 год.',
+        ),
+        t(
+          'Attach ONLY two PDF files named clearly: [YourName]_Academic_CV.pdf (1 page) and [YourName]_Research_Proposal.pdf (1–2 pages). Never send ZIP archives, passports, or bank statements.',
+          '仅附两个规范命名的 PDF：姓名_Academic_CV.pdf（1页）与 姓名_Research_Proposal.pdf（1–2页）；切勿发送压缩包、护照扫描件或财务证明。',
+          'Прикладывайте ровно два PDF с понятными именами: Name_Academic_CV.pdf (1 стр.) и Name_Research_Proposal.pdf (1–2 стр.). Не прикрепляйте архивы или сканы паспорта.',
+        ),
+      ],
+    },
+    {
+      id: 'ten-discipline-templates',
+      title: t('10 discipline-specific professor outreach templates', '10 大热门学科导师套磁信模板库', '10 шаблонов писем профессорам по дисциплинам'),
+      introduction: t(
+        'Adapt the bracketed fields cleanly for your discipline—never copy placeholder text verbatim.',
+        '按你的申报学科替换方括号内容，务必替换为真实论文标题与技能参数，切勿原文照抄占位符。',
+        'Адаптируйте текст в квадратных скобках под свою специальность — обязательно вставьте реальные статьи и навыки.',
+      ),
+      items: [
+        t(
+          '1. Computer Science & AI — Subject: Prospective CSC 2027 PhD/MS — [Name, GPA] — Alignment with [Model/Algorithm in Prof. Paper]. Body: Highlight PyTorch/CUDA benchmarks, GitHub/arXiv contributions, and extend a concrete ablation or efficiency question tied to Prof. [Surname]’s recent paper.',
+          '1. 计算机与人工智能（CS/AI）— 重点写明 PyTorch/CUDA/分布式训练栈、GitHub 开源或论文复现结果，围绕教授近两年顶会/期刊论文提出具体消融或推理优化思路。',
+          '1. Computer Science & AI — укажите стек PyTorch/CUDA, воспроизводимые эксперименты или публикации (GitHub/arXiv) и конкретный вопрос по методу недавней статьи профессора.',
+        ),
+        t(
+          '2. Electrical & Mechanical Engineering — Subject: CSC 2027 Research Inquiry — [Name] — [Power Electronics / Robotics / Control] Lab Fit. Body: Cite hardware prototyping (MATLAB/Simulink, ANSYS, ROS2, PCB/CAD), lab testing metrics, and exact alignment with the group’s actuator or grid project.',
+          '2. 电子信息与机械工程 — 写明 MATLAB/Simulink、ANSYS、ROS2 或硬件样机实测指标，精准对齐课题组的机器人控制、微电网或先进制造实验平台。',
+          '2. Электротехника и машиностроение — выделите опыт MATLAB/Simulink, ANSYS, ROS2, стендовых испытаний и связь с текущим проектом кафедры.',
+        ),
+        t(
+          '3. Civil & Materials Science — Subject: CSC 2027 Applicant — [Name] — [Concrete Durability / Composites / Structural Analysis]. Body: Specify characterization tools (SEM, XRD, ABAQUS, compression testing), ASTM/GB code familiarity, and sample/simulation goals.',
+          '3. 土木建筑结构与材料科学 — 写明表征及仿真能力（SEM/XRD/ABAQUS/力学实验）及工程规范背景，聚焦新型复合材料或结构耐久性方向。',
+          '3. Гражданское строительство и материаловедение — укажите методы анализа (SEM, XRD, ABAQUS, прочностные испытания) и связь с тематикой кафедры.',
+        ),
+        t(
+          '4. Biomedical, Clinical Medicine & Life Sciences — Subject: Prospective 2027 Med/Bio Applicant — [Name] — [Oncology / Immunology / Bioinformatics]. Body: State wet-lab or R/Python bioinformatics skills (PCR, flow cytometry, RNA-seq), ethics compliance, and any clinical publication experience.',
+          '4. 生物医学与临床科研（含医学硕博）— 写明湿实验技能（qPCR/流式细胞术/细胞培养）或 R/Python 生信分析、伦理规范训练及临床队列研究经历。',
+          '4. Биомедицина и клинические исследования — отметьте навыки ПЦР, клеточных культур или биоинформатики (R/Python), знание этических стандартов и публикаций.',
+        ),
+        t(
+          '5. Chemistry & Chemical Engineering — Subject: CSC 2027 PhD/MS — [Name] — [Catalysis / Battery Electrolytes / Process Simulation]. Body: Emphasize synthesis yields, analytical instrumentation (HPLC, NMR, GC-MS), Aspen Plus modeling, and laboratory safety training.',
+          '5. 化学与化学工程 — 强调催化反应/新能源材料合成收率、分析表征仪器（HPLC/NMR/GC-MS）或 Aspen Plus 流程模拟及实验室安全规范。',
+          '5. Химия и химическая технология — акцентируйте навыки синтеза, аналитического оборудования (HPLC, ЯМР, ГХ-МС) или моделирования в Aspen Plus.',
+        ),
+        t(
+          '6. Physics & Mathematics — Subject: Prospective 2027 Applicant — [Name] — [Condensed Matter / Photonics / Applied PDEs]. Body: State mathematical proofs, DFT/VASP/COMSOL simulations or optical bench alignment, and tie directly to the supervisor’s recent theorem or physical model.',
+          '6. 物理与数学 — 写清第一性原理（VASP/DFT）、COMSOL 光学/电磁仿真或偏微分方程/统计理论推导方向，直指导师近期模型假设的扩展。',
+          '6. Физика и математика — укажите опыт численного моделирования (VASP, COMSOL, DFT) или теоретического анализа в привязке к работам руководителя.',
+        ),
+        t(
+          '7. Economics & Finance — Subject: CSC 2027 Master/PhD — [Name] — [Empirical Trade / Fintech / Green Finance in China]. Body: Detail Stata/Python/R econometrics (DID, IV, panel regression), macro/firm datasets (CSMAR, Wind, customs microdata), and your China-linked empirical question.',
+          '7. 经济学与金融学 — 说明 Stata/R/Python 计量方法（DID/工具变量/面板回归）、微观/宏观数据库使用经验（如 CSMAR、海关数据）及中国经济经验问题。',
+          '7. Экономика и финансы — опишите эконометрические методы (Stata/R/Python, DID, панельные модели), опыт работы с данными и исследовательский вопрос по экономике КНР.',
+        ),
+        t(
+          '8. Business, Management & Supply Chain — Subject: Prospective 2027 Graduate — [Name] — [Cross-Border Operations / ESG / Digital Strategy]. Body: Combine GMAT/GRE or quant skills (SEM-PLS, optimization, case methodology) with concrete industry metrics and field research access.',
+          '8. 工商管理与供应链管理 — 结合定量分析（结构方程 SEM/运筹优化）或行业实务指标，聚焦跨境供应链、ESG 治理或数字化转型实证课题。',
+          '8. Менеджмент и цепи поставок — соедините количественные методы (SEM, оптимизация) или управленческий опыт с эмпирическими задачами по цепям поставок и ESG.',
+        ),
+        t(
+          '9. Environmental & Agricultural Sciences — Subject: CSC 2027 Applicant — [Name] — [Carbon Neutrality / Crop Genomics / Soil-Water Systems]. Body: Mention GIS/remote sensing, metagenomics/QTL mapping, hydrological modeling (SWAT), and home-country climate/crop fieldwork.',
+          '9. 环境科学与农林生态 — 写清 GIS 遥感、作物基因组/QTL 定位、SWAT 水文碳汇模型或与“双碳”及一带一路生态修复相关的田间试验经历。',
+          '9. Экология и агрономия — выделите ГИС, геномный анализ, моделирование (SWAT) и полевые исследования по климату или сельскому хозяйству.',
+        ),
+        t(
+          '10. Architecture & Urban Design — Subject: 2027 Design/Research Inquiry — [Name] — [Resilient Cities / Heritage / Green Building]. Body: Attach a compressed studio portfolio link/PDF (<8 MB), Rhino/Grasshopper/GIS urban analytics, and specific interest in the professor’s high-density urban studio.',
+          '10. 建筑学与城乡规划设计 — 附精简作品集链接或轻量化 PDF（<8MB），突出 Rhino/Grasshopper 参数化设计、GIS 空间句法及高密度低碳城市更新课题契合度。',
+          '10. Архитектура и урбанистика — приложите компактное портфолио (<8 МБ), укажите владение Rhino/Grasshopper/GIS и интерес к проектам устойчивой застройки.',
+        ),
+      ],
+    },
+    {
+      id: 'followup-and-red-flags',
+      title: t('Follow-up timing and acceptance letter verification', '跟进节奏与预接收意向函防骗核验', 'Повторные письма и проверка приглашения от профессора'),
+      introduction: t(
+        'Most university CSC Type B portals weight a valid supervisor letter heavily, yet bogus broker letters remain a common scam.',
+        '预接收函虽能显著提升 CSC 校内评审权重，但黑中介伪造接收函也是高发骗局，务必逐项走官方域名核验。',
+        'Письмо согласия от научного руководителя усиливает заявку CSC Type B, но поддельные письма посредников — частая схема мошенничества.',
+      ),
+      items: [
+        t(
+          'Send at most one polite follow-up after 7–10 business days if unanswered, replying in the same thread with one updated sentence; never spam multiple professors in the same department simultaneously.',
+          '发出后如 7–10 个工作日未回复，可在原邮件线程礼貌跟进一次（仅补 1 句近况或最新成果）；切忌同一天向同一学院多名导师群发完全相同的模板信。',
+          'При отсутствии ответа отправьте не более одного вежливого напоминания через 7–10 рабочих дней в той же цепочке; не рассылайте одинаковые письма разным профессорам одной кафедры в один день.',
+        ),
+        t(
+          'Use only university .edu.cn domains and verify the professor’s name on the official school faculty page; never pay an agency to "purchase" a pre-acceptance letter.',
+          '务必使用目标高校 .edu.cn 官网公示的教授邮箱沟通，并在学院主页核对导师招生年份资格；任何收费“代开/保底导师接收函”均为违规骗局。',
+          'Общайтесь только по адресам в домене .edu.cn и сверяйте статус профессора на сайте факультета; покупка «гарантированных» писем согласия — мошенничество.',
+        ),
+      ],
+    },
+  ],
+  sources: [
+    {
+      title: t('China Scholarship Council Official Application Portal', '中国政府奖学金官方申请系统', 'Официальный портал China Scholarship Council (CSC)'),
+      publisher: t('China Scholarship Council', '国家留学基金管理委员会', 'China Scholarship Council'),
+      url: 'https://www.campuschina.org/',
+      checkedAt: '2026-12-12',
+    },
+    {
+      title: t('Tsinghua University Graduate Admissions Portal', '清华大学研究生国际招生', 'Приём в магистратуру и PhD Университета Цинхуа'),
+      publisher: t('Tsinghua University (.edu.cn)', '清华大学 (.edu.cn)', 'Tsinghua University (.edu.cn)'),
+      url: 'https://gradadmission.tsinghua.edu.cn/',
+      checkedAt: '2026-12-12',
+    },
+    {
+      title: t('Zhejiang University International College Admissions', '浙江大学国际教育学院招生网', 'Международный колледж Университета Чжэцзян'),
+      publisher: t('Zhejiang University (.edu.cn)', '浙江大学 (.edu.cn)', 'Zhejiang University (.edu.cn)'),
+      url: 'https://iczu.zju.edu.cn/admissionsen/',
+      checkedAt: '2026-12-12',
+    },
+  ],
+  faq: [
+    {
+      question: t('Is a supervisor acceptance letter mandatory for all CSC scholarships?', '所有 CSC 奖学金都必须先拿到导师接收函吗？', 'Обязательно ли письмо согласия профессора для всех треков CSC?'),
+      answer: t(
+        'Not always mandatory for Master’s tracks, though many Type B PhD and research-intensive programs explicitly require or strongly recommend supervisor endorsement on campuschina.org and the university .edu.cn portal.',
+        '硕士项目并非全部强制，但绝大多数博士及研究型 Type B 项目在高校 .edu.cn 简章中明确要求或强烈建议附上导师接收意向函。',
+        'Не всегда обязательно для магистратуры, но большинство докторских и исследовательских программ CSC Type B требуют или настоятельно рекомендуют согласие научрука.',
+      ),
+    },
+    {
+      question: t('Can I contact two professors at two different universities at the same time?', '可以同时联系两所不同高校的教授吗？', 'Можно ли одновременно писать профессорам в два разных вуза?'),
+      answer: t(
+        'Yes—outreach before formal submission helps you identify a genuine research fit, though under CSC Type B you may ultimately submit only 1 active university slot on campuschina.org.',
+        '在正式网申提交前可以合理联系并评估研究契合度，但需注意 CSC Type B 在 campuschina.org 最终只能保留 1 所有效院校志愿，不可脚踏两船做出虚假排他承诺。',
+        'На этапе предварительного подбора — да, но учитывайте, что на портале campuschina.org в итоге допускается только 1 активная заявка CSC Type B.',
+      ),
+    },
+    {
+      question: t('Should I attach a 5-page CV and scanned recommendation letters when cold-emailing?', '第一次套磁要附 5 页简历和全套推荐信扫描件吗？', 'Нужно ли прикладывать к первому письму 5-страничное резюме и сканы рекомендаций?'),
+      answer: t(
+        'No. Keep the CV to 1–2 dense academic pages and your research proposal to 1–2 pages; full recommendation letters and transcripts belong in the university’s official .edu.cn portal.',
+        '不需要。首次联系只附 1–2 页学术简历和 1–2 页研究计划；完整成绩单、护照与推荐信留待官方招生系统阶段按要求提交。',
+        'Нет. Достаточно компактного CV (1–2 стр.) и краткого плана исследований (1–2 стр.); остальные документы загружаются позже в официальный портал вуза.',
+      ),
+    },
+    {
+      question: t('How long should I wait before following up with a Chinese professor?', '给导师发信后多久跟进一次比较合适？', 'Сколько ждать перед повторным письмом профессору?'),
+      answer: t(
+        'Wait 7–10 business days (allowing extra time during Chinese public holidays or late-January/February Winter Break), then send one polite, brief follow-up.',
+        '建议等待 7–10 个工作日（寒假或春节前后可适当放宽至 2 周），之后在同一邮件线程礼貌跟进一次即可。',
+        'Оптимально подождать 7–10 рабочих дней (в период зимних каникул в КНР — около 2 недель), затем направить одно короткое напоминание.',
+      ),
+    },
+    {
+      question: t('What if an agent offers to sell me a Chinese professor’s acceptance letter?', '有中介提出可以付费帮我买导师接收函怎么办？', 'Что делать, если агентство предлагает купить письмо согласия за деньги?'),
+      answer: t(
+        'Refuse immediately. Pre-acceptance letters have zero fee, must originate from the professor’s verified .edu.cn domain, and fabricated letters lead to permanent CSC disqualification.',
+        '立即拒绝。正规导师接收意向函不收取任何费用，必须由高校 .edu.cn 官邮体系及导师确认；伪造或买卖接收函一经查实将被永久取消 CSC 资格。',
+        'Немедленно откажитесь. Официальное согласие научрука бесплатно и исходит с домена .edu.cn; покупка или подделка письма ведёт к дисквалификации из CSC.',
+      ),
+    },
+  ],
+  relatedLinks: [
+    {
+      title: t('CSC 2027 university deadlines table', '查看 2027 CSC 逐校截止日总表', 'Таблица дедлайнов CSC 2027 по вузам'),
+      description: t('Compare 32+ university cutoffs, Agency Numbers, and acceptance-letter rules.', '对照 32 所高校 Type B 截止日、院校代码及导师接收函要求。', 'Сравните дедлайны 32+ вузов, Agency Numbers и требования к письмам.'),
+      path: 'collections/csc-2027-deadlines',
+    },
+    {
+      title: t('Interactive decision tools suite', '使用留学决策工具箱', 'Интерактивные инструменты поступления'),
+      description: t('Verify Type A/B rules, 5-digit Agency Numbers, CSCA subjects, and HSK thresholds.', '自检申请资格、查询 5 位院校代码与 HSK 双门槛。', 'Проверка права подачи, Agency Number, CSCA и HSK.'),
+      path: 'tools',
+    },
+    {
+      title: t('AI CV & program match', '打开 AI 简历匹配工具', 'AI-подбор программ по резюме'),
+      description: t('Match your academic profile locally with 23,000+ indexed programs.', '在本地安全解析简历并匹配 23,000+ 中国高校项目。', 'Безопасный локальный разбор CV и подбор программ.'),
+      path: 'match',
+    },
+  ],
+}
+
+const cscaExamPrep2027: GuideEnhancement = {
+  updatedAt: '2026-12-12',
+  readTimeMinutes: 11,
+  chapters: [
+    {
+      id: 'who-needs-csca-2027',
+      title: t('Scope of the 2026/27 CSCA exam mandate', '2026/27 CSCA 考试适用范围与官方核验规则', 'Кому обязателен экзамен CSCA в цикле 2026/27'),
+      introduction: t(
+        'Starting from the 2026/27 cycle, CSCA testing applies to international undergraduate applicants for CSC scholarships—avoid relying on outdated 2024 blog posts.',
+        '2026/27 学年起施行的 CSCA 测试主要面向 CSC 本科奖学金申请人，切勿继续沿用 2024 年前的旧版免试经验帖。',
+        'Начиная с цикла 2026/27 экзамен CSCA введён для претендентов на бакалавриат по стипендии CSC — не опирайтесь на устаревшие заметки 2024 года.',
+      ),
+      items: [
+        t(
+          'CSC Type A & Type B Undergraduate Applicants: Generally required to complete designated CSCA subjects matching their admitted major category prior to scholarship nomination.',
+          'CSC Type A/B 本科奖学金申请人：一般须在奖学金提名或规定考期内完成与申报专业大类对应的 CSCA 科目测试。',
+          'Бакалавриат CSC (Type A / Type B): требуется сдача профильных предметов CSCA, соответствующих выбранной специальности, до завершения номинации.',
+        ),
+        t(
+          'Master’s & Doctoral Applicants: CSCA targets undergraduate admissions; postgraduate applicants check university .edu.cn interview, HSK, or supervisor requirements instead.',
+          '硕士与博士申请人：CSCA 针对本科学业水平测试，硕博申请仍以 .edu.cn 院系面试、学术审查及语言成绩为准。',
+          'Магистратура и PhD: CSCA ориентирован на бакалавриат; для постдипломных программ действуют интервью, HSK/IELTS и оценка портфолио вузом.',
+        ),
+        t(
+          'Language of Test vs Instruction: Confirm on campuschina.org whether your CSCA paper must be taken in English (for English-taught STEM/MBBS tracks) or Chinese.',
+          '试卷语种选择：申报英文授课本科（如部分工科/MBBS）或中文授课本科时，需在官方报考系统确认可选试卷语种（中文卷/英文卷）。',
+          'Язык экзамена: уточните на campuschina.org и сайте вуза, допускается ли сдача CSCA на английском (для англоязычных программ) или только на китайском.',
+        ),
+      ],
+    },
+    {
+      id: 'major-subject-mapping',
+      title: t('Major-to-CSCA subject mapping overview', '各学科大类与 CSCA 对应科目对照', 'Соответствие специальностей предметам CSCA'),
+      introduction: t(
+        'Booking the wrong CSCA subject combination can invalidate an otherwise eligible undergraduate CSC file. Cross-check interactively inside our CSCA Tool.',
+        '选错 CSCA 报考科目可能导致本科奖学金初审失效。提交前务必同时用官方简章和本站决策工具核对科目组合。',
+        'Выбор неверной комбинации предметов CSCA может привести к отклонению заявки. Обязательно сверяйте перечень в официальном уведомлении и в нашем калькуляторе.',
+      ),
+      items: [
+        t(
+          'Engineering, Computer Science & Technology: Typically Mathematics + Physics (with Chemistry required for chemical, materials, and bioengineering majors).',
+          '工科与计算机大类：通常考核数学 + 物理（其中化工、材料、生物工程类专业可能涉及化学）。',
+          'Инженерия и IT: обычно математика + физика (для химической, материаловедческой и биоинженерии дополнительно требуется химия).',
+        ),
+        t(
+          'Clinical Medicine (MBBS), Pharmacy & Life Sciences: Typically Mathematics + Chemistry and/or Biology/Physics rules per MOE-listed medical school notice.',
+          '临床医学（MBBS）、药学与生命科学：通常考核化学、生物/物理及基础数学（以目标医学院校 2027 简章及教育部规定为准）。',
+          'Медицина (MBBS), фармация и биология: профильные естественнонаучные предметы (химия, физика/биология, математика согласно правилам медицинского вуза).',
+        ),
+        t(
+          'Economics, Business & Finance: Mathematics plus comprehensive/language components specified by the target business school or Type A embassy notice.',
+          '经管与金融类：通常要求数学科目，并结合驻外使馆 Type A 简章或商学院官网要求的综合/语言测验。',
+          'Экономика, финансы и менеджмент: математика и языковые/профильные требования посольства (Type A) или экономического факультета.',
+        ),
+      ],
+    },
+    {
+      id: '90-day-csca-timeline',
+      title: t('90-day preparation and registration milestones', '90 天备考与 1–3 月 CSC 截止日衔接计划', '90-дневный план подготовки к CSCA до закрытия CSC'),
+      introduction: t(
+        'Align test booking backwards from the earliest January Type A bilateral deadline in your country.',
+        '按你所在国家最早的 1 月双边截止日倒排 CSCA 报名、模拟与出分节奏。',
+        'Планируйте дату регистрации и сдачи CSCA в обратном отсчёте от самого раннего январского дедлайна Type A.',
+      ),
+      items: [
+        t(
+          'Days 1–30 (Syllabus & Subject Verification): Lock target major on our Decision Tools CSCA Matrix, verify .edu.cn undergraduate rules, and review official syllabus vocabulary.',
+          '第 1–30 天（定科目与官方大纲）：用工具箱 CSCA 对照矩阵锁定科目，核实目标高校 .edu.cn 简章并集中过完数理化核心术语。',
+          'Дни 1–30: проверьте требуемые предметы в инструменте CSCA на Atlas и сопоставьте терминологию программы с официальной программой экзамена.',
+        ),
+        t(
+          'Days 31–60 (Timed Practice & HSK Pairing): Run timed mock problem sets under exam constraints while maintaining HSK 4 preparation for Chinese-taught tracks.',
+          '第 31–60 天（限时刷题与 HSK 并行）：按真实考场时长训练专题试卷；中文授课申请人同步推进 HSK 4/5 刷题与听力。',
+          'Дни 31–60: прорешайте пробные тесты на время; для китаеязычных треков параллельно доведите уровень до HSK 4/5.',
+        ),
+        t(
+          'Days 61–90 (Sit Early & Upload Score): Book an early CSCA test window so score verification completes cleanly before Jan–Mar CSC Type A and Type B cutoffs.',
+          '第 61–90 天（早考场出分与网申上传）：尽量选择早批次考位，确保在 1–3 月 CSC Type A / Type B 截止日前拿到正式成绩单。',
+          'Дни 61–90: запишитесь на раннее окно сдачи, чтобы официальный сертификат баллов успел до закрытия приёма Type A и Type B в январе–марте.',
+        ),
+      ],
+    },
+  ],
+  sources: [
+    {
+      title: t('China Scholarship Council (CSC) Official Portal', '国家留学基金管理委员会官网', 'Официальный портал CSC'),
+      publisher: t('China Scholarship Council', '国家留学基金管理委员会', 'China Scholarship Council'),
+      url: 'https://www.campuschina.org/',
+      checkedAt: '2026-12-12',
+    },
+    {
+      title: t('Study in China Decision Tools — CSCA Subject Matrix', 'Study in China Atlas — CSCA 科目对照矩阵', 'Инструмент выбора предметов CSCA'),
+      publisher: t('Study in China Atlas (Derived from CSC notices)', '中国留学指南整理', 'Study in China Atlas'),
+      url: 'https://studyinchinaatlas.com/en/tools#csca-mapping',
+      checkedAt: '2026-12-12',
+    },
+  ],
+  faq: [
+    {
+      question: t('Do Master’s and PhD applicants have to take CSCA in 2027?', '2027 年申请硕士或博士也需要考 CSCA 吗？', 'Нужно ли сдавать CSCA поступающим в магистратуру и аспирантуру в 2027 году?'),
+      answer: t(
+        'CSCA applies specifically to international undergraduate CSC applicants under the 2026/27 reform; check each university’s .edu.cn notice to verify graduate interview and language tests.',
+        '2026/27 CSCA 改革面向的是 CSC 本科项目申请人；硕士与博士申请人请按各校 .edu.cn 简章准备面试、研究计划及语言证明。',
+        'CSCA введён в первую очередь для поступающих на бакалавриат по стипендии CSC; в магистратуре и PhD действуют интервью, HSK/IELTS и оценка портфолио.',
+      ),
+    },
+    {
+      question: t('Can I take CSCA in English if I apply for an English-taught degree?', '如果我申请英文授课本科，可以用英文考 CSCA 吗？', 'Можно ли сдавать CSCA на английском языке для англоязычного бакалавриата?'),
+      answer: t(
+        'Check the current campuschina.org and university admissions rules for the exact paper language available in your subject category before registering.',
+        '报考前务必在 campuschina.org 与目标大学 .edu.cn 本科招生简章核实所选科目及授课语种对应的考卷语种要求。',
+        'Перед регистрацией обязательно уточните доступный язык экзаменационных билетов на campuschina.org и на портале .edu.cn выбранного вуза.',
+      ),
+    },
+    {
+      question: t('What happens if my country’s CSC Type A deadline is in January?', '如果我所在国家的 CSC Type A 在 1 月就截止怎么办？', 'Что делать, если дедлайн CSC Type A в моей стране уже в январе?'),
+      answer: t(
+        'Book the earliest available CSCA window (e.g., Dec/early Jan sessions) or confirm with your embassy/MoE nominating authority whether provisional score timelines apply.',
+        '应优先报考 12 月至 1 月初最早场次，或第一时间向本国使馆/教育部提名窗口核实是否接受补充成绩节点。',
+        'Выбирайте самую раннюю зимнюю сессию CSCA либо заранее уточните график досылки результатов в номинирующем ведомстве вашей страны.',
+      ),
+    },
+    {
+      question: t('Does taking CSCA waive HSK requirements for Chinese-taught degrees?', '参加 CSCA 后，中文授课本科就不用考 HSK 了吗？', 'Отменяет ли CSCA требование сертификата HSK на китаеязычном бакалавриате?'),
+      answer: t(
+        'No. HSK proficiency thresholds (typically HSK 4–5 for degree entry or 1-year prep rules plus MOE graduation standards) remain separately enforced.',
+        '不会代替。中文授课专业的 HSK 入学要求及教育部 HSK 毕业门槛仍单独执行，两者不可混为一谈。',
+        'Нет. Требования HSK к поступлению и выпуску по стандартам МО КНР продолжают действовать отдельно.',
+      ),
+    },
+    {
+      question: t('Where can I check CSCA subject combinations for my major?', '在哪里可以快速自查我的专业要考哪几科 CSCA？', 'Где проверить нужные предметы CSCA для моей специальности?'),
+      answer: t(
+        'Use Tool 3 on /en/tools (#csca-mapping) and then verify against the exact 2027 undergraduate brochure on your target university’s .edu.cn site.',
+        '可先使用本站 /zh/tools 的第 3 项 CSCA 科目矩阵工具完成初筛，再打开目标院校 .edu.cn 官网当期简章核验最终科目代码。',
+        'Используйте инструмент № 3 на странице /ru/tools (#csca-mapping), затем перепроверьте официальный проспект вуза на домене .edu.cn.',
+      ),
+    },
+  ],
+  relatedLinks: [
+    {
+      title: t('Interactive CSCA & HSK decision tools', 'CSCA 科目与 HSK 双门槛工具', 'Интерактивная матрица CSCA и HSK'),
+      description: t('Map your exact major and degree track to 2026/27 CSCA subjects and HSK exit rules.', '交互式匹配学科对应的 CSCA 科目与 HSK 毕业门槛。', 'Подберите предметы CSCA и пороги HSK под вашу специальность.'),
+      path: 'tools',
+    },
+    {
+      title: t('CSC 2027 deadlines & country tracks', '查看 CSC 2027 截止日总表', 'Дедлайны CSC 2027 и страновые треки'),
+      description: t('Check verified Type A bilateral windows and Type B university cutoffs.', '核对双边 Type A 与高校 Type B 截止日期。', 'Актуальные даты приёма Type A и университетского трека Type B.'),
+      path: 'collections/csc-2027-deadlines',
+    },
+  ],
+}
+
 const enhancements: Record<string, GuideEnhancement> = {
   'choose-a-program': chooseAProgram,
   'visa-and-arrival': visaAndArrival,
+  'professor-outreach-email-templates': professorOutreachTemplates,
+  'csca-2027-exam-preparation-guide': cscaExamPrep2027,
 }
 
 export function getGuideEnhancement(slug: string): GuideEnhancement | null {

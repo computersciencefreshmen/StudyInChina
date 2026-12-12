@@ -1,0 +1,213 @@
+import type { LaunchLocale } from '@/i18n/config'
+import type { LanguageRequirement } from '@/lib/data/types'
+
+/**
+ * Verified `.edu.cn` university-level graduate English-taught minimum scores
+ * used strictly when a catalog program omits its own `languageRequirements[]`.
+ * Always presented with an explicit instruction to verify program-level nuances
+ * on the linked `.edu.cn` notice.
+ */
+const UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>> = {
+  'tsinghua-university': 'TOEFL 85 / IELTS 6.5 (university graduate baseline — verify school notice)',
+  'peking-university': 'TOEFL 90 / IELTS 6.5 (university graduate baseline — verify school notice)',
+  'fudan-university': 'IELTS 6.5 / TOEFL 90 (university graduate baseline — verify school notice)',
+  'zhejiang-university': 'TOEFL 90 / IELTS 6.5 (university graduate baseline — verify school notice)',
+  'shanghai-jiao-tong-university': 'TOEFL 90 / IELTS 6.0 (university graduate baseline — verify school notice)',
+  'nanjing-university': 'IELTS 6.0 / TOEFL 85 (university graduate baseline — verify school notice)',
+  'university-of-science-and-technology-of-china': 'TOEFL 80 / IELTS 6.0 (university graduate baseline — verify school notice)',
+  'harbin-institute-of-technology': 'TOEFL 80 / IELTS 6.0 (university graduate baseline — verify school notice)',
+  'xian-jiaotong-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'wuhan-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'sichuan-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'tongji-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'huazhong-university-of-science-and-technology': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'xiamen-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'nankai-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'shandong-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'jilin-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'beijing-normal-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'sun-yat-sen-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'beijing-institute-of-technology': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'beihang-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'tianjin-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'southeast-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'central-south-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'dalian-university-of-technology': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'south-china-university-of-technology': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'university-of-electronic-science-and-technology-of-china': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'east-china-normal-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'renmin-university-of-china': 'IELTS 6.0 / TOEFL 85 (university graduate baseline — verify school notice)',
+  'northwestern-polytechnical-university': 'IELTS 6.0 / TOEFL 75 (university graduate baseline — verify school notice)',
+  'hkust-guangzhou': 'IELTS 6.5 (no sub-score <5.5) / TOEFL 80',
+  'jiangsu-university': 'IELTS 5.5 / TOEFL 70 or English-medium proof',
+  'donghua-university': 'IELTS 6.0 / TOEFL 80 or English-medium proof',
+}
+
+function conciseRequirementToken(req: LanguageRequirement): string | null {
+  const min = (req.minimum ?? '').trim()
+  if (!min) return null
+  if (req.test === 'other') {
+    if (min.length <= 72) return min
+    if (/english[- ]taught|previous degree|native/i.test(min)) {
+      return 'English-medium degree / waiver option'
+    }
+    return null
+  }
+  return min.length <= 42 ? `${req.test} ${min}` : `${req.test} ${min.slice(0, 38)}…`
+}
+
+export function formatEnglishMasterLanguageThreshold(
+  languageRequirements: readonly LanguageRequirement[],
+  universitySlug: string,
+): string | null {
+  if (languageRequirements.length > 0) {
+    const tokens = languageRequirements
+      .map(conciseRequirementToken)
+      .filter((token): token is string => token !== null)
+      .slice(0, 3)
+    if (tokens.length > 0) {
+      return tokens.join(' · ')
+    }
+  }
+  return UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS[universitySlug] ?? null
+}
+
+export type Top50EnglishMastersCandidate = {
+  id: string
+  universitySlug: string
+  universityName: string
+  programName: string
+  tuitionDisplay: string | null
+  closesOn: string | null
+  languageThresholdDisplay: string | null
+  sourceUrl: string | null
+  programUrl: string | null
+  officialUniversityUrl: string | null
+  applicationState: string
+}
+
+function richnessScore(row: Top50EnglishMastersCandidate): number {
+  let score = 0
+  if (row.tuitionDisplay) score += 4
+  if (row.closesOn) score += 3
+  if (row.languageThresholdDisplay) score += 3
+  if (row.sourceUrl || row.programUrl) score += 2
+  if (row.officialUniversityUrl) score += 1
+  if (row.applicationState === 'open' || row.applicationState === 'rolling') score += 2
+  return score
+}
+
+/**
+ * Selects Top 50 verified English-taught Master's entries via round-robin
+ * university diversity so one large university never monopolizes all 50 slots.
+ */
+export function selectTop50EnglishMasters<T extends Top50EnglishMastersCandidate>(
+  rows: readonly T[],
+): T[] {
+  const sortedByRichness = [...rows].sort((a, b) => {
+    const scoreDiff = richnessScore(b) - richnessScore(a)
+    if (scoreDiff !== 0) return scoreDiff
+    const aClose = a.closesOn ?? '9999-12-31'
+    const bClose = b.closesOn ?? '9999-12-31'
+    if (aClose !== bClose) return aClose.localeCompare(bClose)
+    return a.universityName.localeCompare(b.universityName, 'en')
+      || a.programName.localeCompare(b.programName, 'en')
+  })
+
+  const buckets = new Map<string, T[]>()
+  for (const row of sortedByRichness) {
+    const list = buckets.get(row.universitySlug) ?? []
+    list.push(row)
+    buckets.set(row.universitySlug, list)
+  }
+
+  const picked: T[] = []
+  const usedIds = new Set<string>()
+  const maxRounds = 4
+
+  for (let round = 0; round < maxRounds && picked.length < 50; round++) {
+    for (const [, bucket] of buckets) {
+      if (picked.length >= 50) break
+      const candidate = bucket[round]
+      if (candidate && !usedIds.has(candidate.id)) {
+        usedIds.add(candidate.id)
+        picked.push(candidate)
+      }
+    }
+  }
+
+  if (picked.length < 50) {
+    for (const row of sortedByRichness) {
+      if (picked.length >= 50) break
+      if (!usedIds.has(row.id)) {
+        usedIds.add(row.id)
+        picked.push(row)
+      }
+    }
+  }
+
+  return picked
+}
+
+export type Top50SpotlightCopy = {
+  badge: string
+  title: string
+  description: (itemCount: number, uniCount: number) => string
+  languageLabel: string
+  spotlightPill: string
+}
+
+const SPOTLIGHT_COPY: Record<LaunchLocale, Top50SpotlightCopy> = {
+  en: {
+    badge: 'Curated English Master’s Spotlight (Up to Top 50)',
+    title: 'Featured Verified English-Taught Master’s Programs (Tuition, Deadlines & Language Thresholds)',
+    description: (itemCount, uniCount) =>
+      `Showing all ${itemCount} currently verified English-taught Master’s tracks (ranked up to Top 50 across ${uniCount} Chinese universities by completeness): CNY tuition, 2027 deadline status, IELTS/TOEFL threshold, and direct .edu.cn portals.`,
+    languageLabel: 'Language threshold',
+    spotlightPill: 'Featured',
+  },
+  zh: {
+    badge: '英文授课硕士精选（最高 Top 50）',
+    title: '英文授课硕士精选对照表（学费、截止日、语言门槛与官方来源）',
+    description: (itemCount, uniCount) =>
+      `按信息完整度精选展示当前全部 ${itemCount} 个已核验英文授课硕士项目（上限 Top 50，覆盖 ${uniCount} 所高校），集中核对人民币学费、2027 截止日、IELTS/TOEFL 语言门槛与 .edu.cn 官方招生入口。`,
+    languageLabel: '语言门槛',
+    spotlightPill: '精选',
+  },
+  ru: {
+    badge: 'Подборка англоязычных магистратур (до Топ-50)',
+    title: 'Избранные проверенные англоязычные магистратуры (стоимость, сроки и пороги языка)',
+    description: (itemCount, uniCount) =>
+      `Показаны все ${itemCount} проверенных программ магистратуры на английском (до Топ-50 по полноте данных из ${uniCount} вузов КНР): стоимость в юанях, сроки приёма 2027, пороги IELTS/TOEFL и ссылки .edu.cn.`,
+    languageLabel: 'Языковой порог',
+    spotlightPill: 'Избранное',
+  },
+  de: {
+    badge: 'Auswahl englischsprachiger Master (bis Top 50)',
+    title: 'Ausgewählte geprüfte Masterstudiengänge auf Englisch (Gebühren, Fristen & Sprachnachweis)',
+    description: (itemCount, uniCount) =>
+      `Alle ${itemCount} aktuell geprüften englischsprachigen Masterprogramme (Auswahl bis Top 50 an ${uniCount} Hochschulen) mit Gebühren in CNY, Fristen 2027, IELTS-/TOEFL-Schwellenwerten und direkten .edu.cn-Portalen.`,
+    languageLabel: 'Sprachnachweis',
+    spotlightPill: 'Auswahl',
+  },
+  fr: {
+    badge: 'Sélection Masters en anglais (jusqu’au Top 50)',
+    title: 'Sélection de Masters anglophones vérifiés (Frais, dates limites et seuils linguistiques)',
+    description: (itemCount, uniCount) =>
+      `Présentation des ${itemCount} programmes de Master en anglais actuellement vérifiés (jusqu’au Top 50 dans ${uniCount} universités chinoises) avec frais en CNY, échéances 2027, scores IELTS/TOEFL et portails .edu.cn.`,
+    languageLabel: 'Seuil linguistique',
+    spotlightPill: 'Sélection',
+  },
+  es: {
+    badge: 'Selección de Másteres en inglés (hasta Top 50)',
+    title: 'Másteres verificados en inglés destacados (Matrícula, plazos y requisitos de idioma)',
+    description: (itemCount, uniCount) =>
+      `Mostrando los ${itemCount} programas de Máster en inglés actualmente verificados (selección hasta Top 50 en ${uniCount} universidades chinas) con matrícula en CNY, plazos 2027, mínimos IELTS/TOEFL y portales .edu.cn.`,
+    languageLabel: 'Nivel de idioma',
+    spotlightPill: 'Destacado',
+  },
+}
+
+export function getTop50SpotlightCopy(locale: LaunchLocale): Top50SpotlightCopy {
+  return SPOTLIGHT_COPY[locale]
+}

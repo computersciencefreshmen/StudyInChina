@@ -5,6 +5,10 @@ import { getMessages } from '@/i18n/messages'
 import { getPricingPageCopy } from '@/i18n/pricing-terms'
 import { officialReferenceTuitionCopy } from '@/i18n/tuition-reference'
 import {
+  formatEnglishMasterLanguageThreshold,
+  selectTop50EnglishMasters,
+} from './english-masters-top50'
+import {
   getApplicationState,
   isCurrentOfficialReferenceTuition,
   selectLatestTuitionReference,
@@ -85,6 +89,8 @@ export type ReviewedEnglishMasterRow = {
   fieldKey: string
   fieldLabel: string
   languageLabel: string
+  languageThresholdDisplay: string | null
+  isTop50Spotlight: boolean
   tuitionKind: 'confirmed' | 'reference' | 'unknown'
   tuitionDisplay: string | null
   tuitionReferenceLabel: string | null
@@ -123,6 +129,7 @@ export type EnglishTaughtMastersCollection = {
   officialSourcesCount: number
   releaseDate: string
   reviewedItems: ReviewedEnglishMasterRow[]
+  top50Items: ReviewedEnglishMasterRow[]
   collectedLeads: CollectedEnglishMasterLeadRow[]
 }
 
@@ -232,6 +239,11 @@ export async function getEnglishTaughtMastersCollection(
       )
       const officialUniversityUrl = safeHttpsUrl(university.admissionsUrl) ?? safeHttpsUrl(university.officialUrl)
 
+      const languageThresholdDisplay = formatEnglishMasterLanguageThreshold(
+        program.languageRequirements,
+        university.slug,
+      )
+
       return {
         id: program.id,
         slug: program.slug,
@@ -245,6 +257,8 @@ export async function getEnglishTaughtMastersCollection(
         fieldKey,
         fieldLabel: programFieldLabel(fieldKey, locale),
         languageLabel: program.teachingLanguages.map((lang) => languageLabel(lang, locale)).join(' / '),
+        languageThresholdDisplay,
+        isTop50Spotlight: false,
         tuitionKind,
         tuitionDisplay,
         tuitionReferenceLabel,
@@ -273,6 +287,14 @@ export async function getEnglishTaughtMastersCollection(
     if (uniDiff !== 0) return uniDiff
     return left.programName.localeCompare(right.programName, 'en') || left.slug.localeCompare(right.slug, 'en')
   })
+
+  const top50Items = selectTop50EnglishMasters(reviewedItems)
+  const top50Ids = new Set(top50Items.map((item) => item.id))
+  for (const row of reviewedItems) {
+    if (top50Ids.has(row.id)) {
+      row.isTop50Spotlight = true
+    }
+  }
 
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const combined = combineProgramRecords(data, feed.programs, today, revision)
@@ -319,6 +341,7 @@ export async function getEnglishTaughtMastersCollection(
     officialSourcesCount: officialSourceIds.size,
     releaseDate,
     reviewedItems,
+    top50Items,
     collectedLeads,
   }
 }
