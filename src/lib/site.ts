@@ -4,7 +4,7 @@ import { getMessages } from '@/i18n/messages'
 
 function resolveSiteUrl(): URL {
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim()
-  const productionOrigin = 'https://studyinchina.vercel.app'
+  const productionOrigin = 'https://studyinchinaatlas.com'
   const fallbackOrigin = process.env.VERCEL_ENV === 'production'
     ? productionOrigin
     : process.env.VERCEL_URL

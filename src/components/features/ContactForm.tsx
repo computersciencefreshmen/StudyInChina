@@ -143,15 +143,17 @@ export function ContactForm({
           <a className="text-link" href={fallbackChannels.mailtoHref} data-testid="contact-fallback-email">
             {channelCopy.emailAction} ({fallbackChannels.email})
           </a>
-          <a
-            className="text-link"
-            href={fallbackChannels.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="contact-fallback-whatsapp"
-          >
-            {channelCopy.whatsappAction} ↗
-          </a>
+          {fallbackChannels.whatsappConfiguredDirect ? (
+            <a
+              className="text-link"
+              href={fallbackChannels.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="contact-fallback-whatsapp"
+            >
+              {channelCopy.whatsappAction} ↗
+            </a>
+          ) : null}
         </div>
       </div>
     </form>

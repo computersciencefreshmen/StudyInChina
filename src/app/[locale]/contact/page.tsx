@@ -74,16 +74,20 @@ export default async function ContactPage({ params, searchParams }: {
                 </a>
               </dd>
             </div>
-            <div>
-              <dt>{channelCopy.whatsappLabel}</dt>
-              <dd>
-                <a className="text-link" href={channels.whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  {channelCopy.whatsappAction} ↗
-                </a>
-              </dd>
-            </div>
+            {channels.whatsappConfiguredDirect ? (
+              <div>
+                <dt>{channelCopy.whatsappLabel}</dt>
+                <dd>
+                  <a className="text-link" href={channels.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                    {channelCopy.whatsappAction} ↗
+                  </a>
+                </dd>
+              </div>
+            ) : null}
           </dl>
-          <p className="atlas-card__description">{channelCopy.whatsappShareHint}</p>
+          {channels.whatsappConfiguredDirect ? (
+            <p className="atlas-card__description">{channelCopy.whatsappShareHint}</p>
+          ) : null}
         </Card>
         <Card accent="jade">
           <h2 className="atlas-card__title">{messages.contact.privacyTitle}</h2>

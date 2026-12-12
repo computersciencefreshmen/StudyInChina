@@ -15,8 +15,8 @@ const certaintyRowsByLocale: Record<LaunchLocale, {
 }> = {
   en: {
     title: 'Certainty & savings vs. commercial agencies',
-    subtitle: 'Why self-applicants choose transparent preparation packs ($9.90 / $29) over $1,390–$2,585 agency packages.',
-    headers: ['Applicant Uncertainty', 'Typical Agency Route ($1,390–$2,585)', 'Atlas Official + AI Pack ($0–$29)'],
+    subtitle: 'Why self-applicants choose transparent preparation packs ($9.90 / $29) and guided reviews ($49–$99) over $1,390–$2,585 agency packages.',
+    headers: ['Applicant Uncertainty', 'Typical Agency Route ($1,390–$2,585)', 'Atlas Official + Review Tiers ($0–$99)'],
     rows: [
       ['CSC Type A / B & Agency Number', 'Often steers applicants toward commission-paying schools instead of optimal CSC routes.', 'Clear Type A/B eligibility guide + official Agency Number verification links.'],
       ['CSCA & HSK Threshold Checks', 'Discover missing CSCA subjects or HSK gaps late in the cycle.', 'Pre-check academic, HSK & CSCA requirements matched against your CV locally.'],
@@ -27,8 +27,8 @@ const certaintyRowsByLocale: Record<LaunchLocale, {
   },
   zh: {
     title: '对比高价中介：你真正买到的是“确定性”',
-    subtitle: '同样是提升录取确定性与防踩坑，对比传统 $1,390–$2,585（甚至对全奖生抽成）的商业中介方案。',
-    headers: ['核心申请痛点', '常见商业中介（$1,390–$2,585）', 'Atlas 直申工具包（$0–$29 一次性买断）'],
+    subtitle: '同样是提升录取确定性与防踩坑，对比传统 $1,390–$2,585（甚至对全奖生抽成）的商业中介方案，可按需选择 $9.90 / $29 工具包或 $49–$99 人工深度核查。',
+    headers: ['核心申请痛点', '常见商业中介（$1,390–$2,585）', 'Atlas 直申工具 + 人工复核（$0–$99）'],
     rows: [
       ['CSC Type A/B 与机构代码', '常出于返佣利益引导申请合作校，难以确认真实机构代码与配额。', '明确区分 Type A/B 限报规则，全部链接至 CSC 与高校官方招生网页。'],
       ['CSCA 本科新考 & HSK 门槛', '临近截止才发现缺少 CSCA 必考科目或语言门槛不符。', '基于本机简历解析预先核验专业匹配度、HSK 与 CSCA 要求缺口。'],

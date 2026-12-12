@@ -132,7 +132,7 @@ const copy: Record<LaunchLocale, Copy> = {
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Best', rank, system),
     poolBannerTitle: 'Expanded AI matching pool with verification separation',
-    poolBannerBody: counts => `Instant AI eligibility matching screens ${counts.activeCycles} deeply verified active cycles (${counts.activePrograms} programs across ${counts.activeUniversities} universities) plus ${counts.evaluatedTotal ?? counts.fullCatalogTotal} catalog programs (${counts.fullCatalogTotal} total in directory, separately labeled for official check).`,
+    poolBannerBody: counts => `Instant AI eligibility matching screens ${counts.activeCycles.toLocaleString('en')} deeply verified active cycles (${counts.activePrograms.toLocaleString('en')} reviewed programs across ${counts.activeUniversities.toLocaleString('en')} universities) plus ${(counts.evaluatedTotal ?? counts.fullCatalogTotal).toLocaleString('en')} additional indexed listings (${counts.fullCatalogTotal.toLocaleString('en')} total programs in directory, separately labeled for official check).`,
     poolBannerCatalogCta: 'Browse full catalog',
     verificationBadges: {
       verified: 'Verified official',
@@ -230,7 +230,7 @@ const copy: Record<LaunchLocale, Copy> = {
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('最佳', rank, system),
     poolBannerTitle: '扩展 AI 匹配池与官方核验分层说明',
-    poolBannerBody: counts => `即时 AI 条件匹配现已覆盖 ${counts.activeCycles} 个深度核验当期招生批次（涉及 ${counts.activeUniversities} 所高校的 ${counts.activePrograms} 个项目），并同步筛查 ${counts.evaluatedTotal ?? counts.fullCatalogTotal} 个已采集目录项目（完整库共 ${counts.fullCatalogTotal} 个，已与官方核验项目分层展示）。`,
+    poolBannerBody: counts => `即时 AI 条件匹配现已覆盖 ${counts.activeCycles.toLocaleString('zh')} 个深度核验当期招生批次（涉及 ${counts.activeUniversities.toLocaleString('zh')} 所高校的 ${counts.activePrograms.toLocaleString('zh')} 个核验项目），并同步筛查其余 ${(counts.evaluatedTotal ?? counts.fullCatalogTotal).toLocaleString('zh')} 个已采集索引项目（目录合计 ${counts.fullCatalogTotal.toLocaleString('zh')} 个，与官方核验项目严格分层展示）。`,
     poolBannerCatalogCta: '浏览完整项目库',
     verificationBadges: {
       verified: '官方已核验',
@@ -329,7 +329,7 @@ const copy: Record<LaunchLocale, Copy> = {
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Топ', rank, system),
     poolBannerTitle: 'Расширенный пул AI-подбора с разделением по уровню проверки',
-    poolBannerBody: counts => `Мгновенный AI-подбор охватывает ${counts.activeCycles} тщательно проверенных наборов (${counts.activePrograms} программ в ${counts.activeUniversities} вузах), а также ${counts.evaluatedTotal ?? counts.fullCatalogTotal} программ каталога (всего ${counts.fullCatalogTotal}, отмечены отдельно для проверки).`,
+    poolBannerBody: counts => `Мгновенный AI-подбор охватывает ${counts.activeCycles.toLocaleString('ru')} тщательно проверенных наборов (${counts.activePrograms.toLocaleString('ru')} программ в ${counts.activeUniversities.toLocaleString('ru')} вузах), а также ${(counts.evaluatedTotal ?? counts.fullCatalogTotal).toLocaleString('ru')} доп. программ каталога (всего ${counts.fullCatalogTotal.toLocaleString('ru')}, отмечены отдельно для проверки).`,
     poolBannerCatalogCta: 'Открыть весь каталог',
     verificationBadges: {
       verified: 'Официально проверено',
@@ -428,7 +428,7 @@ const copy: Record<LaunchLocale, Copy> = {
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
     poolBannerTitle: 'Erweiterter Matching-Pool mit Prüfstatus-Trennung',
-    poolBannerBody: counts => `Das sofortige AI-Matching prüft ${counts.activeCycles} tiefgeprüfte aktive Runden (${counts.activePrograms} Programme an ${counts.activeUniversities} Hochschulen) sowie ${counts.evaluatedTotal ?? counts.fullCatalogTotal} Katalogprogramme (insgesamt ${counts.fullCatalogTotal}, getrennt zur Prüfung markiert).`,
+    poolBannerBody: counts => `Das sofortige AI-Matching prüft ${counts.activeCycles.toLocaleString('de')} tiefgeprüfte aktive Runden (${counts.activePrograms.toLocaleString('de')} Programme an ${counts.activeUniversities.toLocaleString('de')} Hochschulen) sowie ${(counts.evaluatedTotal ?? counts.fullCatalogTotal).toLocaleString('de')} weitere Katalogprogramme (insgesamt ${counts.fullCatalogTotal.toLocaleString('de')}, getrennt zur Prüfung markiert).`,
     poolBannerCatalogCta: 'Gesamtkatalog öffnen',
     verificationBadges: {
       verified: 'Offiziell geprüft',
@@ -527,7 +527,7 @@ const copy: Record<LaunchLocale, Copy> = {
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
     poolBannerTitle: 'Base de matching élargie avec séparation de vérification',
-    poolBannerBody: counts => `Le matching IA instantané couvre ${counts.activeCycles} sessions actives vérifiées (${counts.activePrograms} programmes dans ${counts.activeUniversities} universités) ainsi que ${counts.evaluatedTotal ?? counts.fullCatalogTotal} programmes collectés (${counts.fullCatalogTotal} au total dans le catalogue, distingués pour vérification).`,
+    poolBannerBody: counts => `Le matching IA instantané couvre ${counts.activeCycles.toLocaleString('fr')} sessions actives vérifiées (${counts.activePrograms.toLocaleString('fr')} programmes dans ${counts.activeUniversities.toLocaleString('fr')} universités) ainsi que ${(counts.evaluatedTotal ?? counts.fullCatalogTotal).toLocaleString('fr')} autres programmes collectés (${counts.fullCatalogTotal.toLocaleString('fr')} au total dans le catalogue, distingués pour vérification).`,
     poolBannerCatalogCta: 'Voir tout le catalogue',
     verificationBadges: {
       verified: 'Vérifié officiel',
@@ -626,7 +626,7 @@ const copy: Record<LaunchLocale, Copy> = {
     qsTag: rank => `QS #${rank}`,
     bestRankTag: (rank, system) => formatBestRank('Top', rank, system),
     poolBannerTitle: 'Base ampliada de coincidencia con separación por verificación',
-    poolBannerBody: counts => `La evaluación instantánea con IA analiza ${counts.activeCycles} convocatorias activas verificadas (${counts.activePrograms} programas en ${counts.activeUniversities} universidades) junto con ${counts.evaluatedTotal ?? counts.fullCatalogTotal} programas recopilados (${counts.fullCatalogTotal} en el catálogo, separados para verificación oficial).`,
+    poolBannerBody: counts => `La evaluación instantánea con IA analiza ${counts.activeCycles.toLocaleString('es')} convocatorias activas verificadas (${counts.activePrograms.toLocaleString('es')} programas en ${counts.activeUniversities.toLocaleString('es')} universidades) junto con ${(counts.evaluatedTotal ?? counts.fullCatalogTotal).toLocaleString('es')} programas adicionales recopilados (${counts.fullCatalogTotal.toLocaleString('es')} en el catálogo, separados para verificación oficial).`,
     poolBannerCatalogCta: 'Explorar catálogo completo',
     verificationBadges: {
       verified: 'Verificado oficial',

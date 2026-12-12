@@ -83,6 +83,23 @@ export async function buildCscDeadlinesCsv(today = getTodayDate()): Promise<stri
     )
   }
 
+  for (const row of collection.universityDeadlines) {
+    pushCsvRow({
+      id: row.id,
+      title: `${row.universityName} — ${row.trackLabel}`,
+      provider: `CSC University Track (Agency ${row.agencyNumber})`,
+      universitiesCount: 1,
+      tuitionCoverage: 'Full',
+      stipendCnyMonth: row.stipendCnyPerMonth,
+      deadlineIso: row.deadline,
+      urgencyState: row.urgency.state,
+      verifiedAt: row.verifiedAt,
+      officialSourceUrl: row.officialSourceUrl,
+      applicationUrl: row.officialSourceUrl,
+      atlasPath: row.universityHref,
+    })
+  }
+
   for (const row of collection.trackedRows) {
     const raw = scholarshipsById.get(row.id)
     pushCsvRow({
