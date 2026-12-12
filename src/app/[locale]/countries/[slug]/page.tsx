@@ -12,10 +12,13 @@ import { Badge, Card, LinkButton, PageHero, SectionHeading } from '@/components/
 import { getCollectionUiLabels } from '@/i18n/collections'
 import { getMessages } from '@/i18n/messages'
 import {
-  SEA_COUNTRY_SLUGS,
+  ALL_COUNTRY_SLUGS,
+  getAllowedLocalesForCountrySlug,
   getSeaCountryProfile,
   getSeaCountryTrackData,
+  isCountryLocaleAllowed,
   isSeaCountrySlug,
+  type CountryTrackLocale,
 } from '@/lib/countries/sea-tracks'
 import { formatDate } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
@@ -23,11 +26,89 @@ import { buildCollectionJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 
 export const dynamic = 'force-dynamic'
 
+function getCountryChrome(locale: CountryTrackLocale) {
+  if (locale === 'ru') {
+    return {
+      home: 'Главная',
+      tools: 'Инструменты',
+      trackSuffix: 'Трек',
+      programCta: 'Открыть AI-подбор →',
+      toolsCta: 'Инструменты поступления',
+      quickAnswerBadge: 'Краткий ответ',
+      comparisonTitle: 'Сравнение путей поступления и грантов',
+      comparisonDescription:
+        'Сравните реальную стоимость обучения, критерии отбора и правила официальных порталов до оплаты сборов.',
+      comparisonHeadings: [
+        'Трек',
+        'Кому подходит',
+        'Стоимость / покрытие',
+        'Ключевое правило проверки',
+      ],
+      strategyBadge: 'Стратегия',
+      programsTitle: 'Проверенные англоязычные и доступные программы (каталог)',
+      programsDescription: (shown: number, total: number) =>
+        `Показано ${shown} проверенных англоязычных программ (приоритет ≤ ¥25 000/год) из ${total} в каталоге.`,
+      programsHeadings: ['Программа', 'Университет и город', 'Обучение', 'Срок и статус', 'Портал'],
+      universitiesTitle: 'Рекомендуемые вузы Китая для абитуриентов',
+      universitiesDescription: 'Прямые международные порталы .edu.cn и профили проверки Atlas.',
+      universitiesHeadings: ['Университет', 'Город', 'Портал .edu.cn', 'Статус Atlas'],
+      directPortalsBadge: 'Порталы .edu.cn',
+      leadsTitle: 'Сторонние листинги программ (проверяйте на .edu.cn)',
+      leadsDescription: (count: number) =>
+        `Строго отделены от проверенных записей выше (${count} подходящих позиций). Всегда уточняйте стоимость и сроки на .edu.cn.`,
+      leadsHeadings: ['Программа', 'Вуз', 'Источник', 'Стоимость (источник)', 'Ссылка'],
+      antiScamBadge: 'Защита от мошенников и чек-лист перед выездом',
+      antiScamTitle: (name: string) => `Проверка перед выездом: ${name}`,
+      sourcesTitle: 'Официальные источники и страновые треки',
+      languageSwitchLabel: 'English version (/en/countries/russia) →',
+      languageSwitchHref: '/en/countries/russia',
+    }
+  }
+
+  return {
+    home: 'Home',
+    tools: 'Decision Tools',
+    trackSuffix: 'Track',
+    programCta: 'Open AI Program Match →',
+    toolsCta: 'Use Decision Tools',
+    quickAnswerBadge: 'Quick Answer',
+    comparisonTitle: 'Self-Funded & Scholarship Track Comparison',
+    comparisonDescription:
+      'Compare realistic annual tuition, eligibility fit, and official portal rules before paying any application fee.',
+    comparisonHeadings: [
+      'Pathway',
+      'Best Fit',
+      'Estimated Cost / Coverage',
+      'Key Verification Rule',
+    ],
+    strategyBadge: 'Strategy',
+    programsTitle: 'Verified English-Taught & Affordable Programs (Live Catalog)',
+    programsDescription: (shown: number, total: number) =>
+      `Showing ${shown} editorially reviewed English-taught programs (prioritizing ≤ ¥25,000/yr tuition) out of ${total} reviewed English offerings.`,
+    programsHeadings: ['Program', 'University & City', 'Tuition', 'Deadline & Status', 'Official Portal'],
+    universitiesTitle: 'Featured Chinese Universities for Applicants',
+    universitiesDescription: 'Direct .edu.cn international admissions portals and Atlas verification profiles.',
+    universitiesHeadings: ['University', 'City', 'Direct .edu.cn Portal', 'Atlas Status'],
+    directPortalsBadge: 'Direct .edu.cn Portals',
+    leadsTitle: 'Collected Third-Party English Program Leads (Verify on .edu.cn Portal)',
+    leadsDescription: (count: number) =>
+      `Strictly separated from editorially reviewed records above (${count} matching leads in catalog feed). Always verify tuition and intake dates on the university's official .edu.cn portal.`,
+    leadsHeadings: ['Program Lead', 'Institution', 'Source', 'Tuition (Source)', 'Origin Link'],
+    antiScamBadge: 'Anti-Scam & Pre-Departure Checklist',
+    antiScamTitle: (name: string) => `Pre-Departure Verification for ${name} Students`,
+    sourcesTitle: 'Official Sources & Country Tracks',
+    languageSwitchLabel: 'Русская версия (/ru/countries/russia) →',
+    languageSwitchHref: '/ru/countries/russia',
+  }
+}
+
 export function generateStaticParams() {
-  return SEA_COUNTRY_SLUGS.map((slug) => ({
-    locale: 'en',
-    slug,
-  }))
+  return ALL_COUNTRY_SLUGS.flatMap((slug) =>
+    getAllowedLocalesForCountrySlug(slug).map((locale) => ({
+      locale,
+      slug,
+    })),
+  )
 }
 
 export async function generateMetadata({
@@ -36,24 +117,26 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>
 }): Promise<Metadata> {
   const { locale, slug } = await params
-  if (locale !== 'en' || !isSeaCountrySlug(slug)) {
+  if (!isSeaCountrySlug(slug) || !isCountryLocaleAllowed(locale, slug)) {
     return {}
   }
 
-  const profile = getSeaCountryProfile(slug)
-  const messages = getMessages('en')
-  const canonicalPath = `/en/countries/${slug}`
+  const allowedLocales = getAllowedLocalesForCountrySlug(slug)
+  const profile = getSeaCountryProfile(slug, locale)
+  const messages = getMessages(locale)
+  const canonicalPath = `/${locale}/countries/${slug}`
   const title = `${profile.metaTitle} | ${messages.brand}`
+  const languages = Object.fromEntries([
+    ...allowedLocales.map((loc) => [loc, `/${loc}/countries/${slug}`]),
+    ['x-default', `/en/countries/${slug}`],
+  ])
 
   return {
     title,
     description: profile.metaDescription,
     alternates: {
       canonical: canonicalPath,
-      languages: {
-        en: canonicalPath,
-        'x-default': canonicalPath,
-      },
+      languages,
     },
     openGraph: {
       title,
@@ -61,7 +144,7 @@ export async function generateMetadata({
       url: canonicalPath,
       siteName: messages.brand,
       type: 'website',
-      locale: 'en_US',
+      locale: locale === 'ru' ? 'ru_RU' : 'en_US',
     },
     twitter: {
       card: 'summary_large_image',
@@ -78,32 +161,34 @@ export default async function SeaCountryTrackPage({
 }) {
   await connection()
   const { locale, slug } = await params
-  if (locale !== 'en' || !isSeaCountrySlug(slug)) {
+  if (!isSeaCountrySlug(slug) || !isCountryLocaleAllowed(locale, slug)) {
     notFound()
   }
 
   const today = getTodayDate()
-  const profile = getSeaCountryProfile(slug)
-  const ui = getCollectionUiLabels('en')
-  const data = await getSeaCountryTrackData(slug, today)
-  const formattedRelease = formatDate(data.releaseDate, 'en', data.releaseDate)
+  const profile = getSeaCountryProfile(slug, locale)
+  const ui = getCollectionUiLabels(locale)
+  const chrome = getCountryChrome(locale)
+  const data = await getSeaCountryTrackData(slug, today, locale)
+  const formattedRelease = formatDate(data.releaseDate, locale, data.releaseDate)
+  const currentPath = `/${locale}/countries/${slug}`
 
   const jsonLd = buildCollectionJsonLd({
-    locale: 'en',
-    path: `/en/countries/${slug}`,
+    locale,
+    path: currentPath,
     name: profile.title,
     description: profile.description,
     dateModified: data.releaseDate,
     breadcrumbs: [
-      { name: 'Home', path: '/en' },
-      { name: 'Decision Tools', path: '/en/tools' },
-      { name: `${profile.countryName} Track`, path: `/en/countries/${slug}` },
+      { name: chrome.home, path: `/${locale}` },
+      { name: chrome.tools, path: `/${locale}/tools` },
+      { name: `${profile.countryName} ${chrome.trackSuffix}`, path: currentPath },
     ],
-    listName: `${profile.countryName} Affordable English Programs & Featured Universities`,
+    listName: `${profile.countryName} ${chrome.programsTitle}`,
     items: [
       ...data.reviewedPrograms.slice(0, 8).map((row) => ({
         name: `${row.name} — ${row.universityName}`,
-        path: `/en/programs/${row.slug}`,
+        path: `/${locale}/programs/${row.slug}`,
       })),
       ...data.featuredUniversities.slice(0, 4).map((uni) => ({
         name: uni.name,
@@ -123,15 +208,15 @@ export default async function SeaCountryTrackPage({
       <nav className={`atlas-container ${collectionStyles.breadcrumb}`} aria-label="Breadcrumb">
         <ol className={collectionStyles.breadcrumbList}>
           <li>
-            <Link href="/en">Home</Link>
+            <Link href={`/${locale}`}>{chrome.home}</Link>
             <span aria-hidden="true">/</span>
           </li>
           <li>
-            <Link href="/en/tools">Decision Tools</Link>
+            <Link href={`/${locale}/tools`}>{chrome.tools}</Link>
             <span aria-hidden="true">/</span>
           </li>
           <li aria-current="page" className={collectionStyles.breadcrumbCurrent}>
-            {profile.countryName} Track
+            {profile.countryName} {chrome.trackSuffix}
           </li>
         </ol>
       </nav>
@@ -143,12 +228,17 @@ export default async function SeaCountryTrackPage({
         description={profile.description}
         actions={
           <>
-            <LinkButton href="/en/match?language=English" variant="primary" size="medium">
-              Open AI Program Match →
+            <LinkButton href={`/${locale}/match?language=English`} variant="primary" size="medium">
+              {chrome.programCta}
             </LinkButton>
-            <LinkButton href="/en/tools" variant="ghost" size="medium">
-              Use Decision Tools
+            <LinkButton href={`/${locale}/tools`} variant="ghost" size="medium">
+              {chrome.toolsCta}
             </LinkButton>
+            {slug === 'russia' ? (
+              <LinkButton href={chrome.languageSwitchHref} variant="secondary" size="medium">
+                {chrome.languageSwitchLabel}
+              </LinkButton>
+            ) : null}
           </>
         }
         meta={
@@ -160,7 +250,7 @@ export default async function SeaCountryTrackPage({
 
       <section className="atlas-container atlas-section section-block--tight">
         <Card accent="jade" data-testid="sea-quick-answer">
-          <Badge tone="jade">Quick Answer · {profile.countryName} 2027</Badge>
+          <Badge tone="jade">{chrome.quickAnswerBadge} · {profile.countryName} 2027</Badge>
           <p style={{ margin: '0.65rem 0 0', lineHeight: 1.7, color: 'var(--atlas-ink)' }}>
             {profile.quickAnswer}
           </p>
@@ -180,11 +270,11 @@ export default async function SeaCountryTrackPage({
 
       <CollectionTableSection
         id={`${slug}-track-comparison`}
-        title={`${profile.countryName} Self-Funded & Scholarship Track Comparison`}
-        description="Compare realistic annual tuition, eligibility fit, and official portal rules before paying any application fee."
-        headings={['Pathway', 'Best Fit', 'Estimated Cost / Coverage', 'Key Verification Rule']}
+        title={`${profile.countryName} · ${chrome.comparisonTitle}`}
+        description={chrome.comparisonDescription}
+        headings={chrome.comparisonHeadings}
         scrollHint={ui.tableScrollHint}
-        badge={{ label: `${profile.countryName} Strategy`, tone: 'jade' }}
+        badge={{ label: `${profile.countryName} ${chrome.strategyBadge}`, tone: 'jade' }}
       >
         {profile.trackComparisonRows.map(([track, fit, cost, rule]) => (
           <tr key={track}>
@@ -198,16 +288,16 @@ export default async function SeaCountryTrackPage({
 
       <CollectionTableSection
         id={`${slug}-affordable-programs`}
-        title="Verified English-Taught & Affordable Programs (Live Catalog)"
-        description={`Showing ${data.reviewedPrograms.length} editorially reviewed English-taught programs (prioritizing ≤ ¥25,000/yr tuition) out of ${data.reviewedCount} reviewed English offerings.`}
-        headings={['Program', 'University & City', 'Tuition', 'Deadline & Status', 'Official Portal']}
+        title={chrome.programsTitle}
+        description={chrome.programsDescription(data.reviewedPrograms.length, data.reviewedCount)}
+        headings={chrome.programsHeadings}
         scrollHint={ui.tableScrollHint}
         badge={{ label: ui.reviewedOfficial, tone: 'jade' }}
       >
         {data.reviewedPrograms.map((row) => (
           <tr key={row.id}>
             <th scope="row">
-              <Link href={`/en/programs/${row.slug}`}>{row.name}</Link>
+              <Link href={`/${locale}/programs/${row.slug}`}>{row.name}</Link>
               <br />
               <small style={{ color: 'var(--atlas-muted)', textTransform: 'capitalize' }}>
                 {row.degreeLabel}
@@ -221,7 +311,7 @@ export default async function SeaCountryTrackPage({
             <td>
               {row.closesOn ? (
                 <>
-                  <time dateTime={row.closesOn}>{formatDate(row.closesOn, 'en', row.closesOn)}</time>{' '}
+                  <time dateTime={row.closesOn}>{formatDate(row.closesOn, locale, row.closesOn)}</time>{' '}
                   <Badge tone={row.urgency.tone}>{row.urgency.label}</Badge>
                 </>
               ) : (
@@ -239,11 +329,11 @@ export default async function SeaCountryTrackPage({
 
       <CollectionTableSection
         id={`${slug}-featured-universities`}
-        title={`Featured Chinese Universities for ${profile.countryName} Applicants`}
-        description="Direct .edu.cn international admissions portals and Atlas verification profiles."
-        headings={['University', 'City', 'Direct .edu.cn Portal', 'Atlas Status']}
+        title={`${chrome.universitiesTitle} · ${profile.countryName}`}
+        description={chrome.universitiesDescription}
+        headings={chrome.universitiesHeadings}
         scrollHint={ui.tableScrollHint}
-        badge={{ label: 'Direct .edu.cn Portals', tone: 'gold' }}
+        badge={{ label: chrome.directPortalsBadge, tone: 'gold' }}
       >
         {data.featuredUniversities.map((uni) => (
           <tr key={uni.slug}>
@@ -268,9 +358,9 @@ export default async function SeaCountryTrackPage({
       {data.collectedLeads.length > 0 ? (
         <CollectionTableSection
           id={`${slug}-collected-leads`}
-          title="Collected Third-Party English Program Leads (Verify on .edu.cn Portal)"
-          description={`Strictly separated from editorially reviewed records above (${data.collectedAffordableCount} matching leads in catalog feed). Always verify tuition and intake dates on the university's official .edu.cn portal.`}
-          headings={['Program Lead', 'Institution', 'Source', 'Tuition (Source)', 'Origin Link']}
+          title={chrome.leadsTitle}
+          description={chrome.leadsDescription(data.collectedAffordableCount)}
+          headings={chrome.leadsHeadings}
           scrollHint={ui.tableScrollHint}
           badge={{ label: ui.collectedLead, tone: 'blue' }}
         >
@@ -300,9 +390,9 @@ export default async function SeaCountryTrackPage({
 
       <section className="atlas-container atlas-section section-block--tight">
         <Card accent="vermilion" data-testid="sea-anti-scam-checklist">
-          <Badge tone="vermilion">Anti-Scam & Pre-Departure Checklist</Badge>
+          <Badge tone="vermilion">{chrome.antiScamBadge}</Badge>
           <SectionHeading
-            title={`Pre-Departure Verification for ${profile.countryName} Students`}
+            title={chrome.antiScamTitle(profile.countryName)}
             level={2}
           />
           <ul className="legal-list" style={{ paddingInlineStart: '1.15rem', margin: '0.75rem 0 0' }}>
@@ -315,7 +405,7 @@ export default async function SeaCountryTrackPage({
 
       <section className="atlas-container atlas-section section-block--tight">
         <DeadlineAlertCapture
-          locale="en"
+          locale={locale}
           targetType="country"
           targetId={`${slug}-2027`}
           targetLabel={profile.alertTargetLabel}
@@ -343,7 +433,7 @@ export default async function SeaCountryTrackPage({
 
       <section className="atlas-container atlas-section section-block--tight">
         <Card>
-          <SectionHeading title="Official Sources & Southeast Asia Tracks" level={2} />
+          <SectionHeading title={chrome.sourcesTitle} level={2} />
           <ul className="source-list">
             {profile.officialSources.map((src) => (
               <li key={src.url}>
@@ -355,18 +445,22 @@ export default async function SeaCountryTrackPage({
             ))}
           </ul>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', marginTop: '1.25rem' }}>
-            {SEA_COUNTRY_SLUGS.map((otherSlug) => (
-              <LinkButton
-                key={otherSlug}
-                href={`/en/countries/${otherSlug}`}
-                variant={otherSlug === slug ? 'primary' : 'secondary'}
-                size="small"
-              >
-                {getSeaCountryProfile(otherSlug).countryName} Track
-              </LinkButton>
-            ))}
-            <LinkButton href="/en/tools" variant="ghost" size="small">
-              Decision Tools →
+            {ALL_COUNTRY_SLUGS.map((otherSlug) => {
+              const linkLocale: CountryTrackLocale =
+                otherSlug === 'russia' && locale === 'ru' ? 'ru' : 'en'
+              return (
+                <LinkButton
+                  key={otherSlug}
+                  href={`/${linkLocale}/countries/${otherSlug}`}
+                  variant={otherSlug === slug ? 'primary' : 'secondary'}
+                  size="small"
+                >
+                  {getSeaCountryProfile(otherSlug, linkLocale).countryName} {chrome.trackSuffix}
+                </LinkButton>
+              )
+            })}
+            <LinkButton href={`/${locale}/tools`} variant="ghost" size="small">
+              {chrome.toolsCta} →
             </LinkButton>
           </div>
         </Card>
