@@ -50,7 +50,15 @@ test('R1.1: /en/contact, ?program=..., and ?service=application-writing remove d
     const fallbackBox = page.getByTestId('contact-fallback-channels').first()
     await expect(fallbackBox).toBeVisible()
     await expect(fallbackBox.locator('a[href^="mailto:"]').first()).toBeVisible()
-    await expect(fallbackBox.locator('a[href*="wa.me"], a[href*="whatsapp.com"]').first()).toBeVisible()
+    const hasConfiguredWhatsApp = Boolean(
+      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || process.env.NEXT_PUBLIC_WHATSAPP_URL?.trim(),
+    )
+    const whatsappLocator = fallbackBox.locator('a[href*="wa.me"], a[href*="whatsapp.com"]')
+    if (hasConfiguredWhatsApp) {
+      await expect(whatsappLocator.first()).toBeVisible()
+    } else {
+      await expect(whatsappLocator).toHaveCount(0)
+    }
 
     const form = page.locator('main form.form-stack')
     const submitButton = form.locator('button[type="submit"]')

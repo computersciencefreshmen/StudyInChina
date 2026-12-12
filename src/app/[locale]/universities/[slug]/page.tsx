@@ -78,7 +78,9 @@ export default async function UniversityDetailPage({ params }: { params: Promise
   const programs = data.programs.filter((item) => item.universityId === university.id)
   const fields = [...new Set(programs.map((item) => item.discipline))]
   const scholarships = data.scholarships.filter((item) => item.universityIds.includes(university.id))
-  const nationalPathways = data.scholarships.filter((item) => item.universityIds.length === 0).slice(0, 4)
+  const nationalPathways = data.scholarships.filter(
+    (item) => item.universityIds.length === 0 && item.providerType === 'csc',
+  ).slice(0, 4)
   const today = getTodayDate()
   const unifiedPrograms = await queryUnifiedPrograms(parseProgramCatalogFilters({ institution: university.slug }), today, data)
   const stateScores = { open: 7, rolling: 6, upcoming: 5, 'dates-published': 4, 'not-announced': 3, closed: 2, 'previous-cycle': 1 } as const

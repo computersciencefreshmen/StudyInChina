@@ -19,7 +19,37 @@ function preferredLocale(request: NextRequest) {
   return defaultLocale
 }
 
+const CANONICAL_SITE_ORIGIN = 'https://studyinchinaatlas.com'
+const LEGACY_VERCEL_HOSTS = new Set(['studyinchina.vercel.app'])
+
+function configuredCanonicalOrigin(): URL {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim() || CANONICAL_SITE_ORIGIN
+  try {
+    return new URL(configured)
+  } catch {
+    return new URL(CANONICAL_SITE_ORIGIN)
+  }
+}
+
+function incomingHostname(request: NextRequest): string {
+  const raw = request.headers.get('x-forwarded-host')
+    || request.headers.get('host')
+    || request.nextUrl.hostname
+  return raw.split(',')[0]?.trim().split(':')[0]?.toLowerCase() ?? ''
+}
+
 export function proxy(request: NextRequest) {
+  const canonicalOrigin = configuredCanonicalOrigin()
+  const host = incomingHostname(request)
+  if (
+    LEGACY_VERCEL_HOSTS.has(host)
+    && canonicalOrigin.hostname.toLowerCase() !== host
+    && !request.headers.has('x-vercel-protection-bypass')
+  ) {
+    const target = new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, canonicalOrigin.origin)
+    return NextResponse.redirect(target, 301)
+  }
+
   const { pathname } = request.nextUrl
   const pathLocale = pathnameLocale(pathname)
 

@@ -72,9 +72,9 @@ export default async function MbbsInChinaPage({
       { name: copy.title, path: `/${locale}/collections/mbbs-in-china` },
     ],
     listName: copy.primaryTableTitle,
-    items: data.reviewedItems.slice(0, 12).map((row) => ({
-      name: row.name,
-      path: `/${locale}/programs/${row.slug}`,
+    items: data.reviewedItems.slice(0, 15).map((row) => ({
+      name: `${row.universityName} — ${row.name}`,
+      path: row.atlasHref,
     })),
     faqs: copy.faqs,
   })
@@ -94,34 +94,38 @@ export default async function MbbsInChinaPage({
         id="reviewed-medical-programs"
         title={copy.primaryTableTitle}
         description={copy.primaryTableDescription}
-        headings={copy.primaryTableHeadings}
+        headings={locale === 'zh'
+          ? ['MOE 名单高校与 MBBS 项目', '城市与学制', '学费（官网核验）', 'HSK 与英语要求', '官方 .edu.cn 简章']
+          : ['University & MOE English MBBS', 'City & Duration', 'Annual Tuition', 'HSK & Language Rules', 'Official .edu.cn Source']}
         scrollHint={ui.tableScrollHint}
         badge={{ label: ui.reviewedOfficial, tone: 'jade' }}
       >
         {data.reviewedItems.length > 0 ? data.reviewedItems.map((row) => (
-          <tr key={row.id}>
+          <tr key={row.id} data-testid="moe-mbbs-row">
             <th scope="row">
-              <Link href={`/${locale}/programs/${row.slug}`}>{row.name}</Link>
+              <Link href={row.atlasHref}>{row.universityName}</Link>
+              <br />
+              <small>{row.name}</small>
+              <br />
+              <Badge tone="jade">{row.moeRosterBadge}</Badge>
             </th>
             <td>
-              {row.universityName}
-              {row.cityName ? ` · ${row.cityName}` : ''}
+              {row.cityName ?? '—'}
+              <br />
+              <small>{row.durationDisplay}</small>
             </td>
             <td>{row.tuition}</td>
             <td>
-              {row.closesOn ? (
-                <>
-                  <time dateTime={row.closesOn}>{formatDate(row.closesOn, locale, row.closesOn)}</time>{' '}
-                  <Badge tone={row.urgency.tone}>{row.urgency.label}</Badge>
-                </>
-              ) : (
-                <Badge tone="neutral">{ui.notAnnounced}</Badge>
-              )}
+              <span>{row.hskRule}</span>
+              <br />
+              <small>{row.englishRequirement}</small>
             </td>
             <td>
               <a href={row.portalUrl} target="_blank" rel="noreferrer">
                 {ui.officialSource} ↗
               </a>
+              <br />
+              <small>{formatDate(row.verifiedAt, locale, row.verifiedAt)}</small>
             </td>
           </tr>
         )) : (

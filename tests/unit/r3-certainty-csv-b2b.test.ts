@@ -12,6 +12,7 @@ import { partnersCopyByLocale } from '@/i18n/partners'
 import { CERTAINTY_TIERS, resolveCertaintyCheckoutUrl } from '@/lib/billing/certainty-tiers'
 import { createMemoryDurableLedger, type DurableLedger } from '@/lib/billing/ledger'
 import { buildCscDeadlinesCsv, CSC_DEADLINES_CSV_HEADERS, csvEscape } from '@/lib/collections/csc-deadlines-csv'
+import { CSC_2027_UNIVERSITY_DEADLINES } from '@/lib/collections/csc-2027-university-deadlines'
 import { getCatalogData } from '@/lib/data/load'
 import * as freshness from '@/lib/data/freshness'
 import { decryptStudentEmail } from '@/lib/student-crypto'
@@ -361,11 +362,13 @@ describe('R3.2 Downloadable CSC 2027 Deadline CSV', () => {
     const lines = csv.trimEnd().split('\r\n')
     expect(lines[0]).toBe(CSC_DEADLINES_CSV_HEADERS.join(','))
 
-    const expectedCscOrDatedCount = data.scholarships.filter(
-      (s) => s.providerType === 'csc' || s.deadline !== null,
-    ).length
+    const expectedCscOrDatedCount =
+      CSC_2027_UNIVERSITY_DEADLINES.length
+      + data.scholarships.filter(
+        (s) => s.providerType === 'csc' || s.deadline !== null,
+      ).length
     expect(lines.length - 1).toBe(expectedCscOrDatedCount)
-    expect(lines.length - 1).toBeGreaterThan(0)
+    expect(lines.length - 1).toBeGreaterThanOrEqual(30)
 
     const directCsv = await buildCscDeadlinesCsv('2026-12-11')
     expect(directCsv).toBe(csv)

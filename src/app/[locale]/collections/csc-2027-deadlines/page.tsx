@@ -124,12 +124,26 @@ export default async function Csc2027DeadlinesPage({
       { name: copy.title, path: `/${locale}/collections/csc-2027-deadlines` },
     ],
     listName: copy.secondaryTableTitle,
-    items: data.trackedRows.slice(0, 12).map((row) => ({
-      name: row.title,
-      path: row.href,
+    items: data.universityDeadlines.slice(0, 16).map((row) => ({
+      name: `${row.universityName} — ${row.trackLabel}`,
+      path: row.universityHref,
     })),
     faqs: copy.faqs,
   })
+
+  const universityTableCopy = locale === 'zh' ? {
+    title: '2027 届高校 CSC 逐校截止日期、机构代码与导师函要求（.edu.cn 官方核验）',
+    description: '已核查 32 所重点 CSC Type B 高校（含 27 条精确 2027 截止批次与导师接收函指引）；暂未公布具体日历日的高校均已如实标注核查门户页面（不编造日期）。',
+    headings: ['接收高校与 5 位代码', '奖学金通道与导师接收函', '月度津贴（CSC 标准）', '2027 截止日期与倒计时', '官方 .edu.cn 简章与核查记录'],
+    badge: '32 所高校 .edu.cn 核验',
+    verifyOnPortal: '未公布具体日（见右侧官网核查）',
+  } : {
+    title: 'Verified 2027 CSC Deadlines, Agency Numbers & Professor Letter Rules (.edu.cn)',
+    description: '32 flagship CSC Type B universities checked against official `.edu.cn` / `.ac.cn` portals on 2026-12-12 (27 explicit 2027 cutoffs + honest portal-check audit logs for unannounced calendars — never an invented deadline).',
+    headings: ['University & Agency Code', 'CSC Track, Degree & Supervisor Letter', 'Monthly Stipend', '2027 Deadline & Countdown', 'Official .edu.cn Source & Audit Note'],
+    badge: '32 Universities Verified',
+    verifyOnPortal: 'Not announced (verify on .edu.cn)',
+  }
 
   return (
     <CollectionPageView
@@ -165,6 +179,48 @@ export default async function Csc2027DeadlinesPage({
           </div>
         </Card>
       </section>
+
+      <CollectionTableSection
+        id="csc-university-deadlines"
+        title={universityTableCopy.title}
+        description={universityTableCopy.description}
+        headings={universityTableCopy.headings}
+        scrollHint={ui.tableScrollHint}
+        badge={{ label: universityTableCopy.badge, tone: 'jade' }}
+      >
+        {data.universityDeadlines.map((row) => (
+          <tr key={row.id} data-testid="csc-university-row">
+            <th scope="row">
+              <Link href={row.universityHref}>{row.universityName}</Link>
+              <br />
+              <small>Agency: <code>{row.agencyNumber}</code></small>
+            </th>
+            <td>
+              {row.trackLabel}
+              <br />
+              <small>{row.degreeScope} · {row.professorLetter}</small>
+            </td>
+            <td>{row.stipendDisplay}</td>
+            <td>
+              {row.deadlineFormatted ? (
+                <>
+                  <time dateTime={row.deadline!}>{row.deadlineFormatted}</time>{' '}
+                  <Badge tone={row.urgency.tone}>{row.urgency.label}</Badge>
+                </>
+              ) : (
+                <Badge tone="neutral">{universityTableCopy.verifyOnPortal}</Badge>
+              )}
+            </td>
+            <td>
+              <a href={row.officialSourceUrl} target="_blank" rel="noreferrer">
+                {ui.officialSource} ↗
+              </a>
+              <br />
+              <small>{row.checkedSourceNote} ({formatDate(row.verifiedAt, locale, row.verifiedAt)})</small>
+            </td>
+          </tr>
+        ))}
+      </CollectionTableSection>
 
       <CollectionTableSection
         id="csc-type-ab-rules"

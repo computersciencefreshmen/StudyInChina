@@ -50,7 +50,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ loc
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontFamily: 'Arial, sans-serif', fontSize: 17, color: '#536570' }}>
           <span>{messages.common.officialSource} · {messages.common.lastVerified}</span>
-          <span style={{ color: '#10283d', fontWeight: 800 }}>studyinchina.vercel.app</span>
+          <span style={{ color: '#10283d', fontWeight: 800 }}>studyinchinaatlas.com</span>
         </div>
       </div>
     </div>,

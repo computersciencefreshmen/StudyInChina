@@ -1,7 +1,9 @@
+import { certaintyTiersCopyByLocale } from '@/i18n/certainty-tiers'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { getPricingPageCopy } from '@/i18n/pricing-terms'
+import { CERTAINTY_TIERS } from '@/lib/billing/certainty-tiers'
 import { localize } from '@/lib/data/format'
 import { providerLabel } from '@/lib/data/scholarship'
 import type { City, Scholarship } from '@/lib/data/types'
@@ -142,6 +144,17 @@ export function buildPricingJsonLd(locale: LaunchLocale) {
           { '@type': 'Offer', name: copy.freeTier.title, price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
           { '@type': 'Offer', name: copy.paywall.tier1Title, price: '9.90', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
           { '@type': 'Offer', name: copy.paywall.tier2Title, price: '29.00', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+          ...CERTAINTY_TIERS.map((tier) => {
+            const tierCopy = (certaintyTiersCopyByLocale[locale] ?? certaintyTiersCopyByLocale.en).tiers[tier.id]
+            return {
+              '@type': 'Offer',
+              name: tierCopy.title,
+              description: tierCopy.summary,
+              price: tier.minUsd.toFixed(2),
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+            }
+          }),
         ],
       },
       {

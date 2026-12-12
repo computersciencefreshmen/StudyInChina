@@ -3,11 +3,11 @@
   <h1>Study in China Atlas</h1>
   <p><strong>An evidence-first, multilingual decision atlas for international students exploring Chinese universities, programs, scholarships and study cities.</strong></p>
   <p>
-    <a href="https://studyinchina.vercel.app/en"><strong>Explore the live atlas</strong></a>
-    · <a href="https://studyinchina.vercel.app/en/programs">Browse programs</a>
-    · <a href="https://studyinchina.vercel.app/en/scholarships">Find scholarships</a>
-    · <a href="https://studyinchina.vercel.app/en/guides">Read the guides</a>
-    · <a href="https://studyinchina.vercel.app/api/v1/releases/current">Public API</a>
+    <a href="https://studyinchinaatlas.com/en"><strong>Explore the live atlas</strong></a>
+    · <a href="https://studyinchinaatlas.com/en/programs">Browse programs</a>
+    · <a href="https://studyinchinaatlas.com/en/scholarships">Find scholarships</a>
+    · <a href="https://studyinchinaatlas.com/en/guides">Read the guides</a>
+    · <a href="https://studyinchinaatlas.com/api/v1/releases/current">Public API</a>
     · <a href="./docs/content-maintenance.md">Data policy</a>
   </p>
   <p>

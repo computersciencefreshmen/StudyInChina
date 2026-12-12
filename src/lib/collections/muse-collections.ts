@@ -1,15 +1,22 @@
 import 'server-only'
 import type { LaunchLocale } from '@/i18n/config'
-import { getMessages } from '@/i18n/messages'
-import { isCurrentOfficialReferenceTuition } from '@/lib/data/admission'
+import {
+  CSC_2027_UNIVERSITY_DEADLINES,
+  localizeCscTrackLabel,
+  localizeCscUniversityName,
+  sortCscUniversityDeadlines,
+} from '@/lib/collections/csc-2027-university-deadlines'
+import {
+  MBBS_2027_OFFICIAL_RECORDS,
+  localizeMbbsField,
+} from '@/lib/collections/mbbs-2027-official'
 import { getDeadlineUrgency, type DeadlineUrgency } from '@/lib/data/deadline-urgency'
-import { formatDate, formatTuition, localize } from '@/lib/data/format'
+import { formatDate, localize } from '@/lib/data/format'
 import { getCatalogData } from '@/lib/data/load'
 import { CITY_REALITY_CHECKS } from '@/lib/data/reality-checks'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { coverageLabel, providerLabel } from '@/lib/data/scholarship'
-import { parseProgramCatalogFilters, selectProgramCatalogItems } from '@/lib/program-catalog'
-import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
+import { collectedDisplayName } from '@/lib/program-display-name'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { selectScholarshipCurrentCycle } from '@/lib/scholarship-catalog'
 import { localizeScholarshipName } from '@/lib/scholarship-display-name'
@@ -51,8 +58,35 @@ export async function getCsc2027DeadlinesCollection(locale: LaunchLocale, today:
       return Number(b.providerType === 'csc') - Number(a.providerType === 'csc')
     })
 
-  const cscTotalCount = data.scholarships.filter((s) => s.providerType === 'csc').length
-  const withDeadlineCount = data.scholarships.filter((s) => s.deadline !== null).length
+  const sortedUniDeadlines = sortCscUniversityDeadlines(today)
+  const universityDeadlines = sortedUniDeadlines.map((entry) => {
+    const urgency = getDeadlineUrgency(entry.deadline, today, locale)
+    return {
+      id: entry.id,
+      universitySlug: entry.universitySlug,
+      universityName: localizeCscUniversityName(entry, locale),
+      universityHref: `/${locale}/universities/${entry.universitySlug}`,
+      agencyNumber: entry.agencyNumber,
+      trackLabel: localizeCscTrackLabel(entry, locale),
+      degreeScope: locale === 'zh' ? entry.degreeScope.zh : entry.degreeScope.en,
+      professorLetter: locale === 'zh' ? entry.professorLetter.zh : entry.professorLetter.en,
+      stipendDisplay: entry.stipendDisplay,
+      stipendCnyPerMonth: entry.stipendCnyPerMonth,
+      deadline: entry.deadline,
+      deadlineFormatted: entry.deadline ? formatDate(entry.deadline, locale, entry.deadline) : null,
+      urgency,
+      officialSourceUrl: entry.officialSourceUrl,
+      checkedSourceNote: entry.checkedSourceNote,
+      verifiedAt: entry.verifiedAt,
+    }
+  })
+
+  const cscTotalCount =
+    CSC_2027_UNIVERSITY_DEADLINES.length
+    + data.scholarships.filter((s) => s.providerType === 'csc').length
+  const withDeadlineCount =
+    universityDeadlines.filter((u) => u.deadline !== null).length
+    + data.scholarships.filter((s) => s.deadline !== null).length
 
   const trackedRows: CscTrackedRow[] = cscAndFlagship.slice(0, 24).map((item) => {
     const cycle = selectScholarshipCurrentCycle(item, today)
@@ -94,6 +128,7 @@ export async function getCsc2027DeadlinesCollection(locale: LaunchLocale, today:
     releaseDate,
     cscTotalCount,
     withDeadlineCount,
+    universityDeadlines,
     trackedRows,
     cityBenchmarks,
   }
@@ -101,53 +136,30 @@ export async function getCsc2027DeadlinesCollection(locale: LaunchLocale, today:
 
 export async function getMbbsInChinaCollection(locale: LaunchLocale, today: string) {
   const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
-  const messages = getMessages(locale)
   const releaseDate = getDataReleaseDate(data)
-  const citiesById = new Map(data.cities.map((c) => [c.id, c]))
 
-  const reviewedRaw = selectProgramCatalogItems(
-    data,
-    parseProgramCatalogFilters({ discipline: 'medicine-health' }),
-    today,
-  )
-
-  const periodLabels = {
-    program: messages.programs.tuitionProgram,
-    semester: messages.programs.tuitionSemester,
-    'academic-year': messages.programs.tuitionAcademicYear,
-    month: messages.programs.tuitionMonth,
-    other: messages.programs.tuitionOther,
-  }
-
-  const reviewedItems = await Promise.all(
-    reviewedRaw.slice(0, 20).map(async ({ program, university, cycle }) => {
-      const city = citiesById.get(university.cityId)
-      const name = await officialDisplayName(program, university, locale)
-      const ref = cycle && isCurrentOfficialReferenceTuition(cycle, today)
-      const tuition =
-        cycle?.tuitionCny != null && (cycle.tuitionStatus === 'confirmed' || ref)
-          ? formatTuition(cycle, locale, periodLabels[cycle.tuitionPeriod || 'other'], messages.common.unknown)
-          : messages.common.unknown
-      return {
-        id: program.id,
-        slug: program.slug,
-        name,
-        universityName: localize(university.name, locale),
-        cityName: city ? localize(city.name, locale) : null,
-        tuition,
-        closesOn: cycle?.closesOn ?? null,
-        urgency: getDeadlineUrgency(cycle?.closesOn, today, locale),
-        portalUrl: program.applyUrl || program.programUrl || university.admissionsUrl || university.officialUrl,
-      }
-    }),
-  )
+  const reviewedItems = MBBS_2027_OFFICIAL_RECORDS.map((entry) => ({
+    id: entry.id,
+    slug: entry.universitySlug,
+    atlasHref: `/${locale}/universities/${entry.universitySlug}`,
+    name: localizeMbbsField(entry.programName, locale),
+    universityName: localizeMbbsField(entry.universityName, locale),
+    cityName: localizeMbbsField(entry.cityName, locale),
+    moeRosterBadge: localizeMbbsField(entry.moeRosterStatus, locale),
+    durationDisplay: locale === 'zh' ? `${entry.durationYears} 年制` : `${entry.durationYears} yrs`,
+    tuition: localizeMbbsField(entry.tuitionDisplay, locale),
+    hskRule: localizeMbbsField(entry.hskRule, locale),
+    englishRequirement: localizeMbbsField(entry.englishRequirement, locale),
+    portalUrl: entry.officialSourceUrl,
+    verifiedAt: entry.verifiedAt,
+  }))
 
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
   const collectedRaw = projection.items.filter(
     (item): item is CollectedProgramItem =>
       'collected' in item
-      && /\bmbbs\b|clinical medicine|medical|stomatology|nursing|pharmacy|medicine/i.test(
+      && /\bmbbs\b|clinical medicine/i.test(
         `${item.collected.name} ${item.collected.fields.description ?? ''}`,
       ),
   )
@@ -167,7 +179,7 @@ export async function getMbbsInChinaCollection(locale: LaunchLocale, today: stri
 
   return {
     releaseDate,
-    reviewedCount: reviewedRaw.length,
+    reviewedCount: reviewedItems.length,
     collectedMedicalCount,
     reviewedItems,
     collectedLeads,

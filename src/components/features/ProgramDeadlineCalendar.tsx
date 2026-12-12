@@ -31,7 +31,7 @@ export function ProgramDeadlineCalendar({ locale, row, evaluatedOn }: {
     const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')
     const calendar = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Study in China Atlas//Deadlines//EN', 'BEGIN:VEVENT',
-      `UID:${encodeURIComponent(row.cycleId)}-deadline@studyinchina.vercel.app`,
+      `UID:${encodeURIComponent(row.cycleId)}-deadline@studyinchinaatlas.com`,
       `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${deadline.value.replaceAll('-', '')}`,
       `SUMMARY:${title}`, `URL:${deadline.url}`,
       'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM',

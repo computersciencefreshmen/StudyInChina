@@ -41,7 +41,7 @@ export function isAllowedFeedbackOrigin(
 
   const allowedOrigins = new Set<string>()
   const publicOrigin = normalizeOrigin(environment.NEXT_PUBLIC_SITE_URL?.trim()
-    || (environment.VERCEL_ENV === 'production' ? 'https://studyinchina.vercel.app' : undefined))
+    || (environment.VERCEL_ENV === 'production' ? 'https://studyinchinaatlas.com' : undefined))
   if (publicOrigin) allowedOrigins.add(publicOrigin)
 
   const vercelOrigin = normalizeOrigin(

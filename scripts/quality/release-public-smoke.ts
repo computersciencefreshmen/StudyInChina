@@ -189,7 +189,7 @@ async function loadedPage(page: Page, url: string) {
 export async function runReleasePublicSmoke(options: Options) {
   const baseUrl = new URL(options.base)
   invariant(!baseUrl.username && !baseUrl.password && !baseUrl.search && !baseUrl.hash && baseUrl.pathname === '/', 'base_url_must_be_plain_origin')
-  invariant(baseUrl.protocol === 'https:' && (baseUrl.hostname === 'studyinchina.vercel.app' || /^studyinchina-[a-z0-9-]+\.vercel\.app$/u.test(baseUrl.hostname)) || baseUrl.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(baseUrl.hostname), 'base_url_not_an_approved_site_origin')
+  invariant(baseUrl.protocol === 'https:' && (baseUrl.hostname === 'studyinchinaatlas.com' || baseUrl.hostname === 'studyinchina.vercel.app' || /^studyinchina-[a-z0-9-]+\.vercel\.app$/u.test(baseUrl.hostname)) || baseUrl.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(baseUrl.hostname), 'base_url_not_an_approved_site_origin')
   const base = baseUrl.origin, expected = loadSmokeExpectation(options.root, options.input)
   const scope = releaseSmokeScope(base, options.scope)
   const selectedUniversities = selectSmokeUniversities(expected.published, expected.changed, expected.changedScholarships, scope)

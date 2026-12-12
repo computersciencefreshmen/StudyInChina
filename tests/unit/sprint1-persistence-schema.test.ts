@@ -442,7 +442,7 @@ describe('match-results i18n across all 6 locales', () => {
       const copy = matchResultsCopy(locale)
       expect(copy.poolBannerTitle.trim()).not.toBe('')
       expect(copy.poolBannerBody(sampleCounts)).toContain('120')
-      expect(copy.poolBannerBody(sampleCounts)).toContain('23322')
+      expect(copy.poolBannerBody(sampleCounts)).toMatch(/23[.,\s\u00a0]?322/)
       expect(copy.poolBannerCatalogCta.trim()).not.toBe('')
       expect(copy.evaluateWithAtlasAi.trim()).not.toBe('')
       expect(copy.evaluateWithAtlasAi.length).toBeLessThan(36)

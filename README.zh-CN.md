@@ -3,11 +3,11 @@
   <h1>Study in China Atlas</h1>
   <p><strong>面向国际学生、以官方证据为先的中国高校、项目、奖学金与留学城市多语言决策图谱。</strong></p>
   <p>
-    <a href="https://studyinchina.vercel.app/zh"><strong>访问在线图谱</strong></a>
-    · <a href="https://studyinchina.vercel.app/zh/programs">浏览项目</a>
-    · <a href="https://studyinchina.vercel.app/zh/scholarships">查找奖学金</a>
-    · <a href="https://studyinchina.vercel.app/zh/guides">阅读指南</a>
-    · <a href="https://studyinchina.vercel.app/api/v1/releases/current">公开 API</a>
+    <a href="https://studyinchinaatlas.com/zh"><strong>访问在线图谱</strong></a>
+    · <a href="https://studyinchinaatlas.com/zh/programs">浏览项目</a>
+    · <a href="https://studyinchinaatlas.com/zh/scholarships">查找奖学金</a>
+    · <a href="https://studyinchinaatlas.com/zh/guides">阅读指南</a>
+    · <a href="https://studyinchinaatlas.com/api/v1/releases/current">公开 API</a>
     · <a href="./README.md">English README</a>
     · <a href="./docs/content-maintenance.md">数据政策</a>
   </p>

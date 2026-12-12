@@ -7,6 +7,7 @@ import type {
   University,
 } from '@/lib/data/types'
 import { hasCurrentDirectoryField } from '@/lib/data/discovery-state'
+import { getScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
 import { hasRankingFilters, matchesUniversityRankings, parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/lib/data/rankings'
 import {
   readCatalogListCursorPageIndex,
@@ -235,12 +236,37 @@ function deadlineSortKey(item: ScholarshipCatalogItem, today: string): string {
   return '2:9999-12-31'
 }
 
+function defaultScholarshipRichnessScore(item: ScholarshipCatalogItem, today: string): number {
+  const s = item.scholarship
+  const enrichment = getScholarshipEnrichment(s.slug)
+  let score = 0
+  if (s.status === 'verified') score += 100
+  if (enrichment) {
+    score += 45
+    if (enrichment.deadline2027) score += 25
+    if (enrichment.stipendCnyPerMonth !== null && enrichment.stipendCnyPerMonth !== undefined) score += 12
+    if (enrichment.tuition && enrichment.tuition !== 'unknown') score += 8
+  }
+  if (item.currentCycle.deadline && item.currentCycle.deadline >= today) score += 30
+  else if (item.currentCycle.deadline) score += 15
+  if (s.coverage.stipendCnyPerMonth !== null) score += 12
+  if (s.coverage.tuition !== 'unknown') score += 10
+  if (s.providerType === 'csc') score += 6
+  if (s.universityIds.length > 0) score += 2
+  return score
+}
+
 function sortEntries(
   entries: ScholarshipCatalogItem[],
   sort: string,
   today: string,
 ): ScholarshipCatalogItem[] {
-  if (sort === 'default') return entries
+  if (sort === 'default') {
+    return entries.sort(
+      (left, right) =>
+        defaultScholarshipRichnessScore(right, today) - defaultScholarshipRichnessScore(left, today),
+    )
+  }
   return entries.sort((left, right) => {
     let order = 0
     if (sort === 'name') {

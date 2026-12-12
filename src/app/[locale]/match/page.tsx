@@ -11,7 +11,7 @@ import { buildMatchToolJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { studentWorkspaceConfigured } from '@/lib/student-account'
 import type { StudentProfile } from '@/lib/student-matching'
-import { expandedStudentMatchCatalog, studentMatchCatalog } from '@/lib/student-matching-data'
+import { studentMatchCatalog } from '@/lib/student-matching-data'
 import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 const allowedDegrees = new Set(['bachelor', 'master', 'doctorate', 'language', 'foundation', 'other'])
@@ -63,15 +63,15 @@ export default async function MatchPage({
     const activePrograms = new Set(activeRows.map(row => row.id)).size
     const activeUniversities = new Set(activeRows.map(row => row.university)).size
     let fullCatalogTotal = data.programs.length
-    let evaluatedTotal = activeCycles
+    let evaluatedTotal = Math.max(0, fullCatalogTotal - activePrograms)
     try {
       const feed = await getProgramFeedIndex()
       const revision = unifiedCatalogRevision(data, feed.revision, today)
       fullCatalogTotal = combineProgramRecords(data, feed.programs, today, revision).items.length
-      evaluatedTotal = expandedStudentMatchCatalog(data, feed.programs, locale, today, feed.revision)
-        .filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle').length
+      evaluatedTotal = Math.max(0, fullCatalogTotal - activePrograms)
     } catch {
       fullCatalogTotal = combineProgramRecords(data, [], today).items.length
+      evaluatedTotal = Math.max(0, fullCatalogTotal - activePrograms)
     }
     poolStats = { activeCycles, activePrograms, activeUniversities, fullCatalogTotal, evaluatedTotal }
   } catch {

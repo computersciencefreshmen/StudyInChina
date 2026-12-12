@@ -13,6 +13,7 @@ import { formatCny, formatDate, localize } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
 import { coverageLabel, providerLabel } from '@/lib/data/scholarship'
+import { getScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
 import { isIndexableScholarship } from '@/lib/seo/indexability'
 import { buildBreadcrumbJsonLd, buildScholarshipJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { selectScholarshipCurrentCycle } from '@/lib/scholarship-catalog'
@@ -72,13 +73,23 @@ export default async function ScholarshipDetail({
     ?? item.verifiedAt
   const copy = messages.scholarships
   const universityCoverage = formatUniversityCoverage(item.universityIds.length, locale, messages.common.all)
+  const enrichment = getScholarshipEnrichment(item.slug)
+  const effectiveTuition = item.coverage.tuition !== 'unknown' ? item.coverage.tuition : (enrichment?.tuition ?? 'unknown')
+  const effectiveStipend = item.coverage.stipendCnyPerMonth ?? enrichment?.stipendCnyPerMonth ?? null
+  const effectiveAccommodation = item.coverage.accommodation !== 'unknown' ? item.coverage.accommodation : (enrichment?.accommodation ?? 'unknown')
+  const effectiveInsurance = item.coverage.insurance !== 'unknown' ? item.coverage.insurance : (enrichment?.insurance ?? 'unknown')
   const fundingHighlights = [
-    item.coverage.tuition !== 'unknown' ? coverageLabel(item.coverage.tuition, locale) : null,
-    item.coverage.stipendCnyPerMonth !== null ? formatCny(item.coverage.stipendCnyPerMonth, locale, '') : null,
+    effectiveTuition !== 'unknown' ? coverageLabel(effectiveTuition, locale) : null,
+    effectiveStipend !== null
+      ? formatCny(effectiveStipend, locale, '')
+      : enrichment?.stipendRangeNote
+        ? (locale === 'zh' ? enrichment.stipendRangeNote.zh : enrichment.stipendRangeNote.en)
+        : null,
   ].filter(value => value !== null).join(' · ')
   const isStaleIdentity = item.status === 'stale'
   const today = getTodayDate()
   const currentCycle = selectScholarshipCurrentCycle(item, today)
+  const effectiveDeadline = currentCycle.deadline ?? enrichment?.deadline2027 ?? null
   const deadlineLabels = {
     future: decisionCopy.deadlineAhead,
     closed: decisionCopy.deadlineClosed,
@@ -144,28 +155,47 @@ export default async function ScholarshipDetail({
     </div>
     <section className="atlas-container atlas-section detail-layout" data-scholarship-detail>
       <div className="detail-main">
-        {item.coverage.tuition !== 'unknown' || item.coverage.accommodation !== 'unknown' || item.coverage.insurance !== 'unknown' || item.coverage.stipendCnyPerMonth !== null || currentCycle.deadline ? <div className="prose-panel">
+        {effectiveTuition !== 'unknown' || effectiveAccommodation !== 'unknown' || effectiveInsurance !== 'unknown' || effectiveStipend !== null || effectiveDeadline || enrichment ? <div className="prose-panel">
           <h2>{copy.coverage}</h2>
           <dl className="detail-facts">
-            {item.coverage.tuition !== 'unknown' ? <div><dt>{copy.tuition}</dt><dd>{coverageLabel(item.coverage.tuition, locale)}</dd></div> : null}
-            {item.coverage.accommodation !== 'unknown' ? <div><dt>{copy.accommodation}</dt><dd>{coverageLabel(item.coverage.accommodation, locale)}</dd></div> : null}
-            {item.coverage.insurance !== 'unknown' ? <div>
+            {effectiveTuition !== 'unknown' ? <div><dt>{copy.tuition}</dt><dd>{coverageLabel(effectiveTuition, locale)}</dd></div> : null}
+            {effectiveAccommodation !== 'unknown' ? <div><dt>{copy.accommodation}</dt><dd>{coverageLabel(effectiveAccommodation, locale)}</dd></div> : null}
+            {effectiveInsurance !== 'unknown' ? <div>
               <dt>{copy.insurance}</dt>
-              <dd>{item.coverage.insurance ? copy.included : copy.notIncluded}</dd>
+              <dd>{effectiveInsurance ? copy.included : copy.notIncluded}</dd>
             </div> : null}
-            {item.coverage.stipendCnyPerMonth !== null ? <div>
+            {effectiveStipend !== null ? <div>
               <dt>{copy.stipend}</dt>
               <dd>{formatCny(
-                item.coverage.stipendCnyPerMonth,
+                effectiveStipend,
                 locale,
                 messages.common.unknown,
               )}</dd>
+            </div> : enrichment?.stipendRangeNote ? <div>
+              <dt>{copy.stipend}</dt>
+              <dd>{locale === 'zh' ? enrichment.stipendRangeNote.zh : enrichment.stipendRangeNote.en}</dd>
             </div> : null}
-            {currentCycle.deadline ? <div>
+            {effectiveDeadline ? <div>
               <dt>{messages.common.deadline}</dt>
-              <dd>{formatDate(currentCycle.deadline, locale, messages.common.unknown)}</dd>
+              <dd>{formatDate(effectiveDeadline, locale, messages.common.unknown)}</dd>
+            </div> : enrichment?.cycleWindowHint ? <div>
+              <dt>{messages.common.deadline}</dt>
+              <dd>{locale === 'zh' ? enrichment.cycleWindowHint.zh : enrichment.cycleWindowHint.en}</dd>
+            </div> : null}
+            {enrichment?.degreeScope ? <div>
+              <dt>{locale === 'zh' ? '适用层次' : 'Degree Scope'}</dt>
+              <dd>{locale === 'zh' ? enrichment.degreeScope.zh : enrichment.degreeScope.en}</dd>
+            </div> : null}
+            {enrichment?.nationalityScope ? <div>
+              <dt>{locale === 'zh' ? '国籍与资格' : 'Eligibility Scope'}</dt>
+              <dd>{locale === 'zh' ? enrichment.nationalityScope.zh : enrichment.nationalityScope.en}</dd>
             </div> : null}
           </dl>
+          {enrichment?.missingFieldsNote ? (
+            <p className="notice" style={{ marginTop: '0.75rem' }}>
+              {locale === 'zh' ? enrichment.missingFieldsNote.zh : enrichment.missingFieldsNote.en}
+            </p>
+          ) : null}
         </div> : null}
         {item.eligibility?.length ? <section className="prose-panel" data-scholarship-eligibility>
           <h2>{messages.programs.eligibility}</h2>
