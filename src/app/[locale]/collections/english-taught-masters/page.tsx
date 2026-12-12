@@ -13,7 +13,15 @@ import {
   getCollectionUiLabels,
   type CollectionUiLabels,
 } from '@/i18n/collections'
-import { getEnglishTaughtMastersCollection } from '@/lib/collections/catalog-collections'
+import {
+  getEnglishTaughtMastersCollection,
+  type ReviewedEnglishMasterRow,
+} from '@/lib/collections/catalog-collections'
+import {
+  getTop50SpotlightCopy,
+  type Top50SpotlightCopy,
+} from '@/lib/collections/english-masters-top50'
+import type { LaunchLocale } from '@/i18n/config'
 import type { ApplicationState } from '@/lib/data/admission'
 import { formatDate } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
@@ -59,6 +67,130 @@ function applicationStateBadge(state: ApplicationState, ui: CollectionUiLabels):
   }
 }
 
+function renderReviewedMasterRow(
+  row: ReviewedEnglishMasterRow,
+  keyPrefix: string,
+  locale: LaunchLocale,
+  ui: CollectionUiLabels,
+  spotlightCopy: Top50SpotlightCopy,
+  isSpotlight: boolean,
+) {
+  const stateBadge = applicationStateBadge(row.applicationState, ui)
+  return (
+    <tr key={`${keyPrefix}${row.id}`}>
+      <td>
+        <div className={collectionStyles.cellStack}>
+          <Link className={collectionStyles.primaryLink} href={row.programHref}>
+            {row.programName}
+          </Link>
+          <div className={collectionStyles.badgeRow}>
+            <Badge tone={isSpotlight ? 'gold' : 'jade'}>
+              {isSpotlight ? spotlightCopy.spotlightPill : ui.reviewedOfficial}
+            </Badge>
+            <span className={collectionStyles.cellMuted}>
+              {row.degreeLabel} · {row.languageLabel}
+            </span>
+          </div>
+          {isSpotlight || row.languageThresholdDisplay ? (
+            <span className={collectionStyles.cellMuted}>
+              {spotlightCopy.languageLabel}:{' '}
+              {row.languageThresholdDisplay ?? ui.notAnnounced}
+            </span>
+          ) : null}
+        </div>
+      </td>
+      <td>
+        <div className={collectionStyles.cellStack}>
+          <Link className={collectionStyles.secondaryLink} href={row.universityHref}>
+            {row.universityName}
+          </Link>
+          {row.cityName ? (
+            <span className={collectionStyles.cellMuted}>{row.cityName}</span>
+          ) : null}
+        </div>
+      </td>
+      <td>
+        <span className={collectionStyles.cellMeta}>{row.fieldLabel}</span>
+      </td>
+      <td>
+        <div className={collectionStyles.cellStack}>
+          {row.tuitionKind === 'confirmed' && row.tuitionDisplay ? (
+            <>
+              <span className={collectionStyles.valueStrong}>{row.tuitionDisplay}</span>
+              <span className={`${collectionStyles.statusPill} ${collectionStyles.statusOpen}`}>
+                {ui.tuitionConfirmedBadge}
+                {row.tuitionAcademicYear ? ` · ${row.tuitionAcademicYear}` : ''}
+              </span>
+            </>
+          ) : row.tuitionKind === 'reference' && row.tuitionDisplay ? (
+            <>
+              <span className={collectionStyles.valueStrong}>{row.tuitionDisplay}</span>
+              <span className={`${collectionStyles.statusPill} ${collectionStyles.statusWarning}`}>
+                {row.tuitionReferenceLabel}
+                {row.tuitionAcademicYear ? ` (${row.tuitionAcademicYear})` : ''}
+              </span>
+            </>
+          ) : (
+            <span className={collectionStyles.cellMuted}>{ui.notAnnounced}</span>
+          )}
+        </div>
+      </td>
+      <td>
+        <div className={collectionStyles.cellStack}>
+          <span className={`${collectionStyles.statusPill} ${stateBadge.className}`}>
+            {stateBadge.label}
+          </span>
+          {row.closesOn && row.deadlineDisplay ? (
+            <time className={collectionStyles.cellMeta} dateTime={row.closesOn}>
+              {row.deadlineDisplay}
+            </time>
+          ) : (
+            <span className={collectionStyles.cellMuted}>{ui.notAnnounced}</span>
+          )}
+        </div>
+      </td>
+      <td>
+        <div className={collectionStyles.cellStack}>
+          {row.applyUrl ? (
+            <a
+              className={collectionStyles.routeLink}
+              href={row.applyUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {ui.officialApplicationRoute} ↗
+            </a>
+          ) : null}
+          {row.sourceUrl ? (
+            <a
+              className={collectionStyles.externalLink}
+              href={row.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {ui.officialSource} ↗
+            </a>
+          ) : row.officialUniversityUrl ? (
+            <a
+              className={collectionStyles.externalLink}
+              href={row.officialUniversityUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {ui.officialUniversityPortal} ↗
+            </a>
+          ) : (
+            <span className={collectionStyles.cellMuted}>{ui.notAnnounced}</span>
+          )}
+          <time className={collectionStyles.verifiedTime} dateTime={row.verifiedAt}>
+            {ui.verifiedOn}: {formatDate(row.verifiedAt, locale, row.verifiedAt)}
+          </time>
+        </div>
+      </td>
+    </tr>
+  )
+}
+
 export default async function EnglishTaughtMastersCollectionPage({
   params,
 }: {
@@ -71,7 +203,9 @@ export default async function EnglishTaughtMastersCollectionPage({
   const today = getTodayDate()
   const copy = getCollectionPageCopy('english-taught-masters', locale)
   const ui = getCollectionUiLabels(locale)
+  const spotlightCopy = getTop50SpotlightCopy(locale)
   const collection = await getEnglishTaughtMastersCollection(locale, today)
+  const top50UniCount = new Set(collection.top50Items.map((item) => item.universitySlug)).size
 
   const stats: [string, string, string, string] = [
     collection.reviewedCount.toLocaleString(locale),
@@ -112,6 +246,19 @@ export default async function EnglishTaughtMastersCollectionPage({
       jsonLd={jsonLd}
     >
       <CollectionTableSection
+        id="top-50-english-masters-spotlight"
+        title={spotlightCopy.title}
+        description={spotlightCopy.description(collection.top50Items.length, top50UniCount)}
+        headings={copy.primaryTableHeadings}
+        scrollHint={ui.tableScrollHint}
+        badge={{ label: spotlightCopy.badge, tone: 'gold' }}
+      >
+        {collection.top50Items.map((row) =>
+          renderReviewedMasterRow(row, 'top50-', locale, ui, spotlightCopy, true),
+        )}
+      </CollectionTableSection>
+
+      <CollectionTableSection
         id="reviewed-english-masters-table"
         title={copy.primaryTableTitle}
         description={copy.primaryTableDescription}
@@ -119,114 +266,9 @@ export default async function EnglishTaughtMastersCollectionPage({
         scrollHint={ui.tableScrollHint}
         badge={{ label: ui.reviewedOfficial, tone: 'jade' }}
       >
-        {collection.reviewedItems.map((row) => {
-          const stateBadge = applicationStateBadge(row.applicationState, ui)
-          return (
-            <tr key={row.id}>
-              <td>
-                <div className={collectionStyles.cellStack}>
-                  <Link className={collectionStyles.primaryLink} href={row.programHref}>
-                    {row.programName}
-                  </Link>
-                  <div className={collectionStyles.badgeRow}>
-                    <Badge tone="jade">{ui.reviewedOfficial}</Badge>
-                    <span className={collectionStyles.cellMuted}>
-                      {row.degreeLabel} · {row.languageLabel}
-                    </span>
-                  </div>
-                </div>
-              </td>
-              <td>
-                <div className={collectionStyles.cellStack}>
-                  <Link className={collectionStyles.secondaryLink} href={row.universityHref}>
-                    {row.universityName}
-                  </Link>
-                  {row.cityName ? (
-                    <span className={collectionStyles.cellMuted}>{row.cityName}</span>
-                  ) : null}
-                </div>
-              </td>
-              <td>
-                <span className={collectionStyles.cellMeta}>{row.fieldLabel}</span>
-              </td>
-              <td>
-                <div className={collectionStyles.cellStack}>
-                  {row.tuitionKind === 'confirmed' && row.tuitionDisplay ? (
-                    <>
-                      <span className={collectionStyles.valueStrong}>{row.tuitionDisplay}</span>
-                      <span className={`${collectionStyles.statusPill} ${collectionStyles.statusOpen}`}>
-                        {ui.tuitionConfirmedBadge}
-                        {row.tuitionAcademicYear ? ` · ${row.tuitionAcademicYear}` : ''}
-                      </span>
-                    </>
-                  ) : row.tuitionKind === 'reference' && row.tuitionDisplay ? (
-                    <>
-                      <span className={collectionStyles.valueStrong}>{row.tuitionDisplay}</span>
-                      <span className={`${collectionStyles.statusPill} ${collectionStyles.statusWarning}`}>
-                        {row.tuitionReferenceLabel}
-                        {row.tuitionAcademicYear ? ` (${row.tuitionAcademicYear})` : ''}
-                      </span>
-                    </>
-                  ) : (
-                    <span className={collectionStyles.cellMuted}>{ui.notAnnounced}</span>
-                  )}
-                </div>
-              </td>
-              <td>
-                <div className={collectionStyles.cellStack}>
-                  <span className={`${collectionStyles.statusPill} ${stateBadge.className}`}>
-                    {stateBadge.label}
-                  </span>
-                  {row.closesOn && row.deadlineDisplay ? (
-                    <time className={collectionStyles.cellMeta} dateTime={row.closesOn}>
-                      {row.deadlineDisplay}
-                    </time>
-                  ) : (
-                    <span className={collectionStyles.cellMuted}>{ui.notAnnounced}</span>
-                  )}
-                </div>
-              </td>
-              <td>
-                <div className={collectionStyles.cellStack}>
-                  {row.applyUrl ? (
-                    <a
-                      className={collectionStyles.routeLink}
-                      href={row.applyUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {ui.officialApplicationRoute} ↗
-                    </a>
-                  ) : null}
-                  {row.sourceUrl ? (
-                    <a
-                      className={collectionStyles.externalLink}
-                      href={row.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {ui.officialSource} ↗
-                    </a>
-                  ) : row.officialUniversityUrl ? (
-                    <a
-                      className={collectionStyles.externalLink}
-                      href={row.officialUniversityUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {ui.officialUniversityPortal} ↗
-                    </a>
-                  ) : (
-                    <span className={collectionStyles.cellMuted}>{ui.notAnnounced}</span>
-                  )}
-                  <time className={collectionStyles.verifiedTime} dateTime={row.verifiedAt}>
-                    {ui.verifiedOn}: {formatDate(row.verifiedAt, locale, row.verifiedAt)}
-                  </time>
-                </div>
-              </td>
-            </tr>
-          )
-        })}
+        {collection.reviewedItems.map((row) =>
+          renderReviewedMasterRow(row, '', locale, ui, spotlightCopy, false),
+        )}
       </CollectionTableSection>
 
       {collection.collectedLeads.length > 0 ? (
