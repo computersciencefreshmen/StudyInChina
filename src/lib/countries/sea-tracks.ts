@@ -3,6 +3,7 @@ import 'server-only'
 import { isCurrentOfficialReferenceTuition } from '@/lib/data/admission'
 import { getDeadlineUrgency, type DeadlineUrgency } from '@/lib/data/deadline-urgency'
 import { formatDate, formatTuition, localize } from '@/lib/data/format'
+import { degreeLabels } from '@/lib/data/labels'
 import { getCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { getMessages } from '@/i18n/messages'
@@ -16,10 +17,33 @@ import {
 } from '@/lib/unified-programs'
 
 export const SEA_COUNTRY_SLUGS = ['thailand', 'vietnam', 'indonesia'] as const
-export type SeaCountrySlug = (typeof SEA_COUNTRY_SLUGS)[number]
+export const ALL_COUNTRY_SLUGS = [
+  'thailand',
+  'vietnam',
+  'indonesia',
+  'bangladesh',
+  'nigeria',
+  'russia',
+] as const
+export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
+export type CountryTrackSlug = SeaCountrySlug
+export type CountryTrackLocale = 'en' | 'ru'
 
 export function isSeaCountrySlug(value: string): value is SeaCountrySlug {
-  return (SEA_COUNTRY_SLUGS as readonly string[]).includes(value)
+  return (ALL_COUNTRY_SLUGS as readonly string[]).includes(value)
+}
+
+export function getAllowedLocalesForCountrySlug(
+  slug: CountryTrackSlug,
+): readonly CountryTrackLocale[] {
+  return slug === 'russia' ? (['en', 'ru'] as const) : (['en'] as const)
+}
+
+export function isCountryLocaleAllowed(
+  locale: string,
+  slug: CountryTrackSlug,
+): locale is CountryTrackLocale {
+  return (getAllowedLocalesForCountrySlug(slug) as readonly string[]).includes(locale)
 }
 
 export interface SeaCountryFaq {
@@ -363,9 +387,428 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
     ],
     alertTargetLabel: 'Indonesia 2027 Self-Funded & Tuition Waiver Updates',
   },
+  bangladesh: {
+    slug: 'bangladesh',
+    countryName: 'Bangladesh',
+    metaTitle: 'Study in China from Bangladesh (2027): CSC Jan 10, BMDC MBBS & Direct Guide',
+    metaDescription:
+      'English-language 2027 guide for Bangladeshi students: CSC Type A Jan 10 deadline, university Type B tracks, CSCA undergrad exam, BMDC MBBS licensing checks, and X1/X2 visas.',
+    eyebrow: 'South Asia Country Track · English Only',
+    title: 'Bangladesh to China: 2027 CSC Scholarships, BMDC MBBS & Direct Admissions',
+    description:
+      'Navigate the Bangladesh bilateral CSC Type A deadline, university Type B quotas, mandatory CSCA undergrad exams, and BMDC medical licensing before paying any agent.',
+    quickAnswer:
+      'Bangladeshi students target both CSC scholarships and affordable English-taught MBBS, Engineering, and Computer Science degrees in China. For 2027, confirm your CSC Type A bilateral submission deadline directly with the Chinese Embassy in Dhaka and Ministry of Education (historically around Jan 10), check whether CSC undergraduate applicants must sit the mandatory CSCA exam, and remember CSC Type B allows only one active university choice on campuschina.org. For MBBS, check Bangladesh Medical and Dental Council (BMDC) foreign school eligibility and SSC/HSC GPA rules before enrolling; apply directly via .edu.cn portals ($0 agent markup) and verify X1 visas (>180 days) with genuine JW201/JW202 forms.',
+    stats: ['Jan 10 Window', 'BMDC Verify', '1 Active Type B', '$0 CSC / Portal'],
+    statLabels: [
+      'Typical Dhaka CSC Type A cutoff',
+      'Mandatory MBBS recognition check',
+      'Simultaneous Type B CSC limit',
+      'Official CSC / .edu.cn markup',
+    ],
+    trackComparisonRows: [
+      [
+        '1. CSC Type A (Bilateral / Dhaka Embassy)',
+        'High-achieving Bangladeshi Bachelor, Master’s & PhD applicants via MoE/Embassy quota',
+        'Full tuition + dorm + ¥2,500–¥3,500/mo stipend ($0 official CSC fee)',
+        'Track Jan 2027 Dhaka embassy/MoE cutoff and undergrad CSCA subject rules early',
+      ],
+      [
+        '2. CSC Type B (University Direct Track)',
+        'Master’s & PhD candidates applying directly to Chinese universities (1 slot)',
+        'Full tuition + dorm + ¥3,000/¥3,500/mo graduate stipend',
+        'Confirm exact 5-digit Agency Number on campuschina.org; Jan–Mar 2027 deadlines',
+      ],
+      [
+        '3. MOE-Listed English MBBS Track',
+        'Bangladeshi medical aspirants meeting strict SSC/HSC Biology GPA prerequisites',
+        '¥22,000–¥45,000/yr tuition + campus dorm; 6-yr track (5 study + 1 internship)',
+        'Verify both MOE China English-MBBS status and BMDC home-licensing eligibility + HSK 4 exit',
+      ],
+      [
+        '4. Self-Funded & Provincial Waivers',
+        'CS, Engineering, Civil & Business applicants hedging beyond limited Type A seats',
+        '¥14,000–¥30,000/yr self-funded or partial provincial tuition waivers',
+        'Apply directly on Jiangsu, Zhejiang, Sichuan & Shandong .edu.cn portals simultaneously',
+      ],
+    ],
+    antiScamChecklist: [
+      'Never pay agencies claiming "guaranteed CSC Type A/B seats" or offering fake pre-admission letters before official campuschina.org verification.',
+      'For MBBS in China, verify BMDC recognition rules and SSC/HSC minimum GPA eligibility directly with BMDC in Dhaka before paying any university deposit.',
+      'Confirm whether the undergraduate or medical track requires the 2026/27 CSCA exam prior to nomination.',
+      'Pay tuition and hostel deposits ONLY to official Chinese university bank accounts (.edu.cn notice), never to local agent personal bKash or bank accounts.',
+      'Cross-check your JW201/JW202 form and admission notice against your passport before visiting the Chinese Visa Application Service Center in Dhaka for your X1 visa.',
+    ],
+    officialSources: [
+      {
+        title: 'China Scholarship Council Official Portal (CSC)',
+        publisher: 'China Scholarship Council',
+        url: 'https://www.campuschina.org/',
+      },
+      {
+        title: 'Embassy of the People’s Republic of China in Bangladesh',
+        publisher: 'Chinese Embassy in Dhaka',
+        url: 'http://bd.china-embassy.gov.cn/eng/',
+      },
+      {
+        title: 'Bangladesh Medical & Dental Council (BMDC)',
+        publisher: 'BMDC Official Portal',
+        url: 'https://www.bmdc.org.bd/',
+      },
+      {
+        title: 'National Immigration Administration — Student Visas & Residence Permits',
+        publisher: 'National Immigration Administration of China',
+        url: 'https://en.nia.gov.cn/',
+      },
+    ],
+    faqs: [
+      {
+        question: 'When does CSC Type A usually close for Bangladeshi applicants?',
+        answer:
+          'Bilateral CSC Type A nominations through the Ministry of Education Bangladesh and the Chinese Embassy in Dhaka typically close in early January (around Jan 10 for the cycle); always check the current-year embassy notice directly.',
+      },
+      {
+        question: 'Can Bangladeshi students apply to multiple Chinese universities for CSC Type B?',
+        answer:
+          'No. Under current CSC rules on campuschina.org, Type B allows only one active university application at a time, though you can apply concurrently to provincial or university-funded waivers.',
+      },
+      {
+        question: 'How should Bangladeshi applicants verify MBBS programs in China?',
+        answer:
+          'Check three things: inclusion on China’s MOE English-taught MBBS roster, alignment with BMDC foreign medical institution & GPA criteria, and the mandatory HSK 4 exit threshold.',
+      },
+      {
+        question: 'Are Bangladeshi CSC undergraduate applicants required to take the CSCA exam?',
+        answer:
+          'Starting with the 2026/27 recruitment reform, CSC scholarship undergraduate applicants are generally required to sit CSCA subject tests matching their intended major; confirm exact subjects in our Decision Tools.',
+      },
+      {
+        question: 'Can Bangladeshi students apply to Chinese universities without hiring a consultancy?',
+        answer:
+          'Yes. Official CSC portals and university .edu.cn international admissions systems are open directly to students at $0 agency fee; never pay tuition to a personal account.',
+      },
+    ],
+    alertTargetLabel: 'Bangladesh 2027 CSC & MBBS Updates',
+  },
+  nigeria: {
+    slug: 'nigeria',
+    countryName: 'Nigeria',
+    metaTitle: 'Study in China from Nigeria (2027): FSB BEA Type A, CSC Type B & X1 Visa Guide',
+    metaDescription:
+      'English-language 2027 guide for Nigerian applicants: Federal Scholarship Board BEA (Type A), Type B .edu.cn deadlines, age caps, WAEC name-match rules, CSCA, and Abuja/Lagos visas.',
+    eyebrow: 'West Africa Country Track · English Only',
+    title: 'Nigeria to China: 2027 FSB BEA Scholarships, Type B & Direct Admission Guide',
+    description:
+      'Step-by-step verification for Nigerian applicants covering BEA Federal Scholarship Board nominations, direct university Type B applications, CSCA undergrad rules, and visa centers.',
+    quickAnswer:
+      'Nigerian students apply for China’s national CSC Type A Bilateral Education Agreement (BEA) through the Federal Scholarship Board (education.gov.ng) and the Chinese Embassy in Abuja, or apply directly to Chinese universities for CSC Type B, provincial scholarships, and self-funded Engineering/CS/MBBS seats. Check strict CSC age ceilings (typically <25 Undergraduate, <35 Master’s, <40 PhD), verify whether CSC undergrads must sit the CSCA exam, and ensure your international passport matches every WAEC/NECO/degree name letter-for-letter before submission. Official campuschina.org portals cost $0 in agent fees; once admitted with a verified JW201/JW202 form, submit X1 (>180 days) visas at the Abuja or Lagos center.',
+    stats: ['FSB BEA Track', '<25 / <35 / <40', 'Name Match Check', '$0 CSC Portal'],
+    statLabels: [
+      'Nigeria bilateral Type A authority',
+      'Typical UG / MS / PhD age limits',
+      'Passport vs WAEC / degree audit',
+      'Official campuschina.org fee',
+    ],
+    trackComparisonRows: [
+      [
+        '1. CSC Type A (Federal Scholarship Board BEA)',
+        'High-merit Nigerian UG, Master’s & PhD candidates nominated via Federal Ministry of Education',
+        'CSC full tuition + dorm + ¥2,500–¥3,500/mo stipend (check current BEA top-up policy)',
+        'Follow official FSB education.gov.ng portal notices & Embassy Abuja rules; avoid middlemen',
+      ],
+      [
+        '2. CSC Type B (Direct University Nomination)',
+        'Master’s & PhD applicants with strong transcripts and optional professor acceptance',
+        'Full tuition + dorm + ¥3,000/¥3,500/mo graduate stipend ($0 CSC submission)',
+        'Strictly 1 active Type B slot; verify 5-digit Agency Number directly on .edu.cn',
+      ],
+      [
+        '3. Self-Funded Engineering, CS & Business',
+        'Direct Bachelor/Master self-payers & provincial scholarship candidates',
+        '¥15,000–¥35,000/yr tuition + ¥1,800–¥3,200/mo dorm/living in tier-2 cities',
+        'Can apply concurrently to multiple public universities Jan–Jun 2027 via .edu.cn',
+      ],
+      [
+        '4. English-Taught MBBS Track',
+        'Nigerian science graduates holding strong WAEC/NECO Credit in Bio/Chem/Phys',
+        '¥24,000–¥45,000/yr tuition (6 years including hospital internship)',
+        'Confirm MDCN home-country licensing requirements, MOE list status, and HSK 4 exit rule',
+      ],
+    ],
+    antiScamChecklist: [
+      'Never pay third-party brokers claiming guaranteed Federal Scholarship Board (BEA) slots or "insider" CSC awards — nominations only run via FSB and campuschina.org.',
+      'Ensure exact spelling and order of your name across International Passport, WAEC/NECO certificates, transcripts, and police character clearance to prevent JW202 rejection.',
+      'Pay application fees and tuition deposits exclusively through verified university .edu.cn payment instructions — never to unauthorized local personal naira accounts.',
+      'Complete medical examination (Foreigner Physical Examination Form) and non-criminal clearance with accredited hospitals/agencies matching Nigerian consular instructions.',
+      'Apply for X1/X2 student visas directly through the official Chinese Visa Application Service Center in Abuja or Lagos with original admission & JW201/JW202 forms.',
+    ],
+    officialSources: [
+      {
+        title: 'China Scholarship Council Official Portal (CSC)',
+        publisher: 'China Scholarship Council',
+        url: 'https://www.campuschina.org/',
+      },
+      {
+        title: 'Federal Ministry of Education Nigeria — Federal Scholarship Board',
+        publisher: 'Federal Ministry of Education (Nigeria)',
+        url: 'https://education.gov.ng/',
+      },
+      {
+        title: 'Embassy of the People’s Republic of China in Nigeria',
+        publisher: 'Chinese Embassy in Abuja',
+        url: 'http://ng.china-embassy.gov.cn/eng/',
+      },
+      {
+        title: 'Chinese Visa Application Service Center (Abuja & Lagos Info)',
+        publisher: 'CVASC / NIA',
+        url: 'https://en.nia.gov.cn/',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How do Nigerian students apply for the CSC Type A bilateral scholarship?',
+        answer:
+          'Nigerian CSC Type A (BEA) candidates apply through the Federal Scholarship Board under the Federal Ministry of Education (education.gov.ng) alongside the required campuschina.org registration using the Nigerian Embassy Agency Number.',
+      },
+      {
+        question: 'What are the age limits for CSC and Nigerian BEA applicants?',
+        answer:
+          'Chinese Government Scholarship rules generally require applicants to be under 25 for Bachelor’s, under 35 for Master’s, and under 40 for Doctoral tracks (plus good health under MOE rules).',
+      },
+      {
+        question: 'Why do WAEC/NECO and passport name mismatches delay JW202 forms?',
+        answer:
+          'Chinese university admissions and provincial education bureaus issue JW201/JW202 visa forms strictly matching passport fields; any discrepancy with WAEC/NECO or degree names triggers verification delays or embassy refusal.',
+      },
+      {
+        question: 'Is CSC Type B available directly to Nigerians without FSB nomination?',
+        answer:
+          'Yes. Qualified Master’s and PhD applicants can apply directly to participating Chinese universities under CSC Type B (maximum 1 active slot) on campuschina.org plus each university’s .edu.cn portal.',
+      },
+      {
+        question: 'Where do Nigerian students submit Chinese X1 student visa applications?',
+        answer:
+          'Once you hold an original admission letter and JW201/JW202 form, X1 (>180 days) and X2 (≤180 days) student visas are processed through the official Chinese visa centers serving Abuja and Lagos.',
+      },
+    ],
+    alertTargetLabel: 'Nigeria 2027 FSB BEA & CSC Type B Updates',
+  },
+  russia: {
+    slug: 'russia',
+    countryName: 'Russia',
+    metaTitle: 'Study in China from Russia (2027): CSC Type A Limits, Type B & Direct Portals',
+    metaDescription:
+      'English 2027 guide for Russian applicants: Rossotrudnichestvo/Minobrnauki CSC Type A restrictions vs direct university Type B, 1-year Chinese language prep, UnionPay/banking, and X1 visas.',
+    eyebrow: 'Eurasia Country Track · English & Russian',
+    title: 'Russia to China: 2027 CSC Type A/B Reality, Direct Portals & Language Prep',
+    description:
+      'Understand Russian Ministry of Science/Rossotrudnichestvo CSC Type A eligibility rules versus direct university Type B applications, Chinese language prep years, and visa centers.',
+    quickAnswer:
+      'Russian applicants must verify CSC Type A rules carefully: recent bilateral calls via the Russian Ministry of Science and Higher Education (minobrnauki.gov.ru / mobility.ined.ru) had winter deadlines (e.g. Nov 24–Jan 9 in the prior cycle) and primarily restricted Type A nominations to currently enrolled Russian university students and staff. Independent applicants and graduating high-schoolers should target CSC Type B (1 active university slot, mainly graduate), Chinese Government/University language + degree tracks, or affordable self-funded 1-year Chinese prep (¥12k–¥22k/yr) followed by HSK-matched degrees. Prepare apostilled diplomas/transcripts, UnionPay/RMB settlement readiness, and apply via the Visa Centers in Moscow, St. Petersburg, or regional Russian consulates.',
+    stats: ['Type B Key', '1+3 / 1+4 Prep', '2026/27 CSCA', '$0 Direct CSC'],
+    statLabels: [
+      'Route for non-enrolled applicants',
+      'Chinese language foundation route',
+      'Mandatory CSC undergrad exam',
+      'Official campuschina.org fee',
+    ],
+    trackComparisonRows: [
+      [
+        '1. CSC Type A (Russian Ministry Bilateral Quota)',
+        'Typically restricted to full-time enrolled Russian uni students, aspirants & staff',
+        'Full tuition + dorm + ¥2,500–¥3,500/mo CSC stipend (+ national selection terms)',
+        'Check mobility.ined.ru & Chinese Embassy in Moscow notices strictly (often Nov–Jan window)',
+      ],
+      [
+        '2. CSC Type B (Direct University Nomination)',
+        'Independent Russian Bachelor graduates targeting Master’s or PhD (no uni status needed)',
+        'Full tuition + dorm + ¥3,000/¥3,500/mo stipend ($0 direct application)',
+        'Strictly 1 active Type B slot on campuschina.org + matching university .edu.cn portal',
+      ],
+      [
+        '3. 1-Year Chinese Language + Degree (1+4 / Self-Funded)',
+        'Russian school graduates & BA holders building HSK 4/5 before degree entry',
+        '¥12,000–¥24,000/yr language year; ¥16,000–¥35,000/yr degree tuition',
+        'Verify whether subsequent CSC/university bachelor intake requires passing CSCA',
+      ],
+      [
+        '4. Harbin / NE China & English-Taught Tracks',
+        'Engineering, IT, International Trade & Economics applicants preferring English or bilingual',
+        '¥18,000–¥35,000/yr tuition + ~¥1,800–¥3,200/mo campus living costs',
+        'Confirm HSK 3 (MS/PhD) or HSK 4 (UG) graduation threshold before choosing English-medium',
+      ],
+    ],
+    antiScamChecklist: [
+      'Do not pay Russian agencies promising "bypass access" to CSC Type A bilateral quotas if you do not meet Ministry/Rossotrudnichestvo applicant eligibility.',
+      'Check every document requirement early: Russian passports (valid ≥12 months), apostilled diplomas/transcripts with certified Chinese or English translations, and medical exams.',
+      'Verify banking & card compatibility before departure: confirm UnionPay acceptance, university SWIFT/bank remittance alternatives, and RMB cash limits with the university ISO.',
+      'Never transfer tuition or dorm deposits to private Russian or WeChat intermediary accounts — use verified university beneficiary details on .edu.cn only.',
+      'Confirm consular jurisdiction and biometrics rules with the Chinese Visa Application Center (Moscow / St. Petersburg) or designated regional Russian consulates for X1 visas.',
+    ],
+    officialSources: [
+      {
+        title: 'China Scholarship Council Official Portal (CSC)',
+        publisher: 'China Scholarship Council',
+        url: 'https://www.campuschina.org/',
+      },
+      {
+        title: 'Embassy of the People’s Republic of China in Russia',
+        publisher: 'Chinese Embassy in Moscow',
+        url: 'http://ru.china-embassy.gov.cn/rus/',
+      },
+      {
+        title: 'Minobrnauki Academic Mobility & Bilateral Scholarship Portal',
+        publisher: 'Ministry of Science and Higher Education of the Russian Federation',
+        url: 'https://mobility.ined.ru/',
+      },
+      {
+        title: 'National Immigration Administration — Student Visas & Residence Permits',
+        publisher: 'National Immigration Administration of China',
+        url: 'https://en.nia.gov.cn/',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can any Russian high school graduate apply for CSC Type A through Russia?',
+        answer:
+          'Verify the exact annual Minobrnauki call carefully: recent bilateral calls prioritized full-time enrolled students, postgraduates, and academic staff at Russian universities, directing independent applicants toward direct university Type B or self-funded routes.',
+      },
+      {
+        question: 'What is the alternative if I miss CSC Type A or am ineligible in Russia?',
+        answer:
+          'You can apply directly via CSC Type B (1 active university slot, focused on Master’s/PhD), provincial/university scholarships, or direct self-funded admission including 1-year Chinese language programs on .edu.cn.',
+      },
+      {
+        question: 'Do Russian applicants need HSK for English-taught programs in China?',
+        answer:
+          'Admission to English-taught degrees usually accepts IELTS/TOEFL or English-medium proof, but China’s MOE rules require HSK 4 (Bachelor) or HSK 3 (Master’s/PhD) prior to graduation.',
+      },
+      {
+        question: 'When should Russian students prepare bank transfers and cards for China?',
+        answer:
+          'Coordinate acceptable international wire/payment methods with the Chinese university’s International Students Office well before enrollment and check current Russian-issued UnionPay functionality and WeChat/Alipay passport binding.',
+      },
+      {
+        question: 'Do I need a Moscow agent to submit a Chinese university or CSC application?',
+        answer:
+          'No. Official campuschina.org submissions carry $0 fee, and verified .edu.cn portals accept direct applications in English or Chinese from Russian applicants.',
+      },
+    ],
+    alertTargetLabel: 'Russia 2027 CSC Type A/B & Direct Admission Updates',
+  },
 }
 
-export function getSeaCountryProfile(slug: SeaCountrySlug): SeaCountryProfile {
+const RUSSIA_RU_PROFILE: SeaCountryProfile = {
+  slug: 'russia',
+  countryName: 'Россия',
+  metaTitle: 'Учёба в Китае для россиян (2027): квота CSC Type A/B, прямая подача и виза X1',
+  metaDescription:
+    'Актуальный гид 2027 года для абитуриентов из России: ограничения CSC Type A через Минобрнауки, прямой путь CSC Type B, языковой год (HSK), банковские расчёты и виза X1.',
+  eyebrow: 'Трек Евразия · Доступно на RU и EN',
+  title: 'Из России в Китай 2027: квота CSC Type A и Type B, языковой год и прямое поступление',
+  description:
+    'Практический разбор поступления для граждан РФ: правила квоты Минобрнауки (Type A) против прямого трека Type B, подготовка HSK, экзамен CSCA для бакалавриата и подача через .edu.cn.',
+  quickAnswer:
+    'Абитуриентам из России важно учитывать жёсткие правила CSC Type A: двусторонние конкурсы через Минобрнауки РФ (mobility.ined.ru) открываются зимой (в прошлом цикле 24 ноября – 9 января) и в основном ориентированы на действующих студентов, аспирантов и сотрудников российских вузов. Независимым поступающим и выпускникам школ стоит делать ставку на прямой трек CSC Type B (1 активная заявка в вуз, преимущественно магистратура/аспирантура), провинциальные и вузовские гранты либо доступный языковой год в Китае (¥12k–¥24k/год) с выходом на HSK 4/5. Проверьте требования экзамена CSCA для бакалавриата по гранту CSC, заранее уточните в вузе доступные способы оплаты в юанях и оформляйте визу X1 (>180 дней) только по оригинальным формам JW201/JW202.',
+  stats: ['Трек Type B', '1+3 / 1+4 Язык', 'Экзамен CSCA', '$0 Портал CSC'],
+  statLabels: [
+    'Основной маршрут вне вуза РФ',
+    'Годовая языковая подготовка',
+    'Новое требование бакалавриата CSC',
+    'Комиссия официального CSC',
+  ],
+  trackComparisonRows: [
+    [
+      '1. CSC Type A (Двусторонняя квота РФ)',
+      'Студенты очных отделений, аспиранты и сотрудники российских вузов по номинированию Минобрнауки',
+      'Бесплатное обучение + общежитие + стипендия ¥2 500–¥3 500/мес ($0 сбор CSC)',
+      'Следите за сроками mobility.ined.ru и посольства КНР в Москве (обычно ноябрь–январь)',
+    ],
+    [
+      '2. CSC Type B (Прямой конкурс вуза)',
+      'Выпускники бакалавриата и специалисты из РФ, поступающие напрямую в магистратуру/PhD в КНР',
+      'Обучение + общежитие + стипендия ¥3 000–¥3 500/мес ($0 официальная подача)',
+      'Строго 1 активная заявка Type B на campuschina.org; сверьте 5-значный Agency Number на .edu.cn',
+    ],
+    [
+      '3. Языковой год + Бакалавриат (1+4 / Контракт)',
+      'Выпускники 11 классов и абитуриенты без HSK 4/5',
+      'Языковой год ¥12 000–¥24 000/год; бакалавриат/магистратура от ¥16 000–¥35 000/год',
+      'Для бакалавриата со стипендией CSC в 2026/27 проверьте профильные предметы экзамена CSCA',
+    ],
+    [
+      '4. Англоязычные программы и вузы Северо-Востока',
+      'Инженерия, IT, экономика и менеджмент на английском без стартового китайского',
+      'Обучение ¥18 000–¥35 000/год + общежитие и жизнь ~¥1 800–¥3 200/мес вне Пекина/Шанхая',
+      'По нормам МО КНР к выпуску всё равно требуется HSK 4 (бакалавриат) или HSK 3 (магистратура)',
+    ],
+  ],
+  antiScamChecklist: [
+    'Не платите посредникам за «обходной доступ» к государственной квоте CSC Type A — отбор идёт исключительно через официальные каналы Минобрнауки РФ и campuschina.org.',
+    'Заранее проверьте требования к апостилю диплома/аттестата, нотариальным переводам и сроку действия загранпаспорта (минимум 12 месяцев до подачи).',
+    'До оплаты депозита уточните в международном офисе (.edu.cn) актуальные каналы банковского перевода в юанях/валюте, а также работу карт UnionPay и привязку Alipay/WeChat к загранпаспорту.',
+    'Переводите оплату за обучение и регистрационные сборы строго по официальным реквизитам университета в домене .edu.cn — никогда на личные карты агентов.',
+    'Убедитесь в совпадении написания ФИО в загранпаспорте и приглашении/форме JW201/JW202 перед подачей на визу X1 в визовые центры КНР (Москва, СПб) или профильные консульства.',
+  ],
+  officialSources: [
+    {
+      title: 'Официальный портал China Scholarship Council (CSC)',
+      publisher: 'China Scholarship Council',
+      url: 'https://www.campuschina.org/',
+    },
+    {
+      title: 'Посольство Китайской Народной Республики в Российской Федерации',
+      publisher: 'Посольство КНР в Москве',
+      url: 'http://ru.china-embassy.gov.cn/rus/',
+    },
+    {
+      title: 'Академическая мобильность — Минобрнауки РФ (квоты КНР)',
+      publisher: 'Министерство науки и высшего образования РФ',
+      url: 'https://mobility.ined.ru/',
+    },
+    {
+      title: 'Национальная иммиграционная администрация КНР (визы X1/X2 и ВНЖ)',
+      publisher: 'National Immigration Administration of China',
+      url: 'https://en.nia.gov.cn/',
+    },
+  ],
+  faqs: [
+    {
+      question: 'Может ли выпускник российской школы напрямую претендовать на квоту CSC Type A?',
+      answer:
+        'Необходимо проверять условия конкретного конкурсного объявления Минобрнауки РФ: в последних циклах квота Type A распространялась преимущественно на действующих студентов, аспирантов и сотрудников российских вузов, а выпускникам школ и независимым кандидатам подходят Type B, вузовские гранты или контракт.',
+    },
+    {
+      question: 'В чём главное отличие CSC Type A от CSC Type B для кандидатов из России?',
+      answer:
+        'Type A оформляется через направляющее ведомство (Минобрнауки РФ / посольство), а Type B подаётся напрямую в конкретный китайский университет (допускается только 1 активная заявка Type B на портале campuschina.org, чаще для магистратуры и аспирантуры).',
+    },
+    {
+      question: 'Нужен ли сертификат HSK при поступлении на англоязычную программу?',
+      answer:
+        'Для зачисления обычно достаточно IELTS/TOEFL или подтверждения обучения на английском, однако стандарты МО КНР обязывают сдать HSK 4 (для бакалавриата) или HSK 3 (для магистратуры/PhD) до получения диплома.',
+    },
+    {
+      question: 'Как поступающим из РФ организовать оплату и банковские карты в Китае?',
+      answer:
+        'Перед оплатой регистрационного сбора и обучения уточните у международного отдела выбранного вуза работающие корреспондентские маршруты перевода, а также оформите карту UnionPay или привязку международной карты в Alipay/WeChat Pay.',
+    },
+    {
+      question: 'Обязательно ли обращаться к агентству для подачи на грант CSC?',
+      answer:
+        'Нет. Официальная подача через campuschina.org и личные кабинеты университетов на домене .edu.cn бесплатна ($0 посредникам) и не даёт агентствам никаких скрытых квот.',
+    },
+  ],
+  alertTargetLabel: 'Обновления квот CSC 2027 и прямого приёма для России',
+}
+
+export function getSeaCountryProfile(
+  slug: CountryTrackSlug,
+  locale: CountryTrackLocale = 'en',
+): SeaCountryProfile {
+  if (slug === 'russia' && locale === 'ru') {
+    return RUSSIA_RU_PROFILE
+  }
   return SEA_COUNTRY_PROFILES[slug]
 }
 
@@ -411,13 +854,15 @@ export interface SeaCountryTrackData {
 }
 
 export async function getSeaCountryTrackData(
-  slug: SeaCountrySlug,
+  slug: CountryTrackSlug,
   today: string,
+  locale: CountryTrackLocale = 'en',
 ): Promise<SeaCountryTrackData> {
   const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
-  const messages = getMessages('en')
+  const messages = getMessages(locale)
   const releaseDate = getDataReleaseDate(data)
   const citiesById = new Map(data.cities.map((c) => [c.id, c]))
+  const degrees = degreeLabels(locale)
 
   const periodLabels = {
     program: messages.programs.tuitionProgram,
@@ -448,13 +893,13 @@ export async function getSeaCountryTrackData(
   const reviewedPrograms: SeaReviewedProgramRow[] = await Promise.all(
     selectedRaw.map(async ({ program, university, cycle }) => {
       const city = citiesById.get(university.cityId)
-      const name = await officialDisplayName(program, university, 'en')
+      const name = await officialDisplayName(program, university, locale)
       const ref = cycle && isCurrentOfficialReferenceTuition(cycle, today)
       const tuition =
         cycle?.tuitionCny != null && (cycle.tuitionStatus === 'confirmed' || ref)
           ? formatTuition(
               cycle,
-              'en',
+              locale,
               periodLabels[cycle.tuitionPeriod || 'other'],
               messages.common.unknown,
             )
@@ -464,19 +909,19 @@ export async function getSeaCountryTrackData(
         id: program.id,
         slug: program.slug,
         name,
-        degreeLabel: program.degreeLevel,
-        universityName: localize(university.name, 'en'),
-        cityName: city ? localize(city.name, 'en') : null,
+        degreeLabel: degrees[program.degreeLevel] ?? program.degreeLevel,
+        universityName: localize(university.name, locale),
+        cityName: city ? localize(city.name, locale) : null,
         tuition,
         closesOn: cycle?.closesOn ?? null,
-        urgency: getDeadlineUrgency(cycle?.closesOn, today, 'en'),
+        urgency: getDeadlineUrgency(cycle?.closesOn, today, locale),
         portalUrl:
           program.applyUrl || program.programUrl || university.admissionsUrl || university.officialUrl,
       }
     }),
   )
 
-  const countryUniversityPreference: Record<SeaCountrySlug, readonly string[]> = {
+  const countryUniversityPreference: Record<CountryTrackSlug, readonly string[]> = {
     thailand: [
       'sun-yat-sen-university',
       'zhejiang-university',
@@ -507,6 +952,36 @@ export async function getSeaCountryTrackData(
       'sichuan-university',
       'beijing-language-and-culture-university',
     ],
+    bangladesh: [
+      'wenzhou-medical-university',
+      'jiangsu-university',
+      'zhengzhou-university',
+      'southern-medical-university',
+      'dalian-medical-university',
+      'nanjing-medical-university',
+      'zhejiang-university',
+      'sichuan-university',
+    ],
+    nigeria: [
+      'zhejiang-university',
+      'jiangsu-university',
+      'wuhan-university',
+      'tianjin-university',
+      'huazhong-university-of-science-and-technology',
+      'sichuan-university',
+      'nanjing-university',
+      'dalian-university-of-technology',
+    ],
+    russia: [
+      'peking-university',
+      'tsinghua-university',
+      'fudan-university',
+      'harbin-institute-of-technology',
+      'beijing-foreign-studies-university',
+      'heilongjiang-university',
+      'dalian-university-of-technology',
+      'tongji-university',
+    ],
   }
 
   const preferredOrder = new Map(
@@ -526,11 +1001,11 @@ export async function getSeaCountryTrackData(
       const city = citiesById.get(u.cityId)
       return {
         slug: u.slug,
-        name: localize(u.name, 'en'),
-        cityName: city ? localize(city.name, 'en') : null,
+        name: localize(u.name, locale),
+        cityName: city ? localize(city.name, locale) : null,
         officialUrl: u.admissionsUrl || u.officialUrl,
-        atlasHref: `/en/universities/${u.slug}`,
-        verifiedAt: formatDate(u.verifiedAt, 'en', u.verifiedAt),
+        atlasHref: `/${locale}/universities/${u.slug}`,
+        verifiedAt: formatDate(u.verifiedAt, locale, u.verifiedAt),
       }
     })
 
@@ -548,11 +1023,11 @@ export async function getSeaCountryTrackData(
   const collectedLeads: SeaCollectedLeadRow[] = await Promise.all(
     collectedEnglish.slice(0, 10).map(async (item) => ({
       id: item.collected.id,
-      name: await collectedDisplayName(item.collected, 'en'),
-      schoolName: item.university ? localize(item.university.name, 'en') : item.collected.schoolName,
+      name: await collectedDisplayName(item.collected, locale),
+      schoolName: item.university ? localize(item.university.name, locale) : item.collected.schoolName,
       provider: item.collected.provider,
       tuition: item.collected.fields.tuition || null,
-      href: `/en/programs/${encodeURIComponent(item.collected.id)}`,
+      href: `/${locale}/programs/${encodeURIComponent(item.collected.id)}`,
       sourceUrl: item.collected.sourceUrl,
     })),
   )

@@ -58,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...guides.map((item) => ({ path: `guides/${item.slug}`, lastModified: item.updatedAt })),
   ]
   const enOnlyCountryEntries: MetadataRoute.Sitemap = (
-    ['thailand', 'vietnam', 'indonesia'] as const
+    ['thailand', 'vietnam', 'indonesia', 'bangladesh', 'nigeria'] as const
   ).map((slug) => {
     const enUrl = new URL(`/en/countries/${slug}`, siteUrl).toString()
     return {
@@ -75,11 +75,43 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
+  const russiaEnUrl = new URL('/en/countries/russia', siteUrl).toString()
+  const russiaRuUrl = new URL('/ru/countries/russia', siteUrl).toString()
+  const bilingualCountryEntries: MetadataRoute.Sitemap = [
+    {
+      url: russiaEnUrl,
+      lastModified: new Date(`${releaseDate}T00:00:00Z`),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      alternates: {
+        languages: {
+          en: russiaEnUrl,
+          ru: russiaRuUrl,
+          'x-default': russiaEnUrl,
+        },
+      },
+    },
+    {
+      url: russiaRuUrl,
+      lastModified: new Date(`${releaseDate}T00:00:00Z`),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      alternates: {
+        languages: {
+          en: russiaEnUrl,
+          ru: russiaRuUrl,
+          'x-default': russiaEnUrl,
+        },
+      },
+    },
+  ]
+
   return [
     ...entries.flatMap(({ path, lastModified }) => indexedLocales.map((locale) => {
       const localized = `/${locale}${path ? `/${path}` : ''}`
       return { url: new URL(localized, siteUrl).toString(), lastModified: new Date(`${lastModified}T00:00:00Z`), changeFrequency: path.startsWith('programs') || path.startsWith('scholarships') ? 'weekly' as const : 'monthly' as const, priority: path === '' ? 1 : path.includes('/') ? 0.7 : 0.8, alternates: { languages: Object.fromEntries(indexedLocales.map((code) => [code, new URL(`/${code}${path ? `/${path}` : ''}`, siteUrl).toString()])) } }
     })),
     ...enOnlyCountryEntries,
+    ...bilingualCountryEntries,
   ]
 }
