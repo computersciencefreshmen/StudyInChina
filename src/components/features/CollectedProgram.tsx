@@ -8,6 +8,7 @@ import { collectedDisplayName } from '@/lib/program-display-name'
 import { containsHan, localize, localizeProgramText } from '@/lib/data/format'
 import { Badge, Card, LinkButton, PageHero } from '@/components/ui'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
+import { getLifecycleCopy } from '@/i18n/lifecycle'
 import { degreeLabels } from '@/lib/data/labels'
 import { FavoriteButton } from './FavoriteButton'
 import { getMessages } from '@/i18n/messages'
@@ -93,11 +94,35 @@ export function CollectedProgramCard(props: CollectedCardProps) {
 
 function CollectedCard({ item, locale, messages, title }: CollectedCardProps & { title: string }) {
   const record = item.collected, t = programSourceText(locale)
-  const facts = [[t.language, record.fields.language], [t.duration, record.fields.duration], [t.tuition, record.fields.tuition]].filter(([, value]) => value)
+  const lifecycleCopy = getLifecycleCopy(locale)
+  const degreeLabel = item.degree && item.degree !== 'other'
+    ? degreeLabels(locale)[item.degree]
+    : record.fields.degree
+  const hasSourceDeclaredTiming = Boolean(
+    item.sourceDeclared
+    && (
+      item.sourceDeclared.deadline
+      || item.sourceDeclared.intake
+      || item.sourceDeclared.applicationState !== 'not-announced'
+    ),
+  )
+  const facts = [
+    [t.language, record.fields.language],
+    [t.duration, record.fields.duration],
+    [t.tuition, record.fields.tuition],
+    [t.startDate, record.fields.startDate],
+    [t.deadline, record.fields.deadline],
+  ].filter(([, value]) => value)
   return <Card className={`record-card ${cardStyles.card} ${cardStyles.programCard}`} data-program-preview data-source-status="source-collected">
     <div className={cardStyles.identityRow}>
-      {record.fields.degree ? <Badge tone="vermilion">{item.degree && item.degree !== 'other' ? degreeLabels(locale)[item.degree] : record.fields.degree}</Badge> : null}
+      {degreeLabel ? <Badge tone="vermilion">{degreeLabel}</Badge> : null}
       <Badge tone="blue">{t.collected}</Badge>
+      {hasSourceDeclaredTiming ? (
+        <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge>
+      ) : null}
+      {item.scholarshipLinkage?.kind === 'university_scope' ? (
+        <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
+      ) : null}
     </div>
     <div className={cardStyles.programIdentity}><h3 className={`record-card__title ${cardStyles.programTitle}`}>{title}</h3><p className="record-card__place">{item.university ? localize(item.university.name, locale) : record.schoolName}</p></div>
     <dl className={`record-facts ${cardStyles.supportingFacts}`}>
@@ -115,19 +140,39 @@ function CollectedCard({ item, locale, messages, title }: CollectedCardProps & {
 
 export async function CollectedProgramDetail({ item, locale }: { item: CollectedProgramItem; locale: LaunchLocale }) {
   const record = item.collected, t = programSourceText(locale)
+  const lifecycleCopy = getLifecycleCopy(locale)
   const messages = getMessages(locale)
   const [translations, title] = await Promise.all([getProgramTranslations(record, locale), collectedDisplayName(record, locale)])
   const facts = ['degree', 'language', 'duration', 'startDate', 'deadline', 'tuition', 'applicationFee', 'providerServiceFee'] as const
   const sections = ['description', 'requirements', 'materials', 'fees'] as const
+  const hasSourceDeclaredTiming = Boolean(
+    item.sourceDeclared
+    && (
+      item.sourceDeclared.deadline
+      || item.sourceDeclared.intake
+      || item.sourceDeclared.applicationState !== 'not-announced'
+    ),
+  )
   return <>
     <PageHero variant="compact" title={title} description={item.university ? localize(item.university.name, locale) : record.schoolName}
       eyebrow={record.fields.degree || undefined}
-      meta={<><Badge tone="blue">{t.collected}</Badge><span>{record.provider}</span></>}
+      meta={<><Badge tone="blue">{t.collected}</Badge>{hasSourceDeclaredTiming ? <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge> : null}<span>{record.provider}</span></>}
       actions={<><FavoriteButton programId={record.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
         <LinkButton href={`/${locale}/match`} variant="ghost" size="small">{matchNavCopy(locale).checkFit} →</LinkButton>
         <Link className="text-link" href={programConsultationHref(locale, record.id)}>{consultationLabels[locale]}</Link>
         <Link className="text-link" href={`/${locale}/programs`}>← {t.back}</Link></>} />
     <section className={`atlas-container atlas-section ${styles.workspace}`} data-program-detail data-source-status="source-collected">
+      {item.scholarshipLinkage?.kind === 'university_scope' ? (
+        <aside className="notice" data-scholarship-linkage="university_scope" style={{ marginBlockEnd: '1rem' }}>
+          <strong>{lifecycleCopy.universityScopedScholarship}</strong>
+          {item.scholarshipLinkage.scholarshipNames.length > 0 ? ` (${item.scholarshipLinkage.scholarshipNames.join(' · ')})` : ''}
+        </aside>
+      ) : null}
+      {hasSourceDeclaredTiming ? (
+        <aside className="notice" data-source-declared="true" style={{ marginBlockEnd: '1rem' }}>
+          <strong>{lifecycleCopy.sourceDeclaredBadge}</strong>
+        </aside>
+      ) : null}
       <div className={styles.detailLayout}>
         <div className={styles.detailMain}>
           <section className={styles.detailSection}><h2>{t.overview}</h2><dl className={styles.detailFacts}>

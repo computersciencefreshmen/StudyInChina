@@ -1,6 +1,7 @@
 import type { AdmissionCycle, City, Program, University } from '@/lib/data/types'
 import { getApplicationState, selectAdmissionCycle } from './data/admission'
 import { classifyProgramField, isProgramField, programSearchKeywords } from './data/fields'
+import { programWithdrawalReason } from './program-publication-policy.mjs'
 
 export type UniversityFilters = { query: string; cityId: string; region: string; discipline: string }
 export type ProgramFilters = { query: string; degree: string; discipline: string; language: string; dateStatus: string; tuition: string }
@@ -17,9 +18,22 @@ function includesQuery(values: unknown[], query: string) {
   return !normalized || searchable(values).toLocaleLowerCase().includes(normalized)
 }
 
+function isExcludedOfficialProgram(program: Program): boolean {
+  return program.status === 'archived'
+    || program.lifecycleState === 'archived'
+    || program.lifecycleState === 'withdrawn'
+    || Boolean(programWithdrawalReason({
+      id: program.id,
+      name: program.name.en || program.name.zh || '',
+      schoolId: program.universityId,
+      provider: 'official',
+    }))
+}
+
 export function filterUniversities(universities: University[], programs: Program[], cities: City[], filters: UniversityFilters) {
+  const activePrograms = programs.filter((program) => !isExcludedOfficialProgram(program))
   return universities.filter((university) => {
-    const relatedPrograms = programs.filter((program) => program.universityId === university.id)
+    const relatedPrograms = activePrograms.filter((program) => program.universityId === university.id)
     const city = cities.find((item) => item.id === university.cityId)
     return includesQuery([university.name, university.summary, city?.name, relatedPrograms.map((item) => [item.name, item.discipline])], filters.query)
       && (!filters.cityId || university.cityId === filters.cityId)
@@ -30,6 +44,7 @@ export function filterUniversities(universities: University[], programs: Program
 
 export function filterPrograms(programs: Program[], universities: University[], cycles: AdmissionCycle[], filters: ProgramFilters, today = new Date().toISOString().slice(0, 10)) {
   return programs.filter((program) => {
+    if (isExcludedOfficialProgram(program)) return false
     const university = universities.find((item) => item.id === program.universityId)
     const cycle = selectAdmissionCycle(cycles, program.id, today)
     const applicationState = getApplicationState(cycle, today)

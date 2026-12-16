@@ -634,9 +634,8 @@ describe('Gate 2 Probe 2: Match Pool & Explorer Edge Cases', () => {
 
     for (const nonNarrowing of [
       {},
-      { degree: 'master', language: 'English' },
       { discipline: 'engineering', scholarship: 'linked' },
-      { q: 'computer', qsTop100: 'top-100' },
+      { q: 'computer', qsRankMax: '100' },
     ]) {
       const res = queryUnifiedProgramData(
         data,
@@ -649,6 +648,34 @@ describe('Gate 2 Probe 2: Match Pool & Explorer Edge Cases', () => {
       expect(res.partialItems).toEqual([])
       expect(res.partialTotal).toBe(0)
     }
+
+    // `degree` is now a narrowing filter: collected records still lacking degree evidence route to partialItems ("学位待核实" fallback)
+    const feedWithUnknownDegree: ThirdPartyProgram[] = [
+      ...feed,
+      {
+        id: 'sicas-missing-degree-probe',
+        sourceId: 'missing-degree-probe',
+        schoolId: 'sicas-probe',
+        schoolName: 'Probe University',
+        provider: 'SICAS',
+        name: 'Applied Statistics',
+        sourceUrl: 'https://probe.sicas.cn/stats',
+        fetchedAt: '2026-11-17T00:00:00Z',
+        status: 'extracted',
+        official: false,
+        admissionYear: null,
+        fields: { language: 'English' },
+      },
+    ]
+    const degreeFiltered = queryUnifiedProgramData(
+      data,
+      feedWithUnknownDegree,
+      parseProgramCatalogFilters({ degree: 'master', language: 'English' }),
+      TODAY,
+      'rev-probe-deg',
+    )
+    expect(degreeFiltered.partialItems.some((item) => 'collected' in item && item.collected.id === 'sicas-missing-degree-probe')).toBe(true)
+    expect(degreeFiltered.partialTotal).toBeGreaterThanOrEqual(degreeFiltered.partialItems.length)
 
     const narrowed = queryUnifiedProgramData(
       data,

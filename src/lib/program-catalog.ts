@@ -1,7 +1,13 @@
 import { getApplicationState, selectAdmissionCycle } from '@/lib/data/admission'
-import { hasCurrentDirectoryCycleDates, hasCurrentDirectoryField, hasCurrentDirectoryTuition } from '@/lib/data/discovery-state'
+import {
+  hasCurrentDirectoryCycleDates,
+  hasCurrentDirectoryField,
+  hasCurrentDirectoryTuition,
+  type DirectoryFieldRecord,
+} from '@/lib/data/discovery-state'
 import { classifyProgramField, normalizeProgramField, programSearchKeywords } from '@/lib/data/fields'
 import { matchesUniversityRankings, parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/lib/data/rankings'
+import { programWithdrawalReason } from '@/lib/program-publication-policy.mjs'
 import type {
   AdmissionCycle,
   DataBundle,
@@ -59,6 +65,7 @@ export type ProgramCatalogFilters = RankingFilters & {
   scholarship: string
   sort: string
   page: number
+  partialPage?: number
   cursor: string
   cursorHistory: string[]
   nextCursor?: string
@@ -121,6 +128,7 @@ export function parseProgramCatalogFilters(
 ): ProgramCatalogFilters {
   const requestedDiscipline = bounded(params.discipline)
   const requestedPage = Number.parseInt(first(params.page), 10)
+  const requestedPartialPage = Number.parseInt(first(params.partialPage), 10)
   const applicationState = bounded(params.applicationState)
     || bounded(params.dateStatus)
 
@@ -144,6 +152,9 @@ export function parseProgramCatalogFilters(
     page: Number.isSafeInteger(requestedPage) && requestedPage > 0
       ? requestedPage
       : 1,
+    ...(Number.isSafeInteger(requestedPartialPage) && requestedPartialPage > 1
+      ? { partialPage: requestedPartialPage }
+      : {}),
     ...(bounded(params.revision) ? { revision: bounded(params.revision) } : {}),
   }
 }
@@ -237,6 +248,15 @@ function catalogOptions(data: DataBundle) {
   }
 }
 
+function allowsDirectoryField(program: Program, fieldPath: string, today: string): boolean {
+  if (!('discovery' in program)) return true
+  if ('needsRefresh' in program && program.needsRefresh === true) {
+    const discovery = (program as DirectoryFieldRecord).discovery
+    return discovery?.fieldStates?.[fieldPath] !== 'conflict'
+  }
+  return hasCurrentDirectoryField(program, fieldPath, today)
+}
+
 /**
  * Server-side catalogue query used by the web page today and designed to map
  * directly to the D1 list endpoint later. Only the returned page is handed to
@@ -257,6 +277,19 @@ export function selectProgramCatalogItems(
   }
 
   const matching = data.programs.flatMap((program): ProgramCatalogItem[] => {
+    if (
+      program.status === 'archived'
+      || program.lifecycleState === 'archived'
+      || program.lifecycleState === 'withdrawn'
+      || Boolean(programWithdrawalReason({
+        id: program.id,
+        name: program.name.en || program.name.zh || '',
+        schoolId: program.universityId,
+        provider: 'official',
+      }))
+    ) {
+      return []
+    }
     const university = universitiesById.get(program.universityId)
     if (!university) return []
     const city = citiesById.get(university.cityId)
@@ -280,8 +313,8 @@ export function selectProgramCatalogItems(
       city?.name,
     ], filters.query)
       && (!filters.degree || program.degreeLevel === filters.degree)
-      && (!filters.discipline || ((!('discovery' in program) || hasCurrentDirectoryField(program, 'discipline', today)) && classifyProgramField(program) === filters.discipline))
-      && (!filters.language || ((!('discovery' in program) || hasCurrentDirectoryField(program, 'teachingLanguages', today))
+      && (!filters.discipline || (allowsDirectoryField(program, 'discipline', today) && classifyProgramField(program) === filters.discipline))
+      && (!filters.language || (allowsDirectoryField(program, 'teachingLanguages', today)
         && (filters.language === 'Bilingual'
           ? ['Chinese', 'English'].every(language => program.teachingLanguages.includes(language))
           : program.teachingLanguages.includes(filters.language))))
@@ -415,6 +448,7 @@ export function programCatalogHref(
   locale: string,
   filters: ProgramCatalogFilters,
   page = filters.page,
+  partialPage = filters.partialPage,
 ): string {
   const params = new URLSearchParams()
   let targetCursor = filters.cursor
@@ -452,6 +486,7 @@ export function programCatalogHref(
   if (targetHistory.length > 0) params.set('cursorHistory', targetHistory.join(','))
   if (filters.paginationMode === 'offset' && filters.revision) params.set('revision', filters.revision)
   if (page > 1) params.set('page', String(page))
+  if (partialPage && partialPage > 1) params.set('partialPage', String(partialPage))
   const query = params.toString()
   return `/${locale}/programs${query ? `?${query}` : ''}`
 }

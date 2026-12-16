@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
+import { gunzipSync } from 'node:zlib'
 import { collectSicasBatch, normalizeSicasState, roundRobinSicasSources, sicasRobotsPolicy } from './sicas-collector.mjs'
-import { parseSicasProgram, parseSicasListing, sicasProgramIdentity, sourceHash } from './sicas-parser.mjs'
+import { extractNameKeyword, parseDurationYears, parseSicasProgram, parseSicasListing, recoverSicasDegree, sicasProgramIdentity, sourceHash } from './sicas-parser.mjs'
 import { schoolCoverageTargets } from './sicas-school-priority.mjs'
 import { degreeBackfill, degreeDue, finishDegreeCheck, selectDegreeAndDiscovery } from './sicas-degree-backfill.mjs'
 import { sha256, canonicalJson } from '../ingestion/program-catalog-feed.mjs'
@@ -238,4 +242,290 @@ test('detail redirects are not followed and failure output never exposes excepti
     fetcher: async url => { if (url.endsWith('/robots.txt')) return new Response(null, { status: 404 }); throw new Error('arbitrary private exception content') } })
   assert.equal(failed.state.outcomes['sicas-11'].errorCode, 'network_error')
   assert.ok(!JSON.stringify(failed).includes('arbitrary private'))
+})
+
+test('explicitProgrammeAward handles missing spaces, colons without spaces, and lead-in prose', () => {
+  const extract = html => parseSicasProgram(page().replace('Historical programme brochure published in 2015.', html), {
+    sourceUrl: sicasProgramIdentity(source(1, 11).sourceUrl).url, fetchedAt: '2026-11-17T00:00:00Z' })
+  for (const snippet of [
+    '<p>DegreeAwarded BachelorDegreeofEngineering.</p>',
+    '<p>Diploma AwardedBachelor of Engineering</p>',
+    '<p>Degree Awarded:Bachelor of Medicine</p>',
+    '<p>Degree Awarded Students who satisfy all the conditions will be awarded a Bachelor’s degree in Engineering.</p>',
+  ]) {
+    const row = extract(snippet)
+    assert.equal(row.fields.degree, 'Bachelor')
+    assert.ok(row.fieldEvidence.degree.text.includes('Bachelor'))
+    assert.equal(row.fieldEvidence.degree.selector, '#about-program > .cards-text')
+  }
+})
+
+test('recoverSicasDegree respects priority order, avoids prerequisite and verb traps, and leaves genuinely unknown records null', () => {
+  assert.deepEqual(recoverSicasDegree({ fields: { degree: 'Master' } }).degree, 'Master')
+  assert.equal(recoverSicasDegree({ fields: { description: 'Degree Awarded Qualified student will be grantedMaster Degree ofPetroleum Engineering.' } }).reason, 'description_award_heading')
+  assert.equal(recoverSicasDegree({ fields: { requirements: 'Applicants for the doctoral program must hold a master degree.' } }).degree, 'Doctorate')
+  // Prerequisite must not be confused for the awarded degree; verb "master" and further-study must be ignored
+  const masterViaPrereq = recoverSicasDegree({
+    name: 'Applied Computer Science',
+    fields: { requirements: "Applicants must hold a Bachelor's degree or equivalent.", duration: '2.5 Years', description: 'Students will master core engineering skills and may pursue doctoral study.' },
+  })
+  assert.equal(masterViaPrereq.degree, 'Master')
+  assert.equal(masterViaPrereq.reason, 'prereq_bachelor_duration_to_master')
+  const bachelorViaPrereq = recoverSicasDegree({
+    name: 'Finance',
+    fields: { requirements: 'Applicant should be a senior high school graduate.', duration: '4 Years', description: 'Further study: Master in Finance.' },
+  })
+  assert.equal(bachelorViaPrereq.degree, 'Bachelor')
+  assert.equal(bachelorViaPrereq.reason, 'prereq_high_school_duration_to_bachelor')
+  // Stale boilerplate on 1-Year Chinese language course must not classify it as Master
+  const shortLang = recoverSicasDegree({
+    name: 'Long-term Chinese Language Course',
+    fields: { duration: '1 Year', requirements: 'Senior middle school education', description: 'Students who pass the master thesis defense will be awarded a Master degree.' },
+  })
+  assert.equal(shortLang.degree, 'Non-Degree')
+  assert.equal(shortLang.reason, 'duration_language_training_to_non_degree')
+  // Multi-track requirements ambiguity must not guess one degree
+  assert.equal(recoverSicasDegree({ name: 'Physics', fields: { requirements: "Master's applicant: Has a bachelor's degree. Doctoral applicant: Holds a master's degree.", duration: '3 Years' } }), null)
+  // Name keyword fallback (guard against normal words like Med/Bed and Foundation/Pre-Med)
+  assert.equal(recoverSicasDegree({ name: 'MBBS', fields: {} }).degree, 'Bachelor')
+  assert.equal(recoverSicasDegree({ name: 'Ph.D. in Data Science', fields: {} }).degree, 'Doctorate')
+  assert.equal(recoverSicasDegree({ name: 'Pre-Med Foundation', fields: {} }), null)
+  assert.equal(recoverSicasDegree({ name: 'Bed Studies', fields: {} }), null)
+  assert.equal(recoverSicasDegree({ name: 'Preparatory Engineering', fields: {} }), null)
+  // Statement negation & alternative degree rejection
+  assert.equal(recoverSicasDegree({ name: 'Law', fields: { description: "Applicants may be awarded a Bachelor's degree or Master's degree." } }), null)
+  assert.equal(recoverSicasDegree({ name: 'Law', fields: { description: "Students cannot be awarded a Bachelor's degree." } }), null)
+  // Plural prerequisite holders/graduates
+  assert.equal(recoverSicasDegree({ name: 'AI', fields: { requirements: "Bachelor's degree holders with HSK 4.", duration: '2 Years' } }).degree, 'Master')
+  assert.equal(recoverSicasDegree({ name: 'AI', fields: { requirements: "Master's degree holders may apply.", duration: '4 Years' } }).degree, 'Doctorate')
+  assert.equal(recoverSicasDegree({ name: 'AI', fields: { requirements: 'High school graduates may apply.', duration: '4 Years' } }).degree, 'Bachelor')
+  // Unrecoverable stays null
+  assert.equal(recoverSicasDegree({ name: 'Economics', fields: { requirements: 'With age 18 through 35.', duration: '4 Years', description: 'updating......' } }), null)
+})
+
+test('parseSicasListing binds sicas-<id> and fieldEvidence.degree for degreeId 1..4', () => {
+  const html = '<div class="item"><div class="detail"><div class="top"><div class="name"><a href="/School/58/U/55/P">Clinical Medicine</a></div></div></div></div>'
+  for (const [degreeId, expected] of [['1', 'Non-Degree'], ['2', 'Bachelor'], ['3', 'Master'], ['4', 'Doctorate']]) {
+    const listingUrl = `https://www.sicas.com.cn/Search/List?degreeId=${degreeId}&page=2`
+    const rows = parseSicasListing(html, {
+      sourceUrl: listingUrl,
+      fetchedAt: '2026-12-01T00:00:00Z',
+      rawSha256: 'b'.repeat(64),
+    })
+    assert.equal(rows.length, 1)
+    assert.equal(rows[0].id, 'sicas-55')
+    assert.equal(rows[0].degree, expected)
+    assert.equal(rows[0].fieldEvidence.degree.selector, '.item .detail .top .name > a')
+    assert.equal(rows[0].fieldEvidence.degree.sourceUrl, listingUrl)
+    assert.equal(rows[0].fieldEvidence.degree.evidenceHash, 'b'.repeat(64))
+    assert.ok(rows[0].fieldEvidence.degree.text.includes(expected))
+  }
+})
+
+test('collector skips withdrawn blacklist, avoids infinite unchanged degree rechecks, handles non-plain-text robots, and hydrates via listing', async () => {
+  const clock = clockFixture()
+  const withdrawn = { ...source(352, 27165), name: 'Test 123' }
+  const cleanHtml = page('Finance', 'Example University')
+  const cleanHash = sourceHash(cleanHtml)
+  const capturedNoDegree = {
+    ...source(58, 55),
+    name: 'Finance',
+    schoolName: 'Example University',
+    status: 'extracted',
+    fetchedAt: '2026-11-01T00:00:00Z',
+    evidenceHash: cleanHash,
+    fields: { duration: '4 Years', tuition: '￥ 9800 CNY/per year' },
+    fieldEvidence: {
+      duration: { text: 'The Finance at Example University is a 4 Years long program for international students, taught in Chinese.', selector: '.sc-info .sc-des' },
+      tuition: { text: 'Tuition Fee ￥ 9800 CNY/per year', selector: '.sidebar-detail > .item:nth-child(4) > .des' },
+    },
+  }
+
+  // Non-plain-text 200 HTML /robots.txt triggers escalating robots_unavailable without detail requests
+  const robotsHtmlResult = await collectSicasBatch({
+    sources: [source(1, 11)],
+    ...clock,
+    fetcher: async () => new Response('<html><body>Error</body></html>', { status: 200, headers: { 'content-type': 'text/html' } }),
+  })
+  assert.equal(robotsHtmlResult.summary.robotsUnavailable, true)
+  assert.equal(robotsHtmlResult.summary.attempted, 0)
+  assert.equal(robotsHtmlResult.state.hosts['www.sicas.com.cn'].reason, 'robots_unavailable')
+
+  // Blacklisted withdrawn record is never fetched; unchanged evidenceHash backs off after second check
+  const fetchedUrls = []
+  const fetcher = async url => {
+    fetchedUrls.push(url)
+    if (url.endsWith('/robots.txt')) return new Response(null, { status: 404 })
+    if (url.includes('/Search/List?degreeId=2')) {
+      return new Response('<div class="item"><div class="detail"><div class="top"><div class="name"><a href="/School/58/Slug/55/Slug">Finance</a></div></div></div></div>', { status: 200 })
+    }
+    return new Response(cleanHtml, { status: 200 })
+  }
+
+  const run1 = await collectSicasBatch({ sources: [withdrawn, capturedNoDegree], limit: 5, ...clock, fetcher })
+  assert.equal(run1.summary.withdrawnSkipped, 1)
+  assert.ok(!fetchedUrls.some(u => u.includes('27165')))
+  assert.equal(run1.summary.captured, 1)
+  // First check records checked_hashes and schedules +14d
+  assert.equal(run1.state.fieldBackfill.degree.checked_hashes['sicas-55'], cleanHash)
+
+  clock.advance(15 * 86400000)
+  const run2 = await collectSicasBatch({ sources: [capturedNoDegree], state: run1.state, limit: 5, ...clock, fetcher })
+  assert.equal(run2.summary.captured, 1)
+  assert.equal(run2.summary.unchangedRechecks, 1)
+  assert.equal(run2.state.fieldBackfill.degree.unchanged_degree_missing['sicas-55'], cleanHash)
+
+  // Third run 15 days later must NOT re-queue unchanged evidenceHash
+  clock.advance(15 * 86400000)
+  const run3 = await collectSicasBatch({ sources: [capturedNoDegree], state: run2.state, limit: 5, ...clock, fetcher })
+  assert.equal(run3.summary.attempted, 0)
+
+  // Listing hydration restores degree + fieldEvidence.degree
+  const hydrated = await collectSicasBatch({
+    sources: [capturedNoDegree],
+    state: run3.state,
+    limit: 5,
+    listingHydration: true,
+    listingPages: ['https://www.sicas.com.cn/Search/List?degreeId=2&page=1'],
+    ...clock,
+    fetcher,
+  })
+  assert.equal(hydrated.summary.listingHydrated, 1)
+  assert.equal(hydrated.records[0].fields.degree, 'Bachelor')
+  assert.ok(hydrated.records[0].fieldEvidence.degree.text.includes('Bachelor'))
+})
+
+test('listingHydration caps records at limit and updates same-batch worker records in place without stale duplicates', async () => {
+  const clock = clockFixture()
+  const baseHtml = page('Finance', 'Example University')
+  const baseHash = sourceHash(baseHtml)
+  const makeCaptured = id => ({
+    ...source(58, id),
+    name: `Finance ${id}`,
+    schoolName: 'Example University',
+    status: 'extracted',
+    fetchedAt: '2026-11-01T00:00:00Z',
+    evidenceHash: baseHash,
+    fields: { duration: '4 Years' },
+    fieldEvidence: { duration: { text: 'The Finance at Example University is a 4 Years long program for international students, taught in Chinese.', selector: '.sc-info .sc-des' } },
+  })
+  const manyListingHtml = [55, 56, 57, 58].map(id => `<div class="item"><div class="detail"><div class="top"><div class="name"><a href="/School/58/S/${id}/P">Finance ${id}</a></div></div></div></div>`).join('')
+
+  // 1) Limit enforcement: limit=2 (1 robots + 1 listing) must never return > 2 records even if 4 match
+  const capped = await collectSicasBatch({
+    sources: [55, 56, 57, 58].map(makeCaptured),
+    state: {
+      outcomes: Object.fromEntries([55, 56, 57, 58].map(id => [`sicas-${id}`, { status: 'captured', nextAttemptAt: '2027-01-01T00:00:00Z' }])),
+      fieldBackfill: { degree: { explicit_degree_missing: Object.fromEntries([55, 56, 57, 58].map(id => [`sicas-${id}`, Date.parse('2027-01-01T00:00:00Z')])) } },
+    },
+    limit: 2,
+    listingHydration: true,
+    listingPages: ['https://www.sicas.com.cn/Search/List?degreeId=2&page=1'],
+    ...clock,
+    fetcher: async url => url.endsWith('/robots.txt')
+      ? new Response(null, { status: 404 })
+      : new Response(manyListingHtml, { status: 200 }),
+  })
+  assert.ok(capped.records.length <= 2)
+
+  // 2) Same-batch worker() + listingHydration updates pushed T_new record in place without pushing duplicate T_old
+  const freshWorkerSource = { ...source(58, 55), status: 'link_only', fields: {} }
+  const sameBatch = await collectSicasBatch({
+    sources: [freshWorkerSource],
+    limit: 4,
+    listingHydration: true,
+    listingPages: ['https://www.sicas.com.cn/Search/List?degreeId=2&page=1'],
+    ...clock,
+    fetcher: async url => {
+      if (url.endsWith('/robots.txt')) return new Response(null, { status: 404 })
+      if (url.includes('/Search/List')) return new Response(manyListingHtml, { status: 200 })
+      return new Response(baseHtml, { status: 200 })
+    },
+  })
+  assert.equal(sameBatch.records.length, 1)
+  assert.equal(sameBatch.records[0].id, 'sicas-55')
+  assert.equal(sameBatch.records[0].fields.degree, 'Bachelor')
+  assert.equal(sameBatch.records[0].fetchedAt, sameBatch.state.outcomes['sicas-55'].fetchedAt)
+})
+
+test('collector archives HTTP 200 detail HTML as gzip when RUNNER_TEMP and SICAS_RAW_DIR are set', async () => {
+  const clock = clockFixture()
+  const runnerTemp = mkdtempSync(join(tmpdir(), 'sic-sicas-raw-'))
+  const rawDir = join(runnerTemp, 'raw')
+  const html = page('Finance', 'Example University')
+  try {
+    const result = await collectSicasBatch({
+      sources: [source(58, 55)],
+      limit: 2,
+      environment: { RUNNER_TEMP: runnerTemp, SICAS_RAW_DIR: rawDir },
+      ...clock,
+      fetcher: async url => new Response(url.endsWith('/robots.txt') ? null : html, { status: url.endsWith('/robots.txt') ? 404 : 200 }),
+    })
+    assert.equal(result.summary.captured, 1)
+    const gzPath = join(rawDir, `${sourceHash(html)}.html.gz`)
+    assert.equal(existsSync(gzPath), true)
+    assert.equal(gunzipSync(readFileSync(gzPath)).toString('utf8'), html)
+  } finally {
+    rmSync(runnerTemp, { recursive: true, force: true })
+  }
+})
+
+test('parseDurationYears returns upper bound for duration ranges and handles foundation/preparatory titles safely', () => {
+  assert.equal(parseDurationYears('1 - 4 Years'), 4)
+  assert.equal(parseDurationYears('2-4 Years'), 4)
+  assert.equal(parseDurationYears('1 to 4 Years'), 4)
+  assert.equal(parseDurationYears('1 year to 4 years'), 4)
+  assert.equal(parseDurationYears('6 - 12 Months'), 1)
+  assert.equal(parseDurationYears('12-24 Months'), 2)
+  assert.equal(parseDurationYears('1 - 2 Semesters'), 1)
+  assert.equal(parseDurationYears('4-8 Semesters'), 4)
+  assert.equal(parseDurationYears('2 - 4 Weeks'), 4 / 52)
+  assert.equal(parseDurationYears('N/A'), null)
+
+  for (const title of [
+    'Preparatory Course for Bachelor Programs',
+    "Preparatory Classes and Bachelor's Programs",
+    'Foundation Program for Bachelor of Engineering',
+    'Pre-Master Program',
+    'Pre-Med Foundation',
+    'Pre-University Program',
+    'Bridging Program for Master Studies',
+  ]) {
+    assert.equal(extractNameKeyword(title), null)
+  }
+
+  assert.equal(recoverSicasDegree({
+    name: "Preparatory Classes and Bachelor's Programs",
+    fields: { duration: '1 - 4 Years', requirements: 'Senior high school graduate.' },
+  }), null)
+  assert.equal(recoverSicasDegree({
+    name: 'Preparatory Course for Bachelor Programs',
+    fields: { duration: '1 - 4 Years', requirements: 'High school graduate' },
+  }), null)
+  assert.equal(recoverSicasDegree({
+    name: 'Foundation Program for Bachelor of Engineering',
+    fields: { duration: '4 Years', requirements: 'High school diploma' },
+  }), null)
+  assert.equal(recoverSicasDegree({
+    name: 'Pre-Master Program',
+    fields: { duration: '1.5 Years', requirements: "Applicants must hold a Bachelor's degree." },
+  }), null)
+
+  const preMasterShort = recoverSicasDegree({
+    name: 'Pre-Master Program',
+    fields: { duration: '1 Year', requirements: "Applicants must hold a Bachelor's degree." },
+  })
+  assert.equal(preMasterShort?.degree, 'Non-Degree')
+
+  const foundationShort = recoverSicasDegree({
+    name: 'Foundation Program',
+    fields: { duration: '1 Year', requirements: 'Senior high school graduate', description: 'This program is a Bachelor program.' },
+  })
+  assert.equal(foundationShort?.degree, 'Non-Degree')
+
+  const prepShort = recoverSicasDegree({
+    name: 'Preparatory Course for Bachelor Programs',
+    fields: { duration: '1 Year', description: 'This program is a Bachelor program.' },
+  })
+  assert.equal(prepShort?.degree, 'Non-Degree')
 })

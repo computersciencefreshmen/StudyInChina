@@ -1,6 +1,7 @@
 import { selectAdmissionCycle } from '@/lib/data/admission'
 import { hasConfirmedProgramDuration } from '@/lib/data/duration'
-import { isPublicStatus } from '@/lib/data/publication'
+import { isNeedsRefreshRecord } from '@/lib/data/freshness'
+import { isPublicStatus, resolveProgramLifecycle } from '@/lib/data/publication'
 import type {
   AdmissionCycle,
   City,
@@ -19,12 +20,16 @@ export function isIndexableProgram(
   admissionCycles: AdmissionCycle[],
   today: string,
 ): boolean {
+  const lifecycle = resolveProgramLifecycle(program, admissionCycles, today)
+  if (lifecycle === 'archived' || lifecycle === 'withdrawn') return false
+  if (program.needsRefresh || isNeedsRefreshRecord(program, today)) return false
+
   const cycle = selectAdmissionCycle(admissionCycles, program.id, today)
 
   return program.status === 'verified'
     && program.verificationScope !== 'identity'
     && Boolean(program.details)
-    && Boolean(cycle)
+    && (Boolean(cycle) || lifecycle === 'cycle_closed')
     && hasConfirmedProgramDuration(program)
     && program.teachingLanguages.length > 0
     && Boolean(program.applyUrl)

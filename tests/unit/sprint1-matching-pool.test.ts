@@ -16,7 +16,8 @@ import {
   selectDiversePreview,
   type MatchOpportunity,
 } from '@/lib/student-matching'
-import { studentMatchCatalog } from '@/lib/student-matching-data'
+import { expandedStudentMatchCatalog, studentMatchCatalog } from '@/lib/student-matching-data'
+import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 
 const TODAY = '2026-12-05'
 
@@ -111,5 +112,120 @@ describe('sprint 1 matching pool, Bilingual compatibility & ranking backfill', (
         expect(['qs', 'the', 'usnews', 'arwu']).toContain(item.bestRankSystem)
       }
     }
+  })
+
+  it('places needsRefresh official items in needsVerification, excludes archived/withdrawn, and wires collected intake/applicationState/degree', () => {
+    const data = bundleSchema.parse({ sources, cities, universities, programs, scholarships, admissionCycles })
+    const archivedIds = new Set(data.programs.filter(p => p.status === 'archived').map(p => p.id))
+    const baseRows = studentMatchCatalog(data, 'en', TODAY)
+    expect(baseRows.some(r => archivedIds.has(r.id))).toBe(false)
+
+    // Needs-refresh official item must go to needsVerification (never confirmedMatches)
+    const sample = baseRows.find(r => r.language?.value.includes('English'))!
+    const refreshResult = buildStudentMatches(
+      { education: '', language: 'English', budget: '', intake: '', degree: sample.degree?.value ?? 'master' },
+      [{ ...sample, verificationTier: 'partial_official', needsRefresh: true }],
+    )
+    expect(refreshResult.confirmedMatches).toHaveLength(0)
+    expect(refreshResult.needsVerification.map(m => m.row.id)).toContain(sample.id)
+
+    // Collected record with startDate, future deadline, and recoverable degree in name
+    const feed: ThirdPartyProgram[] = [
+      {
+        id: 'cucas-match-test',
+        sourceId: 'match-test',
+        schoolId: 'cucas-tsinghua',
+        schoolName: 'Tsinghua University',
+        provider: 'CUCAS',
+        name: 'Master of Computer Science',
+        sourceUrl: 'https://tsinghua.cucas.cn/match-test',
+        fetchedAt: '2026-12-05T00:00:00Z',
+        status: 'extracted',
+        official: false,
+        admissionYear: null,
+        fields: {
+          language: 'English',
+          startDate: 'Sep 1 , 2027',
+          deadline: 'Jun 30 , 2027',
+          tuition: '25000 CNY/year',
+        },
+      },
+      {
+        id: 'cucas-closed-test',
+        sourceId: 'closed-test',
+        schoolId: 'cucas-tsinghua',
+        schoolName: 'Tsinghua University',
+        provider: 'CUCAS',
+        name: 'Master of Closed Studies',
+        sourceUrl: 'https://tsinghua.cucas.cn/closed-test',
+        fetchedAt: '2026-12-05T00:00:00Z',
+        status: 'extracted',
+        official: false,
+        admissionYear: null,
+        fields: {
+          degree: 'Master',
+          language: 'English',
+          deadline: '2025-05-01',
+        },
+      },
+    ]
+    const expanded = expandedStudentMatchCatalog(data, feed, 'en', TODAY, 'match-rev')
+    const openRow = expanded.find(r => r.id === 'cucas-match-test')
+    const closedRow = expanded.find(r => r.id === 'cucas-closed-test')
+    expect(openRow?.degree?.value).toBe('master')
+    expect(openRow?.intake?.value).toBe('2027-autumn')
+    expect(openRow?.applicationState).toBe('open')
+    expect(openRow?.deadline?.value).toBe('2027-06-30')
+    expect(closedRow?.applicationState).toBe('closed')
+  })
+
+  it('includes both partial_official and collected_third_party in needsVerification when >48 partial_official candidates match', () => {
+    const url = 'https://admissions.example.edu/program'
+    const partialRows: MatchOpportunity[] = Array.from({ length: 55 }, (_, i) => ({
+      id: `partial-off-${i}`,
+      slug: `partial-off-${i}`,
+      cycleId: `official:partial-off-${i}`,
+      name: `Partial Official Program ${i}`,
+      university: `University P${i % 10}`,
+      year: '',
+      track: '',
+      round: '',
+      education: null,
+      language: { value: ['English'], url },
+      budget: null,
+      intake: null,
+      languageConditions: null,
+      verificationTier: 'partial_official',
+      needsRefresh: true,
+    }))
+    const collectedRows: MatchOpportunity[] = Array.from({ length: 20 }, (_, i) => ({
+      id: `collected-tp-${i}`,
+      slug: `collected-tp-${i}`,
+      cycleId: `collected:collected-tp-${i}`,
+      name: `Collected Program ${i}`,
+      university: `University C${i % 10}`,
+      year: '',
+      track: 'English',
+      round: '',
+      education: null,
+      language: { value: ['English'], url },
+      budget: null,
+      intake: null,
+      languageConditions: null,
+      verificationTier: 'collected_third_party',
+    }))
+
+    const res = buildStudentMatches(
+      { education: '', language: 'English', budget: '', intake: '' },
+      [...partialRows, ...collectedRows],
+    )
+
+    expect(res.totals.needsVerification).toBe(75)
+    expect(res.needsVerification).toHaveLength(48)
+    const partialInVerify = res.needsVerification.filter(m => m.row.verificationTier === 'partial_official')
+    const collectedInVerify = res.needsVerification.filter(m => m.row.verificationTier === 'collected_third_party')
+    expect(partialInVerify).toHaveLength(32)
+    expect(collectedInVerify).toHaveLength(16)
+    expect(res.needsVerification[0]?.row.verificationTier).toBe('partial_official')
   })
 })

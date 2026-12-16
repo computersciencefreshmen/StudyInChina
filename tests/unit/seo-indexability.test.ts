@@ -1,5 +1,7 @@
+import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 
+import { proxy } from '@/proxy'
 import {
   isIndexableCity,
   isIndexableProgram,
@@ -143,5 +145,46 @@ describe('SEO indexability policy', () => {
     expect(isIndexableCity(city, [university])).toBe(true)
     expect(isIndexableCity({ ...city, coordinates: null }, [university])).toBe(false)
     expect(isIndexableCity(city, [])).toBe(false)
+  })
+
+  it('enforces the 4-state soft-archival lifecycle indexability truth table', () => {
+    const today = '2026-08-08'
+    // Active & fresh -> indexable
+    expect(isIndexableProgram(program, [cycle], today)).toBe(true)
+
+    // Active but needsRefresh (reviewAfter < today, stale, or explicit needsRefresh) -> noindex / excluded
+    expect(isIndexableProgram({ ...program, reviewAfter: '2026-08-01' }, [cycle], today)).toBe(false)
+    expect(isIndexableProgram({ ...program, status: 'stale' }, [cycle], today)).toBe(false)
+    expect(isIndexableProgram({ ...program, needsRefresh: true }, [cycle], today)).toBe(false)
+
+    // cycle_closed / paused with complete profile -> indexable
+    const closedCycle: AdmissionCycle = {
+      ...cycle,
+      opensOn: '2026-01-01',
+      closesOn: '2026-07-01',
+      dateStatus: 'published',
+    }
+    expect(isIndexableProgram(program, [closedCycle], today)).toBe(true)
+    expect(isIndexableProgram({ ...program, lifecycleState: 'cycle_closed' }, [], today)).toBe(true)
+    expect(isIndexableProgram({ ...program, lifecycleState: 'paused' }, [], today)).toBe(true)
+    // cycle_closed with incomplete profile or overdue review -> not indexable
+    expect(isIndexableProgram({ ...program, lifecycleState: 'cycle_closed', details: undefined }, [], today)).toBe(false)
+    expect(isIndexableProgram({ ...program, lifecycleState: 'cycle_closed', reviewAfter: '2026-08-01' }, [], today)).toBe(false)
+
+    // archived -> not indexable
+    expect(isIndexableProgram({ ...program, status: 'archived' }, [cycle], today)).toBe(false)
+    expect(isIndexableProgram({ ...program, lifecycleState: 'archived' }, [cycle], today)).toBe(false)
+
+    // withdrawn -> not indexable
+    expect(isIndexableProgram({ ...program, lifecycleState: 'withdrawn' }, [cycle], today)).toBe(false)
+    expect(isIndexableProgram({ ...program, id: 'sicas-27165' }, [cycle], today)).toBe(false)
+  })
+
+  it('returns HTTP 410 from proxy for withdrawn program routes', () => {
+    const localized = proxy(new NextRequest('https://studyinchinaatlas.com/en/programs/sicas-27165'))
+    expect(localized.status).toBe(410)
+
+    const unlocalized = proxy(new NextRequest('https://studyinchinaatlas.com/programs/sicas-27165'))
+    expect(unlocalized.status).toBe(410)
   })
 })

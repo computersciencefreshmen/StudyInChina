@@ -259,7 +259,7 @@ test('R2.2: English-only SEA country tracks render 200 for thailand/vietnam/indo
 })
 
 test('R3.1: /en/pricing certainty tiers ($49/$79/$99/$699–$999) require non-guarantee consent and submit to /api/certainty/inquiry', async ({ page }) => {
-  await page.goto('/en/pricing', { waitUntil: 'domcontentloaded' })
+  await page.goto('/en/pricing', { waitUntil: 'networkidle' })
   await assertNoForbiddenBranding(page, '/en/pricing')
 
   const banner = page.getByTestId('certainty-compliance-banner')
@@ -281,8 +281,13 @@ test('R3.1: /en/pricing certainty tiers ($49/$79/$99/$699–$999) require non-gu
   const submitBtn = certaintyForm.locator('button[type="submit"]')
   await expect(submitBtn).toBeDisabled()
 
-  await certaintyForm.locator('input[type="email"]').fill('certainty-e2e@example.com')
-  await checkbox.check()
+  const emailInput = certaintyForm.locator('input[type="email"]')
+  await expect(async () => {
+    await emailInput.fill('certainty-e2e@example.com')
+    await expect(emailInput).toHaveValue('certainty-e2e@example.com')
+    await checkbox.check()
+    await expect(checkbox).toBeChecked()
+  }).toPass({ timeout: 10_000 })
   await expect(submitBtn).toBeEnabled()
 
   const [res] = await Promise.all([

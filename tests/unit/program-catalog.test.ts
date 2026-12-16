@@ -247,4 +247,89 @@ describe('server-side program catalogue', () => {
     expect(filters.scholarship).toBe('')
     expect(filters.sort).toBe('default')
   })
+
+  it('omits partialPage from href when <= 1 and preserves it when > 1', () => {
+    const first = parseProgramCatalogFilters({ degree: 'master', partialPage: '1' })
+    expect(first.partialPage).toBeUndefined()
+    expect(programCatalogHref('en', first)).not.toContain('partialPage')
+
+    const second = parseProgramCatalogFilters({ degree: 'master', partialPage: '2' })
+    expect(second.partialPage).toBe(2)
+    expect(programCatalogHref('en', second)).toContain('partialPage=2')
+    expect(programCatalogHref('en', second, 1, 1)).not.toContain('partialPage')
+  })
+
+  it('evaluates language and discipline on revived needsRefresh records with discovery metadata unless conflicted', () => {
+    const fixture = tuitionFixture()
+    const baseProgram = {
+      ...fixture.programs[0]!,
+      name: { en: 'Applied Physics' },
+      discipline: 'science' as const,
+      teachingLanguages: ['English'],
+      status: 'stale' as const,
+      needsRefresh: true,
+    }
+    const revivedDiscovery = {
+      ...baseProgram,
+      id: 'revived-discovery-ok',
+      slug: 'revived-discovery-ok',
+      discovery: {
+        identityAcceptedAt: '2026-08-01',
+        currentFacts: false,
+        currentFieldPaths: [],
+      },
+    }
+    const conflictedLang = {
+      ...baseProgram,
+      id: 'revived-conflict-lang',
+      slug: 'revived-conflict-lang',
+      discovery: {
+        identityAcceptedAt: '2026-08-01',
+        currentFacts: false,
+        currentFieldPaths: [],
+        fieldStates: { teachingLanguages: 'conflict' },
+      },
+    }
+    const conflictedDisc = {
+      ...baseProgram,
+      id: 'revived-conflict-disc',
+      slug: 'revived-conflict-disc',
+      discovery: {
+        identityAcceptedAt: '2026-08-01',
+        currentFacts: false,
+        currentFieldPaths: [],
+        fieldStates: { discipline: 'conflict' },
+      },
+    }
+    const strictDiscoveryOnly = {
+      ...baseProgram,
+      id: 'strict-discovery-unconfirmed',
+      slug: 'strict-discovery-unconfirmed',
+      needsRefresh: undefined,
+      discovery: {
+        identityAcceptedAt: '2026-08-01',
+        currentFacts: false,
+        currentFieldPaths: [],
+      },
+    }
+    delete (strictDiscoveryOnly as { needsRefresh?: boolean }).needsRefresh
+
+    const scoped: DataBundle = {
+      ...fixture,
+      programs: [revivedDiscovery, conflictedLang, conflictedDisc, strictDiscoveryOnly],
+      admissionCycles: [],
+    }
+
+    const byLang = queryProgramCatalog(scoped, parseProgramCatalogFilters({ language: 'English' }), '2026-12-02')
+    expect(byLang.items.map((item) => item.program.id)).toEqual([
+      'revived-discovery-ok',
+      'revived-conflict-disc',
+    ])
+
+    const byDiscipline = queryProgramCatalog(scoped, parseProgramCatalogFilters({ discipline: 'science' }), '2026-12-02')
+    expect(byDiscipline.items.map((item) => item.program.id)).toEqual([
+      'revived-discovery-ok',
+      'revived-conflict-lang',
+    ])
+  })
 })

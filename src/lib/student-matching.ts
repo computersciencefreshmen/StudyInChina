@@ -32,6 +32,7 @@ export type MatchOpportunity = {
   bestRank?: number
   bestRankSystem?: 'qs' | 'the' | 'usnews' | 'arwu'
   verificationTier?: 'verified' | 'partial_official' | 'collected_third_party'
+  needsRefresh?: boolean
   evidenceLabel?: string
   sourceUrl?: string
 }
@@ -221,6 +222,7 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
 
 const MAX_GROUP_RESULTS = 24
 const MAX_VERIFY_RESULTS = 48
+const MAX_VERIFY_COLLECTED_RESERVED = 16
 const MAX_NEAR_RESULTS = 10
 
 export function opportunityCompleteness(row: MatchOpportunity) {
@@ -298,7 +300,8 @@ export function selectDiversePreview<T extends { row: MatchOpportunity }>(
 }
 
 export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[]) {
-  const isVerified = (row: MatchOpportunity) => !row.verificationTier || row.verificationTier === 'verified'
+  const isVerified = (row: MatchOpportunity) => (!row.verificationTier || row.verificationTier === 'verified') && !row.needsRefresh
+  const tierOrder = (row: MatchOpportunity) => isVerified(row) ? 0 : row.verificationTier === 'partial_official' ? 1 : 2
   const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
     : row.applicationState === 'upcoming' ? 1 : 2
   const ranked = rows.filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
@@ -317,13 +320,17 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
       || b.met - a.met
       || a.unknown - b.unknown
       || b.focus - a.focus
+      || tierOrder(a.row) - tierOrder(b.row)
       || readiness(a.row) - readiness(b.row)
       || b.quality - a.quality
       || (a.row.bestRank ?? a.row.qsRank ?? 999_999) - (b.row.bestRank ?? b.row.qsRank ?? 999_999)
       || a.row.name.localeCompare(b.row.name) || a.row.cycleId.localeCompare(b.row.cycleId))
   const selected = new Set<string>()
   const rawConfirmed: Array<{ row: MatchOpportunity; reasons: MatchReason[] }> = []
-  const rawVerify: typeof rawConfirmed = []
+  const verifyCandidates: typeof rawConfirmed = []
+  const verifyOther: number[] = []
+  const verifyPartialOfficial: number[] = []
+  const verifyCollected: number[] = []
   const nearMatches: typeof rawConfirmed = []
   let confirmed = 0
   let needsVerificationCount = 0
@@ -338,13 +345,33 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
         if (rawConfirmed.length < MAX_GROUP_RESULTS) rawConfirmed.push({ row, reasons })
       } else {
         needsVerificationCount++
-        if (rawVerify.length < MAX_VERIFY_RESULTS) rawVerify.push({ row, reasons })
+        const idx = verifyCandidates.length
+        verifyCandidates.push({ row, reasons })
+        if (row.verificationTier === 'partial_official') verifyPartialOfficial.push(idx)
+        else if (row.verificationTier === 'collected_third_party') verifyCollected.push(idx)
+        else verifyOther.push(idx)
       }
     } else {
       conflicts++
       if (nearMatches.length < MAX_NEAR_RESULTS) nearMatches.push({ row, reasons })
     }
   }
+  const chosenVerifyIndices = new Set<number>()
+  for (const idx of verifyOther) {
+    if (chosenVerifyIndices.size >= MAX_VERIFY_RESULTS) break
+    chosenVerifyIndices.add(idx)
+  }
+  const remainingVerifySlots = MAX_VERIFY_RESULTS - chosenVerifyIndices.size
+  if (remainingVerifySlots > 0) {
+    const collectedReserve = verifyPartialOfficial.length > 0 && verifyCollected.length > 0
+      ? Math.min(MAX_VERIFY_COLLECTED_RESERVED, verifyCollected.length, remainingVerifySlots)
+      : 0
+    const partialTake = Math.min(verifyPartialOfficial.length, remainingVerifySlots - collectedReserve)
+    const collectedTake = Math.min(verifyCollected.length, remainingVerifySlots - partialTake)
+    for (let i = 0; i < partialTake; i++) chosenVerifyIndices.add(verifyPartialOfficial[i]!)
+    for (let i = 0; i < collectedTake; i++) chosenVerifyIndices.add(verifyCollected[i]!)
+  }
+  const rawVerify = verifyCandidates.filter((_, idx) => chosenVerifyIndices.has(idx))
   const confirmedMatches = diversifyTop(rawConfirmed)
   const needsVerification = diversifyTop(rawVerify)
   const matches = [...confirmedMatches, ...needsVerification].slice(0, 5)

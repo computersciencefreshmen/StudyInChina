@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/config'
 
 export type LocalizedText = Partial<Record<Locale, string>>
 export type ContentStatus = 'draft' | 'verified' | 'stale' | 'archived'
+export type ProgramLifecycleState = 'active' | 'cycle_closed' | 'paused' | 'archived' | 'withdrawn'
 export type Region = 'north' | 'northeast' | 'east' | 'south' | 'central' | 'southwest' | 'northwest'
 export type DegreeLevel = 'bachelor' | 'master' | 'doctorate' | 'language' | 'foundation' | 'other'
 export type Discipline = 'engineering' | 'business' | 'medicine' | 'chinese-education' | 'humanities' | 'law-ir' | 'science' | 'art-design' | 'other'
@@ -96,6 +97,9 @@ export type Program = AuditMeta & {
   applyUrl: string | null
   languageRequirements: LanguageRequirement[]
   verificationScope?: 'identity' | 'facts' | 'complete'
+  lifecycleState?: ProgramLifecycleState
+  replacementSlug?: string
+  needsRefresh?: boolean
   details?: ProgramDetails
   supplementaryDetails?: Partial<Omit<ProgramDetails, 'studyMode'>>
 }

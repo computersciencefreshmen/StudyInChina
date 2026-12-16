@@ -11,6 +11,28 @@ import { isContentPreviewEnabled } from './preview'
 import type { DataBundle } from './types'
 import { canonicalUniversitySlug } from './slug-aliases'
 import { selectDetailedPublicPrograms } from './public-program-quality'
+import type { IdentityAcceptance } from './identity-acceptance'
+import type { FieldVerification } from './field-verification'
+import {
+  resolveProgramLifecycle,
+  selectArchivedAlternatives,
+  selectArchivedOfficialPrograms,
+  selectUnifiedOfficialBundle,
+  selectUnifiedProgramForDetail,
+  type UnifiedProgramDetailResult,
+} from './publication'
+
+const EMPTY_IDENTITIES = Object.freeze([]) as unknown as IdentityAcceptance[]
+const EMPTY_FIELD_EVIDENCE = Object.freeze([]) as unknown as FieldVerification[]
+
+export {
+  resolveProgramLifecycle,
+  selectArchivedAlternatives,
+  selectArchivedOfficialPrograms,
+  selectUnifiedOfficialBundle,
+  selectUnifiedProgramForDetail,
+  type UnifiedProgramDetailResult,
+}
 
 export const getAllData = cache((): DataBundle => readValidatedCatalogBundle())
 
@@ -39,9 +61,45 @@ const getRepositoryData = cache(async (today: string): Promise<DataBundle> => {
     activeCatalogRepository().mode === 'json' ? readFieldVerifications() : []), today, data)
 })
 
+async function getUnifiedRepositoryData(today: string): Promise<DataBundle> {
+  const data = await activeCatalogRepository().getBundle()
+  const previewEnabled = isContentPreviewEnabled(process.env)
+  if (previewEnabled) return data
+  const isJson = activeCatalogRepository().mode === 'json'
+  const rawIdentities = isJson ? readIdentityAcceptances(undefined, { strictProjection: true }) : EMPTY_IDENTITIES
+  const rawFieldEvidence = isJson ? readFieldVerifications() : EMPTY_FIELD_EVIDENCE
+  const identities = rawIdentities.length ? rawIdentities : EMPTY_IDENTITIES
+  const fieldEvidence = rawFieldEvidence.length ? rawFieldEvidence : EMPTY_FIELD_EVIDENCE
+  return selectUnifiedOfficialBundle(data, today, identities, fieldEvidence)
+}
+
 /** Runtime page loader used by json, shadow, and d1 deployments. */
 export function getCatalogData(): Promise<DataBundle> {
   return getRepositoryData(getTodayDate())
+}
+
+/**
+ * Runtime unified official catalog loader for public catalog queries, match
+ * pool, university pages, and sitemap generation. Preserves `getCatalogData()`
+ * for strict `CatalogApiService` and `validate:directory` compatibility.
+ */
+export function getUnifiedCatalogData(today = getTodayDate()): Promise<DataBundle> {
+  return getUnifiedRepositoryData(today)
+}
+
+/**
+ * Resolves an official program for detail rendering, including `archived`
+ * programs that are excluded from the public catalog list.
+ */
+export async function getUnifiedProgramForDetail(
+  slug: string,
+  today = getTodayDate(),
+): Promise<UnifiedProgramDetailResult | undefined> {
+  const [rawBundle, unifiedBundle] = await Promise.all([
+    activeCatalogRepository().getBundle(),
+    getUnifiedCatalogData(today),
+  ])
+  return selectUnifiedProgramForDetail(rawBundle, slug, today, unifiedBundle)
 }
 
 export async function getCatalogUniversityBySlug(slug: string) {

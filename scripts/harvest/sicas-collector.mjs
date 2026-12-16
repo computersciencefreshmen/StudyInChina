@@ -2,13 +2,15 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve, join, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { parseSicasProgram, sicasProgramIdentity, sourceHash } from './sicas-parser.mjs'
+import { parseSicasListing, parseSicasProgram, sicasProgramIdentity, sourceHash } from './sicas-parser.mjs'
 import { prioritizeSicasQueue } from './sicas-school-priority.mjs'
 import { degreeBackfill, degreeDue, degreeHint, finishDegreeCheck, selectDegreeAndDiscovery } from './sicas-degree-backfill.mjs'
+import { programWithdrawalReason } from '../../src/lib/program-publication-policy.mjs'
 
 const HOST = 'www.sicas.com.cn'
 const UA = 'StudyInChinaPublicResearch/1.0 (authorized public programme collection)'
 const DAY = 86_400_000, MAX_BODY = 4 * 1024 * 1024, MAX_BYTES = 64 * 1024 * 1024
+const ROBOTS_BACKOFF_MINUTES = [15, 60, 360]
 const iso = time => new Date(time).toISOString()
 const validTime = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
 const future = (value, now) => validTime(value) && Date.parse(value) > now
@@ -17,6 +19,11 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 export function normalizeSicasState(input = {}) {
   const state = { schemaVersion: 1, provider: 'SICAS', cursor: Math.max(0, Math.floor(Number(input.cursor) || 0)), outcomes: {}, hosts: {} }
   if (validTime(input.updatedAt)) state.updatedAt = input.updatedAt
+  if (input.listingCursor && typeof input.listingCursor === 'object') {
+    const degreeId = Math.min(4, Math.max(1, Math.floor(Number(input.listingCursor.degreeId) || 1)))
+    const page = Math.max(1, Math.floor(Number(input.listingCursor.page) || 1))
+    state.listingCursor = { degreeId, page }
+  }
   for (const [id, row] of Object.entries(input.outcomes || {})) {
     if (!/^sicas-\d+$/.test(id) || !row || !['captured', 'unavailable', 'retry', 'invalid', 'blocked'].includes(row.status)) continue
     const safe = { status: row.status, attempts: Math.max(0, Math.floor(Number(row.attempts) || 0)) }
@@ -30,6 +37,7 @@ export function normalizeSicasState(input = {}) {
   if (host && validTime(host.blockedUntil)) state.hosts[HOST] = {
     blockedUntil: host.blockedUntil, reason: /^[a-z0-9_]{1,80}$/.test(host.reason || '') ? host.reason : 'source_cooldown',
     ...(Number.isInteger(host.httpStatus) ? { httpStatus: host.httpStatus } : {}),
+    ...(Number.isInteger(host.consecutiveFailures) && host.consecutiveFailures > 0 ? { consecutiveFailures: host.consecutiveFailures } : {}),
   }
   return state
 }
@@ -87,7 +95,8 @@ function retryAfter(value, now) {
 /** Pure batch boundary: the caller owns durable state and canonical feed writes.
  * No model key, account, official site, or publication endpoint is touched here. */
 export async function collectSicasBatch({ sources = [], state: inputState = {}, limit = 150, deadlineAt,
-  environment = process.env, fetcher = globalThis.fetch, now = Date.now, sleeper = wait, archive, schoolTargets = new Map(), repairProgramId } = {}) {
+  environment = process.env, fetcher = globalThis.fetch, now = Date.now, sleeper = wait, archive,
+  schoolTargets = new Map(), repairProgramId, listingHydration = false, listingPages, maxListingPages = 2 } = {}) {
   if (repairProgramId && !/^sicas-[1-9][0-9]{0,11}$/u.test(repairProgramId)) throw new Error('invalid_degree_repair_id')
   const state = normalizeSicasState(inputState), records = [], receipts = []
   const start = now(), deadline = Math.min(Number.isFinite(deadlineAt) ? deadlineAt : start + 9 * 60_000, start + 9 * 60_000)
@@ -96,12 +105,18 @@ export async function collectSicasBatch({ sources = [], state: inputState = {}, 
   const parsedLimit = Number(limit)
   const maxRequests = Number.isFinite(parsedLimit) ? Math.max(0, Math.min(250, Math.floor(parsedLimit))) : 150
   const summary = { provider: 'SICAS', startedAt: iso(start), attempted: 0, captured: 0, unavailable: 0, deferred: 0,
-    requests: 0, bytes: 0, modelCalls: 0, officialVerificationPerformed: false, maxInFlight: 0, stoppedHost: false }
+    requests: 0, bytes: 0, modelCalls: 0, officialVerificationPerformed: false, maxInFlight: 0, stoppedHost: false,
+    robotsUnavailable: false, withdrawnSkipped: 0, listingHydrated: 0, unchangedRechecks: 0, changedRecords: 0 }
   let nextStart = start, rateChain = Promise.resolve(), policy = null, stopped = false, inflight = 0
   const blocked = () => stopped || future(state.hosts[HOST]?.blockedUntil, now())
-  const stop = (reason, status, until) => {
+  const stop = (reason, status, until, consecutiveFailures) => {
     stopped = true; summary.stoppedHost = true
-    state.hosts[HOST] = { blockedUntil: iso(until), reason, ...(status ? { httpStatus: status } : {}) }
+    state.hosts[HOST] = {
+      blockedUntil: iso(until),
+      reason,
+      ...(status ? { httpStatus: status } : {}),
+      ...(consecutiveFailures ? { consecutiveFailures } : {}),
+    }
   }
   let rawDirectory = null
   if (environment.SICAS_RAW_DIR && environment.RUNNER_TEMP) {
@@ -165,11 +180,19 @@ export async function collectSicasBatch({ sources = [], state: inputState = {}, 
   if (blocked() || start >= deadline || !sources.length || maxRequests === 0) { summary.stoppedHost = blocked(); return finish() }
   const robots = await request(`https://${HOST}/robots.txt`, 'robots')
   if (blocked()) return finish()
-  if (robots.status === 404 || robots.status === 410) policy = sicasRobotsPolicy('')
-  else if (robots.status === 200 && !/text\/html/i.test(robots.contentType) && !/<html|<!doctype/i.test(robots.html)) policy = sicasRobotsPolicy(robots.html)
-  else {
+  if (robots.status === 404 || robots.status === 410) {
+    policy = sicasRobotsPolicy('')
+    if (state.hosts[HOST]?.reason === 'robots_unavailable') delete state.hosts[HOST]
+  } else if (robots.status === 200 && !/text\/html/i.test(robots.contentType) && !/<html|<!doctype/i.test(robots.html)) {
+    policy = sicasRobotsPolicy(robots.html)
+    if (state.hosts[HOST]?.reason === 'robots_unavailable') delete state.hosts[HOST]
+  } else {
     // Never follow a robots redirect to an HTML page or a different host.
-    stop('robots_unavailable', robots.status, now() + 15 * 60_000)
+    const priorFailures = state.hosts[HOST]?.reason === 'robots_unavailable' ? (state.hosts[HOST].consecutiveFailures || 0) : 0
+    const nextFailures = Math.min(6, priorFailures + 1)
+    const backoffMinutes = ROBOTS_BACKOFF_MINUTES[Math.min(ROBOTS_BACKOFF_MINUTES.length - 1, nextFailures - 1)]
+    summary.robotsUnavailable = true
+    stop('robots_unavailable', robots.status, now() + backoffMinutes * 60_000, nextFailures)
     return finish()
   }
   const ordered = roundRobinSicasSources(sources), eligible = [], repairs = []
@@ -177,9 +200,13 @@ export async function collectSicasBatch({ sources = [], state: inputState = {}, 
   const initialCursor = state.cursor % ordered.length
   for (let scanned = 0; scanned < ordered.length; scanned++) {
     const index = (initialCursor + scanned) % ordered.length, source = ordered[index]
+    if (programWithdrawalReason(source)) {
+      summary.withdrawnSkipped++
+      continue
+    }
     const outcome = state.outcomes[source.id]
     const entry = { source, afterCursor: (index + 1) % ordered.length }
-    if (degreeDue(degreeQueue, source.id, now()) && (outcome?.status === 'captured' || !future(outcome?.nextAttemptAt, now()))) {
+    if (degreeDue(degreeQueue, source.id, now(), source.evidenceHash) && (outcome?.status === 'captured' || !future(outcome?.nextAttemptAt, now()))) {
       repairs.push(entry)
       continue
     }
@@ -194,6 +221,7 @@ export async function collectSicasBatch({ sources = [], state: inputState = {}, 
   const discovery = schoolTargets.size ? prioritizeSicasQueue(eligible, ordered, state.outcomes, schoolTargets) : eligible
   const orderedRepairs = prioritizeSicasQueue(repairs, ordered, state.outcomes, schoolTargets, row => degreeHint(row.fields?.description))
   const queue = selectDegreeAndDiscovery(discovery, orderedRepairs, Math.max(0, maxRequests - summary.requests), repairProgramId)
+  const pushedById = new Map()
   let next = 0
   async function worker() {
     while (next < queue.length && !summary.archiveUnavailable && !blocked() && summary.requests < maxRequests && now() < deadline && summary.bytes < MAX_BYTES) {
@@ -233,8 +261,19 @@ export async function collectSicasBatch({ sources = [], state: inputState = {}, 
         let record = null
         try { record = parseSicasProgram(response.html, { source, sourceUrl: identity.url, fetchedAt, rawSha256: response.receipt.rawSha256 }) } catch { /* Unsupported HTML stays retryable, never guessed. */ }
         if (record) {
+          if (programWithdrawalReason(record)) {
+            summary.withdrawnSkipped++
+            state.outcomes[source.id] = { ...base, status: 'invalid', nextAttemptAt: iso(now() + 30 * DAY), errorCode: 'withdrawn_listing' }
+            continue
+          }
           if (response.receipt.archiveSha256) record.archiveSha256 = response.receipt.archiveSha256
           finishDegreeCheck(degreeQueue, record, now())
+          if (source.evidenceHash && record.evidenceHash === source.evidenceHash && (source.fields?.degree || '') === (record.fields?.degree || '')) {
+            summary.unchangedRechecks++
+          } else {
+            summary.changedRecords++
+          }
+          pushedById.set(record.id, records.length)
           records.push(record); summary.captured++
           state.outcomes[source.id] = { ...base, status: 'captured', nextAttemptAt: iso(now() + 30 * DAY) }
         } else state.outcomes[source.id] = { ...base, status: 'retry', nextAttemptAt: iso(now() + retryDelay(attempts)), errorCode: 'unstructured_or_missing_identity' }
@@ -245,6 +284,83 @@ export async function collectSicasBatch({ sources = [], state: inputState = {}, 
     }
   }
   await Promise.all([worker(), worker()])
+
+  const shouldHydrateListings = (listingHydration || (Array.isArray(listingPages) && listingPages.length > 0))
+    && !summary.archiveUnavailable && !blocked() && summary.requests < maxRequests && now() < deadline && summary.bytes < MAX_BYTES
+  if (shouldHydrateListings) {
+    const missingById = new Map()
+    for (const source of sources) {
+      if (source?.provider === 'SICAS' && source.status === 'extracted' && !source.fields?.degree?.trim() && !programWithdrawalReason(source)) {
+        const hasAllEvidence = Object.keys(source.fields || {}).every(key => typeof source.fieldEvidence?.[key]?.text === 'string')
+        if (hasAllEvidence) missingById.set(source.id, source)
+      }
+    }
+    for (const record of records) {
+      if (record.fields?.degree?.trim() || programWithdrawalReason(record)) missingById.delete(record.id)
+      else missingById.set(record.id, record)
+    }
+    const targetUrls = Array.isArray(listingPages) && listingPages.length
+      ? listingPages
+      : (() => {
+          if (!missingById.size) return []
+          const cursor = state.listingCursor || { degreeId: 1, page: 1 }
+          const urls = []
+          let d = cursor.degreeId, p = cursor.page
+          for (let i = 0; i < Math.max(0, maxListingPages); i++) {
+            urls.push(`https://${HOST}/Search/List?degreeId=${d}&page=${p}`)
+            p++
+            if (p > 250) { p = 1; d = d >= 4 ? 1 : d + 1 }
+          }
+          return urls
+        })()
+    for (const listingUrl of targetUrls) {
+      if (!missingById.size || records.length >= maxRequests || blocked() || summary.requests >= maxRequests || now() >= deadline || summary.bytes >= MAX_BYTES) break
+      if (!policy.allows(listingUrl)) continue
+      summary.attempted++
+      const response = await request(listingUrl, 'listing')
+      if (response.errorCode === 'batch_deferred' || blocked()) { if (response.errorCode === 'batch_deferred') summary.deferred++; break }
+      if (response.status !== 200) continue
+      const entries = parseSicasListing(response.html, {
+        sourceUrl: listingUrl,
+        fetchedAt: response.receipt.fetchedAt,
+        rawSha256: response.receipt.rawSha256,
+      })
+      for (const entry of entries) {
+        if (programWithdrawalReason(entry) || !entry.degree || !entry.fieldEvidence?.degree) continue
+        if (pushedById.has(entry.id)) {
+          const pushed = records[pushedById.get(entry.id)]
+          if (!pushed.fields?.degree?.trim()) {
+            pushed.fields = { ...pushed.fields, degree: entry.degree }
+            pushed.fieldEvidence = { ...(pushed.fieldEvidence || {}), degree: entry.fieldEvidence.degree }
+            finishDegreeCheck(degreeQueue, pushed, now())
+            summary.listingHydrated++
+            summary.changedRecords++
+          }
+          missingById.delete(entry.id)
+          continue
+        }
+        if (records.length >= maxRequests) break
+        const existing = missingById.get(entry.id)
+        if (!existing) continue
+        const hydrated = structuredClone(existing)
+        hydrated.fields = { ...hydrated.fields, degree: entry.degree }
+        hydrated.fieldEvidence = { ...(hydrated.fieldEvidence || {}), degree: entry.fieldEvidence.degree }
+        finishDegreeCheck(degreeQueue, hydrated, now())
+        pushedById.set(entry.id, records.length)
+        records.push(hydrated)
+        missingById.delete(entry.id)
+        summary.listingHydrated++
+        summary.changedRecords++
+      }
+      if (!Array.isArray(listingPages)) {
+        const parsed = new URL(listingUrl)
+        const d = Math.min(4, Math.max(1, Number(parsed.searchParams.get('degreeId')) || 1))
+        const p = Math.max(1, Number(parsed.searchParams.get('page')) || 1)
+        state.listingCursor = entries.length > 0 ? { degreeId: d, page: p + 1 } : { degreeId: d >= 4 ? 1 : d + 1, page: 1 }
+      }
+    }
+  }
+
   return finish()
 }
 

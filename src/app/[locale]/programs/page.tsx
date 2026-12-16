@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { isVisualMediaQuery } from '@/lib/visual-media'
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 import { ProgramExplorerV2 } from '@/components/features/ProgramExplorerV2'
 import { LinkButton, PageHero } from '@/components/ui'
 import { getMessages } from '@/i18n/messages'
@@ -38,6 +39,7 @@ export default async function ProgramsPage({
 }) {
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
+  await connection()
   const messages = getMessages(locale)
   const today = getTodayDate()
   const filters = parseProgramCatalogFilters(await searchParams)

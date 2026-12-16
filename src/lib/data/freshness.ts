@@ -44,6 +44,14 @@ export function isCurrentVerifiedRecord(
   return record.status === 'verified' && getFreshnessState(record, today) === 'fresh'
 }
 
+export function isNeedsRefreshRecord(
+  record: Pick<AuditMeta, 'reviewAfter' | 'status'>,
+  today = getTodayDate(),
+): boolean {
+  return record.status === 'stale'
+    || (record.status === 'verified' && getFreshnessState(record, today) === 'overdue')
+}
+
 export function isWithinPostDeadlineGrace(
   deadline: string | null,
   today = getTodayDate(),

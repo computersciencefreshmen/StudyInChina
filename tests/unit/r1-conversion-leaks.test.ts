@@ -579,6 +579,31 @@ describe('R1.3 expanded match pool, verification separation & partial-evidence e
     expect(scholarshipOnly.partialItems).toEqual([])
     expect(scholarshipOnly.partialTotal).toBe(0)
 
+    // Degree filter routes records lacking degree evidence into partialItems ("学位待核实" fallback) without mixing into primary items
+    const unknownDegreeRow: ThirdPartyProgram = {
+      id: 'cucas-no-degree',
+      sourceId: '3',
+      schoolId: 'cucas-alpha',
+      schoolName: 'Alpha University',
+      provider: 'CUCAS',
+      name: 'Systems Engineering',
+      sourceUrl: 'https://alpha.cucas.cn/3',
+      fetchedAt: '2026-11-17T00:00:00Z',
+      status: 'extracted',
+      official: false,
+      admissionYear: null,
+      fields: { language: 'English' },
+    }
+    const degreeNarrowed = queryUnifiedProgramData(
+      testBundle,
+      [...capturedRows, unknownDegreeRow],
+      parseProgramCatalogFilters({ degree: 'master', language: 'English' }),
+      TODAY,
+      'rev',
+    )
+    expect(degreeNarrowed.items.some((item) => 'collected' in item && item.collected.id === 'cucas-no-degree')).toBe(false)
+    expect(degreeNarrowed.partialItems.some((item) => 'collected' in item && item.collected.id === 'cucas-no-degree')).toBe(true)
+
     // Narrowing tuition filter activates partialItems, excludes over-budget conflicts, and puts reviewed partial first
     const narrowed = queryUnifiedProgramData(
       testBundle,

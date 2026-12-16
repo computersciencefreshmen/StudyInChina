@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { FEED_BRANCH, MAX_INDEX_BYTES, MAX_INDEX_RECORDS, emptyProgress, feedRevision, loadProgramFeed, mergeProgramRecords, sanitizeProgram, sha256, writeProgramFeed } from './program-catalog-feed.mjs'
 import { checkpointFeed, collectFeedCandidate, harvestMonitor, harvestProgramCatalog, publishFeedCandidate } from './harvest-program-catalog.mjs'
 import { pushCatalogCheckpoint } from './push-catalog-checkpoint.mjs'
+import { runDegreeRecovery } from '../harvest/sicas-degree-recovery.mjs'
 
 const roots = []
 afterEach(() => {
@@ -232,4 +233,239 @@ test('refuses checkpoint publication unless the data branch explicitly disables 
   const git = fakeGit(root)
   assert.throws(() => checkpointFeed(root, 'abc', git.run), /feed_preview_not_disabled/)
   assert.equal(git.calls.some(args => args[0] === 'push'), false)
+})
+
+test('sanitizeProgram validates grounded prerequisite-duration degree evidence and rejects fabricated quotes', () => {
+  const valid = {
+    ...program(10, 'extracted'),
+    fields: {
+      degree: 'Bachelor',
+      duration: '4 Years',
+      requirements: 'Applicant should be a senior high school graduate.',
+    },
+    fieldEvidence: {
+      degree: { selector: '#require > .cards-text, .sc-info .sc-des', text: 'Applicant should be a senior high school graduate. | 4 Years' },
+      duration: { selector: '.sc-info .sc-des', text: 'Duration: 4 Years' },
+      requirements: { selector: '#require > .cards-text', text: 'Applicant should be a senior high school graduate.' },
+    },
+  }
+  assert.equal(sanitizeProgram(valid, { requireFieldEvidence: true }).fields.degree, 'Bachelor')
+  assert.throws(() => sanitizeProgram({
+    ...valid,
+    fieldEvidence: { ...valid.fieldEvidence, degree: { selector: '.x', text: 'Completely unrelated quote' } },
+  }, { requireFieldEvidence: true }), /feed_unbound_field/)
+})
+
+test('sicas-degree-recovery recovers missing degrees in dry-run and apply modes with public index writeback', () => {
+  const root = temporaryRoot()
+  const awardRec = {
+    ...program(101, 'extracted'),
+    fields: { description: 'Course list. DegreeAwarded BachelorDegreeofEngineering.', duration: '4 Years' },
+    fieldEvidence: {
+      description: { selector: '#about-program > .cards-text', text: 'Course list. DegreeAwarded BachelorDegreeofEngineering.' },
+      duration: { selector: '.sc-info .sc-des', text: '4 Years' },
+    },
+  }
+  const prereqRec = {
+    ...program(102, 'extracted'),
+    name: 'Computer Science',
+    fields: { requirements: "Must hold a Bachelor's degree.", duration: '2.5 Years' },
+    fieldEvidence: {
+      requirements: { selector: '#require > .cards-text', text: "Must hold a Bachelor's degree." },
+      duration: { selector: '.sc-info .sc-des', text: '2.5 Years' },
+    },
+  }
+  const unknownRec = {
+    ...program(103, 'extracted'),
+    name: 'Economics',
+    fields: { requirements: 'Age 18 to 35.', duration: '4 Years' },
+    fieldEvidence: {
+      requirements: { selector: '#require > .cards-text', text: 'Age 18 to 35.' },
+      duration: { selector: '.sc-info .sc-des', text: '4 Years' },
+    },
+  }
+  const withdrawnRec = {
+    ...program(27165, 'extracted'),
+    name: 'Test 123',
+    fields: { requirements: 'Senior high school graduate.', duration: '4 Years' },
+    fieldEvidence: {
+      requirements: { selector: '#require > .cards-text', text: 'Senior high school graduate.' },
+      duration: { selector: '.sc-info .sc-des', text: '4 Years' },
+    },
+  }
+  const initialState = {
+    ...emptyProgress(),
+    monitor: { windowId: 100, eligibleWindowsWithoutGrowth: 224, reason: 'no_growth', grew: false },
+    fieldBackfill: {
+      degree: {
+        awaiting_source_check: {},
+        explicit_degree_missing: { 'sicas-101': 9999999999999, 'sicas-102': 9999999999999, 'sicas-103': 9999999999999 },
+      },
+    },
+  }
+  const beforeManifest = writeProgramFeed(root, { records: [awardRec, prereqRec, unknownRec, withdrawnRec], state: initialState, generatedAt: '2026-11-17T00:00:00Z', publicIndex: true })
+  writeFileSync(join(root, 'vercel.json'), JSON.stringify({ git: { deploymentEnabled: false } }))
+
+  const dry = runDegreeRecovery({ feedDir: root, dryRun: true })
+  assert.equal(dry.written, false)
+  assert.equal(dry.stats.recoveredTotal, 2)
+  assert.equal(dry.stats.remainingMissing, 1)
+  assert.equal(dry.stats.withdrawnSkipped, 1)
+  assert.equal(loadProgramFeed(root).manifest.revision, beforeManifest.revision)
+
+  const applied = runDegreeRecovery({ feedDir: root, apply: true, generatedAt: '2026-12-14T00:00:00Z' })
+  assert.equal(applied.written, true)
+  const after = loadProgramFeed(root)
+  assert.equal(after.manifest.publication.visibleCount, 3)
+  assert.deepEqual(after.manifest.publication.withdrawnIds, ['sicas-27165'])
+  assert.equal(after.manifest.publication.quality.missing.degree, 2) // sicas-103 + withdrawn sicas-27165
+  const r101 = after.records.find(r => r.id === 'sicas-101')
+  const r102 = after.records.find(r => r.id === 'sicas-102')
+  const r103 = after.records.find(r => r.id === 'sicas-103')
+  assert.equal(r101.fields.degree, 'Bachelor')
+  assert.equal(r102.fields.degree, 'Master')
+  assert.equal(r103.fields.degree, undefined)
+  assert.equal(after.state.fieldBackfill.degree.explicit_degree_missing['sicas-101'], undefined)
+  assert.equal(after.state.fieldBackfill.degree.explicit_degree_missing['sicas-102'], undefined)
+  assert.equal(after.state.fieldBackfill.degree.explicit_degree_missing['sicas-103'], 9999999999999)
+  assert.equal(after.state.monitor.eligibleWindowsWithoutGrowth, 0)
+})
+
+test('harvestMonitor and publishFeedCandidate do not inflate eligibleWindowsWithoutGrowth on unchanged maintenance rechecks', () => {
+  const root = temporaryRoot()
+  const existing = program(55, 'extracted')
+  writeProgramFeed(root, {
+    records: [existing],
+    state: { ...emptyProgress(), monitor: { windowId: 100, eligibleWindowsWithoutGrowth: 2, reason: 'no_growth', grew: false } },
+    generatedAt: '2026-11-17T00:00:00Z',
+    publicIndex: true,
+  })
+  writeFileSync(join(root, 'vercel.json'), JSON.stringify({ git: { deploymentEnabled: false } }))
+  const loaded = loadProgramFeed(root)
+  const git = fakeGit(root)
+  const unchangedCandidate = {
+    schemaVersion: 1,
+    baseState: loaded.manifest.state.sha256,
+    generatedAt: '2026-11-18T00:00:00Z',
+    records: [{ ...existing, fetchedAt: '2026-11-18T00:00:00Z' }],
+    state: { ...loaded.state, updatedAt: '2026-11-18T00:00:00Z' },
+    receipts: [],
+    attempted: 1,
+    archiveUnavailable: false,
+    maintenanceOnly: true,
+  }
+  publishFeedCandidate(root, unchangedCandidate, git.run)
+  assert.equal(loadProgramFeed(root).state.monitor.eligibleWindowsWithoutGrowth, 2)
+  assert.equal(harvestMonitor({ windowId: 100, eligibleWindowsWithoutGrowth: 2, reason: 'no_growth', grew: false },
+    { generatedAt: '2026-11-18T00:15:00Z', attempted: 5, maintenanceOnly: true }, false, 0, 0, true).eligibleWindowsWithoutGrowth, 2)
+})
+
+test('writeProgramFeed, loadProgramFeed, and publishFeedCandidate exclude inspection-state excludedCollectedIds from published shards while retaining history', () => {
+  const root = temporaryRoot()
+  const active = program(11, 'extracted')
+  const dead = program(12, 'extracted')
+  const excludedIds = new Set(['sicas-12'])
+  const manifest = writeProgramFeed(root, {
+    records: [active, dead],
+    state: emptyProgress(),
+    generatedAt: '2026-11-17T00:00:00Z',
+    publicIndex: true,
+    excludedIds,
+  })
+  writeFileSync(join(root, 'vercel.json'), JSON.stringify({ git: { deploymentEnabled: false } }))
+  assert.equal(manifest.counts.programCount, 2)
+  assert.equal(manifest.counts.capturedCount, 2)
+  assert.equal(manifest.publication.visibleCount, 1)
+  assert.deepEqual(manifest.publication.withdrawnIds, ['sicas-12'])
+  assert.equal(manifest.publication.quality.withdrawn, 1)
+  const loaded = loadProgramFeed(root, { excludedIds })
+  assert.equal(loaded.records.length, 2)
+
+  const git = fakeGit(root)
+  const candidate = {
+    schemaVersion: 1,
+    baseState: loaded.manifest.state.sha256,
+    generatedAt: '2026-11-18T00:00:00Z',
+    records: [],
+    state: { ...loaded.state, updatedAt: '2026-11-18T00:00:00Z' },
+    receipts: [],
+    attempted: 0,
+    archiveUnavailable: false,
+  }
+  const pub = publishFeedCandidate(root, candidate, git.run, { excludedIds })
+  assert.equal(pub.counts.capturedCount, 2)
+  assert.equal(loadProgramFeed(root, { excludedIds }).manifest.publication.visibleCount, 1)
+})
+
+test('sanitizeProgram aligns isValidDegreeEvidence duration units with parseDurationYears across Non-Degree, Master, Bachelor, and Doctorate', () => {
+  const withDegreeEvidence = ({ name, degree, duration, requirements = '' }) => ({
+    ...program(99, 'extracted'),
+    name,
+    fields: {
+      degree,
+      duration,
+      ...(requirements ? { requirements } : {}),
+    },
+    fieldEvidence: {
+      degree: {
+        selector: '#require > .cards-text, .sc-info .sc-des',
+        text: requirements ? `${requirements} | ${duration}` : `${name} | ${duration}`,
+      },
+      duration: { selector: '.sc-info .sc-des', text: duration },
+      ...(requirements ? { requirements: { selector: '#require > .cards-text', text: requirements } } : {}),
+    },
+  })
+
+  for (const duration of ['1 Years', '0.5 Years', '2 Semesters']) {
+    assert.equal(
+      sanitizeProgram(withDegreeEvidence({
+        name: 'Chinese Language Course',
+        degree: 'Non-Degree',
+        duration,
+      }), { requireFieldEvidence: true }).fields.degree,
+      'Non-Degree',
+    )
+  }
+
+  for (const duration of ['24 Months', '6 Semesters']) {
+    assert.equal(
+      sanitizeProgram(withDegreeEvidence({
+        name: 'Computer Science',
+        degree: 'Master',
+        duration,
+        requirements: "Applicants must hold a Bachelor's degree.",
+      }), { requireFieldEvidence: true }).fields.degree,
+      'Master',
+    )
+  }
+
+  for (const duration of ['48 Months', '8 Semesters', '1 - 4 Years']) {
+    assert.equal(
+      sanitizeProgram(withDegreeEvidence({
+        name: 'Civil Engineering',
+        degree: 'Bachelor',
+        duration,
+        requirements: 'Applicant should be a senior high school graduate.',
+      }), { requireFieldEvidence: true }).fields.degree,
+      'Bachelor',
+    )
+  }
+
+  for (const duration of ['36 Months', '4 Semesters']) {
+    assert.equal(
+      sanitizeProgram(withDegreeEvidence({
+        name: 'Applied Physics',
+        degree: 'Doctorate',
+        duration,
+        requirements: 'Hold a Master.',
+      }), { requireFieldEvidence: true }).fields.degree,
+      'Doctorate',
+    )
+  }
+
+  assert.throws(() => sanitizeProgram(withDegreeEvidence({
+    name: 'Chinese Language Course',
+    degree: 'Non-Degree',
+    duration: '24 Months',
+  }), { requireFieldEvidence: true }), /feed_unbound_field/)
 })

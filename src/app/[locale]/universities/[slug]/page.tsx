@@ -23,7 +23,9 @@ import { selectUniversityPrebuildSlugs } from '@/lib/data/detail-prebuild'
 import { formatDate, localize } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
 import { disciplineLabels, regionLabels } from '@/lib/data/labels'
-import { getCatalogData, getData } from '@/lib/data/load'
+import * as dataLoad from '@/lib/data/load'
+import { resolveProgramLifecycle } from '@/lib/data/publication'
+import type { DataBundle } from '@/lib/data/types'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { providerLabel } from '@/lib/data/scholarship'
 import { canonicalUniversitySlug } from '@/lib/data/slug-aliases'
@@ -34,8 +36,19 @@ import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-ac
 export const dynamicParams = true
 export const dynamic = 'force-dynamic'
 
+async function loadUniversityBundle(today: string): Promise<DataBundle> {
+  let getUnified: typeof dataLoad.getUnifiedCatalogData | undefined
+  try {
+    getUnified = dataLoad.getUnifiedCatalogData
+  } catch {
+    getUnified = undefined
+  }
+  if (typeof getUnified === 'function') return getUnified(today)
+  return dataLoad.getCatalogData()
+}
+
 export function generateStaticParams() {
-  const slugs = selectUniversityPrebuildSlugs(getData())
+  const slugs = selectUniversityPrebuildSlugs(dataLoad.getData())
   return indexedLocales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -43,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   await connection()
   const { locale: raw, slug } = await params
   const locale = requireLocale(raw) || 'en'
-  const data = await getCatalogData()
+  const data = await loadUniversityBundle(getTodayDate())
   const university = data.universities.find((item) => item.slug === canonicalUniversitySlug(slug))
   if (!university) return {}
   return pageMetadata(locale, localize(university.name, locale), localize(university.summary, locale), `universities/${university.slug}`)
@@ -70,18 +83,22 @@ export default async function UniversityDetailPage({ params }: { params: Promise
   const { locale: raw, slug } = await params
   const locale = requireLocale(raw)
   if (!locale) notFound()
-  const data = await getCatalogData()
+  const today = getTodayDate()
+  const data = await loadUniversityBundle(today)
   const university = data.universities.find((item) => item.slug === canonicalUniversitySlug(slug))
   if (!university) notFound()
   const messages = getMessages(locale)
   const city = data.cities.find((item) => item.id === university.cityId)
-  const programs = data.programs.filter((item) => item.universityId === university.id)
+  const programs = data.programs.filter((item) => {
+    if (item.universityId !== university.id) return false
+    const lifecycle = resolveProgramLifecycle(item, data.admissionCycles, today)
+    return lifecycle !== 'archived' && lifecycle !== 'withdrawn'
+  })
   const fields = [...new Set(programs.map((item) => item.discipline))]
   const scholarships = data.scholarships.filter((item) => item.universityIds.includes(university.id))
   const nationalPathways = data.scholarships.filter(
     (item) => item.universityIds.length === 0 && item.providerType === 'csc',
   ).slice(0, 4)
-  const today = getTodayDate()
   const unifiedPrograms = await queryUnifiedPrograms(parseProgramCatalogFilters({ institution: university.slug }), today, data)
   const stateScores = { open: 7, rolling: 6, upcoming: 5, 'dates-published': 4, 'not-announced': 3, closed: 2, 'previous-cycle': 1 } as const
   const programEntries = programs
@@ -145,7 +162,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
           {unifiedPrograms.items.length ? <div className="content-grid content-grid--two">
             {unifiedPrograms.items.slice(0, 8).map(item => 'collected' in item
               ? <CollectedProgramCard key={item.collected.id} item={item} locale={locale} messages={messages} />
-              : <LocalizedProgramCard key={item.program.id} program={item.program} university={item.university} cycle={item.cycle} latestTuitionReference={item.latestTuitionReference} locale={locale} messages={messages} today={today} />)}
+              : <LocalizedProgramCard key={item.program.id} program={item.program} university={item.university} cycle={item.cycle} latestTuitionReference={item.latestTuitionReference} scholarshipLinkage={item.scholarshipLinkage} locale={locale} messages={messages} today={today} />)}
           </div> : <UniversityProgramsPending locale={locale} universityName={localize(university.name, locale)} officialUrl={university.admissionsUrl || university.officialUrl} />}
           {unifiedPrograms.total > 8 ? <div className="atlas-card__footer"><LinkButton href={`/${locale}/programs?institution=${encodeURIComponent(university.slug)}`} variant="secondary">{messages.common.explore} ({unifiedPrograms.total}) →</LinkButton></div> : null}
         </div>
