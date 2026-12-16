@@ -1,7 +1,21 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { AdmissionCycle, DataBundle, Program, Scholarship, University } from '@/lib/data/types'
 import type { ThirdPartyProgram } from '@/lib/third-party-programs'
-import { collectedDegree, combineProgramRecords, countUnifiedUniversityPrograms, queryUnifiedProgramData, unifiedProgramSlug } from '@/lib/unified-programs'
+import {
+  collectedDegree,
+  combineProgramRecords,
+  countUnifiedUniversityPrograms,
+  loadExcludedCollectedIds,
+  parseCollectedApplicationState,
+  parseCollectedDeadline,
+  parseCollectedIntake,
+  queryUnifiedProgramData,
+  recoverCollectedDegree,
+  unifiedProgramSlug,
+} from '@/lib/unified-programs'
 import { parseProgramCatalogFilters, programCatalogHref } from '@/lib/program-catalog'
 import { publicUnifiedProgram } from '@/lib/unified-program-public'
 
@@ -16,11 +30,23 @@ function captured(id: string, name: string, overrides: Partial<ThirdPartyProgram
 const filters = (values: Record<string, string> = {}) => parseProgramCatalogFilters(values)
 
 describe('one program catalogue', () => {
-  it('recognizes the observed degree labels without promoting an associate degree', () => {
+  it('recognizes the observed degree labels including associate, *program, embedded, and Chinese tokens', () => {
     expect(collectedDegree("Bachelor's Degree")).toBe('bachelor')
     expect(collectedDegree('Master’s Degree')).toBe('master')
     expect(collectedDegree('Doctor Degree')).toBe('doctorate')
-    expect(collectedDegree('Associate Degree')).toBeUndefined()
+    expect(collectedDegree('Associate Degree')).toBe('other')
+    expect(collectedDegree('BachelorProgram')).toBe('bachelor')
+    expect(collectedDegree('MasterProgram')).toBe('master')
+    expect(collectedDegree('DoctoralProgram')).toBe('doctorate')
+    expect(collectedDegree('PhDProgram')).toBe('doctorate')
+    expect(collectedDegree('NonDegreeProgram')).toBe('other')
+    expect(collectedDegree('Bachelor Degree of Engineering')).toBe('bachelor')
+    expect(collectedDegree('本科')).toBe('bachelor')
+    expect(collectedDegree('硕士')).toBe('master')
+    expect(collectedDegree('博士')).toBe('doctorate')
+    expect(collectedDegree('专科')).toBe('other')
+    expect(collectedDegree('非学历')).toBe('other')
+    expect(collectedDegree('预科')).toBe('foundation')
     const masters = captured('master-apostrophe', 'Environmental Engineering', { fields: { degree: 'Master’s Degree', language: 'English' } })
     const result = queryUnifiedProgramData(data, [masters], filters({ degree: 'master', language: 'English' }), today, 'master-degrees')
     expect(result.total).toBe(1)
@@ -113,16 +139,18 @@ describe('one program catalogue', () => {
     expect(pages.every(page => page.items.length <= 24)).toBe(true)
   })
 
-  it('preserves reviewed facts and a separate source offering when comparable offering dimensions are unknown', () => {
+  it('merges matching collected offerings into reviewed official items while preserving official facts and distinct unmerged offerings', () => {
     const duplicate = captured('cucas-exact', 'Computer Science', { schoolName: 'ＡＬＰＨＡ -- University' })
-    const combined = combineProgramRecords(data, [duplicate], today)
+    const distinct = captured('cucas-distinct', 'Data Science', { schoolName: 'ＡＬＰＨＡ -- University' })
+    const combined = combineProgramRecords(data, [duplicate, distinct], today)
     expect(combined.items).toHaveLength(2)
-    expect(combined.aliases.get(duplicate.id)).toBe(duplicate.id)
+    expect(combined.aliases.get(duplicate.id)).toBe(reviewed.slug)
+    expect(combined.aliases.get(distinct.id)).toBe(distinct.id)
     const item = combined.items[0]
     expect('program' in item && item.program).toBe(reviewed)
-    expect(combined.items[1].sources?.[0].sourceUrl).toBe(duplicate.sourceUrl)
+    expect(item.sources?.[0]?.sourceUrl).toBe(duplicate.sourceUrl)
     expect(reviewed).not.toHaveProperty('tuition')
-    expect(queryUnifiedProgramData(data, [duplicate], filters({ institution: duplicate.schoolId }), today, 'snapshot-one').items.map(unifiedProgramSlug)).toEqual([reviewed.slug, duplicate.id])
+    expect(queryUnifiedProgramData(data, [duplicate, distinct], filters({ institution: duplicate.schoolId }), today, 'snapshot-one').items.map(unifiedProgramSlug)).toEqual([reviewed.slug, distinct.id])
   })
 
   it('combines two source references only when every offering dimension is explicitly known and identical', () => {
@@ -174,21 +202,119 @@ describe('one program catalogue', () => {
     expect(result.items[0]).toMatchObject({ collected: { official: false, fields: { tuition: '4000 CNY / course' } } })
   })
 
-  it('restricts linked scholarship results to current verified funding with actual program scope, including an empty result when none qualify', () => {
+  it('restricts program-scoped funding strictly and enables university-scoped scholarship linkage for collected items', () => {
     const records = [captured('collected-also-at-alpha', 'Medicine')]
     const linked = filters({ scholarship: 'linked' })
     expect(queryUnifiedProgramData(data, records, linked, today, 'snapshot-one').items).toEqual([])
     const scholarship: Scholarship = { ...audit, id: 'funding', slug: 'funding', name: { en: 'Program funding' }, providerType: 'university', universityIds: [university.id], programIds: [reviewed.id], coverage: { tuition: 'full', accommodation: 'none', insurance: false, stipendCnyPerMonth: null }, deadline: '2027-06-01', applicationUrl: 'https://alpha.edu.cn/funding', summary: null }
     const scopedData = { ...data, programs: [reviewed, { ...reviewed, id: 'outside-scope', slug: 'outside-scope', name: { en: 'Another program' } }], scholarships: [scholarship] }
     expect(queryUnifiedProgramData(scopedData, records, linked, today, 'snapshot-one').items.map(unifiedProgramSlug)).toEqual([reviewed.slug])
-    expect(queryUnifiedProgramData({ ...scopedData, scholarships: [{ ...scholarship, reviewAfter: '2026-01-01' }] }, records, linked, today, 'snapshot-one').items).toEqual([])
+    // Expired deadline or draft/archived scholarships are excluded
+    expect(queryUnifiedProgramData({ ...scopedData, scholarships: [{ ...scholarship, deadline: '2026-01-01' }] }, records, linked, today, 'snapshot-one').items).toEqual([])
+    expect(queryUnifiedProgramData({ ...scopedData, scholarships: [{ ...scholarship, status: 'draft' }] }, records, linked, today, 'snapshot-one').items).toEqual([])
+    // Stale/expired-reviewAfter scholarships with future deadline remain eligible for university-scoped linkage
+    const uniScholarship: Scholarship = { ...scholarship, id: 'uni-funding', slug: 'uni-funding', name: { en: 'Alpha University Scholarship' }, status: 'stale', reviewAfter: '2026-01-01', programIds: [], universityIds: [university.id] }
+    const uniLinked = queryUnifiedProgramData({ ...scopedData, scholarships: [uniScholarship] }, records, linked, today, 'snapshot-one')
+    const collectedItem = uniLinked.items.find((item) => 'collected' in item)
+    expect(collectedItem).toBeDefined()
+    expect(collectedItem?.scholarshipLinkage).toEqual({
+      kind: 'university_scope',
+      scholarshipNames: ['Alpha University Scholarship'],
+    })
   })
 
-  it('does not infer a city or ranking relationship for an unmatched collected school', () => {
+  it('does not infer a city or ranking relationship for an unmatched collected school, except qsRankMax=unverified', () => {
     const records = [captured('unmatched-school', 'Medicine', { schoolName: 'Alpha Medical University' })]
     const scopedData: DataBundle = { ...data, cities: [{ ...audit, id: 'city', slug: 'alpha-city', name: { en: 'Alpha City' }, province: null, region: null, coordinates: null, overview: null, climate: null, foodHighlights: [], sights: [] }] }
     expect(queryUnifiedProgramData(scopedData, records, filters({ city: 'alpha-city' }), today, 'snapshot-one').items.map(unifiedProgramSlug)).toEqual([reviewed.slug])
     expect(queryUnifiedProgramData(scopedData, records, filters({ qsRankMax: '100' }), today, 'snapshot-one').items).toEqual([])
+    expect(queryUnifiedProgramData(scopedData, records, filters({ qsRankMax: 'unverified' }), today, 'snapshot-one').items.map(unifiedProgramSlug)).toContain('unmatched-school')
+  })
+
+  it('parses collected intake, deadline, applicationState, runtime degree recovery, sorting, partial pagination, external universities, and excludes archived/withdrawn official records', () => {
+    expect(parseCollectedIntake('Feb 18 , 2027')).toBe('spring')
+    expect(parseCollectedIntake('Sep 1 , 2027')).toBe('autumn')
+    expect(parseCollectedIntake('Jun 1 , 2027')).toBe('other')
+    expect(parseCollectedIntake('TBA')).toBeNull()
+
+    expect(parseCollectedDeadline('Jun 30 , 2027')).toBe('2027-06-30')
+    expect(parseCollectedDeadline('2027-06-30')).toBe('2027-06-30')
+    expect(parseCollectedDeadline('30 Jun 2027')).toBe('2027-06-30')
+    expect(parseCollectedDeadline('Not announced')).toBeNull()
+
+    expect(parseCollectedApplicationState('Jun 30 , 2027', today)).toBe('open')
+    expect(parseCollectedApplicationState('2025-01-01', today)).toBe('closed')
+    expect(parseCollectedApplicationState('TBA', today)).toBe('not-announced')
+
+    expect(recoverCollectedDegree(captured('deg-1', 'Bachelor of Civil Engineering', { fields: {} }))).toBe('bachelor')
+    expect(recoverCollectedDegree(captured('deg-2', 'Master of Business Administration (MBA)', { fields: {} }))).toBe('master')
+    expect(recoverCollectedDegree(captured('deg-3', 'Ph.D. in Physics', { fields: {} }))).toBe('doctorate')
+    expect(recoverCollectedDegree(captured('deg-4', 'Intensive Chinese Language Course', { fields: { duration: '1 Semester' } }))).toBe('language')
+    expect(recoverCollectedDegree(captured('deg-prep', 'Preparatory Program for Bachelor of Engineering', { fields: {} }))).toBe('foundation')
+    expect(recoverCollectedDegree(captured('deg-premed', 'Pre-Med Program', { fields: {} }))).toBe('foundation')
+    expect(recoverCollectedDegree(captured('deg-bed-1', 'Hospital Bed Management', { fields: {} }))).toBeUndefined()
+    expect(recoverCollectedDegree(captured('deg-bed-2', 'Chinese Language & Culture (Bed & Breakfast)', { fields: {} }))).toBeUndefined()
+    expect(recoverCollectedDegree(captured('deg-premaster', 'Pre-Master Program', { fields: {} }))).toBe('foundation')
+    expect(recoverCollectedDegree(captured('deg-found-bach', 'Foundation Program for Bachelor of Engineering', { fields: {} }))).toBe('foundation')
+    expect(recoverCollectedDegree(captured('deg-bed-degree', 'B.Ed in Mathematics', { fields: {} }))).toBe('bachelor')
+    expect(recoverCollectedDegree(captured('deg-msc-degree', 'MSc in Data Science', { fields: {} }))).toBe('master')
+    expect(recoverCollectedDegree(captured('deg-5', 'Applied Mathematics', { fields: {} }))).toBeUndefined()
+
+    // Safely reads excludedCollectedIds from inspection-state.json (and fails safely when missing)
+    const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'sic-excluded-'))
+    try {
+      const stateFile = path.join(tmpDir, 'inspection-state.json')
+      expect(loadExcludedCollectedIds(stateFile).size).toBe(0)
+      writeFileSync(stateFile, JSON.stringify({ schemaVersion: 1, excludedCollectedIds: ['sicas-99999'] }))
+      expect(loadExcludedCollectedIds(stateFile).has('sicas-99999')).toBe(true)
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true })
+    }
+
+    const sortRecords = [
+      captured('col-high', 'High Fee', { fields: { degree: 'Bachelor', language: 'English', tuition: '35000 CNY/year', deadline: 'Jul 15 , 2027', startDate: 'Sep 1 , 2027' } }),
+      captured('col-low', 'Low Fee', { fields: { degree: 'Bachelor', language: 'English', tuition: '15000 CNY/year', deadline: 'Mar 15 , 2027', startDate: 'Feb 18 , 2027' } }),
+      captured('col-past', 'Past Deadline', { fields: { degree: 'Bachelor', language: 'English', tuition: '12000 CNY/year', deadline: '2025-05-01' } }),
+      captured('col-missing', 'Missing Fields', { fields: { degree: 'Bachelor', language: 'English' } }),
+    ]
+    const asc = queryUnifiedProgramData(data, sortRecords, filters({ sort: 'tuition-asc' }), today, 'sort-rev')
+    expect(asc.items.map(unifiedProgramSlug)).toEqual(['col-past', 'col-low', 'col-high', reviewed.slug, 'col-missing'])
+
+    const desc = queryUnifiedProgramData(data, sortRecords, filters({ sort: 'tuition-desc' }), today, 'sort-rev')
+    expect(desc.items.map(unifiedProgramSlug)).toEqual(['col-high', 'col-low', 'col-past', reviewed.slug, 'col-missing'])
+
+    const byDeadline = queryUnifiedProgramData(data, sortRecords, filters({ sort: 'deadline' }), today, 'sort-rev')
+    expect(byDeadline.items.map(unifiedProgramSlug)).toEqual(['col-low', 'col-high', 'col-past', reviewed.slug, 'col-missing'])
+
+    expect(queryUnifiedProgramData(data, sortRecords, filters({ intake: 'autumn' }), today, 'intake-rev').items.map(unifiedProgramSlug)).toEqual(['col-high'])
+    expect(queryUnifiedProgramData(data, sortRecords, filters({ applicationState: 'open' }), today, 'open-rev').items.map(unifiedProgramSlug)).toEqual(['col-high', 'col-low'])
+    expect(queryUnifiedProgramData(data, sortRecords, filters({ applicationState: 'dates-published' }), today, 'dp-rev').items.map(unifiedProgramSlug)).toEqual(['col-high', 'col-low'])
+
+    // External university resolution + archived official program exclusion
+    const archivedProgram: Program = { ...reviewed, id: 'arch-prog', slug: 'arch-prog', status: 'archived', name: { en: 'Archived Biology' } }
+    const extRecord = captured('ext-qut', 'Archived Biology', { schoolName: 'Qingdao Technological University', fields: { degree: 'Bachelor', language: 'English' } })
+    const archCollision = captured('arch-collision', 'Archived Biology', { fields: { degree: 'Bachelor', language: 'English' } })
+    const archData: DataBundle = { ...data, programs: [reviewed, archivedProgram] }
+    const archCombined = combineProgramRecords(archData, [extRecord, archCollision], today, 'arch-rev')
+    expect(archCombined.items.some(item => 'program' in item && item.program.id === 'arch-prog')).toBe(false)
+    expect(archCombined.aliases.get('arch-collision')).toBe('arch-collision')
+    expect(archCombined.items.find(item => unifiedProgramSlug(item) === 'ext-qut')?.university?.id).toBe('ext-qingdao-technological-university')
+
+    // Partial-evidence pagination (> 24 degree-unknown records when filtering by degree)
+    const unknownDegreeRecords = Array.from({ length: 30 }, (_, i) =>
+      captured(`unk-deg-${i}`, `Major ${String(i).padStart(2, '0')}`, { fields: { language: 'English' } }),
+    )
+    const partialP1 = queryUnifiedProgramData(data, unknownDegreeRecords, filters({ degree: 'master', language: 'English' }), today, 'p1')
+    expect(partialP1.partialTotal).toBe(30)
+    expect(partialP1.partialPage).toBe(1)
+    expect(partialP1.partialPageCount).toBe(2)
+    expect(partialP1.partialPageSize).toBe(24)
+    expect(partialP1.partialItems).toHaveLength(24)
+
+    const partialP2 = queryUnifiedProgramData(data, unknownDegreeRecords, filters({ degree: 'master', language: 'English', partialPage: '2' }), today, 'p1')
+    expect(partialP2.partialPage).toBe(2)
+    expect(partialP2.partialItems).toHaveLength(6)
+    expect(partialP2.filters.partialPage).toBe(2)
   })
 
   it('resets old cursors or changed snapshot revisions and uses normal Programs links for both page directions', () => {

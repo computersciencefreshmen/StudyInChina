@@ -1,8 +1,10 @@
 import { Badge, Card, LinkButton, VerificationBadge } from '@/components/ui'
 import { FactValue } from '@/components/ui/FactValue'
 import type { PublicLocale } from '@/i18n/config'
+import { getLifecycleCopy } from '@/i18n/lifecycle'
 import { officialReferenceTuitionCopy } from '@/i18n/tuition-reference'
 import type { Messages } from '@/i18n/messages'
+import type { ScholarshipLinkage } from '@/lib/unified-programs'
 import { getApplicationState, isCurrentOfficialReferenceTuition } from '@/lib/data/admission'
 import { getDeadlineUrgency } from '@/lib/data/deadline-urgency'
 import { hasCurrentDirectoryCycleDates, hasCurrentDirectoryField, hasCurrentDirectoryTuition, type DirectoryFieldRecord } from '@/lib/data/discovery-state'
@@ -71,7 +73,7 @@ export function UniversityCard({ university, city, fields, locale, messages }: {
   </Card>
 }
 
-export function ProgramCard({ program, displayName, university, cycle, latestTuitionReference, locale, messages, today = new Date().toISOString().slice(0, 10) }: { program: ProgramWithFieldMeta; displayName?: string; university?: University; cycle?: AdmissionCycleWithFieldMeta; latestTuitionReference?: AdmissionCycleWithFieldMeta; locale: PublicLocale; messages: Messages; today?: string }) {
+export function ProgramCard({ program, displayName, university, cycle, latestTuitionReference, scholarshipLinkage, locale, messages, today = new Date().toISOString().slice(0, 10) }: { program: ProgramWithFieldMeta; displayName?: string; university?: University; cycle?: AdmissionCycleWithFieldMeta; latestTuitionReference?: AdmissionCycleWithFieldMeta; scholarshipLinkage?: ScholarshipLinkage; locale: PublicLocale; messages: Messages; today?: string }) {
   const periodLabels = {
     program: messages.programs.tuitionProgram,
     semester: messages.programs.tuitionSemester,
@@ -80,6 +82,8 @@ export function ProgramCard({ program, displayName, university, cycle, latestTui
     other: messages.programs.tuitionOther,
   }
   const programIsStale = isStaleRecord(program, today)
+  const needsRefresh = programIsStale || Boolean(program.needsRefresh)
+  const lifecycleCopy = getLifecycleCopy(locale)
   const cycleIsStale = Boolean(cycle && isStaleRecord(cycle, today))
   const previousCycle = cycle?.dateStatus === 'previous-cycle-reference'
   const dynamicFactsAreStale = (programIsStale || cycleIsStale || previousCycle) && !hasCurrentDirectoryCycleDates(cycle, today)
@@ -141,6 +145,17 @@ export function ProgramCard({ program, displayName, university, cycle, latestTui
     <div className={styles.identityRow}>
       <Badge tone="vermilion">{degreeLabels(locale)[program.degreeLevel]}</Badge>
       <VerificationBadge status={program.status} locale={locale} showDate={false} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />
+      {needsRefresh ? (
+        <>
+          <Badge tone="warning" data-needs-refresh="true">{lifecycleCopy.needsRefreshBadge}</Badge>
+          <Badge tone="neutral" data-last-verified={program.verifiedAt}>
+            {messages.common.lastVerified} <time dateTime={program.verifiedAt}>{formatDate(program.verifiedAt, locale, '—')}</time>
+          </Badge>
+        </>
+      ) : null}
+      {scholarshipLinkage?.kind === 'university_scope' ? (
+        <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
+      ) : null}
     </div>
     <div className={styles.programIdentity}><h3 className={`record-card__title ${styles.programTitle}`}>{displayName || localize(program.name, locale)}</h3>{university ? <p className="record-card__place">{localize(university.name, locale)}</p> : null}</div>
     {dynamicFactsAreStale || applicationState !== 'not-announced' || cycle?.closesOn ? <dl className={styles.signal}>

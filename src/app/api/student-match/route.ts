@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isPublicLocale } from '@/i18n/config'
 import { PROGRAM_FIELD_KEYS } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import * as dataLoad from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
 import { getProgramFeedIndex } from '@/lib/program-feed'
@@ -34,6 +34,19 @@ const matchRequest = z.object({
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 
+async function loadMatchCatalogBundle(today: string) {
+  let getUnified: typeof dataLoad.getUnifiedCatalogData | undefined
+  try {
+    getUnified = dataLoad.getUnifiedCatalogData
+  } catch {
+    getUnified = undefined
+  }
+  if (typeof getUnified === 'function') {
+    return getUnified(today)
+  }
+  return dataLoad.getCatalogData()
+}
+
 export async function POST(request: Request) {
   if (!isAllowedFeedbackOrigin(request.headers.get('origin'), request.url)) {
     return Response.json({ error: 'forbidden' }, { status: 403, headers })
@@ -45,7 +58,7 @@ export async function POST(request: Request) {
   const { profile, locale } = result.data
   const evaluatedOn = getTodayDate()
   try {
-    const data = await getCatalogData()
+    const data = await loadMatchCatalogBundle(evaluatedOn)
     let expandedFn: typeof matchingData.expandedStudentMatchCatalog | undefined
     try {
       expandedFn = matchingData.expandedStudentMatchCatalog

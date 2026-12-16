@@ -31,6 +31,7 @@ async function submitProfile(page: Page) {
     matchForm(page).getByRole('button', { name: SUBMIT_NAME }).click(),
   ])
   expect(response.ok()).toBe(true)
+  await expect(matchForm(page).getByRole('button', { name: SUBMIT_NAME })).toBeVisible()
   return response
 }
 

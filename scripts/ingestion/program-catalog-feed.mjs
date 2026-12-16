@@ -58,6 +58,58 @@ export function assertPublicState(value, depth = 0) {
   }
 }
 
+function hasDurationInYearRange(text, minYears, maxYears) {
+  const unitFactors = [
+    [/\b(\d+(?:\.\d+)?)(?:\s*(?:years?\s*)?(?:-|–|—|~|to)\s*(\d+(?:\.\d+)?))?\s*years?\b(?!\s*old\b)/gi, 1],
+    [/\b(\d+(?:\.\d+)?)(?:\s*(?:semesters?\s*)?(?:-|–|—|~|to)\s*(\d+(?:\.\d+)?))?\s*semesters?\b/gi, 0.5],
+    [/\b(\d+(?:\.\d+)?)(?:\s*(?:months?\s*)?(?:-|–|—|~|to)\s*(\d+(?:\.\d+)?))?\s*months?\b/gi, 1 / 12],
+    [/\b(\d+(?:\.\d+)?)(?:\s*(?:weeks?\s*)?(?:-|–|—|~|to)\s*(\d+(?:\.\d+)?))?\s*weeks?\b/gi, 1 / 52],
+  ]
+  for (const [re, factor] of unitFactors) {
+    for (const m of text.matchAll(re)) {
+      const years = Number(m[2] ?? m[1]) * factor
+      if (Number.isFinite(years) && years >= minYears && years <= maxYears) return true
+    }
+  }
+  return false
+}
+
+export function isValidDegreeEvidence(value, quoteText, record) {
+  if (typeof value !== 'string' || typeof quoteText !== 'string' || !quoteText.trim()) return false
+  if (quoteText.includes(value)) return true
+  const norm = s => (s || '').replace(/\s+/g, ' ').trim()
+  const quote = norm(quoteText)
+  const lower = quote.toLowerCase()
+  if (record) {
+    const corpus = norm([record.name, record.fields?.description, record.fields?.requirements, record.fields?.duration].filter(Boolean).join(' '))
+    if (corpus) {
+      const parts = quote.split(/\s*\|\s*/).filter(Boolean)
+      if (!parts.length || !parts.every(part => corpus.includes(part))) return false
+    }
+  }
+  const target = value.trim().toLowerCase()
+  if (target === 'bachelor') {
+    return /(?:\b|(?<=awarded|granted|conferred|[:：]))(?:bachelor|undergraduate|mbbs|bds|b\.?\s*(?:sc|eng|ba|ed|pharm))(?=\b|degree|program|of|in|[.,;:!?']|$)/i.test(lower)
+      || (/\b(?:senior\s+high\s+school|high\s+school\s+(?:graduates?|graduation|diploma|certificate|degree|education)|secondary\s+school\s+(?:graduates?|diploma)|equivalent\s+to\s+(?:a\s+)?(?:chinese\s+)?high\s+school)\b/i.test(lower)
+        && hasDurationInYearRange(lower, 4, 6))
+  }
+  if (target === 'master') {
+    return /(?:\b|(?<=awarded|granted|conferred|[:：]))(?:master|postgraduate|mba|emba|mpa|mph|llm|m\.?\s*(?:sc|eng|ed|a))(?=\b|degree|program|of|in|[.,;:!?']|$)/i.test(lower)
+      || (/\b(?:bachelor|undergraduate)\b/i.test(lower) && hasDurationInYearRange(lower, 1, 3.5))
+  }
+  if (target === 'doctorate') {
+    return /(?:\b|(?<=awarded|granted|conferred|[:：]))(?:ph\.?\s*d|doctor(?:ate|al)?|master(?:['’]s)?\s*(?:degree\s+)?(?:diploma|certificate|holders?|graduates?|degree|or\s+above|or\s+equivalent))(?=\b|degree|program|of|in|[.,;:!?']|$)/i.test(lower)
+      || (/\bmaster(?:['’]s)?\b/i.test(lower) && hasDurationInYearRange(lower, 2, 6))
+  }
+  if (target === 'associate') return /\bassociate\b/i.test(lower)
+  if (target === 'non-degree') {
+    return /\bnon-?\s*degree\b/i.test(lower)
+      || (/\b(?:chinese|language|training|preparatory|foundation|pre-?university|pre-?med(?:ical)?|pre-?master|bridging|visiting|exchange)\b/i.test(lower)
+        && hasDurationInYearRange(lower, 1e-6, 1))
+  }
+  return false
+}
+
 export function sanitizeProgram(input, { requireFieldEvidence = false } = {}) {
   if (!input || typeof input !== 'object') throw new Error('feed_program_invalid')
   const provider = text(input.provider, 20).toUpperCase()
@@ -83,7 +135,8 @@ export function sanitizeProgram(input, { requireFieldEvidence = false } = {}) {
       result.fieldEvidence = {}
       for (const [key, value] of Object.entries(result.fields)) {
         const quote = evidence[key]
-        if (!quote || typeof quote.text !== 'string' || !quote.text.includes(value)) throw new Error('feed_unbound_field')
+        const bound = quote && typeof quote.text === 'string' && (quote.text.includes(value) || (key === 'degree' && isValidDegreeEvidence(value, quote.text, result)))
+        if (!bound) throw new Error('feed_unbound_field')
         result.fieldEvidence[key] = { text: text(quote.text, 600_000), selector: text(quote.selector, 2000) }
         if (quote.sourceUrl) result.fieldEvidence[key].sourceUrl = publicProviderUrl(quote.sourceUrl, provider)
         if (quote.evidenceHash) {
@@ -129,7 +182,17 @@ function readDescriptor(root, item, maximum) {
 export function feedRevision(counts, indexShards) { return sha256(canonicalJson({ schemaVersion: 1, counts, indexShards })) }
 export function emptyProgress() { return { schemaVersion: 1, provider: 'SICAS', cursor: 0, updatedAt: null, outcomes: {}, hosts: {} } }
 
-export function loadProgramFeed(root) {
+export function loadExcludedCollectedIds(ledgerPath = new URL('../../content/maintenance/inspection-state.json', import.meta.url)) {
+  try {
+    const parsed = JSON.parse(readFileSync(ledgerPath, 'utf8'))
+    if (!Array.isArray(parsed?.excludedCollectedIds)) return new Set()
+    return new Set(parsed.excludedCollectedIds.filter(id => typeof id === 'string' && idPattern.test(id)))
+  } catch {
+    return new Set()
+  }
+}
+
+export function loadProgramFeed(root, { excludedIds } = {}) {
   const manifest = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'))
   if (manifest.schemaVersion !== 1 || manifest.official !== false || manifest.revision !== feedRevision(manifest.counts, manifest.indexShards) || !Array.isArray(manifest.indexShards)) throw new Error('feed_manifest_invalid')
   const records = [], ids = new Set()
@@ -152,12 +215,15 @@ export function loadProgramFeed(root) {
   if (records.length !== manifest.counts.programCount || records.filter(r => r.status === 'extracted').length !== manifest.counts.capturedCount) throw new Error('feed_count_mismatch')
   if (manifest.publication) {
     const { revision, ...snapshot } = manifest.publication
+    const effectiveExcluded = excludedIds ? new Set(excludedIds) : loadExcludedCollectedIds()
+    const isExcluded = row => Boolean(programWithdrawalReason(row) || effectiveExcluded.has(row.id))
     const captured = records.filter(row => row.status === 'extracted')
-    const withheld = captured.filter(programWithdrawalReason).map(row => row.id)
-    const expected = new Map(captured.filter(row => !programWithdrawalReason(row)).map(row => [row.id, row]))
+    const withheld = captured.filter(isExcluded).map(row => row.id)
+    const expected = new Map(captured.filter(row => !isExcluded(row)).map(row => [row.id, row]))
+    const expectedQuality = { ...profileCapturedPrograms(records), withdrawn: withheld.length }
     if (revision !== sha256(canonicalJson(snapshot)) || snapshot.sourceRevision !== manifest.revision || snapshot.version !== 1
       || snapshot.visibleCount !== expected.size || canonicalJson(withheld) !== canonicalJson(snapshot.withdrawnIds)
-      || canonicalJson(snapshot.quality) !== canonicalJson(profileCapturedPrograms(records))) throw new Error('publication_manifest_invalid')
+      || canonicalJson(snapshot.quality) !== canonicalJson(expectedQuality)) throw new Error('publication_manifest_invalid')
     for (const part of snapshot.indexShards) {
       const shard = readDescriptor(root, part, MAX_INDEX_BYTES)
       if (shard.schemaVersion !== 1 || !Array.isArray(shard.programs) || shard.programs.length !== part.count || part.count > MAX_INDEX_RECORDS) throw new Error('publication_shard_invalid')
@@ -195,7 +261,7 @@ export function mergeProgramRecords(current, incoming) {
 // Retain independently attributable facts only on the same identified offering.
 // Literal start dates must establish the same dated cohort before a prior
 // admission condition can be reused. A capture timestamp is never an intake.
-function preserveScopedFields(prior, record) {
+export function preserveScopedFields(prior, record) {
   const normalized = value => value?.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim()
   if (normalized(prior.name) !== normalized(record.name) || normalized(prior.schoolName) !== normalized(record.schoolName)) throw new Error('feed_changed_identity')
   for (const [key, value] of Object.entries(record.fields)) {
@@ -269,7 +335,7 @@ function saveIndexShards(root, indexRows) {
   return shards
 }
 
-export function writeProgramFeed(root, { records, state = emptyProgress(), receipts = [], generatedAt, publicIndex = false }) {
+export function writeProgramFeed(root, { records, state = emptyProgress(), receipts = [], generatedAt, publicIndex = false, excludedIds }) {
   mkdirSync(root, { recursive: true })
   assertPublicState(state)
   const progress = encode(state)
@@ -301,11 +367,14 @@ export function writeProgramFeed(root, { records, state = emptyProgress(), recei
   const manifest = { schemaVersion: 1, revision: feedRevision(counts, indexShards), generatedAt: timestamp, official: false, counts, indexShards, state: stateDescriptor }
   if (state.monitor) manifest.monitor = { eligibleWindowsWithoutGrowth: state.monitor.eligibleWindowsWithoutGrowth, reason: state.monitor.reason }
   if (publicIndex) {
+    const effectiveExcluded = excludedIds ? new Set(excludedIds) : loadExcludedCollectedIds()
+    const isExcluded = row => Boolean(programWithdrawalReason(row) || effectiveExcluded.has(row.id))
     const captured = indexRows.filter(row => row.status === 'extracted')
-    const withheld = captured.filter(programWithdrawalReason).map(row => row.id)
-    const visible = captured.filter(row => !programWithdrawalReason(row))
+    const withheld = captured.filter(isExcluded).map(row => row.id)
+    const visible = captured.filter(row => !isExcluded(row))
+    const quality = { ...profileCapturedPrograms(programs), withdrawn: withheld.length }
     const publication = { version: 1, sourceRevision: manifest.revision, visibleCount: visible.length,
-      withdrawnIds: withheld, indexShards: saveIndexShards(root, visible), quality: profileCapturedPrograms(programs) }
+      withdrawnIds: withheld, indexShards: saveIndexShards(root, visible), quality }
     manifest.publication = { ...publication, revision: sha256(canonicalJson(publication)) }
   }
   writeFileSync(safePath(root, 'manifest.json'), encode(manifest))

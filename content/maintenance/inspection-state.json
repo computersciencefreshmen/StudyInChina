@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-14T00:00:00.000Z",
+  "tiers": {
+    "tier1_official": {
+      "cadence": "3-rounds-per-year",
+      "targetDescription": "Top 1,000-2,000 official verified / prior-cycle programs prioritized by fresh verified, QS rank, Double First-Class, and English-taught",
+      "lastRunAt": null,
+      "lastDryRunAt": null,
+      "lastAppliedAt": null,
+      "lastRound": null,
+      "lastSummary": null
+    },
+    "tier2_english": {
+      "cadence": "quarterly",
+      "targetDescription": "English-taught official and collected feed programs with HTTP and content-hash diff inspection",
+      "lastRunAt": null,
+      "lastDryRunAt": null,
+      "lastAppliedAt": null,
+      "lastRound": null,
+      "lastSummary": null
+    },
+    "tier3_longtail": {
+      "cadence": "semi-annual",
+      "targetDescription": "Long-tail Chinese-taught official and collected feed programs with dead-link confirmation and 2-strike soft archival",
+      "lastRunAt": null,
+      "lastDryRunAt": null,
+      "lastAppliedAt": null,
+      "lastRound": null,
+      "lastSummary": null
+    }
+  },
+  "excludedCollectedIds": [],
+  "records": {}
+}

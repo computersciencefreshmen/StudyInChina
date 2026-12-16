@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 import { StudentMatch } from '@/components/features/StudentMatch'
 import type { PoolBannerCounts } from '@/i18n/match-results'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import { feedbackChallengeSiteKey } from '@/lib/feedback/security'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { buildMatchToolJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
@@ -47,6 +48,7 @@ export default async function MatchPage({
   params: Promise<{ locale: string }>
   searchParams?: Promise<Record<string, string | string[] | undefined>>
 }) {
+  await connection()
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
   const today = getTodayDate()
@@ -56,9 +58,9 @@ export default async function MatchPage({
 
   let poolStats: PoolBannerCounts | undefined
   try {
-    const data = await getCatalogData()
+    const data = await getUnifiedCatalogData(today)
     const activeRows = studentMatchCatalog(data, locale, today)
-      .filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
+      .filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle' && !row.needsRefresh)
     const activeCycles = activeRows.length
     const activePrograms = new Set(activeRows.map(row => row.id)).size
     const activeUniversities = new Set(activeRows.map(row => row.university)).size

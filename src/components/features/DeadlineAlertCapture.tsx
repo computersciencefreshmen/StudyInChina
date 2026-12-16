@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import type { LaunchLocale } from '@/i18n/config'
+import { getLifecycleCopy } from '@/i18n/lifecycle'
 import styles from './DeadlineAlertCapture.module.css'
 
 export type AlertTargetType = 'csc-2027' | 'university' | 'program' | 'scholarship' | 'mbbs' | 'country' | 'general'
@@ -166,6 +167,7 @@ export function DeadlineAlertCapture({
   targetLabel = 'China 2027 Deadlines & Scholarships',
   title,
   compact = false,
+  cycleClosedMode = false,
 }: {
   locale: LaunchLocale
   targetType?: AlertTargetType
@@ -173,9 +175,14 @@ export function DeadlineAlertCapture({
   targetLabel?: string
   title?: string
   compact?: boolean
+  cycleClosedMode?: boolean
 }) {
   const id = useId()
   const copy = copyByLocale[locale] ?? copyByLocale.en
+  const lifecycleCopy = getLifecycleCopy(locale)
+  const headingTitle = title ?? (cycleClosedMode ? lifecycleCopy.cycleClosedNotifyTitle : copy.defaultTitle)
+  const descriptionText = cycleClosedMode ? lifecycleCopy.cycleClosedNotifyDescription : copy.description
+  const submitLabel = cycleClosedMode ? lifecycleCopy.cycleClosedNotifyCta : copy.submit
   const [email, setEmail] = useState('')
   const [track, setTrack] = useState(copy.tracks[0]![0])
   const [country, setCountry] = useState('')
@@ -216,11 +223,16 @@ export function DeadlineAlertCapture({
   }
 
   return (
-    <section className={styles.card} id="deadline-alert" aria-labelledby={`${id}-heading`}>
+    <section
+      className={styles.card}
+      id="deadline-alert"
+      data-cycle-closed-alert={cycleClosedMode ? 'true' : undefined}
+      aria-labelledby={`${id}-heading`}
+    >
       <div className={styles.header}>
         <p className={styles.eyebrow}>{copy.eyebrow}</p>
-        <h2 className={styles.title} id={`${id}-heading`}>{title ?? copy.defaultTitle}</h2>
-        <p className={styles.description}>{copy.description}</p>
+        <h2 className={styles.title} id={`${id}-heading`}>{headingTitle}</h2>
+        <p className={styles.description}>{descriptionText}</p>
       </div>
 
       {status === 'success' ? (
@@ -296,7 +308,7 @@ export function DeadlineAlertCapture({
 
           <div className={styles.actions}>
             <Button type="submit" variant="primary" size="small" disabled={status === 'submitting'}>
-              {status === 'submitting' ? copy.submitting : copy.submit}
+              {status === 'submitting' ? copy.submitting : submitLabel}
             </Button>
           </div>
 

@@ -4,9 +4,11 @@ import Link from 'next/link'
 import { Badge, Button, EmptyState, LinkButton } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
+import { getLifecycleCopy } from '@/i18n/lifecycle'
 import type { Messages } from '@/i18n/messages'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 import { isProgramField, programFieldTaxonomy } from '@/lib/data/fields'
+import { isNeedsRefreshRecord } from '@/lib/data/freshness'
 import { rankingFilterKeys, rankingFilterLabel, rankingFilterOptions, type RankingFilterKey } from '@/lib/data/rankings'
 import { formatCny, localize, localizeProgramText } from '@/lib/data/format'
 import { RankingFilterFields, RankingNotice } from './RankingFilterFields'
@@ -126,6 +128,7 @@ export function ProgramExplorerV2({
   today: string
 }) {
   const text = labels[locale]
+  const lifecycleCopy = getLifecycleCopy(locale)
   const filters = result.filters
   const controls = catalogExplorerText(locale)
   const degreeOptions = Object.entries(degreeLabels(locale))
@@ -169,10 +172,11 @@ export function ProgramExplorerV2({
     ...filters,
     [key]: key === 'sort' ? 'default' : '',
     page: 1,
+    partialPage: undefined,
     cursor: '',
     cursorHistory: [],
     nextCursor: '',
-  }, 1)
+  }, 1, 1)
   const activeFilters: CatalogFilterChip[] = []
   const addFilter = (key: ProgramFilterKey, label: string, value: string) => {
     if (value) activeFilters.push({ key, label, value, href: chipHref(key) })
@@ -203,10 +207,11 @@ export function ProgramExplorerV2({
     ...filters,
     applicationState,
     page: 1,
+    partialPage: undefined,
     cursor: '',
     cursorHistory: [],
     nextCursor: '',
-  }, 1)
+  }, 1, 1)
 
   const presetLabels = {
     en: { english: 'English-taught', chinese: 'Chinese-taught (HSK)', budget: 'Tuition ≤ ¥20,000', scholarship: 'Scholarship linked' },
@@ -221,10 +226,11 @@ export function ProgramExplorerV2({
     ...filters,
     ...patch,
     page: 1,
+    partialPage: undefined,
     cursor: '',
     cursorHistory: [],
     nextCursor: '',
-  }, 1)
+  }, 1, 1)
 
   return <>
     <CatalogFreshnessNote locale={locale} today={today} />
@@ -403,7 +409,7 @@ export function ProgramExplorerV2({
       <div className="content-grid">
         {result.items.map(item => 'collected' in item
           ? <CollectedProgramCard key={item.collected.id} item={item} locale={locale} messages={messages} />
-          : <LocalizedProgramCard key={item.program.id} program={item.program} university={item.university} cycle={item.cycle} latestTuitionReference={item.latestTuitionReference} locale={locale} messages={messages} today={today} />)}
+          : <LocalizedProgramCard key={item.program.id} program={item.program} university={item.university} cycle={item.cycle} latestTuitionReference={item.latestTuitionReference} scholarshipLinkage={'scholarshipLinkage' in item ? item.scholarshipLinkage : undefined} locale={locale} messages={messages} today={today} />)}
       </div>
     ) : <EmptyState title={messages.programs.noResults} action={<><LinkButton href={`/${locale}/programs`} variant="secondary" size="small">{messages.common.clear}</LinkButton><LinkButton href={`/${locale}/match${filters.degree || (filters.discipline && isProgramField(filters.discipline)) || filters.language === 'English' || filters.language === 'Chinese' ? `?${new URLSearchParams({ ...(filters.degree ? { degree: filters.degree } : {}), ...(filters.discipline && isProgramField(filters.discipline) ? { field: filters.discipline } : {}), ...(filters.language === 'English' || filters.language === 'Chinese' ? { language: filters.language } : {}) }).toString()}` : ''}`} size="small">{matchNavCopy(locale).tryAiMatch} →</LinkButton></>} />}
 
@@ -425,6 +431,8 @@ export function ProgramExplorerV2({
     {'partialItems' in result && result.partialItems.length > 0 ? (() => {
       const partialCopy = partialSectionCopy[locale]
       const partialTotal = result.partialTotal ?? result.partialItems.length
+      const partialPage = result.partialPage ?? 1
+      const partialPageCount = result.partialPageCount ?? Math.ceil(partialTotal / (result.partialPageSize ?? 24))
       const degLabels = degreeLabels(locale)
       const renderPartialCard = (item: UnifiedProgramItem) => {
         if ('collected' in item) {
@@ -433,17 +441,38 @@ export function ProgramExplorerV2({
           const programName = localizeProgramText(record.name, locale)
           const school = item.university ? localize(item.university.name, locale) : record.schoolName
           const degreeText = item.degree && item.degree !== 'other' ? degLabels[item.degree] : record.fields.degree
+          const isDegreePending = Boolean(filters.degree && item.sourceDeclared?.degreePendingVerification)
+          const hasSourceDeclaredTiming = Boolean(
+            item.sourceDeclared
+            && (
+              item.sourceDeclared.deadline
+              || item.sourceDeclared.intake
+              || item.sourceDeclared.applicationState !== 'not-announced'
+            ),
+          )
           return (
             <article key={slug} className="atlas-card" data-testid="partial-evidence-card">
               <div className="atlas-card__meta">
-                <Badge tone="neutral">{partialCopy.collectedBadge} · {record.provider}</Badge>
+                {isDegreePending ? (
+                  <Badge tone="warning" data-degree-pending="true">{lifecycleCopy.degreePendingVerification}</Badge>
+                ) : (
+                  <Badge tone="neutral">{partialCopy.collectedBadge} · {record.provider}</Badge>
+                )}
                 {degreeText ? <Badge tone="blue">{degreeText}</Badge> : null}
+                {hasSourceDeclaredTiming ? (
+                  <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge>
+                ) : null}
+                {item.scholarshipLinkage?.kind === 'university_scope' ? (
+                  <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
+                ) : null}
               </div>
               <h3 className="atlas-card__title">{programName}</h3>
               <p className="atlas-card__description">{school}</p>
               <dl className="record-facts">
                 {record.fields.language ? <div><dt>{messages.common.language}</dt><dd>{record.fields.language}</dd></div> : null}
                 {record.fields.tuition ? <div><dt>{messages.common.tuition}</dt><dd>{record.fields.tuition}</dd></div> : null}
+                {record.fields.startDate ? <div><dt>{messages.programs.intake}</dt><dd>{record.fields.startDate}</dd></div> : null}
+                {record.fields.deadline ? <div><dt>{messages.common.deadline}</dt><dd>{record.fields.deadline}</dd></div> : null}
               </dl>
               <div className="record-card__actions">
                 <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
@@ -461,11 +490,16 @@ export function ProgramExplorerV2({
         const school = localize(item.university.name, locale)
         const refTuitionCny = item.cycle?.tuitionCny ?? item.latestTuitionReference?.tuitionCny ?? null
         const tuitionText = refTuitionCny !== null ? formatCny(refTuitionCny, locale, messages.common.unknown) : null
+        const officialNeedsRefresh = Boolean(item.program.needsRefresh || isNeedsRefreshRecord(item.program, today))
         return (
           <article key={item.program.id} className="atlas-card" data-testid="partial-evidence-card">
             <div className="atlas-card__meta">
               <Badge tone="gold">{partialCopy.officialBadge}</Badge>
               <Badge tone="blue">{degLabels[item.program.degreeLevel]}</Badge>
+              {officialNeedsRefresh ? <Badge tone="warning" data-needs-refresh="true">{lifecycleCopy.needsRefreshBadge}</Badge> : null}
+              {item.scholarshipLinkage?.kind === 'university_scope' ? (
+                <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
+              ) : null}
             </div>
             <h3 className="atlas-card__title">{programName}</h3>
             <p className="atlas-card__description">{school}</p>
@@ -502,6 +536,23 @@ export function ProgramExplorerV2({
           <div className="content-grid">
             {result.partialItems.map(renderPartialCard)}
           </div>
+          {partialPageCount > 1 ? (
+            <CatalogPagination
+              ariaLabel={lifecycleCopy.partialPaginationLabel}
+              nextHref={partialPage < partialPageCount
+                ? programCatalogHref(locale, filters, result.page, partialPage + 1)
+                : undefined}
+              nextLabel={text.next}
+              page={partialPage}
+              pageCount={partialPageCount}
+              position="bottom"
+              previousHref={partialPage > 1
+                ? programCatalogHref(locale, filters, result.page, partialPage - 1)
+                : undefined}
+              previousLabel={text.previous}
+              text={controls}
+            />
+          ) : null}
         </section>
       )
     })() : null}

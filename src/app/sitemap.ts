@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { indexedLocales } from '@/i18n/config'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import * as dataLoad from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { guides } from '@/lib/guides'
 import {
@@ -12,7 +12,10 @@ import {
 import { siteUrl } from '@/lib/site'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const data = await getCatalogData()
+  const today = getTodayDate()
+  const data = typeof dataLoad.getUnifiedCatalogData === 'function'
+    ? await dataLoad.getUnifiedCatalogData(today)
+    : await dataLoad.getCatalogData()
   const staticPaths = [
     '',
     'match',
@@ -42,7 +45,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'updates',
   ]
   const releaseDate = getDataReleaseDate(data)
-  const today = getTodayDate()
   const entries = [
     ...staticPaths.map((path) => ({ path, lastModified: releaseDate })),
     ...data.universities.map((item) => ({ path: `universities/${item.slug}`, lastModified: item.verifiedAt })),

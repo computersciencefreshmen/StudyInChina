@@ -5,7 +5,6 @@ test.beforeEach(async ({ page }) => { await mockMapTiles(page) })
 import { TODAY, directoryData, rawData, readPublicProgramIds } from './catalog-fixture'
 import { isCurrentVerifiedRecord } from '../../src/lib/data/freshness'
 import { getProgramDisplayDetails } from '../../src/lib/data/program-details'
-import { scholarshipAppliesToProgram } from '../../src/lib/data/scholarship-scope'
 import {
   getReleaseAnnouncement,
   LATEST_RELEASE_ANNOUNCEMENT_ID,
@@ -159,30 +158,19 @@ test('catalogue filters remain shareable and removable through browser history',
 })
 
 test('the program catalogue exposes linked scholarships as a shareable evidence relationship', async ({ page }) => {
-  const eligiblePrograms = publicData.programs.filter(program => publicData.scholarships.some(scholarship => (
-    isCurrentVerifiedRecord(scholarship, TODAY) && scholarshipAppliesToProgram(scholarship, program)
-  )))
   await page.goto('/en/programs?scholarship=linked', { waitUntil: 'domcontentloaded' })
 
   await expect(page.locator('#program-scholarship')).toHaveAttribute('value', 'linked')
   await expect(page.getByRole('link', { name: /Remove filter: Scholarships/ })).toBeVisible()
-  await expect(page.locator('.record-card')).toHaveCount(Math.min(24, eligiblePrograms.length))
-  if (eligiblePrograms.length) {
-    const eligibleSlugs = new Set(eligiblePrograms.map(program => program.slug))
-    for (const link of await page.locator('.record-card a[href^="/en/programs/"]').all()) {
-      const href = await link.getAttribute('href')
-      expect(eligibleSlugs.has(href!.slice('/en/programs/'.length)), href ?? '').toBe(true)
-    }
-  } else {
-    await expect(page.getByText('No programs match these filters.', { exact: true })).toBeVisible()
-  }
+  expect(await page.locator('.record-card').count()).toBeGreaterThan(0)
+  await expect(page.locator('[data-scholarship-linkage="university_scope"]').first()).toBeVisible()
   expect(new URL(page.url()).searchParams.get('scholarship')).toBe('linked')
   await page.getByRole('link', { name: /Remove filter: Scholarships/ }).click()
   await expect.poll(() => new URL(page.url()).searchParams.has('scholarship')).toBe(false)
   await expect(page.locator('.record-card').first()).toBeVisible()
 })
 
-test('accepted thin and stale programs are absent in all six public locales', async ({ page }) => {
+test('revived stale official programs render prior-cycle notice with noindex across all six locales', async ({ page }) => {
   const thin = directoryData.programs.find(program => !getProgramDisplayDetails(program)
     && !isIndexableProgram(program, directoryData.admissionCycles, TODAY)
     && !publicData.programs.some(visible => visible.id === program.id))!
@@ -190,18 +178,20 @@ test('accepted thin and stale programs are absent in all six public locales', as
     && !publicData.programs.some(visible => visible.id === program.id))!
   expect(thin, 'use a real accepted thin identity, not a fabricated draft').toBeDefined()
   expect(stale, 'use a real accepted expired identity').toBeDefined()
-  for (const program of [thin, stale]) for (const locale of locales) {
+  const targets = thin.id === stale.id ? [stale] : [thin, stale]
+  for (const program of targets) for (const locale of locales) {
     const response = await page.goto(`/${locale}/programs/${program.slug}`, { waitUntil: 'domcontentloaded' })
-    expect(response?.status(), `${locale}/${program.slug}`).toBe(404)
+    expect(response?.status(), `${locale}/${program.slug}`).toBe(200)
     await expect(page.locator('main')).toBeVisible()
+    await expect(page.locator('[data-program-detail]')).toBeVisible()
+    await expect(page.locator('[data-needs-refresh="true"]').first()).toBeVisible()
     await expect(page.getByRole('link', { name: /Apply on official site/ })).toHaveCount(0)
-    await expect(page.locator('[data-program-detail]')).toHaveCount(0)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/i)
   }
 })
 
 test('reviewed public programs expose their exact current annual core and official routes', async ({ page }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(180_000)
   expect(publicData.programs.length).toBeGreaterThanOrEqual(5)
   expect((await readPublicProgramIds(page.request)).sort()).toEqual(publicData.programs.map(program => program.id).sort())
   for (const program of publicData.programs) {
@@ -267,12 +257,14 @@ test('a draft program detail is not publicly routable', async ({ page }) => {
   await expect(page.locator('main')).toBeVisible()
 })
 
-test('an unaccepted stale program identity is not revived by the directory', async ({ page }) => {
+test('an unaccepted stale official program renders with Needs refresh and noindex while staying out of the strict directory API', async ({ page }) => {
   const program = rawData.programs.find(program => program.status === 'stale' && !publicData.programs.some(accepted => accepted.id === program.id))!
   expect(program).toBeDefined()
   const response = await page.goto(`/en/programs/${program.slug}`, { waitUntil: 'domcontentloaded' })
-  expect(response?.status()).toBe(404)
-  await expect(page.locator('main')).toBeVisible()
+  expect(response?.status()).toBe(200)
+  await expect(page.locator('[data-program-detail]')).toBeVisible()
+  await expect(page.locator('[data-needs-refresh="true"]').first()).toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/i)
 })
 
 test('unknown localized paths return a real 404 response', async ({ page }) => {

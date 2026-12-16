@@ -11,9 +11,9 @@ test('one Programs catalogue shows collected records, canonical details and sour
   const result = await response.json()
   expect(result.data.length).toBeGreaterThan(0)
   expect(result.data.length).toBeLessThanOrEqual(24)
-  // Deadline sorting keeps collected entries after reviewed application dates.
+  // Default ordering places source-collected entries (tier 3) after official programs (tiers 0-2).
   // The default first page varies as verified school coverage grows.
-  const lastPage = await request.get(`/api/v1/programs?view=all&sort=deadline&page=${result.meta.pageCount}&revision=${encodeURIComponent(result.meta.revision)}`)
+  const lastPage = await request.get(`/api/v1/programs?view=all&page=${result.meta.pageCount}&revision=${encodeURIComponent(result.meta.revision)}`)
   expect(lastPage.ok()).toBe(true)
   const collected = await lastPage.json()
   expect(collected.meta.page).toBe(result.meta.pageCount)
