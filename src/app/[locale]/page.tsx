@@ -14,7 +14,7 @@ import { getMessages } from '@/i18n/messages'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { localize } from '@/lib/data/format'
 import { classifyProgramField, programFieldTaxonomy } from '@/lib/data/fields'
-import { getCatalogData } from '@/lib/data/load'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getTodayDate } from '@/lib/data/freshness'
 import { guides } from '@/lib/guides'
 import { getDataReleaseDate } from '@/lib/data/release'
@@ -38,7 +38,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Homepage figures must refresh with the same cloud snapshot as Programs,
   // rather than retaining the reviewed-only count from a deployment build.
   await connection()
-  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const [data, feed] = await Promise.all([getUnifiedCatalogData(), getProgramFeedIndex()])
   const today = getTodayDate(), messages = getMessages(locale), experience = getHomeExperienceCopy(locale)
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)

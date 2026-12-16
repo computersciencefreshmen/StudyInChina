@@ -11,7 +11,7 @@ import { POST as postPartnerInquiry } from '@/app/api/partners/inquiry/route'
 import { launchLocales } from '@/i18n/config'
 import { COLLECTION_SLUGS } from '@/i18n/collections'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import { getCatalogData, getUnifiedCatalogData } from '@/lib/data/load'
 import { getDeadlineUrgency } from '@/lib/data/deadline-urgency'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { localizeScholarshipName } from '@/lib/scholarship-display-name'
@@ -76,17 +76,20 @@ describe('Muse comprehensive UX, SEO/GEO, and commercialization upgrades', () =>
   })
 
   it('aligns /llms.txt and /llms-full.txt program totals with unified catalog projection and includes new routes', async () => {
-    const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+    const [data, feed] = await Promise.all([getUnifiedCatalogData(), getProgramFeedIndex()])
     const today = getTodayDate()
     const revision = unifiedCatalogRevision(data, feed.revision, today)
     const projection = combineProgramRecords(data, feed.programs, today, revision)
+    const activeVerified = data.programs.filter(program => !program.needsRefresh).length
+    const needsRefresh = data.programs.filter(program => program.needsRefresh).length
+    const collectedLeads = Math.max(0, projection.items.length - data.programs.length)
 
     const llmsText = await (await getLlmsTxt()).text()
     const fullText = await (await getLlmsFullTxt()).text()
 
     for (const doc of [llmsText, fullText]) {
       expect(doc).toContain(`${projection.items.length} total indexed programs`)
-      expect(doc).toContain(`${data.programs.length} editorially reviewed`)
+      expect(doc).toContain(`${activeVerified} active verified official-source programs + ${needsRefresh} official-source programs awaiting cycle refresh + ${collectedLeads} source-collected listings`)
       expect(doc).toContain('/en/partners')
       expect(doc).toContain('/en/collections/csc-2027-deadlines')
       expect(doc).toContain('/en/collections/mbbs-in-china')
