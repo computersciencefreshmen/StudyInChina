@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { connection } from 'next/server'
 import HomePage, { dynamic } from '@/app/[locale]/page'
-import { getCatalogData } from '@/lib/data/load'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
 import { queryUnifiedProgramData } from '@/lib/unified-programs'
@@ -11,7 +11,7 @@ import type { DataBundle } from '@/lib/data/types'
 import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 
 vi.mock('next/server', () => ({ connection: vi.fn(async () => undefined) }))
-vi.mock('@/lib/data/load', () => ({ getCatalogData: vi.fn() }))
+vi.mock('@/lib/data/load', () => ({ getUnifiedCatalogData: vi.fn() }))
 vi.mock('@/lib/program-feed', () => ({ getProgramFeedIndex: vi.fn(), getProgramFeedRecord: vi.fn() }))
 vi.mock('@/lib/data/freshness', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/data/freshness')>(), getTodayDate: () => '2026-11-17' }))
 vi.mock('@/components/features/CityConstellation', () => ({ CityConstellation: () => <div /> }))
@@ -41,7 +41,7 @@ async function home() {
   const document = new DOMParser().parseFromString(renderToStaticMarkup(element), 'text/html')
   return document
 }
-beforeEach(() => { vi.clearAllMocks(); vi.mocked(getCatalogData).mockResolvedValue(data); vi.mocked(getProgramFeedIndex).mockResolvedValue(feed()) })
+beforeEach(() => { vi.clearAllMocks(); vi.mocked(getUnifiedCatalogData).mockResolvedValue(data); vi.mocked(getProgramFeedIndex).mockResolvedValue(feed()) })
 
 describe('homepage uses the live unified programme snapshot', () => {
   it('updates hero, ledger and every discipline count together while keeping official sources separate', async () => {
@@ -55,7 +55,7 @@ describe('homepage uses the live unified programme snapshot', () => {
     const official = [...document.querySelectorAll('dl dt')].find(node => node.textContent === getHomeExperienceCopy('en').officialSources)
     expect(official?.nextElementSibling?.textContent).toBe('1')
     expect(getProgramFeedIndex).toHaveBeenCalledTimes(1)
-    expect(getCatalogData).toHaveBeenCalledTimes(1)
+    expect(getUnifiedCatalogData).toHaveBeenCalledTimes(1)
     expect(connection).toHaveBeenCalledTimes(1)
     expect(dynamic).toBe('force-dynamic')
   })
@@ -81,7 +81,7 @@ describe('homepage uses the live unified programme snapshot', () => {
   })
 
   it('still publishes captured programmes when the reviewed programme subset is empty', async () => {
-    vi.mocked(getCatalogData).mockResolvedValue({ ...data, programs: [] })
+    vi.mocked(getUnifiedCatalogData).mockResolvedValue({ ...data, programs: [] })
     const document = await home()
     expect(document.querySelector('[data-home-program-count]')?.getAttribute('data-home-program-count')).toBe('2')
     expect(document.querySelector('[data-testid="program-publication-note"]')).toBeNull()

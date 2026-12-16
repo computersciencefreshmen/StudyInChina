@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { guides } from '@/lib/guides'
 import { getProgramFeedIndex } from '@/lib/program-feed'
@@ -20,13 +20,14 @@ function absolute(path: string): string {
 }
 
 export async function GET() {
-  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const [data, feed] = await Promise.all([getUnifiedCatalogData(), getProgramFeedIndex()])
   const today = getTodayDate()
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
   const totalPrograms = projection.items.length
-  const reviewedPrograms = data.programs.length
-  const collectedLeads = Math.max(0, totalPrograms - reviewedPrograms)
+  const activeVerifiedPrograms = data.programs.filter(program => !program.needsRefresh).length
+  const needsRefreshPrograms = data.programs.filter(program => program.needsRefresh).length
+  const collectedLeads = Math.max(0, totalPrograms - data.programs.length)
   const releaseDate = getDataReleaseDate(data)
   const cityById = new Map(data.cities.map(city => [city.id, city]))
 
@@ -41,11 +42,11 @@ export async function GET() {
   const lines: string[] = [
     '# Study in China Atlas — Structured Knowledge Digest',
     '',
-    `> Source-verified directory for international students studying in China. Snapshot date: ${releaseDate}. Coverage: ${data.universities.length} universities, ${totalPrograms} total indexed programs (${reviewedPrograms} editorially reviewed official-source programs + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities. Independent project maintained by Henry Yang with 0% university commission kickbacks.`,
+    `> Source-verified directory for international students studying in China. Snapshot date: ${releaseDate}. Coverage: ${data.universities.length} universities, ${totalPrograms} total indexed programs (${activeVerifiedPrograms} active verified official-source programs + ${needsRefreshPrograms} official-source programs awaiting cycle refresh + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities. Independent project maintained by Henry Yang with 0% university commission kickbacks.`,
     '',
     '## Methodology & Freshness',
     '',
-    `- Two-tier program index: ${reviewedPrograms} official-source reviewed programs carry verified cycle dates/tuition; ${collectedLeads} source-collected listings are clearly separated and flagged to verify on the university portal.`,
+    `- Multi-tier program index: ${activeVerifiedPrograms} active verified official-source programs carry current verified cycle dates/tuition; ${needsRefreshPrograms} official-source programs carry prior-cycle official evidence awaiting seasonal cycle refresh; ${collectedLeads} source-collected listings are clearly separated and flagged to verify on the university portal.`,
     '- Unannounced deadlines or tuition fees are never guessed or extrapolated across academic years; unconfirmed values remain explicitly marked.',
     '- Every university, scholarship, and admission cycle links directly to official university admissions pages or government portals.',
     '- CV parsing and image/scan OCR run locally in the student browser; original CV files stay on the user device.',

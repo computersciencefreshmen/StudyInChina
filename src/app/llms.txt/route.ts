@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { guides } from '@/lib/guides'
 import { getProgramFeedIndex } from '@/lib/program-feed'
@@ -14,13 +14,14 @@ function absolute(path: string): string {
 }
 
 export async function GET() {
-  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const [data, feed] = await Promise.all([getUnifiedCatalogData(), getProgramFeedIndex()])
   const today = getTodayDate()
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
   const totalPrograms = projection.items.length
-  const reviewedPrograms = data.programs.length
-  const collectedLeads = Math.max(0, totalPrograms - reviewedPrograms)
+  const activeVerifiedPrograms = data.programs.filter(program => !program.needsRefresh).length
+  const needsRefreshPrograms = data.programs.filter(program => program.needsRefresh).length
+  const collectedLeads = Math.max(0, totalPrograms - data.programs.length)
   const releaseDate = getDataReleaseDate(data)
   const officialSources = data.sources.filter(source => source.official).length
 
@@ -33,7 +34,7 @@ export async function GET() {
     `- Full machine-readable digest: ${absolute('/llms-full.txt')}`,
     `- XML Sitemap: ${absolute('/sitemap.xml')}`,
     `- Public interface languages: en, zh, ru, de, fr, es (en/zh/ru fully indexed)`,
-    `- Dataset snapshot (${releaseDate}): ${data.universities.length} universities, ${totalPrograms} total indexed programs (${reviewedPrograms} editorially reviewed official-source programs + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities, ${officialSources} official sources`,
+    `- Dataset snapshot (${releaseDate}): ${data.universities.length} universities, ${totalPrograms} total indexed programs (${activeVerifiedPrograms} active verified official-source programs + ${needsRefreshPrograms} official-source programs awaiting cycle refresh + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities, ${officialSources} official sources`,
     '',
     '## Core Tools & Pricing',
     '',
