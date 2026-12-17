@@ -59,11 +59,11 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       },
       {
         title: 'Authorized Merchant of Record',
-        body: 'Checkout, card/wallet/local payments, VAT/sales tax calculation, and official buyer receipts are processed by our authorized Merchant of Record.',
+        body: 'Checkout, card/wallet/local payments, VAT/sales tax calculation, and official buyer receipts are processed by Paddle.com Market Limited (Paddle.com), our authorized Merchant of Record.',
       },
       {
         title: '14-day refund guarantee',
-        body: 'Request a refund within 14 days of purchase via support@studyinchinaatlas.com or your buyer receipt; approved refunds revoke paid credits.',
+        body: 'Request a refund within 14 days of purchase via support@studyinchinaatlas.com or your Paddle receipt; approved refunds revoke paid credits.',
       },
       {
         title: 'Transparent regional pricing',
@@ -102,12 +102,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: '所有付费方案均为 180 天单次买断权限，不包含任何自动扣款或隐藏订阅。',
       },
       {
-        title: '授权交易主体（Merchant of Record）结算',
-        body: '线上支付、多币种/本地税费计算与正式电子收据由授权 Merchant of Record 统一处理。',
+        title: 'Paddle 官方交易主体（Merchant of Record）结算',
+        body: '线上支付、多币种/本地税费计算与正式电子收据由授权交易主体 Paddle.com Market Limited（Paddle.com）统一处理。',
       },
       {
         title: '14 天退款保障',
-        body: '购买后 14 天内可通过 support@studyinchinaatlas.com 或付款收据申请退款；退款完成后对应付费权限将自动回收。',
+        body: '购买后 14 天内可通过 support@studyinchinaatlas.com 或 Paddle 付款收据申请退款；退款完成后对应付费权限将自动回收。',
       },
       {
         title: '透明地区购买力定价',
@@ -146,12 +146,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Все пакеты — это разовый доступ на 180 дней без автопродления и подписок.',
       },
       {
-        title: 'Официальный оператор расчётов (MoR)',
-        body: 'Оплата, расчёт налогов (НДС) и квитанции обрабатываются нашим авторизованным Merchant of Record.',
+        title: 'Официальный оператор расчётов Paddle (MoR)',
+        body: 'Оплата, расчёт налогов (НДС) и квитанции обрабатываются авторизованным оператором Paddle.com Market Limited (Paddle.com).',
       },
       {
         title: 'Гарантия возврата 14 дней',
-        body: 'Запросите возврат в течение 14 дней на support@studyinchinaatlas.com или через квитанцию об оплате; после возврата платный доступ отзывается.',
+        body: 'Запросите возврат в течение 14 дней на support@studyinchinaatlas.com или через квитанцию Paddle; после возврата платный доступ отзывается.',
       },
       {
         title: 'Региональные цены',
@@ -190,12 +190,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Alle Pakete bieten 180 Tage Zugang gegen Einmalzahlung – keine laufenden Abos.',
       },
       {
-        title: 'Autorisierter Merchant of Record',
-        body: 'Zahlungsabwicklung, lokale Steuern (MwSt.) und Belege erfolgen über unseren autorisierten Merchant of Record.',
+        title: 'Autorisierter Merchant of Record: Paddle',
+        body: 'Zahlungsabwicklung, lokale Steuern (MwSt.) und Belege erfolgen über Paddle.com Market Limited (Paddle.com) als autorisierten Merchant of Record.',
       },
       {
         title: '14-Tage-Erstattungsrichtlinie',
-        body: 'Erstattungen können innerhalb von 14 Tagen über support@studyinchinaatlas.com oder Ihren Beleg beantragt werden; danach erlöschen die Credits.',
+        body: 'Erstattungen können innerhalb von 14 Tagen über support@studyinchinaatlas.com oder Ihren Paddle-Beleg beantragt werden; danach erlöschen die Credits.',
       },
       {
         title: 'Regionale Kaufkraftpreise',
@@ -234,12 +234,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Chaque pass dure 180 jours avec un paiement unique, sans renouvellement automatique.',
       },
       {
-        title: 'Prestataire officiel (Merchant of Record)',
-        body: 'Le paiement, le calcul des taxes locales et les reçus officiels sont gérés par notre Merchant of Record agréé.',
+        title: 'Merchant of Record officiel : Paddle',
+        body: 'Le paiement, le calcul des taxes locales et les reçus officiels sont gérés par Paddle.com Market Limited (Paddle.com) en tant que Merchant of Record.',
       },
       {
         title: 'Remboursement sous 14 jours',
-        body: 'Demandez un remboursement dans les 14 jours via support@studyinchinaatlas.com ou votre reçu ; les accès associés sont alors révoqués.',
+        body: 'Demandez un remboursement dans les 14 jours via support@studyinchinaatlas.com ou votre reçu Paddle ; les accès associés sont alors révoqués.',
       },
       {
         title: 'Tarification adaptée au pouvoir d’achat',
@@ -278,12 +278,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Todos los pases duran 180 días con un único cobro transparente y sin renovaciones automáticas.',
       },
       {
-        title: 'Merchant of Record autorizado',
-        body: 'El cobro, los impuestos locales y las facturas oficiales son gestionados por nuestro Merchant of Record autorizado.',
+        title: 'Merchant of Record autorizado: Paddle',
+        body: 'El cobro, los impuestos locales y las facturas oficiales son gestionados por Paddle.com Market Limited (Paddle.com) como Merchant of Record.',
       },
       {
         title: 'Reembolso en 14 días',
-        body: 'Solicita el reembolso dentro de los 14 días posteriores a la compra en support@studyinchinaatlas.com o desde tu recibo.',
+        body: 'Solicita el reembolso dentro de los 14 días posteriores a la compra en support@studyinchinaatlas.com o desde tu recibo de Paddle.',
       },
       {
         title: 'Precios locales por paridad',
@@ -323,14 +323,14 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '3. Paid digital passes & Merchant of Record',
         paragraphs: [
           'Single-School Pack ($9.90 / ¥69) and 180-Day Season Pass ($29.00 / ¥199, with automatic regional pricing where applicable) are one-time digital purchases valid for 180 days from activation, with no automatic recurring billing.',
-          'All online payments, applicable taxes/VAT, and official buyer receipts are handled by our authorized Merchant of Record. If you purchase a Single-School Pack first, its unused net amount is credited 100% toward a Season Pass upgrade.',
+          'All online payments, applicable taxes/VAT, and official buyer receipts are handled by Paddle.com Market Limited (Paddle.com) as authorized Merchant of Record. If you purchase a Single-School Pack first, its unused net amount is credited 100% toward a Season Pass upgrade.',
         ],
       },
       {
         title: '4. 14-day refund policy & credit revocation',
         paragraphs: [
-          'If a paid pass does not meet expectations or was purchased in error, you may request a full refund within 14 days of purchase via support@studyinchinaatlas.com, the Contact page (referencing your transaction receipt), or directly through your receipt portal.',
-          'When a refund or chargeback is processed, the associated Single-School or Season Pass entitlements—and any Season Pass upgrade that relied on a refunded credit—are automatically revoked.',
+          'If a paid pass does not meet expectations or was purchased in error, you may request a full refund within 14 days of purchase via support@studyinchinaatlas.com, the Contact page (referencing your transaction receipt), or directly through your Paddle receipt.',
+          'When a refund or chargeback is processed by Paddle.com, the associated Single-School or Season Pass entitlements—and any Season Pass upgrade that relied on a refunded credit—are automatically revoked.',
         ],
       },
       {
@@ -370,14 +370,14 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '三、一次性付费数字服务与收款方',
         paragraphs: [
           '「单校深度解锁包」（$9.90 / ¥69）与「180 天申请季通行证」（$29.00 / ¥199，适用地区自动匹配购买力优惠价）均为自购买起 180 天有效的一次性买断权限，不含自动续费。',
-          '全部线上收款、税费计算与正式电子收据均由授权 Merchant of Record 负责处理。购买单校解锁包后再升级通行证时，原单校订单净实付金额可 100% 自动抵扣差价。',
+          '全部线上收款、税费计算与正式电子收据均由授权交易主体 Paddle.com Market Limited（Paddle.com）作为 Merchant of Record 负责处理。购买单校解锁包后再升级通行证时，原单校订单净实付金额可 100% 自动抵扣差价。',
         ],
       },
       {
         title: '四、14 天退款政策与权益回收',
         paragraphs: [
-          '自购买之日起 14 天内，若体验未达预期或误购，你可通过 support@studyinchinaatlas.com、本站「联系与纠错」页面（附交易收据编号）或付款回执入口申请全额退款。',
-          '退款或拒付生效后，对应订单解锁的付费权益及基于该笔抵扣产生的升级权限将自动同步回收。',
+          '自购买之日起 14 天内，若体验未达预期或误购，你可通过 support@studyinchinaatlas.com、本站「联系与纠错」页面（附交易收据编号）或 Paddle 付款回执入口申请全额退款。',
+          '经 Paddle.com 退款或拒付生效后，对应订单解锁的付费权益及基于该笔抵扣产生的升级权限将自动同步回收。',
         ],
       },
       {
@@ -412,15 +412,15 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         ],
       },
       {
-        title: '3. Платные пакеты и оператор расчётов (MoR)',
+        title: '3. Платные пакеты и оператор расчётов Paddle (MoR)',
         paragraphs: [
-          'Пакет для одного вуза ($9.90) и Сезонный пропуск на 180 дней ($29.00) оплачиваются разово без автопродления через авторизованного Merchant of Record. При апгрейде стоимость первого пакета засчитывается на 100%.',
+          'Пакет для одного вуза ($9.90) и Сезонный пропуск на 180 дней ($29.00) оплачиваются разово без автопродления через авторизованного Merchant of Record Paddle.com Market Limited (Paddle.com). При апгрейде стоимость первого пакета засчитывается на 100%.',
         ],
       },
       {
         title: '4. Возврат в течение 14 дней',
         paragraphs: [
-          'Вы можете запросить возврат в течение 14 дней с момента покупки по адресу support@studyinchinaatlas.com, через страницу контактов или квитанцию об оплате. При возврате или чарджбэке соответствующие платные права доступа автоматически отзываются.',
+          'Вы можете запросить возврат в течение 14 дней с момента покупки по адресу support@studyinchinaatlas.com, через страницу контактов или квитанцию Paddle. При возврате или чарджбэке через Paddle.com соответствующие платные права доступа автоматически отзываются.',
         ],
       },
       {
@@ -455,15 +455,15 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         ],
       },
       {
-        title: '3. Kostenpflichtige Pakete & Merchant of Record',
+        title: '3. Kostenpflichtige Pakete & Paddle (Merchant of Record)',
         paragraphs: [
-          'Das Einzelhochschul-Paket ($9.90) und der 180-Tage-Saisonpass ($29.00) sind einmalige Käufe mit 180 Tagen Laufzeit ohne automatische Verlängerung. Die Abwicklung als Merchant of Record übernimmt unser autorisierter Zahlungsabwickler; ein Einzelhochschul-Paket wird beim Upgrade zu 100 % angerechnet.',
+          'Das Einzelhochschul-Paket ($9.90) und der 180-Tage-Saisonpass ($29.00) sind einmalige Käufe mit 180 Tagen Laufzeit ohne automatische Verlängerung. Die Abwicklung als Merchant of Record übernimmt Paddle.com Market Limited (Paddle.com); ein Einzelhochschul-Paket wird beim Upgrade zu 100 % angerechnet.',
         ],
       },
       {
         title: '4. 14-Tage-Erstattungsrichtlinie',
         paragraphs: [
-          'Innerhalb von 14 Tagen nach dem Kauf können Sie über support@studyinchinaatlas.com, die Kontaktseite oder Ihren Kaufbeleg eine Erstattung anfordern. Bei Erstattung oder Rückbuchung erlöschen die zugehörigen Freischaltungen automatisch.',
+          'Innerhalb von 14 Tagen nach dem Kauf können Sie über support@studyinchinaatlas.com, die Kontaktseite oder Ihren Paddle-Beleg eine Erstattung anfordern. Bei Erstattung oder Rückbuchung über Paddle.com erlöschen die zugehörigen Freischaltungen automatisch.',
         ],
       },
       {
@@ -498,15 +498,15 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         ],
       },
       {
-        title: '3. Packs payants et Merchant of Record',
+        title: '3. Packs payants et Paddle (Merchant of Record)',
         paragraphs: [
-          'Le Pack 1 École ($9.90) et le Pass Saison 180 jours ($29.00) sont des achats uniques valables 180 jours sans renouvellement automatique. Notre Merchant of Record agréé gère le paiement et les taxes ; un Pack 1 École est crédité à 100 % lors du passage au Pass Saison.',
+          'Le Pack 1 École ($9.90) et le Pass Saison 180 jours ($29.00) sont des achats uniques valables 180 jours sans renouvellement automatique. Paddle.com Market Limited (Paddle.com) intervient en qualité de Merchant of Record ; un Pack 1 École est crédité à 100 % lors du passage au Pass Saison.',
         ],
       },
       {
         title: '4. Remboursement sous 14 jours',
         paragraphs: [
-          'Un remboursement peut être demandé sous 14 jours via support@studyinchinaatlas.com, la page Contact ou votre reçu. Tout remboursement ou rejet de débit entraîne la révocation automatique des accès associés.',
+          'Un remboursement peut être demandé sous 14 jours via support@studyinchinaatlas.com, la page Contact ou votre reçu Paddle. Tout remboursement ou rejet de débit traité par Paddle.com entraîne la révocation automatique des accès associés.',
         ],
       },
       {
@@ -541,15 +541,15 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         ],
       },
       {
-        title: '3. Pases de pago único y Merchant of Record',
+        title: '3. Pases de pago único y Paddle (Merchant of Record)',
         paragraphs: [
-          'El Pack 1 Universidad ($9.90) y el Pase de Temporada de 180 días ($29.00) son compras únicas sin renovación automática procesadas por nuestro Merchant of Record autorizado. El importe neto del Pack 1 Universidad se descuenta al 100 % al mejorar al Pase de Temporada.',
+          'El Pack 1 Universidad ($9.90) y el Pase de Temporada de 180 días ($29.00) son compras únicas sin renovación automática procesadas por Paddle.com Market Limited (Paddle.com) como Merchant of Record. El importe neto del Pack 1 Universidad se descuenta al 100 % al mejorar al Pase de Temporada.',
         ],
       },
       {
         title: '4. Política de reembolso de 14 días',
         paragraphs: [
-          'Puedes solicitar un reembolso completo dentro de los 14 días posteriores a la compra en support@studyinchinaatlas.com, en Contacto o desde tu recibo. Los reembolsos o contracargos revocan automáticamente los accesos asociados.',
+          'Puedes solicitar un reembolso completo dentro de los 14 días posteriores a la compra en support@studyinchinaatlas.com, en Contacto o desde tu recibo de Paddle. Los reembolsos o contracargos procesados por Paddle.com revocan automáticamente los accesos asociados.',
         ],
       },
       {
