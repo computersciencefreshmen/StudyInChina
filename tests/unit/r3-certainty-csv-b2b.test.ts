@@ -320,18 +320,19 @@ describe('R3.1 C-End Certainty Tiers, API & Compliance UI', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     expect(await screen.findByTestId('certainty-inquiry-success')).toBeInTheDocument()
 
-    // Full /en/pricing page preserves PR #167 cards + table + renders certainty tiers
+    // Full /en/pricing page preserves self-serve SaaS cards + table and omits human consulting tiers
     const pricingMarkup = renderToStaticMarkup(
       await PricingPage({ params: Promise.resolve({ locale: 'en' }) }),
     )
     expect(pricingMarkup).toContain('$0')
     expect(pricingMarkup).toContain('$9.90')
     expect(pricingMarkup).toContain('$29')
-    expect(pricingMarkup).toContain('$49')
-    expect(pricingMarkup).toContain('$79')
-    expect(pricingMarkup).toContain('$99')
-    expect(pricingMarkup).toContain('$699–$999')
-    expect(pricingMarkup).toContain('data-testid="certainty-compliance-banner"')
+    expect(pricingMarkup).toContain('support@studyinchinaatlas.com')
+    expect(pricingMarkup).not.toContain('$49')
+    expect(pricingMarkup).not.toContain('$79')
+    expect(pricingMarkup).not.toContain('$99')
+    expect(pricingMarkup).not.toContain('$699–$999')
+    expect(pricingMarkup).not.toContain('data-testid="certainty-compliance-banner"')
     expect(pricingMarkup).not.toMatch(FORBIDDEN_BRANDING)
   })
 })
@@ -444,10 +445,12 @@ describe('R3.3 B2B Outreach Pack & /partners Matrix', () => {
 
     const matrix = doc.querySelector('[data-testid="b2b-packages-matrix"]')
     expect(matrix).not.toBeNull()
-    expect(matrix?.textContent).toContain('$15–$40')
-    expect(matrix?.textContent).toContain('$50–$120')
     expect(matrix?.textContent).toContain('$49–$199')
     expect(matrix?.textContent).toContain('$5,000–$20,000+')
+    expect(matrix?.textContent).not.toContain('$15–$40')
+    expect(matrix?.textContent).not.toContain('$50–$120')
+    expect(matrix?.textContent).not.toContain('$200–$400')
+    expect(matrix?.textContent).not.toContain('Lead Package')
     expect(matrix?.querySelector('a[href="#partner-inquiry"]')).not.toBeNull()
     expect(matrix?.querySelector('a[href="/api/collections/csc-2027-deadlines/csv"]')).not.toBeNull()
 

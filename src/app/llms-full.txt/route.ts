@@ -56,7 +56,7 @@ export async function GET() {
     '| Plan | Price | Access & Scope | Refund Policy | Link |',
     '| :--- | :--- | :--- | :--- | :--- |',
     `| Open Directory & Starter AI Match | $0 / ¥0 | Full directory (${data.universities.length} universities, ${data.scholarships.length} scholarships) + 1 anonymous & 2 email-verified AI evaluations | Free forever | ${absolute('/en/match')} |`,
-    `| Single-School Pack | $9.90 / ¥69 | 180-day deep AI evaluation, CV-grounded drafts & PDF/.ics export for 1 cycle (100% credited toward Season Pass) | 14-day refund | ${absolute('/en/pricing')} |`,
+    `| Single-School Pack | $9.90 / ¥69 | 180-day deep AI evaluation, structured eligibility checklist & PDF/.ics export for 1 cycle (100% credited toward Season Pass) | 14-day refund | ${absolute('/en/pricing')} |`,
     `| 180-Day Season Pass | $29.00 / ¥199 (PPP $14.90–$19.00) | 5 playbook schools, up to 20 deep AI evaluations, deadline alerts & full Student Reality Check | 14-day refund | ${absolute('/en/pricing')} |`,
     '',
     '## Featured & Verified Chinese Universities (Sample of 40)',

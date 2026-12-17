@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
 import { openPaddleOverlayCheckout } from '@/lib/billing/paddle-client'
@@ -70,13 +70,6 @@ export function PaywallPricingDrawer({
   const [checkoutMessage, setCheckoutMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
 
-  const [waitlistSku, setWaitlistSku] = useState<'tier3_doc_polish' | 'tier3_1v1_diagnosis'>('tier3_doc_polish')
-  const [waitlistEmail, setWaitlistEmail] = useState('')
-  const [consentNoGuarantee, setConsentNoGuarantee] = useState(false)
-  const [waitlistBusy, setWaitlistBusy] = useState(false)
-  const [waitlistDone, setWaitlistDone] = useState(false)
-  const [waitlistError, setWaitlistError] = useState('')
-
   const fetchEntitlements = useCallback(async () => {
     try {
       const response = await fetch('/api/billing/entitlements', { cache: 'no-store' })
@@ -127,7 +120,6 @@ export function PaywallPricingDrawer({
 
   const entitlement = payload?.entitlement ?? null
   const quote = payload?.upgradeQuote ?? null
-  const slotsRemaining = payload?.slotsRemainingThisWeek ?? 5
   const hasTier1UpgradeCredit = Boolean(quote?.eligible && quote.unusedCreditCents > 0)
   const canCheckoutTier1 = Boolean(activeCycleId)
   const tier2Sku: ProductSku = hasTier1UpgradeCredit ? 'tier2_upgrade_from_t1' : 'tier2_season_pass'
@@ -250,40 +242,6 @@ export function PaywallPricingDrawer({
     } finally {
       setBusySku(null)
       setLoading(false)
-    }
-  }
-
-  async function submitWaitlist(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!consentNoGuarantee || waitlistBusy) return
-    setWaitlistBusy(true)
-    setWaitlistError('')
-    try {
-      const response = await fetch('/api/billing/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        cache: 'no-store',
-        body: JSON.stringify({
-          sku: waitlistSku,
-          ...(waitlistEmail.trim() ? { email: waitlistEmail.trim() } : {}),
-          locale,
-          consentNoGuarantee: true,
-          ...(activeCycleId ? { targetCycleIds: [activeCycleId] } : {}),
-        }),
-      })
-      if (!response.ok) {
-        setWaitlistError(response.status === 429 ? bp.inlineOtp.rateLimited : bp.inlineOtp.error)
-        return
-      }
-      const data = await response.json() as { slotsRemainingThisWeek?: number }
-      setWaitlistDone(true)
-      if (typeof data.slotsRemainingThisWeek === 'number') {
-        setPayload(prev => prev ? { ...prev, slotsRemainingThisWeek: data.slotsRemainingThisWeek! } : prev)
-      }
-    } catch {
-      setWaitlistError(bp.inlineOtp.error)
-    } finally {
-      setWaitlistBusy(false)
     }
   }
 
@@ -412,78 +370,6 @@ export function PaywallPricingDrawer({
               </div>
             </article>
           </div>
-
-          <section className={styles.paywallTier3Box} aria-labelledby="paywall-tier3-title" data-testid="paywall-tier3-waitlist">
-            <div className={styles.paywallTier3Head}>
-              <h3 id="paywall-tier3-title">{bp.paywall.tier3Heading}</h3>
-              <span className={styles.advisorVersionTag}>{bp.paywall.tier3SlotsRemaining(slotsRemaining)}</span>
-            </div>
-
-            {waitlistDone ? (
-              <p role="status" className={styles.advisorMilestone} data-testid="paywall-waitlist-success">
-                {bp.paywall.tier3WaitlistSuccess}
-              </p>
-            ) : (
-              <form className={styles.paywallWaitlistForm} onSubmit={submitWaitlist}>
-                <div className={styles.paywallRadioGroup}>
-                  <label className={styles.checkLabel}>
-                    <input
-                      type="radio"
-                      name="tier3-sku"
-                      checked={waitlistSku === 'tier3_doc_polish'}
-                      onChange={() => setWaitlistSku('tier3_doc_polish')}
-                    />
-                    <span>{bp.paywall.tier3SkuPolish}</span>
-                  </label>
-                  <label className={styles.checkLabel}>
-                    <input
-                      type="radio"
-                      name="tier3-sku"
-                      checked={waitlistSku === 'tier3_1v1_diagnosis'}
-                      onChange={() => setWaitlistSku('tier3_1v1_diagnosis')}
-                    />
-                    <span>{bp.paywall.tier3SkuDiagnosis}</span>
-                  </label>
-                </div>
-
-                <label className="field">
-                  <span>{bp.inlineOtp.emailLabel}</span>
-                  <input
-                    type="email"
-                    maxLength={254}
-                    value={waitlistEmail}
-                    onChange={event => setWaitlistEmail(event.target.value)}
-                    placeholder="student@example.com"
-                  />
-                </label>
-
-                <label className={styles.checkLabel}>
-                  <input
-                    type="checkbox"
-                    checked={consentNoGuarantee}
-                    onChange={event => setConsentNoGuarantee(event.target.checked)}
-                    data-testid="tier3-no-guarantee-checkbox"
-                  />
-                  <span>{bp.paywall.tier3NoGuaranteeConsent}</span>
-                </label>
-
-                {waitlistError && <p role="alert" className={styles.m4FitErr}>{waitlistError}</p>}
-
-                <div>
-                  <Button
-                    type="submit"
-                    variant="secondary"
-                    size="small"
-                    disabled={!consentNoGuarantee || waitlistBusy}
-                    isLoading={waitlistBusy}
-                    data-testid="tier3-waitlist-submit"
-                  >
-                    {bp.paywall.tier3WaitlistCta}
-                  </Button>
-                </div>
-              </form>
-            )}
-          </section>
         </div>
       </div>
     </dialog>

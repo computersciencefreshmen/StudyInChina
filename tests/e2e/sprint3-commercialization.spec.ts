@@ -258,46 +258,21 @@ test('R2.2: English-only SEA country tracks render 200 for thailand/vietnam/indo
   }
 })
 
-test('R3.1: /en/pricing certainty tiers ($49/$79/$99/$699–$999) require non-guarantee consent and submit to /api/certainty/inquiry', async ({ page }) => {
+test('R3.1: /en/pricing exposes $0/$9.90/$29 self-serve SaaS tiers + support email without consulting tiers', async ({ page }) => {
   await page.goto('/en/pricing', { waitUntil: 'networkidle' })
   await assertNoForbiddenBranding(page, '/en/pricing')
 
-  const banner = page.getByTestId('certainty-compliance-banner')
-  await expect(banner).toBeVisible()
-  await expect(banner).toContainText(/no admission/i)
-  await expect(banner).toContainText(/campuschina\.org/i)
-  await expect(banner).toContainText(/\$0|free/i)
+  await expect(page.getByTestId('certainty-compliance-banner')).toHaveCount(0)
 
   const bodyText = await page.locator('body').innerText()
-  expect(bodyText).toContain('$49')
-  expect(bodyText).toContain('$79')
-  expect(bodyText).toContain('$99')
-  expect(bodyText).toMatch(/\$699/)
-
-  const checkbox = page.getByTestId('certainty-no-guarantee-checkbox')
-  await expect(checkbox).not.toBeChecked()
-
-  const certaintyForm = page.locator('form').filter({ has: checkbox })
-  const submitBtn = certaintyForm.locator('button[type="submit"]')
-  await expect(submitBtn).toBeDisabled()
-
-  const emailInput = certaintyForm.locator('input[type="email"]')
-  await expect(async () => {
-    await emailInput.fill('certainty-e2e@example.com')
-    await expect(emailInput).toHaveValue('certainty-e2e@example.com')
-    await checkbox.check()
-    await expect(checkbox).toBeChecked()
-  }).toPass({ timeout: 10_000 })
-  await expect(submitBtn).toBeEnabled()
-
-  const [res] = await Promise.all([
-    page.waitForResponse(
-      r => new URL(r.url()).pathname === '/api/certainty/inquiry' && r.request().method() === 'POST',
-      { timeout: 15_000 },
-    ),
-    submitBtn.click(),
-  ])
-  expect([200, 202]).toContain(res.status())
+  expect(bodyText).toContain('$0')
+  expect(bodyText).toContain('$9.90')
+  expect(bodyText).toContain('$29')
+  expect(bodyText).toContain('support@studyinchinaatlas.com')
+  expect(bodyText).not.toContain('$49')
+  expect(bodyText).not.toContain('$79')
+  expect(bodyText).not.toContain('$99')
+  expect(bodyText).not.toMatch(/\$699|Done-With-You|Document Audit|CV-grounded drafts/)
 })
 
 test('R3.2 & R3.3: CSC 2027 deadline CSV downloads valid CSV and /en/partners renders B2B packages matrix', async ({ page }) => {
@@ -329,7 +304,7 @@ test('R3.2 & R3.3: CSC 2027 deadline CSV downloads valid CSV and /en/partners re
   await assertNoForbiddenBranding(page, '/en/partners')
   const matrix = page.getByTestId('b2b-packages-matrix')
   await expect(matrix).toBeVisible()
-  await expect(matrix).toContainText(/\$15–\$40|\$50–\$120/)
   await expect(matrix).toContainText(/\$49–\$199/)
+  await expect(matrix).not.toContainText(/\$15–\$40|\$50–\$120|Lead Package/)
   await expect(page.locator('body')).toContainText('¥29,800')
 })

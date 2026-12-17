@@ -529,9 +529,8 @@ test('live session sync via studycn:student-session-changed refreshes workspace 
   await expect(page.getByTestId('reality-check-tier2-unlocked')).toBeVisible()
 })
 
-test('paywall drawer, Tier 1 credit + Tier 3 waitlist, Tier 2 Playbook drafts, and PDF/.ics exports', async ({ page }) => {
+test('paywall drawer, Tier 1 credit (no Tier 3 waitlist), Tier 2 Playbook drafts, and PDF/.ics exports', async ({ page }) => {
   let tier: 'tier1_single' | 'tier2_season' = 'tier1_single'
-  const waitlistSubmissions: unknown[] = []
   const draftRequests: Array<{ draftKind: string; cycleId: string }> = []
 
   await page.route('**/api/student/session', async route => {
@@ -586,11 +585,6 @@ test('paywall drawer, Tier 1 credit + Tier 3 waitlist, Tier 2 Playbook drafts, a
         slotsRemainingThisWeek: 4,
       },
     })
-  })
-
-  await page.route('**/api/billing/waitlist', async route => {
-    waitlistSubmissions.push(route.request().postDataJSON())
-    await route.fulfill({ json: { status: 'waitlisted', slotsRemainingThisWeek: 3 } })
   })
 
   await page.route('**/api/billing/checkout', async route => {
@@ -682,25 +676,8 @@ test('paywall drawer, Tier 1 credit + Tier 3 waitlist, Tier 2 Playbook drafts, a
   await expect(paywall.getByTestId('paywall-upgrade-credit')).toContainText('-$9.90')
   await expect(paywall.getByTestId('paywall-tier2-cta')).toContainText('$19.10 delta')
 
-  // Verify Tier 3 waitlist requires non-guarantee consent checkbox.
-  const waitlistSection = paywall.getByTestId('paywall-tier3-waitlist')
-  const noGuaranteeCheckbox = waitlistSection.getByTestId('tier3-no-guarantee-checkbox')
-  const waitlistSubmit = waitlistSection.getByTestId('tier3-waitlist-submit')
-  await expect(noGuaranteeCheckbox).not.toBeChecked()
-  await expect(waitlistSubmit).toBeDisabled()
-
-  await waitlistSection.locator('input[type="email"]').fill('waitlist@example.com')
-  await noGuaranteeCheckbox.check()
-  await expect(waitlistSubmit).toBeEnabled()
-  await waitlistSubmit.click()
-  await expect(waitlistSection.getByTestId('paywall-waitlist-success')).toBeVisible()
-  expect(waitlistSubmissions).toEqual([
-    expect.objectContaining({
-      sku: 'tier3_doc_polish',
-      email: 'waitlist@example.com',
-      consentNoGuarantee: true,
-    }),
-  ])
+  // Self-serve SaaS paywall must not render Tier 3 human review waitlist.
+  await expect(paywall.getByTestId('paywall-tier3-waitlist')).toHaveCount(0)
 
   // Upgrade to Tier 2 Season Pass -> unlocks PlaybookPanel inside MatchDetail.
   await paywall.getByTestId('paywall-tier2-cta').click()
