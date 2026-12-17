@@ -40,7 +40,7 @@ export async function GET() {
     '',
     `- [AI CV & Profile Program Matcher](${absolute('/en/match')}): Free local browser CV reading (on-device OCR) + 1 anonymous evaluation + 2 additional free evaluations after email verification.`,
     `- [Interactive Decision Tools Suite](${absolute('/en/tools')}): 5-question eligibility checker (MOE Document No. 12), CSC Type A vs. Type B & 5-digit Agency Number helper, 2026/27 CSCA undergraduate subject mapping, and HSK admission vs. graduation dual-threshold lookup.`,
-    `- [Transparent One-Time Pricing & Certainty Reviews](${absolute('/en/pricing')}): $0 Free Directory; $9.90 / ¥69 Single-School Pack (180-day access, 100% upgrade credit); $29.00 / ¥199 180-Day Season Pass (with regional purchasing-power pricing $14.90–$19.00 and 14-day refund policy); plus optional $49 / $79 / $99 / $699–$999 human certainty review & coaching layers (no admission guarantee; $0 direct campuschina.org submission).`,
+    `- [Transparent One-Time Pricing](${absolute('/en/pricing')}): $0 Free Directory; $9.90 / ¥69 Single-School Pack (180-day access, 100% upgrade credit); $29.00 / ¥199 180-Day Season Pass (with regional purchasing-power pricing $14.90–$19.00 and 14-day refund policy); 100% self-serve software with zero admission guarantees (support@studyinchinaatlas.com).`,
     `- [中文简历匹配工具](${absolute('/zh/match')}) · [留学决策工具箱 (ZH)](${absolute('/zh/tools')}) · [中文定价与套餐](${absolute('/zh/pricing')})`,
     `- [Подбор программ по резюме (RU)](${absolute('/ru/match')}) · [Инструменты поступления (RU)](${absolute('/ru/tools')}) · [Тарифы (RU)](${absolute('/ru/pricing')})`,
     '',

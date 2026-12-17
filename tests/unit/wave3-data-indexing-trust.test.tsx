@@ -140,29 +140,35 @@ describe('Wave 3 Task 3: MBBS purity, Pricing JSON-LD/jargon, Contact, Tsinghua,
     expect(markup).not.toContain('Rehabilitation Therapy')
   }, 20_000)
 
-  it('exposes $49/$79/$99/$699 certainty tiers in JSON-LD & SSR HTML and removes internal Wave-1/match-drawer jargon', async () => {
+  it('exposes $0/$9.90/$29 self-serve SaaS tiers & support email in JSON-LD & SSR HTML and excludes consulting/essay/jargon', async () => {
     const jsonLd = buildPricingJsonLd('en')
     const serialized = JSON.stringify(jsonLd)
-    expect(serialized).toContain('"49.00"')
-    expect(serialized).toContain('"79.00"')
-    expect(serialized).toContain('"99.00"')
-    expect(serialized).toContain('"699.00"')
+    expect(serialized).toContain('"9.90"')
+    expect(serialized).toContain('"29.00"')
+    expect(serialized).not.toContain('"49.00"')
+    expect(serialized).not.toContain('"79.00"')
+    expect(serialized).not.toContain('"99.00"')
+    expect(serialized).not.toContain('"699.00"')
 
     for (const locale of ['en', 'zh', 'ru', 'de', 'fr', 'es'] as const) {
       const terms = getPricingPageCopy(locale)
-      expect(JSON.stringify(terms)).not.toMatch(/Wave-1|match drawer|匹配抽屉/i)
+      expect(JSON.stringify(terms)).not.toMatch(/Wave-1|match drawer|匹配抽屉|CV-grounded drafts/i)
       const bp = getBillingPlaybookCopy(locale)
-      expect(JSON.stringify(bp)).not.toMatch(/Wave-1|match drawer|匹配抽屉/i)
+      expect(JSON.stringify(bp)).not.toMatch(/Wave-1|match drawer|匹配抽屉|CV-grounded drafts/i)
     }
 
     const markup = renderToStaticMarkup(
       await PricingPage({ params: Promise.resolve({ locale: 'en' }) }),
     )
-    expect(markup).toContain('$49')
-    expect(markup).toContain('$79')
-    expect(markup).toContain('$99')
-    expect(markup).toContain('$699')
-    expect(markup).not.toMatch(/Wave-1|match drawer|555|9123/i)
+    expect(markup).toContain('$0')
+    expect(markup).toContain('$9.90')
+    expect(markup).toContain('$29')
+    expect(markup).toContain('support@studyinchinaatlas.com')
+    expect(markup).not.toContain('$49')
+    expect(markup).not.toContain('$79')
+    expect(markup).not.toContain('$99')
+    expect(markup).not.toContain('$699')
+    expect(markup).not.toMatch(/Done-With-You|Document Audit|CV-grounded drafts|Wave-1|match drawer|555|9123/i)
   }, 20_000)
 
   it('hides WhatsApp fallback button on ContactForm when no direct WhatsApp number is configured', () => {
