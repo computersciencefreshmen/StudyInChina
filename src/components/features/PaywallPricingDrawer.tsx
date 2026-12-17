@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { LaunchLocale } from '@/i18n/config'
 import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
 import { openPaddleOverlayCheckout } from '@/lib/billing/paddle-client'
 import type { BillingCurrency, ProductSku, StudentEntitlementState, UpgradeQuote } from '@/lib/billing/types'
 import { Button } from '@/components/ui'
+import { shouldHideExternalWebCheckout } from '@/lib/mobile/native-bridge'
 import styles from './StudentMatch.module.css'
 
 type EntitlementsPayload = {
@@ -34,6 +35,8 @@ type CheckoutResponse = {
   quote?: UpgradeQuote
   error?: string
 }
+
+const noopSubscribe = () => () => {}
 
 function formatMoney(cents: number, currency: BillingCurrency = 'USD'): string {
   const value = (cents / 100).toFixed(cents % 100 === 0 ? 2 : 2)
@@ -69,6 +72,11 @@ export function PaywallPricingDrawer({
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null)
   const [checkoutMessage, setCheckoutMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
+  const hideExternalCheckout = useSyncExternalStore(
+    noopSubscribe,
+    shouldHideExternalWebCheckout,
+    () => false,
+  )
 
   const fetchEntitlements = useCallback(async () => {
     try {
@@ -306,7 +314,49 @@ export function PaywallPricingDrawer({
             </div>
           )}
 
-          <div className={styles.paywallGrid}>
+          {hideExternalCheckout ? (
+            <div className={styles.conflictBanner} role="note" data-testid="paywall-native-companion">
+              <strong>
+                {locale === 'zh'
+                  ? '移动客户端免费伴侣模式'
+                  : locale === 'ru'
+                    ? 'Бесплатный мобильный режим'
+                    : locale === 'de'
+                      ? 'Kostenloser Mobil-Modus'
+                      : locale === 'fr'
+                        ? 'Mode mobile compagnon gratuit'
+                        : locale === 'es'
+                          ? 'Modo móvil gratuito'
+                          : 'Free mobile companion mode'}
+              </strong>
+              <p>
+                {locale === 'zh'
+                  ? '移动客户端提供完整大学检索、截止日日历、收藏同步与资格自查。如已在官网拥有季票或通行证，请在客户端内使用相同邮箱登录即可同步权益；移动应用内不发起外部网页支付。'
+                  : locale === 'ru'
+                    ? 'В мобильном приложении доступны бесплатный поиск вузов, календарь дедлайнов, избранное и чек-листы. Для синхронизации уже активного доступа войдите по своей электронной почте.'
+                    : locale === 'de'
+                      ? 'Die mobile App bietet kostenlose Hochschulsuche, Fristenkalender, Merklisten und Checklisten. Melden Sie sich mit Ihrer E-Mail an, um vorhandene Berechtigungen zu synchronisieren.'
+                      : locale === 'fr'
+                        ? 'L’application mobile offre gratuitement la recherche d’universités, le calendrier des échéances, les favoris et les listes de contrôle. Connectez-vous avec votre e-mail pour synchroniser un accès existant.'
+                        : locale === 'es'
+                          ? 'La aplicación móvil incluye búsqueda gratuita de universidades, calendario de plazos, favoritos y listas de verificación. Inicia sesión con tu correo para sincronizar un pase existente.'
+                          : 'The mobile app includes full free directory search, deadline calendars, saved shortlists, and eligibility checklists. Sign in with your verified email to sync an existing pass across devices.'}
+              </p>
+              {!payload?.authenticated && onRequireOtp ? (
+                <div className={styles.paywallTierFoot}>
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    data-testid="paywall-native-signin-cta"
+                    onClick={() => onRequireOtp()}
+                  >
+                    {locale === 'zh' ? '登录同步已购权益' : 'Sign in to sync account'}
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className={styles.paywallGrid}>
             <article className={styles.paywallTierCard} data-testid="paywall-tier1-card">
               <div className={styles.paywallTierHead}>
                 <h3>{bp.paywall.tier1Title}</h3>
@@ -369,7 +419,8 @@ export function PaywallPricingDrawer({
                 </Button>
               </div>
             </article>
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </dialog>

@@ -1,10 +1,12 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SiteFooter } from '@/components/layout'
 import { AppHeader } from '@/components/layout/AppHeader'
+import { MobileAppShellBridge } from '@/components/layout/MobileAppShellBridge'
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
 import { CraftBrandMark } from '@/components/ui/CraftBrandMark'
 import { localeDirection, launchLocales } from '@/i18n/config'
 import { collectionsNavLabel } from '@/i18n/collections'
@@ -33,9 +35,24 @@ const verificationMetadata: Metadata['verification'] =
       }
     : undefined
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fcf9f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#20201e' },
+  ],
+}
+
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   applicationName: 'Study in China Atlas',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Study in China Atlas',
+  },
   formatDetection: { email: false, address: false, telephone: false },
   icons: { icon: { url: '/atlas-icon.svg', type: 'image/svg+xml' }, apple: '/atlas-apple-icon.png' },
   ...(verificationMetadata ? { verification: verificationMetadata } : {}),
@@ -145,6 +162,21 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
         legalLinks={[
           { label: messages.footer.terms, href: `/${locale}/terms` },
           { label: messages.footer.privacy, href: `/${locale}/privacy` },
+          {
+            label:
+              locale === 'zh'
+                ? '账号与数据删除'
+                : locale === 'ru'
+                  ? 'Удаление аккаунта'
+                  : locale === 'de'
+                    ? 'Kontolöschung'
+                    : locale === 'fr'
+                      ? 'Suppression du compte'
+                      : locale === 'es'
+                        ? 'Eliminar cuenta'
+                        : 'Account Deletion',
+            href: `/${locale}/account-deletion`,
+          },
           { label: messages.footer.disclaimer, href: `/${locale}/disclaimer` },
           { label: messages.footer.dataPolicy, href: `/${locale}/data-policy` },
           { label: messages.footer.updates, href: `/${locale}/updates` },
@@ -152,6 +184,8 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
         disclaimer={messages.common.authoritativeNotice}
         updatedLabel={releaseLabel}
       />
+      <MobileBottomNav locale={locale} />
+      <MobileAppShellBridge />
       <Analytics />
       <SpeedInsights />
     </body>

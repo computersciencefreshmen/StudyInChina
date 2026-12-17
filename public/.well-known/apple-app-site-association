@@ -1,0 +1,43 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "REPLACE_WITH_APPLE_TEAM_ID.com.studyinchinaatlas.app"
+        ],
+        "components": [
+          {
+            "/": "/en*",
+            "comment": "Study in China Atlas English routes"
+          },
+          {
+            "/": "/zh*",
+            "comment": "Study in China Atlas Chinese routes"
+          },
+          {
+            "/": "/ru*",
+            "comment": "Study in China Atlas Russian routes"
+          },
+          {
+            "/": "/de*",
+            "comment": "Study in China Atlas German routes"
+          },
+          {
+            "/": "/fr*",
+            "comment": "Study in China Atlas French routes"
+          },
+          {
+            "/": "/es*",
+            "comment": "Study in China Atlas Spanish routes"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "REPLACE_WITH_APPLE_TEAM_ID.com.studyinchinaatlas.app"
+    ]
+  }
+}

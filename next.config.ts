@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
   },
   // These files belong to the local executor and must never enter website bundles.
   outputFileTracingExcludes: {
-    '/*': ['./.official-harvest/**/*', './.pipeline-build/**/*', './.tmp/**/*', './.env*', './.vercel/**/*'],
+    '/*': ['./.official-harvest/**/*', './.pipeline-build/**/*', './.tmp/**/*', './.env*', './.vercel/**/*', './mobile/**/*'],
   },
   experimental: {
     globalNotFound: true,
@@ -45,6 +45,20 @@ const nextConfig: NextConfig = {
         source: '/ocr/:path*',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/.well-known/assetlinks.json',
+        headers: [
+          { key: 'Content-Type', value: 'application/json; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+        ],
+      },
+      {
+        source: '/.well-known/apple-app-site-association',
+        headers: [
+          { key: 'Content-Type', value: 'application/json; charset=utf-8' },
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
         ],
       },
       {
