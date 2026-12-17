@@ -141,6 +141,16 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
 
   useEffect(() => () => { readRequest.current?.abort(); matchRequest.current?.abort() }, [])
   useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('checkout') !== 'success') return
+    void fetch('/api/billing/entitlements', { cache: 'no-store' })
+      .then(() => {
+        window.dispatchEvent(new Event('studycn:student-session-changed'))
+      })
+      .catch(() => undefined)
+  }, [])
+  useEffect(() => {
     if (!result) return
     resultHeading.current?.focus({ preventScroll: true })
     resultHeading.current?.scrollIntoView({ block: 'start' })

@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { computeUpgradeQuote, getEntitlements } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
+import { getPublicCreemConfig } from '@/lib/billing/creem-provider'
 import { getPublicPaddleConfig } from '@/lib/billing/paddle-provider'
+import { resolveActivePaymentProviderId } from '@/lib/billing/provider'
 import { loadStudentSession } from '@/lib/student-account'
 
 export const runtime = 'nodejs'
@@ -26,12 +28,14 @@ function resolveSessionSubject(session: NonNullable<Awaited<ReturnType<typeof lo
 export async function GET(request: Request) {
   try {
     const ledger = getDurableLedger()
+    const activeProvider = resolveActivePaymentProviderId()
     const paddleConfig = getPublicPaddleConfig()
+    const creemConfig = getPublicCreemConfig()
     const billing = {
-      configured: paddleConfig.configured,
-      env: paddleConfig.env,
+      configured: activeProvider === 'creem' ? creemConfig.configured : paddleConfig.configured,
+      env: activeProvider === 'creem' ? creemConfig.env : paddleConfig.env,
       ledgerKind: ledger.kind,
-      hasClientToken: Boolean(paddleConfig.clientToken),
+      hasClientToken: activeProvider === 'paddle' && Boolean(paddleConfig.clientToken),
     }
     const [availability, session] = await Promise.all([
       ledger.getTier3SlotAvailability(),
@@ -40,6 +44,7 @@ export async function GET(request: Request) {
 
     if (!session) {
       return reply({
+        provider: activeProvider,
         authenticated: false,
         entitlement: null,
         upgradeQuote: null,
@@ -56,6 +61,7 @@ export async function GET(request: Request) {
     ])
 
     return reply({
+      provider: activeProvider,
       authenticated: true,
       subject,
       entitlement,

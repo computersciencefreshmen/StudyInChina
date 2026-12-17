@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { invalidateEntitlementCache } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
 import { verifyPaddleWebhookSignature } from '@/lib/billing/paddle-provider'
-import { getPaymentProvider } from '@/lib/billing/provider'
+import { getPaymentProvider, getPaymentProviderById, resolveActivePaymentProviderId } from '@/lib/billing/provider'
 import { encryptStudentEmail } from '@/lib/student-crypto'
 
 export const runtime = 'nodejs'
@@ -28,7 +28,9 @@ export async function POST(request: Request) {
     return reply({ error: 'invalid_signature' }, 401)
   }
 
-  const provider = getPaymentProvider()
+  const provider = resolveActivePaymentProviderId() === 'paddle'
+    ? getPaymentProvider()
+    : getPaymentProviderById('paddle')
   const event = await provider.verifyAndNormalizeWebhook(rawBody, request.headers)
   if (!event) {
     return reply({ ok: true, ignored: true }, 200)

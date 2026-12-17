@@ -49,6 +49,7 @@ export interface CheckoutSessionInput {
   targetCycleIds?: string[]
   appliedCreditOrderId?: string
   overrideAmountCents?: number
+  creditDiscountCents?: number
   currency?: BillingCurrency
   successUrl: string
   cancelUrl: string

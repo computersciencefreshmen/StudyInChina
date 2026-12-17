@@ -18,6 +18,7 @@ type EntitlementsPayload = {
 }
 
 type CheckoutResponse = {
+  provider?: 'paddle' | 'creem' | 'stripe_hk'
   instantUpgrade?: boolean
   checkoutUrl?: string | null
   providerSessionId?: string
@@ -25,6 +26,10 @@ type CheckoutResponse = {
   paddle?: {
     env?: 'sandbox' | 'production' | 'unconfigured'
     clientToken?: string | null
+  }
+  creem?: {
+    configured?: boolean
+    env?: 'test' | 'production' | 'unconfigured'
   }
   quote?: UpgradeQuote
   error?: string
@@ -176,7 +181,8 @@ export function PaywallPricingDrawer({
         return
       }
       if (
-        data.providerSessionId
+        data.provider !== 'creem'
+        && data.providerSessionId
         && !data.providerSessionId.startsWith('mock_txn_')
         && data.paddle?.clientToken
         && (data.paddle.env === 'sandbox' || data.paddle.env === 'production')
@@ -230,7 +236,11 @@ export function PaywallPricingDrawer({
       if (data.checkoutUrl && /^https?:\/\//u.test(data.checkoutUrl)) {
         setCheckoutUrl(data.checkoutUrl)
         if (typeof window !== 'undefined') {
-          window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer')
+          if (data.provider === 'creem') {
+            window.location.assign(data.checkoutUrl)
+          } else {
+            window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer')
+          }
         }
       } else {
         setErrorMessage(bp.inlineOtp.error)
