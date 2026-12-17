@@ -19,5 +19,6 @@ export default defineConfig([
     // One-off, idempotent data migrations are validated through schema and
     // regression tests; they intentionally use the CommonJS Node runtime.
     'scripts/ingestion/*.cjs',
+    'mobile/**',
   ]),
 ])

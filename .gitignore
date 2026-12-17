@@ -28,3 +28,25 @@ artifacts/official-harvest/
 .vercel/
 .wrangler-*/
 .codex-patches/
+
+# Mobile store build isolation & secrets
+mobile/node_modules/
+mobile/.capacitor/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/captures/
+mobile/android/local.properties
+mobile/android/keystore.properties
+mobile/ios/App/Pods/
+mobile/ios/App/build/
+mobile/ios/DerivedData/
+mobile/ios/App/App/public/
+mobile/android/app/src/main/assets/public/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.aab
+*.apk
+*.ipa
