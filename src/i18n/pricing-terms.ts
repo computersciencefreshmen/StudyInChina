@@ -70,7 +70,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Eligible regions may receive localized purchasing-power pricing ($14.90–$19.00) or multi-currency settlement automatically at checkout.',
       },
     ],
-    waveOneNote: 'Study in China Atlas is 100% self-serve SaaS and official admissions data software—no admissions agency services, no essay writing, and zero admission guarantees. Questions or refund requests: support@studyinchinaatlas.com.',
+    waveOneNote: 'Study in China Atlas is 100% self-serve SaaS and official admissions data software—no admissions brokerage, no manual writing services, and zero admission guarantees. Questions or refund requests: support@studyinchinaatlas.com.',
     policyLinksLabel: 'Billing & legal policies',
     termsLabel: 'Terms of Service',
     privacyLabel: 'Privacy Policy',
@@ -303,7 +303,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   en: {
     eyebrow: 'Last updated: 7 December 2026',
     title: 'Terms of Service',
-    intro: 'These Terms govern your access to Study in China Atlas (studyinchinaatlas.com), including the free directory, optional AI application tools, and one-time paid digital passes operated by Henry Yang.',
+    intro: 'These Terms govern your access to Study in China Atlas (studyinchinaatlas.com), including the free directory, optional AI application tools, and one-time paid digital passes operated by Hanyu Yang (Henry Yang), sole proprietor of Study in China Atlas.',
     sections: [
       {
         title: '1. Independent information service',
@@ -350,7 +350,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   zh: {
     eyebrow: '最后更新：2026-12-07',
     title: '服务条款',
-    intro: '本服务条款适用于由 Henry Yang 独立维护的「中国留学指南 / Study in China Atlas」(studyinchinaatlas.com)，涵盖免费目录查询、可选 AI 匹配工具及一次性付费数字方案。',
+    intro: '本服务条款适用于由 Hanyu Yang（Henry Yang）个人独立运营的「中国留学指南 / Study in China Atlas」(studyinchinaatlas.com)，涵盖免费目录查询、可选 AI 匹配工具及一次性付费数字方案。',
     sections: [
       {
         title: '一、独立信息平台定位',
@@ -397,7 +397,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   ru: {
     eyebrow: 'Обновлено: 07.12.2026',
     title: 'Условия использования',
-    intro: 'Настоящие Условия регулируют использование независимого сервиса Study in China Atlas (studyinchinaatlas.com), включая бесплатный каталог и платные цифровые пакеты.',
+    intro: 'Настоящие Условия регулируют использование независимого сервиса Study in China Atlas (studyinchinaatlas.com), принадлежащего индивидуальному предпринимателю Hanyu Yang (Henry Yang), включая бесплатный каталог и платные цифровые пакеты.',
     sections: [
       {
         title: '1. Независимый сервис',
@@ -440,7 +440,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   de: {
     eyebrow: 'Stand: 7. Dezember 2026',
     title: 'Nutzungsbedingungen',
-    intro: 'Diese Bedingungen regeln die Nutzung von Study in China Atlas (studyinchinaatlas.com) einschließlich des kostenlosen Verzeichnisses und optionaler kostenpflichtiger Einmalpakete.',
+    intro: 'Diese Bedingungen regeln die Nutzung von Study in China Atlas (studyinchinaatlas.com), betrieben von Hanyu Yang (Henry Yang) als Einzelunternehmer, einschließlich des kostenlosen Verzeichnisses und optionaler kostenpflichtiger Einmalpakete.',
     sections: [
       {
         title: '1. Unabhängiges Informationsangebot',
@@ -483,7 +483,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   fr: {
     eyebrow: 'Mise à jour : 7 décembre 2026',
     title: 'Conditions d’utilisation',
-    intro: 'Les présentes Conditions régissent l’accès à Study in China Atlas (studyinchinaatlas.com), y compris l’annuaire gratuit et les packs numériques payants à paiement unique.',
+    intro: 'Les présentes Conditions régissent l’accès à Study in China Atlas (studyinchinaatlas.com), exploité à titre individuel par Hanyu Yang (Henry Yang), y compris l’annuaire gratuit et les packs numériques payants à paiement unique.',
     sections: [
       {
         title: '1. Service d’information indépendant',
@@ -526,7 +526,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   es: {
     eyebrow: 'Última actualización: 7 de diciembre de 2026',
     title: 'Términos de servicio',
-    intro: 'Estos Términos regulan el uso de Study in China Atlas (studyinchinaatlas.com), incluyendo el directorio gratuito y los pases digitales opcionales de pago único.',
+    intro: 'Estos Términos regulan el uso de Study in China Atlas (studyinchinaatlas.com), operado a título individual por Hanyu Yang (Henry Yang), incluyendo el directorio gratuito y los pases digitales opcionales de pago único.',
     sections: [
       {
         title: '1. Servicio independiente',
