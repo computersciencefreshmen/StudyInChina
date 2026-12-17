@@ -30,11 +30,11 @@ const en = {
       { title: 'Analytics and processors', paragraphs: ['Vercel Web Analytics and Speed Insights measure aggregate performance without advertising trackers. Turnstile prevents bots and Resend delivers feedback.'] },
       { title: 'Contact and deletion', paragraphs: ['To ask about or delete feedback you sent, use the contact form and provide enough information to identify it.'] },
     ] as PolicySection[] },
-    disclaimer: { eyebrow: 'Important notice', title: 'Disclaimer', intro: 'This is an independent guide with a free directory and optional paid application support. It does not represent any university, government or scholarship body.', sections: [
+    disclaimer: { eyebrow: 'Important notice', title: 'Disclaimer & Refund Policy', intro: 'This is an independent guide with a free directory and optional one-time self-serve software tools. It does not represent any university, government or scholarship body.', sections: [
       { title: 'Official information takes priority', paragraphs: ['Cycles, fees, language requirements, scholarships and visa rules change. Reconfirm them on the linked official source before applying, paying or travelling.'] },
       { title: 'No admission or funding guarantee', paragraphs: ['Listing a university, program or scholarship is not an endorsement and does not guarantee eligibility, admission, a visa or funding.'] },
       { title: 'External links', paragraphs: ['External sites are controlled by their operators. This project cannot control their content, availability or privacy practices.'] },
-      { title: 'Paid digital services and refund policy', paragraphs: ['Optional one-time paid tools (such as deep AI evaluations and application playbooks) are billed transparently with no automatic subscriptions and processed through our authorized payment provider. Refunds may be requested within 14 days of purchase via the Contact page or your payment receipt; approved refunds revoke the associated paid unlocks or credits.'] },
+      { title: 'Paid digital services and refund policy', paragraphs: ['Optional one-time paid software packs (such as deep AI evaluations and structured readiness playbooks) are billed transparently with no automatic subscriptions and processed through our authorized Merchant of Record. Refunds may be requested within 14 days of purchase by emailing support@studyinchinaatlas.com, via the Contact page, or through your payment receipt; approved refunds revoke the associated paid unlocks or credits.'] },
     ] as PolicySection[] },
     dataPolicy: { eyebrow: 'Source-led methodology', title: 'Data sources and update policy', intro: 'Every changing admissions fact should have a source, verification date, review date and visible status.', sections: [
       { title: 'Source hierarchy', items: ['Prefer university international-admissions pages, official application systems and government pages.', 'Social media, reposts and third-party platforms are leads only; they cannot alone support fees, deadlines or requirements.'] },
@@ -43,7 +43,7 @@ const en = {
       { title: 'Review cadence', items: ['Links are checked weekly; 403, 429 and timeouts become manual-review items.', 'A monthly data-health issue is created; full manual reviews happen in January and August–September.', 'Automation creates tasks but never publishes admissions facts automatically.'] },
     ] as PolicySection[] },
   },
-  footer: { project: 'An independent guide with a free directory. Official university notices always take priority.', creator: 'Created by Henry Yang', pricing: 'Pricing', terms: 'Terms', privacy: 'Privacy', disclaimer: 'Disclaimer', dataPolicy: 'Data policy', updates: 'Updates' },
+  footer: { project: 'An independent guide with a free directory. Official university notices always take priority.', creator: 'Created by Henry Yang', pricing: 'Pricing', terms: 'Terms', privacy: 'Privacy', disclaimer: 'Refund Policy & Disclaimer', dataPolicy: 'Data policy', updates: 'Updates' },
 }
 
 type BaseMessages = typeof en
@@ -82,11 +82,11 @@ const zh: BaseMessages = {
       { title: '分析与第三方', paragraphs: ['本站使用 Vercel Web Analytics 和 Speed Insights 了解总体性能，不加入广告跟踪。Turnstile 用于防机器人，Resend 用于邮件转发。'] },
       { title: '联系与删除', paragraphs: ['如需查询或删除你发送的反馈，请通过联系表单提供可识别该消息的信息。'] },
     ] },
-    disclaimer: { eyebrow: '重要说明', title: '免责声明', intro: '本站提供独立的免费留学目录及可选的付费申请辅导，不代表任何大学、政府机构或奖学金机构。', sections: [
+    disclaimer: { eyebrow: '重要说明', title: '免责声明与退款政策', intro: '本站提供独立的免费留学目录及可选的一次性自助评估软件工具，不代表任何大学、政府机构或奖学金机构。', sections: [
       { title: '官方信息优先', paragraphs: ['招生周期、费用、语言要求、奖学金和签证政策会变化。申请、付款或旅行安排前，必须在所链接的官方页面重新确认。'] },
       { title: '不保证录取或资助', paragraphs: ['收录某个学校、项目或奖学金不构成推荐，也不保证资格、录取、签证或资助。'] },
       { title: '外部链接', paragraphs: ['外部网站由其运营方负责。本站会检查链接，但无法控制其内容、可用性或隐私做法。'] },
-      { title: '付费数字服务与退款政策', paragraphs: ['可选的一次性付费工具（如深度 AI 评估与申请方案手册）采用透明一次性定价，不包含自动续费订阅，并通过授权支付服务商结算。如遇问题或需退款，可在购买后 14 天内通过联系页面或付款回执申请；退款完成后将回收对应的付费额度或解锁权限。'] },
+      { title: '付费数字服务与退款政策', paragraphs: ['可选的一次性付费软件工具（如深度 AI 评估与结构化准备核查手册）采用透明一次性定价，不包含自动续费订阅，并通过授权交易服务商（Merchant of Record）结算。如遇问题或需退款，可在购买后 14 天内发送邮件至 support@studyinchinaatlas.com、通过联系页面或付款回执申请；退款完成后将回收对应的付费额度或解锁权限。'] },
     ] },
     dataPolicy: { eyebrow: '可信资料方法', title: '数据来源与更新政策', intro: '每条动态招生事实都应有来源、核验日期、复核日期和可见状态。', sections: [
       { title: '来源优先级', items: ['优先使用大学国际招生官网、官方申请系统和政府机构页面。', '社交媒体、转载和第三方平台只用于发现线索，不能单独支持费用、截止日期或要求。'] },
@@ -95,7 +95,7 @@ const zh: BaseMessages = {
       { title: '更新节奏', items: ['每周自动检查外链；403、429 和超时转为人工检查。', '每月生成数据健康清单；每年 1 月与 8–9 月全量人工复核。', '自动化只创建待办，不自动发布招生事实。'] },
     ] },
   },
-  footer: { project: '独立留学指南，目录免费查询。请以大学官方公告为准。', creator: '创作者 Henry Yang', pricing: '定价', terms: '服务条款', privacy: '隐私', disclaimer: '免责声明', dataPolicy: '数据政策', updates: '更新记录' },
+  footer: { project: '独立留学指南，目录免费查询。请以大学官方公告为准。', creator: '创作者 Henry Yang', pricing: '定价', terms: '服务条款', privacy: '隐私', disclaimer: '退款与免责政策', dataPolicy: '数据政策', updates: '更新记录' },
 }
 
 const ru: BaseMessages = {
@@ -122,11 +122,11 @@ const ru: BaseMessages = {
       { title: 'Аналитика и третьи стороны', paragraphs: ['Используются Vercel Web Analytics и Speed Insights без рекламного отслеживания; Turnstile защищает от ботов, Resend доставляет почту.'] },
       { title: 'Контакт и удаление', paragraphs: ['Для запроса или удаления отправленного сообщения свяжитесь через форму и укажите данные для его идентификации.'] },
     ] },
-    disclaimer: { eyebrow: 'Важная информация', title: 'Отказ от ответственности', intro: 'Это независимый бесплатный каталог с дополнительными платными консультациями по поступлению. Он не представляет вуз, государство или стипендиальную организацию.', sections: [
+    disclaimer: { eyebrow: 'Важная информация', title: 'Отказ от ответственности и возврат средств', intro: 'Это независимый бесплатный каталог с дополнительными разовыми программными инструментами самообслуживания. Он не представляет вуз, государство или стипендиальную организацию.', sections: [
       { title: 'Приоритет официальных данных', paragraphs: ['Сроки, цены, языковые требования, стипендии и визовые правила меняются. Перед подачей, оплатой или поездкой перепроверьте официальный источник.'] },
       { title: 'Нет гарантии поступления', paragraphs: ['Наличие в каталоге не является рекомендацией и не гарантирует право участия, поступление, визу или финансирование.'] },
       { title: 'Внешние ссылки', paragraphs: ['За внешние сайты отвечают их владельцы; этот проект не контролирует их содержание, доступность или приватность.'] },
-      { title: 'Платные цифровые услуги и политика возврата', paragraphs: ['Дополнительные разовые платные инструменты (глубокая AI-оценка и руководства по подаче) оплачиваются прозрачно без автопродления через уполномоченного платёжного провайдера. Возврат можно запросить в течение 14 дней с момента покупки через страницу контактов или квитанцию; после возврата соответствующие платные кредиты и доступы аннулируются.'] },
+      { title: 'Платные цифровые услуги и политика возврата', paragraphs: ['Дополнительные разовые программные пакеты (глубокая AI-оценка и чек-листы готовности) оплачиваются прозрачно без автопродления через уполномоченного оператора расчётов (MoR). Возврат можно запросить в течение 14 дней с момента покупки по адресу support@studyinchinaatlas.com, через страницу контактов или квитанцию; после возврата соответствующие платные кредиты и доступы аннулируются.'] },
     ] },
     dataPolicy: { eyebrow: 'Методика данных', title: 'Источники и обновления', intro: 'У каждого изменяемого факта должны быть источник, дата проверки, срок пересмотра и видимый статус.', sections: [
       { title: 'Приоритет источников', items: ['Приоритет — международные страницы вузов, официальные системы подачи и государственные сайты.', 'Соцсети, репосты и сторонние платформы — только подсказки, не доказательство сроков, цен или требований.'] },
@@ -135,7 +135,7 @@ const ru: BaseMessages = {
       { title: 'График обновлений', items: ['Ссылки проверяются еженедельно; 403, 429 и тайм-ауты направляются на ручную проверку.', 'Ежемесячно создаётся отчёт качества; полная ручная проверка — в январе и августе–сентябре.', 'Автоматизация создаёт задачи, но не публикует факты о приёме.'] },
     ] },
   },
-  footer: { project: 'Независимый справочник с бесплатным каталогом. Приоритет всегда у официальных объявлений вузов.', creator: 'Автор Henry Yang', pricing: 'Тарифы', terms: 'Условия', privacy: 'Конфиденциальность', disclaimer: 'Отказ от ответственности', dataPolicy: 'Политика данных', updates: 'Обновления' },
+  footer: { project: 'Независимый справочник с бесплатным каталогом. Приоритет всегда у официальных объявлений вузов.', creator: 'Автор Henry Yang', pricing: 'Тарифы', terms: 'Условия', privacy: 'Конфиденциальность', disclaimer: 'Возврат и отказ от ответственности', dataPolicy: 'Политика данных', updates: 'Обновления' },
 }
 
 const de: BaseMessages = {
@@ -162,11 +162,11 @@ const de: BaseMessages = {
       { title: 'Analyse und Auftragsverarbeiter', paragraphs: ['Vercel Web Analytics und Speed Insights messen die Gesamtleistung ohne Werbetracking. Turnstile schützt vor Bots und Resend übermittelt Feedback.'] },
       { title: 'Kontakt und Löschung', paragraphs: ['Um gesendetes Feedback abzufragen oder löschen zu lassen, nutzen Sie das Kontaktformular und geben Sie genügend Informationen zur Identifizierung an.'] },
     ] },
-    disclaimer: { eyebrow: 'Wichtiger Hinweis', title: 'Haftungsausschluss', intro: 'Dies ist ein unabhängiger Wegweiser mit einem kostenlosen Verzeichnis und optionaler kostenpflichtiger Bewerbungsberatung. Es vertritt keine Universität, Regierung oder Stipendienorganisation.', sections: [
+    disclaimer: { eyebrow: 'Wichtiger Hinweis', title: 'Haftungsausschluss & Erstattungsrichtlinie', intro: 'Dies ist ein unabhängiger Wegweiser mit einem kostenlosen Verzeichnis und optionalen einmaligen Self-Service-Softwarepaketen. Es vertritt keine Universität, Regierung oder Stipendienorganisation.', sections: [
       { title: 'Offizielle Informationen haben Vorrang', paragraphs: ['Zulassungszeiträume, Gebühren, Sprachanforderungen, Stipendien und Visaregeln ändern sich. Prüfen Sie die verlinkte offizielle Quelle erneut, bevor Sie sich bewerben, zahlen oder reisen.'] },
       { title: 'Keine Zulassungs- oder Fördergarantie', paragraphs: ['Die Aufnahme einer Universität, eines Studiengangs oder Stipendiums ist keine Empfehlung und garantiert weder Berechtigung noch Zulassung, Visum oder Förderung.'] },
       { title: 'Externe Links', paragraphs: ['Externe Websites werden von ihren Betreibern kontrolliert. Dieses Projekt kann deren Inhalte, Verfügbarkeit oder Datenschutzpraktiken nicht steuern.'] },
-      { title: 'Kostenpflichtige digitale Dienste und Erstattungsrichtlinie', paragraphs: ['Optionale einmalige kostenpflichtige Werkzeuge (wie vertiefte AI-Auswertungen und Bewerbungsleitfäden) werden transparent ohne automatisches Abonnement über unseren autorisierten Zahlungsdienstleister abgerechnet. Erstattungen können innerhalb von 14 Tagen nach dem Kauf über die Kontaktseite oder den Zahlungsbeleg beantragt werden; nach einer Erstattung werden die zugehörigen Freischaltungen oder Guthaben widerrufen.'] },
+      { title: 'Kostenpflichtige digitale Dienste und Erstattungsrichtlinie', paragraphs: ['Optionale einmalige Softwarepakete (wie vertiefte AI-Auswertungen und Anforderungs-Checklisten) werden transparent ohne automatisches Abonnement über unseren autorisierten Merchant of Record abgerechnet. Erstattungen können innerhalb von 14 Tagen nach dem Kauf über support@studyinchinaatlas.com, die Kontaktseite oder den Zahlungsbeleg beantragt werden; nach einer Erstattung werden die zugehörigen Freischaltungen oder Guthaben widerrufen.'] },
     ] },
     dataPolicy: { eyebrow: 'Quellenbasierte Methodik', title: 'Datenquellen und Aktualisierungsrichtlinie', intro: 'Jede veränderliche Zulassungsangabe sollte eine Quelle, ein Prüfdatum, ein erneutes Prüfdatum und einen sichtbaren Status haben.', sections: [
       { title: 'Quellenhierarchie', items: ['Bevorzugt werden internationale Zulassungsseiten der Universitäten, offizielle Bewerbungssysteme und Regierungsseiten.', 'Soziale Medien, Weiterveröffentlichungen und Drittplattformen dienen nur als Hinweise; sie können Gebühren, Fristen oder Anforderungen nicht allein belegen.'] },
@@ -175,7 +175,7 @@ const de: BaseMessages = {
       { title: 'Prüfrhythmus', items: ['Links werden wöchentlich geprüft; 403-, 429- und Timeout-Fehler werden zur manuellen Prüfung vorgemerkt.', 'Monatlich wird ein Datenqualitätsbericht erstellt; vollständige manuelle Prüfungen erfolgen im Januar und August–September.', 'Automatisierung erstellt Aufgaben, veröffentlicht aber niemals Zulassungsfakten automatisch.'] },
     ] },
   },
-  footer: { project: 'Ein unabhängiger Wegweiser mit kostenlosem Verzeichnis. Offizielle Mitteilungen der Universitäten haben stets Vorrang.', creator: 'Erstellt von Henry Yang', pricing: 'Preise', terms: 'Nutzungsbedingungen', privacy: 'Datenschutz', disclaimer: 'Haftungsausschluss', dataPolicy: 'Datenrichtlinie', updates: 'Aktualisierungen' },
+  footer: { project: 'Ein unabhängiger Wegweiser mit kostenlosem Verzeichnis. Offizielle Mitteilungen der Universitäten haben stets Vorrang.', creator: 'Erstellt von Henry Yang', pricing: 'Preise', terms: 'Nutzungsbedingungen', privacy: 'Datenschutz', disclaimer: 'Erstattung & Haftungsausschluss', dataPolicy: 'Datenrichtlinie', updates: 'Aktualisierungen' },
 }
 
 const fr: BaseMessages = {
@@ -202,11 +202,11 @@ const fr: BaseMessages = {
       { title: 'Analyse et sous-traitants', paragraphs: ['Vercel Web Analytics et Speed Insights mesurent les performances globales sans suivi publicitaire. Turnstile bloque les robots et Resend transmet les messages.'] },
       { title: 'Contact et suppression', paragraphs: ['Pour consulter ou supprimer un retour envoyé, utilisez le formulaire et fournissez assez d’informations pour l’identifier.'] },
     ] },
-    disclaimer: { eyebrow: 'Avis important', title: 'Avertissement', intro: 'Il s’agit d’un guide indépendant avec un catalogue gratuit et des conseils payants facultatifs. Il ne représente aucune université, administration ou organisation de bourse.', sections: [
+    disclaimer: { eyebrow: 'Avis important', title: 'Avertissement et politique de remboursement', intro: 'Il s’agit d’un guide indépendant avec un catalogue gratuit et des outils logiciels en libre-service à paiement unique. Il ne représente aucune université, administration ou organisation de bourse.', sections: [
       { title: 'Les informations officielles priment', paragraphs: ['Les cycles, frais, exigences linguistiques, bourses et règles de visa changent. Vérifiez-les à nouveau sur la source officielle liée avant de candidater, payer ou voyager.'] },
       { title: 'Aucune garantie d’admission ou de financement', paragraphs: ['La présence d’une université, d’un programme ou d’une bourse ne constitue pas une recommandation et ne garantit ni l’éligibilité, ni l’admission, ni le visa, ni le financement.'] },
       { title: 'Liens externes', paragraphs: ['Les sites externes sont gérés par leurs opérateurs. Ce projet ne contrôle ni leur contenu, ni leur disponibilité, ni leurs pratiques de confidentialité.'] },
-      { title: 'Services numériques payants et politique de remboursement', paragraphs: ['Les outils payants facultatifs à paiement unique (évaluations approfondies par IA et guides de candidature) sont facturés de manière transparente sans abonnement automatique via notre prestataire de paiement agréé. Un remboursement peut être demandé dans les 14 jours suivant l’achat via la page Contact ou votre reçu ; tout remboursement approuvé révoque les crédits ou accès associés.'] },
+      { title: 'Services numériques payants et politique de remboursement', paragraphs: ['Les packs logiciels facultatifs à paiement unique (évaluations approfondies par IA et listes de contrôle officielles) sont facturés de manière transparente sans abonnement automatique via notre Merchant of Record agréé. Un remboursement peut être demandé dans les 14 jours suivant l’achat via support@studyinchinaatlas.com, la page Contact ou votre reçu ; tout remboursement approuvé révoque les crédits ou accès associés.'] },
     ] },
     dataPolicy: { eyebrow: 'Méthode fondée sur les sources', title: 'Sources et politique de mise à jour', intro: 'Chaque donnée d’admission susceptible de changer doit avoir une source, une date de vérification, une date de révision et un statut visible.', sections: [
       { title: 'Hiérarchie des sources', items: ['Privilégier les pages d’admission internationale des universités, les systèmes officiels de candidature et les pages gouvernementales.', 'Les réseaux sociaux, republications et plateformes tierces servent uniquement de pistes ; ils ne peuvent pas justifier seuls des frais, dates ou exigences.'] },
@@ -215,7 +215,7 @@ const fr: BaseMessages = {
       { title: 'Rythme de révision', items: ['Les liens sont vérifiés chaque semaine ; les erreurs 403, 429 et délais dépassés deviennent des tâches manuelles.', 'Un rapport de santé des données est créé chaque mois ; une révision manuelle complète a lieu en janvier et en août–septembre.', 'L’automatisation crée des tâches mais ne publie jamais automatiquement des faits d’admission.'] },
     ] },
   },
-  footer: { project: 'Un guide indépendant avec un catalogue gratuit. Les avis officiels des universités priment toujours.', creator: 'Créé par Henry Yang', pricing: 'Tarifs', terms: 'Conditions', privacy: 'Confidentialité', disclaimer: 'Avertissement', dataPolicy: 'Politique des données', updates: 'Mises à jour' },
+  footer: { project: 'Un guide indépendant avec un catalogue gratuit. Les avis officiels des universités priment toujours.', creator: 'Créé par Henry Yang', pricing: 'Tarifs', terms: 'Conditions', privacy: 'Confidentialité', disclaimer: 'Remboursement et avertissement', dataPolicy: 'Politique des données', updates: 'Mises à jour' },
 }
 
 const es: BaseMessages = {
@@ -242,11 +242,11 @@ const es: BaseMessages = {
       { title: 'Analítica y proveedores', paragraphs: ['Vercel Web Analytics y Speed Insights miden el rendimiento agregado sin seguimiento publicitario. Turnstile previene robots y Resend entrega los mensajes.'] },
       { title: 'Contacto y eliminación', paragraphs: ['Para consultar o eliminar comentarios enviados, usa el formulario y aporta información suficiente para identificarlos.'] },
     ] },
-    disclaimer: { eyebrow: 'Aviso importante', title: 'Aviso legal', intro: 'Este es una guía independiente con un catálogo gratuito y asesoría de admisión opcional de pago. No representa a ninguna universidad, gobierno u organismo de becas.', sections: [
+    disclaimer: { eyebrow: 'Aviso importante', title: 'Aviso legal y política de reembolso', intro: 'Esta es una guía independiente con un catálogo gratuito y herramientas de software autogestionadas de pago único. No representa a ninguna universidad, gobierno u organismo de becas.', sections: [
       { title: 'La información oficial tiene prioridad', paragraphs: ['Los ciclos, tasas, requisitos lingüísticos, becas y normas de visado cambian. Confírmalos de nuevo en la fuente oficial enlazada antes de solicitar, pagar o viajar.'] },
       { title: 'Sin garantía de admisión o financiación', paragraphs: ['Incluir una universidad, programa o beca no supone una recomendación ni garantiza elegibilidad, admisión, visado o financiación.'] },
       { title: 'Enlaces externos', paragraphs: ['Los sitios externos están controlados por sus operadores. Este proyecto no puede controlar su contenido, disponibilidad o prácticas de privacidad.'] },
-      { title: 'Servicios digitales de pago y política de reembolso', paragraphs: ['Las herramientas opcionales de pago único (como evaluaciones profundas con IA y guías de solicitud) se cobran de forma transparente sin suscripciones automáticas mediante nuestro proveedor de pagos autorizado. Puedes solicitar un reembolso dentro de los 14 días posteriores a la compra a través de la página de Contacto o tu recibo; los reembolsos aprobados revocan los créditos o accesos correspondientes.'] },
+      { title: 'Servicios digitales de pago y política de reembolso', paragraphs: ['Los paquetes de software opcionales de pago único (como evaluaciones profundas con IA y listas de verificación oficiales) se cobran de forma transparente sin suscripciones automáticas mediante nuestro Merchant of Record autorizado. Puedes solicitar un reembolso dentro de los 14 días posteriores a la compra escribiendo a support@studyinchinaatlas.com, a través de la página de Contacto o desde tu recibo; los reembolsos aprobados revocan los créditos o accesos correspondientes.'] },
     ] },
     dataPolicy: { eyebrow: 'Metodología basada en fuentes', title: 'Fuentes y política de actualización', intro: 'Cada dato cambiante de admisión debe tener fuente, fecha de verificación, fecha de revisión y estado visible.', sections: [
       { title: 'Jerarquía de fuentes', items: ['Se priorizan las páginas de admisiones internacionales de universidades, los sistemas oficiales de solicitud y las páginas gubernamentales.', 'Las redes sociales, republicaciones y plataformas de terceros solo sirven como pistas; no pueden respaldar por sí solas tasas, fechas o requisitos.'] },
@@ -255,7 +255,7 @@ const es: BaseMessages = {
       { title: 'Frecuencia de revisión', items: ['Los enlaces se revisan semanalmente; los errores 403, 429 y tiempos de espera generan tareas de revisión manual.', 'Cada mes se crea un informe de salud de datos; las revisiones manuales completas se realizan en enero y agosto–septiembre.', 'La automatización crea tareas, pero nunca publica datos de admisión automáticamente.'] },
     ] },
   },
-  footer: { project: 'Una guía independiente con un catálogo gratuito. Los avisos oficiales de las universidades siempre tienen prioridad.', creator: 'Creado por Henry Yang', pricing: 'Precios', terms: 'Términos', privacy: 'Privacidad', disclaimer: 'Aviso legal', dataPolicy: 'Política de datos', updates: 'Actualizaciones' },
+  footer: { project: 'Una guía independiente con un catálogo gratuito. Los avisos oficiales de las universidades siempre tienen prioridad.', creator: 'Creado por Henry Yang', pricing: 'Precios', terms: 'Términos', privacy: 'Privacidad', disclaimer: 'Reembolsos y aviso legal', dataPolicy: 'Política de datos', updates: 'Actualizaciones' },
 }
 
 const baseDictionaries = { en, zh, ru, de, fr, es } satisfies Record<LaunchLocale, BaseMessages>
