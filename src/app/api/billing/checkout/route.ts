@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { isPublicLocale, type LaunchLocale } from '@/i18n/config'
 import { computeUpgradeQuote, invalidateEntitlementCache } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
+import { getPublicCreemConfig } from '@/lib/billing/creem-provider'
 import { BillingUnavailableError, getPublicPaddleConfig, PaddlePaymentProvider } from '@/lib/billing/paddle-provider'
 import { getPaymentProvider } from '@/lib/billing/provider'
 import { TIER2_LIST_PRICE_CENTS, type NormalizedPaymentEvent } from '@/lib/billing/types'
@@ -132,7 +133,7 @@ export async function POST(request: Request) {
         })
       }
 
-      const checkout = await (provider as PaddlePaymentProvider).createCheckout({
+      const checkout = await provider.createCheckout({
         sku,
         subject,
         locale,
@@ -146,16 +147,21 @@ export async function POST(request: Request) {
         cancelUrl,
       })
 
-      const paddleConfig = getPublicPaddleConfig()
+      const paddleConfig = provider.id === 'paddle' ? getPublicPaddleConfig() : null
+      const creemConfig = provider.id === 'creem' ? getPublicCreemConfig() : null
       return reply({
+        provider: provider.id,
         instantUpgrade: false,
         checkoutUrl: checkout.checkoutUrl || null,
         providerSessionId: checkout.providerSessionId,
         successUrl,
-        paddle: {
-          env: paddleConfig.env,
-          clientToken: paddleConfig.clientToken,
-        },
+        ...(paddleConfig ? {
+          paddle: {
+            env: paddleConfig.env,
+            clientToken: paddleConfig.clientToken,
+          },
+        } : {}),
+        ...(creemConfig ? { creem: creemConfig } : {}),
         quote,
       })
     }
@@ -172,16 +178,21 @@ export async function POST(request: Request) {
       cancelUrl,
     })
 
-    const paddleConfig = getPublicPaddleConfig()
+    const paddleConfig = provider.id === 'paddle' ? getPublicPaddleConfig() : null
+    const creemConfig = provider.id === 'creem' ? getPublicCreemConfig() : null
     return reply({
+      provider: provider.id,
       instantUpgrade: false,
       checkoutUrl: checkout.checkoutUrl || null,
       providerSessionId: checkout.providerSessionId,
       successUrl,
-      paddle: {
-        env: paddleConfig.env,
-        clientToken: paddleConfig.clientToken,
-      },
+      ...(paddleConfig ? {
+        paddle: {
+          env: paddleConfig.env,
+          clientToken: paddleConfig.clientToken,
+        },
+      } : {}),
+      ...(creemConfig ? { creem: creemConfig } : {}),
       quote,
     })
   } catch (error) {
