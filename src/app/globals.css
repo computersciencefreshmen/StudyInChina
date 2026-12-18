@@ -2230,3 +2230,12 @@ html[data-native-app='true'] body.atlas-public {
 html[data-native-app='true'] .atlas-footer a[href$='/pricing'] {
   display: none;
 }
+
+html[data-native-chrome='true'] .atlas-mobile-bottom-nav {
+  display: none !important;
+}
+
+html[data-native-chrome='true'] body.atlas-public {
+  padding-top: 0;
+  padding-bottom: 0;
+}

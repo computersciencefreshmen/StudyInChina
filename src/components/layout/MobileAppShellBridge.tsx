@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   getNativePlatform,
+  hasNativeBottomChrome,
   isNativeAppShell,
   openExternalOfficialUrl,
 } from '@/lib/mobile/native-bridge'
@@ -19,6 +20,9 @@ export function MobileAppShellBridge() {
     const root = document.documentElement
     root.dataset.nativeApp = 'true'
     root.dataset.nativePlatform = getNativePlatform()
+    if (hasNativeBottomChrome()) {
+      root.dataset.nativeChrome = 'true'
+    }
 
     const appPlugin = window.Capacitor?.Plugins?.App
     let backHandle: { remove: () => Promise<void> } | undefined

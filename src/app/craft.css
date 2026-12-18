@@ -205,6 +205,7 @@ html[data-design="craft"]:lang(zh) .atlas-public #home-title { line-height: 1.22
   html[data-design="craft"] .atlas-public .page-shell { width: calc(100% - 2rem); }
   html[data-design="craft"] .atlas-public .atlas-hero { width: calc(100% - 2rem); padding: 2.25rem 0 1rem; margin-block: .5rem 1rem; }
   html[data-design="craft"] .atlas-public .atlas-hero__title { font-size: clamp(2.2rem,8vw,3.4rem); line-height: 1.1; }
+  html[data-design="craft"] .atlas-public #home-title { line-height: 1.14; }
   html[data-design="craft"] .atlas-public .atlas-hero__description { font-size: 1rem; }
   html[data-design="craft"] .atlas-public .atlas-section { padding-block: 2.5rem; }
   html[data-design="craft"] .atlas-public .atlas-section-heading { align-items: start; }
