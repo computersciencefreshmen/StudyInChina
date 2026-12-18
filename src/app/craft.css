@@ -72,9 +72,9 @@ html[data-design="craft"] .atlas-public .atlas-main { padding-top: .8rem; }
 /* A compact floating navigation bar, with every existing action still available. */
 html[data-design="craft"] .atlas-public .atlas-site-header {
   top: 0;
-  padding: 1rem 1rem .35rem;
+  padding: .75rem 1rem .35rem;
   border: 0;
-  background: transparent;
+  background: linear-gradient(to bottom, var(--atlas-paper) 0%, var(--atlas-paper) 74%, color-mix(in srgb, var(--atlas-paper) 84%, transparent) 90%, transparent 100%);
   box-shadow: none;
   backdrop-filter: none;
 }
@@ -172,12 +172,12 @@ html[data-design="craft"] .atlas-public .atlas-footer { margin-top: 3rem; paddin
 html[data-design="craft"] .atlas-public .atlas-footer__grid { padding-top: 3.5rem; gap: 3rem; }
 html[data-design="craft"] .atlas-public .atlas-footer__brand strong { font-family: var(--atlas-font-display); font-size: 1.75rem; font-weight: 400; }
 html[data-design="craft"] .atlas-public .atlas-footer__column h2 { font-family: var(--atlas-font-sans); font-weight: 550; font-size: .8rem; letter-spacing: .03em; color: var(--atlas-ink); }
-html[data-design="craft"] .atlas-public .atlas-footer__column a { font-size: .95rem; min-height: 2.5rem; }
+html[data-design="craft"] .atlas-public .atlas-footer__column a { font-size: .95rem; min-height: 2.75rem; }
 html[data-design="craft"] .atlas-public .atlas-footer__notice { font-size: .87rem; padding-block: 1.25rem; }
 html[data-design="craft"] .atlas-public [role="dialog"] { background: var(--atlas-paper-bright); border-color: var(--atlas-line); border-radius: 1.75rem; }
 html[data-design="craft"] .atlas-public [role="dialog"] h2 { font-weight: 400; font-size: clamp(1.75rem,3.2vw,2.75rem); max-width: 27ch; }
 html[data-design="craft"] .atlas-public #home-title { line-height: 1; letter-spacing: -.03em; }
-html[data-design="craft"]:lang(zh) .atlas-public #home-title { line-height: 1.22; letter-spacing: -.02em; }
+html[data-design="craft"]:lang(zh) .atlas-public #home-title { line-height: 1.22; letter-spacing: -.02em; text-wrap: initial; word-break: keep-all; overflow-wrap: break-word; }
 
 @media (max-width: 90rem) {
   html[data-design="craft"] .atlas-public .atlas-site-header__inner { gap: .55rem; padding-inline: .95rem; }
@@ -192,14 +192,80 @@ html[data-design="craft"]:lang(zh) .atlas-public #home-title { line-height: 1.22
   html[data-design="craft"] .atlas-public .atlas-site-header__mobile-menu { display: block; }
   html[data-design="craft"] .atlas-public .atlas-site-header__menu-label { display: none; }
   html[data-design="craft"] .atlas-public .atlas-site-header__mobile-menu summary { padding: .65rem; min-width: 2.75rem; min-height: 2.75rem; }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-panel {
+    position: absolute;
+    z-index: 110;
+    inset-block-start: calc(100% + .55rem);
+    inset-inline: 0;
+    max-height: calc(100dvh - var(--atlas-header-height) - 1.5rem - env(safe-area-inset-bottom, 0px));
+    padding: .9rem 1.15rem 1.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--atlas-paper-bright);
+    border-radius: 1.5rem;
+    border: 1px solid var(--atlas-line);
+    box-shadow: var(--atlas-shadow-md);
+  }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-links li + li { border-block-start: 1px solid var(--atlas-line); }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-links a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .55rem .5rem;
+    color: var(--atlas-ink-soft);
+    font-family: var(--atlas-font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-links a.is-active { color: var(--atlas-vermilion-dark); }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-footer {
+    display: grid;
+    gap: .85rem;
+    padding-block-start: .9rem;
+    border-block-start: 1px solid var(--atlas-line);
+    margin-top: .35rem;
+  }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-footer .atlas-language-switcher { width: 100%; }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-footer .atlas-language-switcher summary {
+    width: 100%;
+    min-height: 2.75rem;
+    justify-content: space-between;
+  }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-footer .atlas-language-switcher ul {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin-top: .45rem;
+    box-shadow: none;
+  }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: .55rem;
+    align-items: center;
+  }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-actions > * {
+    width: 100%;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
 }
 @media (max-width: 62rem) {
   html[data-design="craft"] .atlas-public .detail-layout { grid-template-columns: minmax(0,1fr); }
   html[data-design="craft"] .atlas-public .detail-aside { position: static; }
 }
 @media (max-width: 48rem) {
-  html[data-design="craft"] { --atlas-header-height: 5.25rem; }
-  html[data-design="craft"] .atlas-public .atlas-site-header { padding: .75rem .75rem .25rem; }
+  html[data-design="craft"] { --atlas-header-height: 5rem; }
+  html[data-design="craft"] .atlas-public .atlas-site-header { padding: .45rem .65rem .35rem; }
+  html[data-design="craft"] .atlas-public .atlas-site-header__mobile-panel {
+    max-height: calc(100dvh - var(--atlas-header-height) - 5.25rem - env(safe-area-inset-bottom, 0px));
+  }
+  html[data-design="craft"][data-native-chrome="true"] .atlas-public .atlas-site-header__mobile-panel {
+    max-height: calc(100dvh - var(--atlas-header-height) - 1.5rem);
+  }
   html[data-design="craft"] .atlas-public .atlas-site-header__inner { padding: .5rem .9rem; min-height: 3.7rem; }
   html[data-design="craft"] .atlas-public .atlas-container,
   html[data-design="craft"] .atlas-public .page-shell { width: calc(100% - 2rem); }

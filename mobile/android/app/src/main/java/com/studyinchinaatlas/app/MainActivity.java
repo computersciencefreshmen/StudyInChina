@@ -3,8 +3,12 @@ package com.studyinchinaatlas.app;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.Uri;
@@ -13,6 +17,7 @@ import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -39,6 +44,7 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.Logger;
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -55,47 +61,75 @@ public class MainActivity extends BridgeActivity {
     private static final int COLOR_PAPER = 0xFFFCF9F7;
     private static final int COLOR_ACTIVE_TAB = 0xFFB63B2A;
     private static final int COLOR_INACTIVE_TAB = 0xFF5C5A55;
+    private static final int COLOR_LIGHT_DIVIDER = 0xFFE6E2DC;
+    private static final int COLOR_LIGHT_PROGRESS_BG = 0xFFEFEAE4;
 
+    private static final int COLOR_NIGHT_BG = 0xFF141918;
+    private static final int COLOR_NIGHT_DIVIDER = 0xFF2A3330;
+    private static final int COLOR_NIGHT_ACTIVE_TAB = 0xFF6FC29A;
+    private static final int COLOR_NIGHT_INACTIVE_TAB = 0xFFB4C2BA;
+    private static final int COLOR_NIGHT_CARD_BG = 0xFF1B2220;
+    private static final int COLOR_NIGHT_TEXT_PRIMARY = 0xFFE9F0EB;
+    private static final int COLOR_NIGHT_SECONDARY_BTN_BG = 0xFF232C29;
+    private static final int COLOR_NIGHT_SECONDARY_BTN_BORDER = 0xFF35423D;
+
+    private View rootLayout;
     private ProgressBar progressBar;
     private SwipeRefreshLayout swipeRefreshLayout;
     private FrameLayout errorOverlay;
+    private View errorCard;
+    private TextView errorEyebrowView;
     private TextView errorTitleView;
     private TextView errorMessageView;
+    private TextView retryButton;
+    private TextView homeButton;
+    private View navDivider;
+    private View bottomNav;
+    private WebView managedWebView;
 
     private ImageView[] navIcons;
     private TextView[] navLabels;
     private int activeTabIndex = 0;
 
+    private boolean isNightTheme = false;
+    private int lastUiModeNight = Configuration.UI_MODE_NIGHT_UNDEFINED;
+    private volatile boolean activityDestroyed = false;
+
     private String currentLocale = "en";
     private String lastLoadedUrl = BASE_ORIGIN + "/en";
     private String lastFailedUrl = null;
 
+    private OnBackPressedCallback backPressedCallback;
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback networkCallback;
     private boolean networkCallbackRegistered = false;
 
     @Override
+    protected void load() {
+        View candidate = findViewById(com.getcapacitor.android.R.id.webview);
+        if (candidate instanceof WebView) {
+            ((WebView) candidate).addJavascriptInterface(new AtlasNativeTheme(this), "AtlasNativeTheme");
+        }
+        super.load();
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
+        activityDestroyed = false;
         super.onCreate(savedInstanceState);
         setTheme(R.style.AppTheme_NoActionBar);
 
+        lastUiModeNight = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean initialNight = lastUiModeNight == Configuration.UI_MODE_NIGHT_YES;
+
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        getWindow().setStatusBarColor(COLOR_PAPER);
-        getWindow().setNavigationBarColor(COLOR_PAPER);
-        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(
-            getWindow(),
-            getWindow().getDecorView()
-        );
-        if (insetsController != null) {
-            insetsController.setAppearanceLightStatusBars(true);
-            insetsController.setAppearanceLightNavigationBars(true);
-        }
 
         final Bridge activeBridge = getBridge();
         if (activeBridge == null || activeBridge.getWebView() == null) {
             return;
         }
         final WebView webView = activeBridge.getWebView();
+        managedWebView = webView;
 
         ViewGroup previousParent = (ViewGroup) webView.getParent();
         if (previousParent != null) {
@@ -104,14 +138,18 @@ public class MainActivity extends BridgeActivity {
 
         setContentView(R.layout.atlas_native_shell);
 
-        final View rootLayout = findViewById(R.id.atlas_root);
+        rootLayout = findViewById(R.id.atlas_root);
         progressBar = findViewById(R.id.atlas_progress);
         swipeRefreshLayout = findViewById(R.id.atlas_swipe_refresh);
         errorOverlay = findViewById(R.id.atlas_error_overlay);
+        errorCard = findViewById(R.id.atlas_error_card);
+        errorEyebrowView = findViewById(R.id.atlas_error_eyebrow);
         errorTitleView = findViewById(R.id.atlas_error_title);
         errorMessageView = findViewById(R.id.atlas_error_message);
-        View retryButton = findViewById(R.id.atlas_btn_retry);
-        View homeButton = findViewById(R.id.atlas_btn_home);
+        retryButton = findViewById(R.id.atlas_btn_retry);
+        homeButton = findViewById(R.id.atlas_btn_home);
+        navDivider = findViewById(R.id.atlas_nav_divider);
+        bottomNav = findViewById(R.id.atlas_bottom_nav);
 
         ViewCompat.setOnApplyWindowInsetsListener(rootLayout, (view, windowInsets) -> {
             Insets bars = windowInsets.getInsets(
@@ -130,8 +168,6 @@ public class MainActivity extends BridgeActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         );
-        swipeRefreshLayout.setColorSchemeColors(COLOR_ACTIVE_TAB);
-        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(COLOR_PAPER);
         swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
         swipeRefreshLayout.setOnRefreshListener(() -> {
             hideErrorOverlay();
@@ -147,6 +183,7 @@ public class MainActivity extends BridgeActivity {
         setupBottomNavigation(webView);
         updateNavLabelsForLocale(currentLocale);
         setActiveTab(0);
+        applyNativeTheme(initialNight);
 
         retryButton.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
@@ -164,6 +201,16 @@ public class MainActivity extends BridgeActivity {
 
         registerBackNavigation(webView);
         registerNetworkMonitor(webView);
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        int newUiModeNight = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if (newUiModeNight != lastUiModeNight) {
+            lastUiModeNight = newUiModeNight;
+            applyNativeTheme(newUiModeNight == Configuration.UI_MODE_NIGHT_YES);
+        }
     }
 
     private void configureWebViewSettings(@NonNull WebView webView) {
@@ -258,25 +305,30 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void registerBackNavigation(@NonNull WebView webView) {
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+        backPressedCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (activityDestroyed || managedWebView == null) {
+                    finish();
+                    return;
+                }
                 if (errorOverlay != null && errorOverlay.getVisibility() == View.VISIBLE) {
-                    if (webView.canGoBack()) {
+                    if (managedWebView.canGoBack()) {
                         hideErrorOverlay();
-                        webView.goBack();
+                        managedWebView.goBack();
                     } else {
                         finish();
                     }
                     return;
                 }
-                if (webView.canGoBack()) {
-                    webView.goBack();
+                if (managedWebView.canGoBack()) {
+                    managedWebView.goBack();
                     return;
                 }
                 finish();
             }
-        });
+        };
+        getOnBackPressedDispatcher().addCallback(this, backPressedCallback);
     }
 
     private void registerNetworkMonitor(@NonNull WebView webView) {
@@ -287,8 +339,13 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onAvailable(@NonNull Network network) {
                     runOnUiThread(() -> {
-                        if (errorOverlay != null && errorOverlay.getVisibility() == View.VISIBLE) {
-                            reloadRecoveryTarget(webView);
+                        if (!activityDestroyed
+                            && !isFinishing()
+                            && !isDestroyed()
+                            && managedWebView != null
+                            && errorOverlay != null
+                            && errorOverlay.getVisibility() == View.VISIBLE) {
+                            reloadRecoveryTarget(managedWebView);
                         }
                     });
                 }
@@ -302,6 +359,11 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
+        activityDestroyed = true;
+        if (backPressedCallback != null) {
+            backPressedCallback.remove();
+            backPressedCallback = null;
+        }
         if (connectivityManager != null && networkCallback != null && networkCallbackRegistered) {
             try {
                 connectivityManager.unregisterNetworkCallback(networkCallback);
@@ -309,6 +371,21 @@ public class MainActivity extends BridgeActivity {
                 // Ignore duplicate unregister on teardown.
             }
             networkCallbackRegistered = false;
+        }
+        networkCallback = null;
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setOnRefreshListener(null);
+            swipeRefreshLayout.setOnChildScrollUpCallback(null);
+        }
+        if (managedWebView != null) {
+            try {
+                managedWebView.stopLoading();
+                managedWebView.removeJavascriptInterface("AtlasNativeTheme");
+                managedWebView.setWebChromeClient(null);
+            } catch (Exception ignored) {
+                // WebView may already be tearing down.
+            }
+            managedWebView = null;
         }
         super.onDestroy();
     }
@@ -390,12 +467,131 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable createRoundedDrawable(int fillColor, int strokeColor, int strokeWidthDp, int radiusDp) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setColor(fillColor);
+        drawable.setCornerRadius(dpToPx(radiusDp));
+        if (strokeWidthDp > 0) {
+            drawable.setStroke(dpToPx(strokeWidthDp), strokeColor);
+        }
+        return drawable;
+    }
+
+    private void applyNativeTheme(boolean isNight) {
+        isNightTheme = isNight;
+        final int bgColor = isNight ? COLOR_NIGHT_BG : COLOR_PAPER;
+        final int dividerColor = isNight ? COLOR_NIGHT_DIVIDER : COLOR_LIGHT_DIVIDER;
+        final int activeColor = isNight ? COLOR_NIGHT_ACTIVE_TAB : COLOR_ACTIVE_TAB;
+
+        if (getWindow() != null) {
+            getWindow().setBackgroundDrawable(new ColorDrawable(bgColor));
+            getWindow().setStatusBarColor(bgColor);
+            getWindow().setNavigationBarColor(bgColor);
+            WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(
+                getWindow(),
+                getWindow().getDecorView()
+            );
+            if (insetsController != null) {
+                insetsController.setAppearanceLightStatusBars(!isNight);
+                insetsController.setAppearanceLightNavigationBars(!isNight);
+            }
+        }
+
+        if (rootLayout != null) {
+            rootLayout.setBackgroundColor(bgColor);
+        }
+        if (managedWebView != null) {
+            managedWebView.setBackgroundColor(bgColor);
+        }
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setColorSchemeColors(activeColor);
+            swipeRefreshLayout.setProgressBackgroundColorSchemeColor(bgColor);
+        }
+        if (progressBar != null) {
+            progressBar.setProgressTintList(ColorStateList.valueOf(activeColor));
+            progressBar.setProgressBackgroundTintList(
+                ColorStateList.valueOf(isNight ? COLOR_NIGHT_DIVIDER : COLOR_LIGHT_PROGRESS_BG)
+            );
+        }
+        if (navDivider != null) {
+            navDivider.setBackgroundColor(dividerColor);
+        }
+        if (bottomNav != null) {
+            bottomNav.setBackgroundColor(bgColor);
+        }
+        if (errorOverlay != null) {
+            errorOverlay.setBackgroundColor(bgColor);
+        }
+        if (errorCard != null) {
+            errorCard.setBackground(
+                createRoundedDrawable(isNight ? COLOR_NIGHT_CARD_BG : 0xFFFFFFFF, dividerColor, 1, 18)
+            );
+        }
+        if (errorEyebrowView != null) {
+            errorEyebrowView.setTextColor(activeColor);
+        }
+        if (errorTitleView != null) {
+            errorTitleView.setTextColor(isNight ? COLOR_NIGHT_TEXT_PRIMARY : 0xFF20201E);
+        }
+        if (errorMessageView != null) {
+            errorMessageView.setTextColor(isNight ? COLOR_NIGHT_INACTIVE_TAB : 0xFF484742);
+        }
+        if (retryButton != null) {
+            retryButton.setBackground(
+                createRoundedDrawable(isNight ? COLOR_NIGHT_ACTIVE_TAB : 0xFF20201E, 0, 0, 24)
+            );
+            retryButton.setTextColor(isNight ? COLOR_NIGHT_BG : COLOR_PAPER);
+        }
+        if (homeButton != null) {
+            homeButton.setBackground(
+                createRoundedDrawable(
+                    isNight ? COLOR_NIGHT_SECONDARY_BTN_BG : 0xFFFFFFFF,
+                    isNight ? COLOR_NIGHT_SECONDARY_BTN_BORDER : 0xFFD0CBC4,
+                    1,
+                    24
+                )
+            );
+            homeButton.setTextColor(isNight ? COLOR_NIGHT_TEXT_PRIMARY : 0xFF20201E);
+        }
+
+        setActiveTab(activeTabIndex);
+    }
+
+    private static final class AtlasNativeTheme {
+
+        private final WeakReference<MainActivity> activityRef;
+
+        AtlasNativeTheme(@NonNull MainActivity activity) {
+            this.activityRef = new WeakReference<>(activity);
+        }
+
+        @JavascriptInterface
+        public void setTheme(final boolean isNight) {
+            final MainActivity activity = activityRef.get();
+            if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+            activity.runOnUiThread(() -> {
+                if (!activity.activityDestroyed && !activity.isFinishing() && !activity.isDestroyed()) {
+                    activity.applyNativeTheme(isNight);
+                }
+            });
+        }
+    }
+
     private void setActiveTab(int index) {
         activeTabIndex = index;
         if (navIcons == null || navLabels == null) return;
+        int activeColor = isNightTheme ? COLOR_NIGHT_ACTIVE_TAB : COLOR_ACTIVE_TAB;
+        int inactiveColor = isNightTheme ? COLOR_NIGHT_INACTIVE_TAB : COLOR_INACTIVE_TAB;
         for (int i = 0; i < navIcons.length; i++) {
             boolean isActive = (i == activeTabIndex);
-            int color = isActive ? COLOR_ACTIVE_TAB : COLOR_INACTIVE_TAB;
+            int color = isActive ? activeColor : inactiveColor;
             if (navIcons[i] != null) {
                 navIcons[i].setColorFilter(color);
             }
@@ -426,7 +622,7 @@ public class MainActivity extends BridgeActivity {
     private void openInCustomTab(@NonNull Uri uri) {
         try {
             CustomTabColorSchemeParams colors = new CustomTabColorSchemeParams.Builder()
-                .setToolbarColor(COLOR_PAPER)
+                .setToolbarColor(isNightTheme ? COLOR_NIGHT_BG : COLOR_PAPER)
                 .build();
             CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
                 .setDefaultColorSchemeParams(colors)
@@ -541,8 +737,12 @@ public class MainActivity extends BridgeActivity {
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
             boolean crashed = detail != null && detail.didCrash();
             Logger.warn("WebView render process gone (didCrash=" + crashed + "), recovering...");
-            if (view != null) {
-                view.post(() -> reloadRecoveryTarget(view));
+            if (view != null && !activityDestroyed && !isFinishing() && !isDestroyed()) {
+                view.post(() -> {
+                    if (!activityDestroyed && !isFinishing() && !isDestroyed()) {
+                        reloadRecoveryTarget(view);
+                    }
+                });
             }
             return true;
         }

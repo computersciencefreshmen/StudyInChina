@@ -28,11 +28,11 @@
 .city-map-canvas__controls button:disabled { opacity: .55; cursor: default; }
 .city-map-canvas__controls button:hover:not(:disabled) { background: var(--atlas-jade-pale); }
 .city-map-canvas__controls button:focus-visible { outline: 3px solid var(--jade); outline-offset: -3px; }
-.city-map-canvas__help { position: absolute; z-index: 450; inset: auto 1rem 2.75rem auto; max-width: calc(100% - 2rem); padding: .45rem .7rem; border-radius: .5rem; background: #fffdf7ef; color: var(--ink-soft); font-size: .66rem; box-shadow: 0 1px 6px #10283d14; pointer-events: none; }
-.city-map-canvas__attribution { position: absolute; z-index: 450; bottom: 0; right: 0; padding: .25rem .55rem; background: #fffdf7f5; font-size: .65rem; color: var(--ink-soft); }
+.city-map-canvas__help { position: absolute; z-index: 450; inset: auto 1rem 2.75rem auto; max-width: calc(100% - 2rem); padding: .45rem .7rem; border-radius: .5rem; background: color-mix(in srgb, var(--paper-light) 94%, transparent); color: var(--ink-soft); font-size: .66rem; box-shadow: 0 1px 6px #10283d14; pointer-events: none; }
+.city-map-canvas__attribution { position: absolute; z-index: 450; bottom: 0; right: 0; padding: .25rem .55rem; background: color-mix(in srgb, var(--paper-light) 94%, transparent); font-size: .65rem; color: var(--ink-soft); }
 .city-map-canvas__attribution a { color: var(--jade-dark); text-decoration: underline; }
 .city-map-canvas__status { position: absolute; z-index: 460; top: 1rem; left: 1rem; right: 5rem; max-width: 380px; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--paper-light); color: var(--ink-soft); font-size: .8rem; box-shadow: var(--shadow-soft); }
-.city-map-canvas__status button { min-height: 44px; margin-top: .5rem; padding: .4rem .8rem; border: 1px solid var(--jade); border-radius: .5rem; background: white; color: var(--jade-dark); font: inherit; cursor: pointer; }
+.city-map-canvas__status button { min-height: 44px; margin-top: .5rem; padding: .4rem .8rem; border: 1px solid var(--jade); border-radius: .5rem; background: var(--paper-light); color: var(--jade-dark); font: inherit; cursor: pointer; }
 .city-map-pin { display: grid; place-items: center; border: 0; background: transparent; }
 .city-map-pin__dot { display: block; width: 21px; height: 21px; border: 3px solid white; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--jade); box-shadow: 0 2px 7px #10283d66; transition: background .15s ease, scale .15s ease; }
 .city-map-pin.is-selected .city-map-pin__dot { background: var(--vermilion); scale: 1.25; }

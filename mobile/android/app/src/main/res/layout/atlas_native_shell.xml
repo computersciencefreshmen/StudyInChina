@@ -41,6 +41,7 @@
             android:visibility="gone">
 
             <LinearLayout
+                android:id="@+id/atlas_error_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -49,6 +50,7 @@
                 android:padding="24dp">
 
                 <TextView
+                    android:id="@+id/atlas_error_eyebrow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@null"
@@ -120,6 +122,7 @@
     </FrameLayout>
 
     <View
+        android:id="@+id/atlas_nav_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="#E6E2DC" />

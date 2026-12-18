@@ -1,6 +1,7 @@
 import 'server-only'
 import { createCatalogRepository, deriveCatalogRelease, getCatalogRecordCounts, type CatalogRepository } from '@/lib/catalog'
 import { getTodayDate } from '@/lib/data/freshness'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import { discoveryCounts, selectDiscoveryData } from '@/lib/data/discovery'
 import { directoryRevision } from '@/lib/catalog/directory-revision'
 import { assertPublicProgramQualityBackend, getPublicCatalogSnapshot } from '@/lib/catalog/public-snapshot'
@@ -117,6 +118,22 @@ export async function getCatalogDirectoryService(): Promise<CatalogApiService> {
     currentFactsCounts: { universities: current.universities.length, programs: current.programs.length,
       admissionCycles: current.admissionCycles.length, scholarships: current.scholarships.length },
     evaluatedForDate: today }, today, revision)
+}
+
+export async function getCatalogUnifiedService(): Promise<CatalogApiService> {
+  const activeRepository = getRepository()
+  const [rawBundle, release] = await bundleAndRelease(activeRepository)
+  const today = getTodayDate()
+  const unifiedBundle = await getUnifiedCatalogData(today)
+  const isJson = activeRepository.mode === 'json'
+  const publicCounts = isJson ? getCatalogRecordCounts(unifiedBundle) : release.publicCounts
+  return new CatalogApiService(unifiedBundle, {
+    ...releaseInfo(release, activeRepository.mode),
+    recordCounts: publicCounts,
+    rawCounts: isJson ? getCatalogRecordCounts(rawBundle) : release.rawCounts,
+    publicCounts,
+    evaluatedForDate: today,
+  }, today)
 }
 
 export async function getCurrentCatalogRelease(): Promise<ApiEnvelope<ReleaseInfo>> {

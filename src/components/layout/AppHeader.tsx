@@ -95,7 +95,7 @@ function HeaderContent({
       brandMark={<CraftBrandMark />}
       brandTagline={messages.shell.brandTagline}
       navLabel={messages.shell.navLabel}
-      languageLabel={messages.common.language}
+      languageLabel={messages.shell.languageLabel}
       mobileMenuLabel={messages.shell.mobileMenuLabel}
       skipLinkLabel={messages.shell.skipLinkLabel}
       navItems={nav.map(([segment, label]) => ({

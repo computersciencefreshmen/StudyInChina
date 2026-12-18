@@ -12,6 +12,7 @@ import { downloadPlaybookIcs, isValidIsoCalendarDate, type PlaybookCycleExport }
 import type { MatchOpportunity } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
 import { InlineOtpModal } from './InlineOtpModal'
+import { useHideExternalWebCheckout } from './NativeComplianceGuards'
 import { PaywallPricingDrawer } from './PaywallPricingDrawer'
 import styles from './StudentMatch.module.css'
 
@@ -36,6 +37,7 @@ export function ApplicationChecklistSheet({
   const r = matchResultsCopy(locale)
   const c = applicationChecklistCopy(locale)
   const bp = getBillingPlaybookCopy(locale)
+  const hideExternalCheckout = useHideExternalWebCheckout()
   const dialog = useRef<HTMLDialogElement>(null)
   const [internalChecked, setInternalChecked] = useState<Record<string, boolean>>({})
   const [paywallOpen, setPaywallOpen] = useState(false)
@@ -200,15 +202,17 @@ export function ApplicationChecklistSheet({
           </ul>
         </section>}
 
-        <aside className={styles.checklistUpgradeBanner} data-testid="checklist-upgrade-banner">
-          <div className={styles.checklistBarCopy}>
-            <strong>{bp.paywall.heading}</strong>
-            <p>{bp.paywall.antiAgencyBanner}</p>
-          </div>
-          <Button size="small" onClick={() => setPaywallOpen(true)} data-testid="checklist-upgrade-cta">
-            {bp.paywall.tier2Cta}
-          </Button>
-        </aside>
+        {!hideExternalCheckout && (
+          <aside className={styles.checklistUpgradeBanner} data-testid="checklist-upgrade-banner">
+            <div className={styles.checklistBarCopy}>
+              <strong>{bp.paywall.heading}</strong>
+              <p>{bp.paywall.antiAgencyBanner}</p>
+            </div>
+            <Button size="small" onClick={() => setPaywallOpen(true)} data-testid="checklist-upgrade-cta">
+              {bp.paywall.tier2Cta}
+            </Button>
+          </aside>
+        )}
 
         <footer className={styles.checklistFooter}>
           <p className={styles.sheetNote}>{c.provenance(checklist.catalogVersion, checklist.evaluatedOn)}</p>

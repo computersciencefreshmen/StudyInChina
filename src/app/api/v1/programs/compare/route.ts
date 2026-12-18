@@ -1,6 +1,6 @@
 import { collectedDisplayName } from '@/lib/program-display-name'
 import { isProgramTranslationLocale } from '@/lib/program-translations'
-import { compareCatalogPrograms, getCatalogDirectoryService } from '@/lib/catalog-api/runtime'
+import { compareCatalogPrograms, getCatalogDirectoryService, getCatalogUnifiedService } from '@/lib/catalog-api/runtime'
 import { resolveUnifiedProgram } from '@/lib/unified-programs'
 import { publicThirdPartyProgram } from '@/lib/third-party-public'
 import { getTodayDate } from '@/lib/data/freshness'
@@ -43,6 +43,7 @@ export function GET(request: Request) {
       const today = getTodayDate()
       const locale = params.get('locale')
       const collectedItems = [], aliases: Record<string, string> = {}, missingIds = []
+      let unifiedService: Awaited<ReturnType<typeof getCatalogUnifiedService>> | undefined
       for (const id of envelope.data.missingIds) {
         const resolved = await resolveUnifiedProgram(id, today)
         if (!resolved) { missingIds.push(id); continue }
@@ -51,7 +52,11 @@ export function GET(request: Request) {
             ...(isProgramTranslationLocale(locale) ? { displayName: await collectedDisplayName(resolved.item.collected, locale) } : {}) })
           continue
         }
-        const item = service.comparePrograms([resolved.item.program.id]).data.items[0]
+        let item = service.comparePrograms([resolved.item.program.id]).data.items[0]
+        if (!item) {
+          unifiedService ??= await getCatalogUnifiedService()
+          item = unifiedService.comparePrograms([resolved.item.program.id]).data.items[0]
+        }
         if (!item) { missingIds.push(id); continue }
         if (!envelope.data.items.some(existing => existing.program.id === item.program.id)) envelope.data.items.push(item)
         aliases[id] = item.program.id

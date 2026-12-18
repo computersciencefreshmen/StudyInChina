@@ -5,10 +5,15 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import { MobileAppShellBridge } from '@/components/layout/MobileAppShellBridge'
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
 import { PaywallPricingDrawer } from '@/components/features/PaywallPricingDrawer'
+import { RealityCheckCard } from '@/components/features/RealityCheckCard'
+import { OfflineViewTools } from '@/components/features/OfflinePrograms'
+import { HomeValuePartnerStrip, NativeCheckoutHide, NativeCompanionPricingNotice } from '@/components/features/NativeComplianceGuards'
 import AccountDeletionPage from '@/app/[locale]/account-deletion/page'
 import LocaleErrorPage from '@/app/[locale]/error'
 import manifest from '@/app/manifest'
-import { THEME_INIT_SCRIPT } from '@/lib/site-themes'
+import { THEME_INIT_SCRIPT, getSiteThemeLabel, siteThemes, syncNativeTheme } from '@/lib/site-themes'
+import { getSiteNotificationCopy } from '@/lib/site-notifications'
+import { GET as compareGet } from '@/app/api/v1/programs/compare/route'
 import {
   NATIVE_APP_UA_TOKEN,
   NATIVE_CHROME_UA_TOKEN,
@@ -60,6 +65,7 @@ describe('Mobile store readiness & compliance', () => {
     delete document.documentElement.dataset.nativeChrome
     delete document.documentElement.dataset.theme
     delete window.Capacitor
+    delete window.AtlasNativeTheme
     delete process.env.NEXT_PUBLIC_NATIVE_IAP_ENABLED
   })
 
@@ -74,6 +80,7 @@ describe('Mobile store readiness & compliance', () => {
     delete document.documentElement.dataset.nativeChrome
     delete document.documentElement.dataset.theme
     delete window.Capacitor
+    delete window.AtlasNativeTheme
     delete process.env.NEXT_PUBLIC_NATIVE_IAP_ENABLED
   })
 
@@ -130,6 +137,99 @@ describe('Mobile store readiness & compliance', () => {
     expect(screen.getByTestId('paywall-native-companion')).toBeInTheDocument()
     expect(screen.queryByTestId('paywall-tier1-card')).not.toBeInTheDocument()
     expect(screen.queryByTestId('paywall-tier2-card')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('anti-agency-banner')).not.toBeInTheDocument()
+    expect(document.body.textContent).not.toContain('$29')
+  })
+
+  it('localizes paywall-native-signin-cta across all 6 locales inside native shell', async () => {
+    setUserAgent(`Mozilla/5.0 ${NATIVE_APP_UA_TOKEN}/1.0 (Capacitor)`)
+    const expectedLabels = [
+      ['en', 'Sign in to sync account'],
+      ['zh', '登录同步已购权益'],
+      ['ru', 'Войти для синхронизации'],
+      ['de', 'Anmelden zum Synchronisieren'],
+      ['fr', 'Se connecter pour synchroniser'],
+      ['es', 'Iniciar sesión para sincronizar'],
+    ] as const
+
+    for (const [locale, expected] of expectedLabels) {
+      vi.mocked(globalThis.fetch).mockClear()
+      const { unmount } = render(
+        <PaywallPricingDrawer open locale={locale} onClose={() => {}} onRequireOtp={() => {}} />,
+      )
+      await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled())
+      expect(screen.getByTestId('paywall-native-signin-cta')).toHaveTextContent(expected)
+      expect(screen.queryByTestId('anti-agency-banner')).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('suppresses pricing links, $29 RealityCheck CTA, /pricing checkout cards, and PWA prompt inside native shell', () => {
+    const sampleSummary = {
+      entityType: 'university' as const,
+      slug: 'tsinghua-university',
+      monthlyLivingCostCny: { min: 2500, max: 4200, breakdown: { en: 'Dorm + meals' } },
+      dormReality: { rating: 4 as const, summary: { en: 'Single/double rooms' }, offCampusRisk: false },
+      englishClassroomScore: 4 as const,
+      headlineWatchOut: { en: 'Early deadlines' },
+      tier2Insights: {
+        dormBookingWindow: { en: 'June' },
+        supervisorOutreachNorms: { en: 'Email early' },
+        scholarshipRenewalTrap: { en: 'Annual GPA check' },
+        adminBottlenecks: { en: 'Apostille' },
+      },
+      communitySourcesCount: 12,
+      updatedAt: '2026-12-01',
+    }
+    const valueStrip = {
+      title: 'Zero Commission',
+      body: 'Start at $9.90',
+      pricingCta: 'See $0 vs. $9.90 / $29 packs',
+      partnersCta: 'For Universities',
+    }
+
+    // Web mode preserves pricing strip, $29 CTA, checkout block, and PWA prompt
+    const webReality = render(<RealityCheckCard locale="en" summary={sampleSummary} />)
+    expect(screen.getByTestId('reality-check-unlock-cta')).toHaveTextContent('$29')
+    webReality.unmount()
+
+    const webStrip = render(<HomeValuePartnerStrip locale="en" valueStrip={valueStrip} />)
+    expect(screen.getByText(/See \$0 vs\. \$9\.90 \/ \$29 packs/)).toBeInTheDocument()
+    webStrip.unmount()
+
+    const webPwa = render(<OfflineViewTools locale="en" />)
+    expect(screen.getByRole('button', { name: 'Add to Home Screen' })).toBeInTheDocument()
+    webPwa.unmount()
+
+    // Native mode hides pricing links, $29 CTA, checkout block, and PWA prompt
+    setUserAgent(`Mozilla/5.0 ${NATIVE_APP_UA_TOKEN}/1.1 ${NATIVE_CHROME_UA_TOKEN} (Capacitor)`)
+
+    const nativeReality = render(<RealityCheckCard locale="en" summary={sampleSummary} />)
+    expect(screen.queryByTestId('reality-check-unlock-cta')).not.toBeInTheDocument()
+    expect(screen.getByTestId('reality-check-tier2-locked').textContent).not.toContain('$29')
+    nativeReality.unmount()
+
+    const nativeStrip = render(<HomeValuePartnerStrip locale="en" valueStrip={valueStrip} />)
+    expect(screen.queryByText(/See \$0 vs\. \$9\.90 \/ \$29 packs/)).not.toBeInTheDocument()
+    expect(nativeStrip.container.querySelector('a[href$="/pricing"]')).toBeNull()
+    expect(nativeStrip.container.textContent).not.toContain('$9.90')
+    nativeStrip.unmount()
+
+    const nativePricing = render(
+      <>
+        <NativeCompanionPricingNotice locale="en" />
+        <NativeCheckoutHide>
+          <span data-testid="paid-checkout-card">$29 Season Pass</span>
+        </NativeCheckoutHide>
+      </>,
+    )
+    expect(screen.getByTestId('pricing-native-companion')).toBeInTheDocument()
+    expect(screen.queryByTestId('paid-checkout-card')).not.toBeInTheDocument()
+    nativePricing.unmount()
+
+    const nativePwa = render(<OfflineViewTools locale="en" />)
+    expect(screen.queryByRole('button', { name: 'Add to Home Screen' })).not.toBeInTheDocument()
+    nativePwa.unmount()
   })
 
   it('renders account deletion instructions for Play Store & App Store compliance', async () => {
@@ -379,4 +479,66 @@ describe('Mobile store readiness & compliance', () => {
     expect(document.documentElement.dataset.nativeApp).toBeUndefined()
     expect(document.documentElement.dataset.nativeChrome).toBeUndefined()
   })
+
+  it('syncs native Android theme via window.AtlasNativeTheme?.setTheme?.(isNight) without failing on web', () => {
+    // Web without AtlasNativeTheme must never throw
+    expect(() => syncNativeTheme('night')).not.toThrow()
+
+    const setThemeMock = vi.fn()
+    window.AtlasNativeTheme = { setTheme: setThemeMock }
+    setUserAgent(
+      `Mozilla/5.0 (Linux; Android 15) ${NATIVE_APP_UA_TOKEN}/1.1 ${NATIVE_CHROME_UA_TOKEN} (Capacitor)`,
+    )
+    window.localStorage.setItem('studycn-theme', 'night')
+
+    new Function(THEME_INIT_SCRIPT)()
+    expect(setThemeMock).toHaveBeenCalledWith(true)
+
+    setThemeMock.mockClear()
+    const { unmount } = render(<MobileAppShellBridge />)
+    expect(setThemeMock).toHaveBeenCalledWith(true)
+
+    act(() => {
+      document.documentElement.dataset.theme = 'craft'
+      window.dispatchEvent(new Event('studycn-theme-changed'))
+    })
+    expect(setThemeMock).toHaveBeenLastCalledWith(false)
+
+    act(() => {
+      document.documentElement.dataset.theme = 'night'
+      window.dispatchEvent(new Event('studycn-theme-changed'))
+    })
+    expect(setThemeMock).toHaveBeenLastCalledWith(true)
+    unmount()
+  })
+
+  it('localizes notifications and theme names for de/fr/es and resolves Tsinghua unified program in compare API', async () => {
+    expect(getSiteNotificationCopy('de').nav).toBe('Aktualisierungen')
+    expect(getSiteNotificationCopy('fr').nav).toBe('Mises à jour')
+    expect(getSiteNotificationCopy('es').nav).toBe('Actualizaciones')
+    expect(getSiteNotificationCopy('de').fallback).toBe('')
+    expect(getSiteNotificationCopy('fr').fallback).toBe('')
+    expect(getSiteNotificationCopy('es').fallback).toBe('')
+
+    const nightTheme = siteThemes.find((t) => t.id === 'night')!
+    expect(getSiteThemeLabel(nightTheme, 'ru')).not.toBe(nightTheme.english)
+    expect(getSiteThemeLabel(nightTheme, 'de')).not.toBe(nightTheme.english)
+    expect(getSiteThemeLabel(nightTheme, 'fr')).not.toBe(nightTheme.english)
+    expect(getSiteThemeLabel(nightTheme, 'es')).not.toBe(nightTheme.english)
+
+    const response = await compareGet(
+      new Request(
+        'https://studyinchinaatlas.com/api/v1/programs/compare?view=all&ids=program-tsinghua-sigs-085600-03-master&locale=en',
+      ),
+    )
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as {
+      data: {
+        items: Array<{ program: { id: string; name: { en?: string } } }>
+        missingIds: string[]
+      }
+    }
+    expect(body.data.missingIds).toEqual([])
+    expect(body.data.items.some((item) => item.program.id === 'program-tsinghua-sigs-085600-03-master')).toBe(true)
+  }, 20_000)
 })

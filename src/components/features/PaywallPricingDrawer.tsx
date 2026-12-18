@@ -290,9 +290,11 @@ export function PaywallPricingDrawer({
             </div>
           )}
 
-          <div className={styles.antiAgencyBanner} data-testid="anti-agency-banner">
-            <strong>{bp.paywall.antiAgencyBanner}</strong>
-          </div>
+          {!hideExternalCheckout && (
+            <div className={styles.antiAgencyBanner} data-testid="anti-agency-banner">
+              <strong>{bp.paywall.antiAgencyBanner}</strong>
+            </div>
+          )}
 
           {errorMessage && (
             <p role="alert" className={styles.m4FitErr}>{errorMessage}</p>
@@ -350,7 +352,17 @@ export function PaywallPricingDrawer({
                     data-testid="paywall-native-signin-cta"
                     onClick={() => onRequireOtp()}
                   >
-                    {locale === 'zh' ? '登录同步已购权益' : 'Sign in to sync account'}
+                    {locale === 'zh'
+                      ? '登录同步已购权益'
+                      : locale === 'ru'
+                        ? 'Войти для синхронизации'
+                        : locale === 'de'
+                          ? 'Anmelden zum Synchronisieren'
+                          : locale === 'fr'
+                            ? 'Se connecter pour synchroniser'
+                            : locale === 'es'
+                              ? 'Iniciar sesión para sincronizar'
+                              : 'Sign in to sync account'}
                   </Button>
                 </div>
               ) : null}
