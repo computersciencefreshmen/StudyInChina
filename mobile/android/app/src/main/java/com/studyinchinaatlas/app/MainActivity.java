@@ -77,6 +77,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setTheme(R.style.AppTheme_NoActionBar);
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setStatusBarColor(COLOR_PAPER);
@@ -261,9 +262,11 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void handleOnBackPressed() {
                 if (errorOverlay != null && errorOverlay.getVisibility() == View.VISIBLE) {
-                    hideErrorOverlay();
                     if (webView.canGoBack()) {
+                        hideErrorOverlay();
                         webView.goBack();
+                    } else {
+                        finish();
                     }
                     return;
                 }
@@ -271,9 +274,7 @@ public class MainActivity extends BridgeActivity {
                     webView.goBack();
                     return;
                 }
-                setEnabled(false);
-                getOnBackPressedDispatcher().onBackPressed();
-                setEnabled(true);
+                finish();
             }
         });
     }

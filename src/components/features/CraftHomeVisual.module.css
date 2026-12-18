@@ -84,17 +84,30 @@
   .pathway { grid-template-columns: repeat(2, 1fr); } .section { padding-top: 3.5rem; padding-bottom: 3.5rem; } .sectionHeading h2 { font-size: 46px; } .fieldGrid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
-  .hero { padding: 3rem 1.2rem 0; } .hero h1 { font-size: 44px; line-height: 1.06; }
-  .eyebrow { font-size: .68rem; letter-spacing: .06em; margin-bottom: 1.1rem; } .intro { font-size: 1rem; margin-top: 1.3rem; }
-  .actions { margin-top: 1.5rem; gap: .5rem; } .actions a { padding: .65rem 1.05rem; min-height: 2.9rem; font-size: .83rem; }
-  .collage { height: 430px; margin-top: 1.8rem; } .bluePaper { inset: 60px -1% 40px; transform: rotate(2deg); }
-  .planner { width: 87%; left: 5%; top: 40px; padding: .9rem; } .paperShadow { width: 85%; left: 8%; top: 49px; height: 235px; }
-  .search { gap: .5rem; } .search input { font-size: .76rem; } .campus { width: 94%; margin-top: .5rem; }
-  .universityLink > span:first-child { font-size: 1.35rem; } .universityLink > span:last-child { font-size: .78rem; }
-  .note { width: 30%; padding: .85rem .75rem; } .note > svg { width: 46px; height: 32px; margin-bottom: .35rem; } .note > span { font-family: var(--atlas-font-sans); font-size: .82rem; line-height: 1.35; } .note small { font-size: .73rem; }
-  .programNote { top: 286px; right: 35%; transform: rotate(2deg); } .guideNote { top: 278px; left: 1%; transform: rotate(-7deg); } .cityNote { top: 282px; right: 1%; transform: rotate(8deg); } .routeDrawing { opacity: .3; }
-  .ledger { padding: 0 1.2rem 2rem; } .metrics { grid-template-columns: repeat(2, 1fr); gap: 1.1rem 0; } .metrics > div:nth-child(3) { border-left: 0; } .metrics dt { font-size: .7rem; } .metrics dd { font-size: 2.1rem; }
-  .section { padding: 2.7rem 1.2rem; } .sectionHeading { margin-bottom: 1.8rem; } .sectionHeading h2 { font-size: 36px; line-height: 1.12; } .sectionHeading p { font-size: .9rem; }
+  .hero { padding: .75rem 1rem 0; }
+  .hero h1 { font-size: 28px; line-height: 1.12; }
+  .eyebrow { font-size: .64rem; letter-spacing: .06em; margin-bottom: .45rem; }
+  .intro { max-width: 34ch; margin-top: .5rem; font-size: .86rem; line-height: 1.42; }
+  .actions { margin-top: .8rem; gap: .45rem; }
+  .actions a:first-child { min-height: 2.55rem; padding: .5rem 1.2rem; font-size: .85rem; }
+  .actions a:not(:first-child) { display: none; }
+  .collage { height: auto; margin-top: 1rem; padding: .75rem; border-radius: 1.25rem; background: var(--atlas-blue-pale, #dfeafa); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+  .bluePaper, .paperShadow, .routeDrawing { display: none; }
+  .planner { position: static; grid-column: 1 / -1; width: 100%; left: auto; top: auto; transform: none; padding: .75rem .85rem; border-radius: .95rem; box-shadow: 0 8px 22px rgb(27 39 47 / .06); }
+  .search { gap: .45rem; padding: .35rem .4rem .35rem .75rem; }
+  .search input { font-size: .78rem; }
+  .search button { flex: 0 0 36px; width: 36px; height: 36px; font-size: 1rem; }
+  .campus { width: 80%; max-width: 225px; margin: .45rem auto .15rem; }
+  .universityLink { margin: .1rem .15rem 0; }
+  .universityLink > span:first-child { font-size: 1.15rem; }
+  .universityLink > span:last-child { font-size: .78rem; }
+  .note { position: static; width: auto; transform: none; padding: .65rem .55rem .55rem; border-radius: .75rem; box-shadow: 0 4px 12px rgb(25 35 42 / .05); }
+  .note > svg { width: 38px; height: 26px; margin-bottom: .3rem; }
+  .note > span { font-family: var(--atlas-font-display); font-size: .95rem; line-height: 1.15; }
+  .note small { margin-top: .25rem; font-size: .7rem; }
+  .programNote, .guideNote, .cityNote { top: auto; right: auto; left: auto; transform: none; }
+  .ledger { padding: .85rem 1rem 1.75rem; } .metrics { grid-template-columns: repeat(2, 1fr); gap: 1rem 0; } .metrics > div:nth-child(3) { border-left: 0; } .metrics dt { font-size: .7rem; } .metrics dd { font-size: 2rem; }
+  .section { padding: 2rem 1rem; } .sectionHeading { margin-bottom: 1.5rem; } .sectionHeading h2 { font-size: 28px; line-height: 1.14; } .sectionHeading p { font-size: .88rem; }
   .pathway { gap: .65rem; } .pathway a { padding: 1.1rem 1rem; } .stepTop { margin-bottom: 1.3rem; } .pathway h3 { font-size: 1.3rem; } .pathway p { font-size: .76rem; }
   .fieldGrid { grid-template-columns: 1fr; } .field { padding: 1.1rem 1.2rem; } .guideGrid { grid-template-columns: 1fr; } .guideCard { padding: 1.5rem; } .guideCard h3 { margin-top: 1.2rem; font-size: 1.65rem; }
 }

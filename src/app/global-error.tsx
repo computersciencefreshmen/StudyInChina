@@ -1,7 +1,5 @@
 'use client'
 
-import Link from 'next/link'
-
 export default function GlobalErrorPage({
   reset,
 }: {
@@ -69,7 +67,9 @@ export default function GlobalErrorPage({
             >
               Retry
             </button>
-            <Link
+            {/* Full document navigation intentionally bypasses Next router when root layout failed */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
               href="/en"
               style={{
                 display: 'inline-flex',
@@ -85,7 +85,7 @@ export default function GlobalErrorPage({
               }}
             >
               Back to Home
-            </Link>
+            </a>
           </div>
         </main>
       </body>

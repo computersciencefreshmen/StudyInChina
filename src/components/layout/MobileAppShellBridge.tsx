@@ -25,39 +25,82 @@ export function MobileAppShellBridge() {
     }
 
     const appPlugin = window.Capacitor?.Plugins?.App
-    let backHandle: { remove: () => Promise<void> } | undefined
-    let urlHandle: { remove: () => Promise<void> } | undefined
+    type ListenerHandle = { remove?: () => unknown }
+    type MaybeListenerHandle = Promise<ListenerHandle> | ListenerHandle | undefined
+
+    let isMounted = true
+    let backHandle: ListenerHandle | undefined
+    let urlHandle: ListenerHandle | undefined
+
+    const removeHandleSafely = (handle: ListenerHandle | undefined) => {
+      if (!handle?.remove) return
+      try {
+        void Promise.resolve(handle.remove()).catch(() => {})
+      } catch {
+        // Non-fatal: bridge cleanup must never throw.
+      }
+    }
+
+    const registerListener = (
+      register: () => MaybeListenerHandle,
+      assign: (handle: ListenerHandle) => void,
+    ) => {
+      try {
+        const maybeHandle = register()
+        if (!maybeHandle) return
+        void Promise.resolve(maybeHandle)
+          .then((handle) => {
+            if (!handle) return
+            if (!isMounted) {
+              removeHandleSafely(handle)
+              return
+            }
+            assign(handle)
+          })
+          .catch(() => {})
+      } catch {
+        // Non-fatal: bridge listener registration must never crash layout hydration.
+      }
+    }
 
     if (appPlugin?.addListener) {
-      void appPlugin
-        .addListener('backButton', ({ canGoBack }) => {
-          if (canGoBack && window.history.length > 1) {
-            window.history.back()
-            return
-          }
-          void appPlugin.exitApp?.()
-        })
-        .then((handle) => {
-          backHandle = handle
-        })
-        .catch(() => {})
+      const addListener = appPlugin.addListener.bind(appPlugin)
 
-      void appPlugin
-        .addListener('appUrlOpen', ({ url }) => {
-          if (!url) return
-          try {
-            const parsed = new URL(url)
-            if (INTERNAL_HOSTS.has(parsed.hostname.toLowerCase())) {
-              router.push(`${parsed.pathname}${parsed.search}${parsed.hash}`)
+      registerListener(
+        () =>
+          addListener('backButton', ({ canGoBack }) => {
+            if (canGoBack && window.history.length > 1) {
+              window.history.back()
+              return
             }
-          } catch {
-            // Ignore malformed deep-link payloads.
-          }
-        })
-        .then((handle) => {
+            try {
+              void Promise.resolve(appPlugin.exitApp?.()).catch(() => {})
+            } catch {
+              // Non-fatal: exitApp bridge call must never throw.
+            }
+          }),
+        (handle) => {
+          backHandle = handle
+        },
+      )
+
+      registerListener(
+        () =>
+          addListener('appUrlOpen', ({ url }) => {
+            if (!url) return
+            try {
+              const parsed = new URL(url)
+              if (INTERNAL_HOSTS.has(parsed.hostname.toLowerCase())) {
+                router.push(`${parsed.pathname}${parsed.search}${parsed.hash}`)
+              }
+            } catch {
+              // Ignore malformed deep-link payloads.
+            }
+          }),
+        (handle) => {
           urlHandle = handle
-        })
-        .catch(() => {})
+        },
+      )
     }
 
     const handleExternalClick = (event: MouseEvent) => {
@@ -85,9 +128,10 @@ export function MobileAppShellBridge() {
 
     document.addEventListener('click', handleExternalClick)
     return () => {
+      isMounted = false
       document.removeEventListener('click', handleExternalClick)
-      void backHandle?.remove().catch(() => {})
-      void urlHandle?.remove().catch(() => {})
+      removeHandleSafely(backHandle)
+      removeHandleSafely(urlHandle)
     }
   }, [router])
 
