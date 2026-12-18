@@ -7,8 +7,8 @@ export const siteThemes = [
   { id: 'night', name: '深夜墨绿', english: 'Night Observatory', description: '深墨色界面与柔亮的青绿。沉静、有力量，适合专注的数据核验和夜间使用。', accent: '#b0e0bb', background: '#151c1c', surface: '#202929', ink: '#e9f0eb', muted: '#a0b1a7', soft: '#2b4038', secondary: '#c3b6ed', border: '#34423e', display: 'sans', tags: ['专注', '深色', '数据感'] },
 ] as const
 export type SiteTheme = typeof siteThemes[number]
-// Shared with server layouts so the saved theme applies before hydration.
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('studycn-theme');if(['craft','cloud','jade','ocean','sand','night'].indexOf(t)>=0)document.documentElement.dataset.theme=t}catch(e){}})()`
+// Shared with server layouts so the saved theme and native shell flags apply before hydration.
+export const THEME_INIT_SCRIPT = `(function(){try{var d=document.documentElement;var ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';if(ua.indexOf('StudyInChinaAtlasApp')>=0)d.dataset.nativeApp='true';if(ua.indexOf('StudyInChinaAtlasNativeNav')>=0)d.dataset.nativeChrome='true';var t=localStorage.getItem('studycn-theme');if(['craft','cloud','jade','ocean','sand','night'].indexOf(t)>=0)d.dataset.theme=t}catch(e){}})()`
 export function themeVariables(theme: SiteTheme) {
   return {
     '--wb-accent': theme.accent, '--wb-background': theme.background,

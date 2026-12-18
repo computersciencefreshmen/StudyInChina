@@ -1,12 +1,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { MobileAppShellBridge } from '@/components/layout/MobileAppShellBridge'
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
 import { PaywallPricingDrawer } from '@/components/features/PaywallPricingDrawer'
 import AccountDeletionPage from '@/app/[locale]/account-deletion/page'
 import LocaleErrorPage from '@/app/[locale]/error'
 import manifest from '@/app/manifest'
+import { THEME_INIT_SCRIPT } from '@/lib/site-themes'
 import {
   NATIVE_APP_UA_TOKEN,
   NATIVE_CHROME_UA_TOKEN,
@@ -16,9 +18,11 @@ import {
   shouldHideExternalWebCheckout,
 } from '@/lib/mobile/native-bridge'
 
+const pushMock = vi.fn()
+
 vi.mock('next/navigation', () => ({
   usePathname: () => '/en/match',
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: pushMock }),
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
   },
@@ -50,19 +54,25 @@ describe('Mobile store readiness & compliance', () => {
         }),
       }),
     )
+    pushMock.mockClear()
     delete document.documentElement.dataset.nativeApp
+    delete document.documentElement.dataset.nativePlatform
     delete document.documentElement.dataset.nativeChrome
+    delete document.documentElement.dataset.theme
     delete window.Capacitor
     delete process.env.NEXT_PUBLIC_NATIVE_IAP_ENABLED
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
     if (origNavigatorDescriptor) {
       Object.defineProperty(window, 'navigator', origNavigatorDescriptor)
     }
     delete document.documentElement.dataset.nativeApp
+    delete document.documentElement.dataset.nativePlatform
     delete document.documentElement.dataset.nativeChrome
+    delete document.documentElement.dataset.theme
     delete window.Capacitor
     delete process.env.NEXT_PUBLIC_NATIVE_IAP_ENABLED
   })
@@ -165,5 +175,208 @@ describe('Mobile store readiness & compliance', () => {
     const retryBtn = screen.getByTestId('locale-error-retry')
     retryBtn.click()
     expect(resetMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('mounts and unmounts MobileAppShellBridge cleanly with synchronous Capacitor JSExport listener handles', async () => {
+    type AppEventName = 'backButton' | 'appUrlOpen'
+    type AppPayload = { canGoBack?: boolean; url?: string }
+    type AppCallback = (data: AppPayload) => void
+    type CapacitorAppPlugin = NonNullable<NonNullable<NonNullable<Window['Capacitor']>['Plugins']>['App']>
+
+    setUserAgent(
+      `Mozilla/5.0 (Linux; Android 15) ${NATIVE_APP_UA_TOKEN}/1.1 ${NATIVE_CHROME_UA_TOKEN} (Capacitor)`,
+    )
+
+    const listeners: Partial<Record<AppEventName, AppCallback>> = {}
+    const removeSpies: Array<ReturnType<typeof vi.fn<() => Promise<void>>>> = []
+    const exitAppMock = vi.fn(() => undefined)
+    const addListenerMock = vi.fn((eventName: AppEventName, cb: AppCallback) => {
+      listeners[eventName] = cb
+      const remove = vi.fn(() => Promise.resolve())
+      removeSpies.push(remove)
+      // Replicate Capacitor Android JSExport/native-bridge.js: synchronous { remove }, NO .then method
+      return { remove }
+    })
+
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        App: {
+          addListener: addListenerMock,
+          exitApp: exitAppMock,
+        } as unknown as CapacitorAppPlugin,
+      },
+    }
+
+    const { unmount } = render(<MobileAppShellBridge />)
+
+    expect(document.documentElement.dataset.nativeApp).toBe('true')
+    expect(document.documentElement.dataset.nativePlatform).toBe('android')
+    expect(document.documentElement.dataset.nativeChrome).toBe('true')
+    expect(addListenerMock).toHaveBeenCalledTimes(2)
+    expect(listeners.backButton).toBeTypeOf('function')
+    expect(listeners.appUrlOpen).toBeTypeOf('function')
+
+    // Verify backButton callback safely handles both exitApp (returning undefined) and history.back()
+    expect(() => listeners.backButton?.({ canGoBack: false })).not.toThrow()
+    expect(exitAppMock).toHaveBeenCalledTimes(1)
+
+    const historyBackSpy = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    const originalHistoryLength = window.history.length
+    if (originalHistoryLength <= 1) {
+      window.history.pushState({}, '', '/en/programs')
+    }
+    expect(() => listeners.backButton?.({ canGoBack: true })).not.toThrow()
+    expect(historyBackSpy).toHaveBeenCalledTimes(1)
+
+    // Verify appUrlOpen callback navigates internal Atlas URLs and ignores external/malformed URLs
+    expect(() =>
+      listeners.appUrlOpen?.({ url: 'https://studyinchinaatlas.com/en/programs?degree=master#top' }),
+    ).not.toThrow()
+    expect(pushMock).toHaveBeenCalledWith('/en/programs?degree=master#top')
+
+    pushMock.mockClear()
+    expect(() => listeners.appUrlOpen?.({ url: 'https://evil.example.com/phish' })).not.toThrow()
+    expect(() => listeners.appUrlOpen?.({ url: 'not-a-valid-url' })).not.toThrow()
+    expect(() => listeners.appUrlOpen?.({ url: '' })).not.toThrow()
+    expect(pushMock).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(() => unmount()).not.toThrow()
+    expect(removeSpies).toHaveLength(2)
+    for (const removeSpy of removeSpies) {
+      expect(removeSpy).toHaveBeenCalledTimes(1)
+    }
+  })
+
+  it('handles async Promise addListener handles across unmount after and before resolution', async () => {
+    type AppEventName = 'backButton' | 'appUrlOpen'
+    type AppPayload = { canGoBack?: boolean; url?: string }
+    type AppCallback = (data: AppPayload) => void
+    type ListenerHandle = { remove: () => Promise<void> }
+    type CapacitorAppPlugin = NonNullable<NonNullable<NonNullable<Window['Capacitor']>['Plugins']>['App']>
+
+    setUserAgent(
+      `Mozilla/5.0 (Linux; Android 15) ${NATIVE_APP_UA_TOKEN}/1.1 ${NATIVE_CHROME_UA_TOKEN} (Capacitor)`,
+    )
+
+    // Case 1: resolves before unmount
+    const resolvedRemoveSpies: Array<ReturnType<typeof vi.fn<() => Promise<void>>>> = []
+    const resolvedListeners: Partial<Record<AppEventName, AppCallback>> = {}
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        App: {
+          addListener: vi.fn((eventName: AppEventName, cb: AppCallback) => {
+            resolvedListeners[eventName] = cb
+            const remove = vi.fn(() => Promise.resolve())
+            resolvedRemoveSpies.push(remove)
+            return Promise.resolve({ remove })
+          }),
+          exitApp: vi.fn(() => Promise.resolve()),
+        } as unknown as CapacitorAppPlugin,
+      },
+    }
+
+    const firstMount = render(<MobileAppShellBridge />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(document.documentElement.dataset.nativeApp).toBe('true')
+    expect(document.documentElement.dataset.nativeChrome).toBe('true')
+    expect(() =>
+      resolvedListeners.appUrlOpen?.({ url: 'https://www.studyinchinaatlas.com/zh/match' }),
+    ).not.toThrow()
+    expect(pushMock).toHaveBeenCalledWith('/zh/match')
+
+    expect(() => firstMount.unmount()).not.toThrow()
+    for (const removeSpy of resolvedRemoveSpies) {
+      expect(removeSpy).toHaveBeenCalledTimes(1)
+    }
+
+    // Case 2: unmounts BEFORE addListener Promises resolve (must not throw or leak unhandled rejections)
+    delete document.documentElement.dataset.nativeApp
+    delete document.documentElement.dataset.nativeChrome
+
+    const deferredResolvers: Array<(handle: ListenerHandle) => void> = []
+    const lateRemoveSpies: Array<ReturnType<typeof vi.fn<() => void>>> = []
+
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => 'android',
+      Plugins: {
+        App: {
+          addListener: vi.fn(
+            () =>
+              new Promise<ListenerHandle>((resolve) => {
+                deferredResolvers.push(resolve)
+              }),
+          ),
+          exitApp: vi.fn(() => Promise.resolve()),
+        } as unknown as CapacitorAppPlugin,
+      },
+    }
+
+    const secondMount = render(<MobileAppShellBridge />)
+    expect(deferredResolvers).toHaveLength(2)
+    expect(() => secondMount.unmount()).not.toThrow()
+
+    await act(async () => {
+      for (const resolve of deferredResolvers) {
+        // Also verify synchronous non-Promise remove() return value does not throw on .catch
+        const remove = vi.fn(() => undefined)
+        lateRemoveSpies.push(remove)
+        resolve({ remove } as unknown as ListenerHandle)
+      }
+      await Promise.resolve()
+    })
+
+    expect(lateRemoveSpies).toHaveLength(2)
+    for (const removeSpy of lateRemoveSpies) {
+      expect(removeSpy).toHaveBeenCalledTimes(1)
+    }
+  })
+
+  it('sets pre-hydration nativeApp and nativeChrome dataset flags synchronously in THEME_INIT_SCRIPT only for native shell UAs', () => {
+    const runThemeInitScript = () => {
+      new Function(THEME_INIT_SCRIPT)()
+    }
+
+    // 1. Native Android shell with native bottom navigation chrome
+    setUserAgent(
+      `Mozilla/5.0 (Linux; Android 15) ${NATIVE_APP_UA_TOKEN}/1.1 ${NATIVE_CHROME_UA_TOKEN} (Capacitor)`,
+    )
+    window.localStorage.setItem('studycn-theme', 'jade')
+
+    expect(() => runThemeInitScript()).not.toThrow()
+    expect(document.documentElement.dataset.theme).toBe('jade')
+    expect(document.documentElement.dataset.nativeApp).toBe('true')
+    expect(document.documentElement.dataset.nativeChrome).toBe('true')
+
+    // 2. Native shell without StudyInChinaAtlasNativeNav token (e.g. iOS or legacy shell)
+    delete document.documentElement.dataset.nativeApp
+    delete document.documentElement.dataset.nativeChrome
+    setUserAgent(`Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) ${NATIVE_APP_UA_TOKEN}/1.1 (Capacitor)`)
+
+    expect(() => runThemeInitScript()).not.toThrow()
+    expect(document.documentElement.dataset.nativeApp).toBe('true')
+    expect(document.documentElement.dataset.nativeChrome).toBeUndefined()
+
+    // 3. Normal desktop browser UA must NOT set nativeApp or nativeChrome
+    delete document.documentElement.dataset.nativeApp
+    delete document.documentElement.dataset.nativeChrome
+    setUserAgent(
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    )
+
+    expect(() => runThemeInitScript()).not.toThrow()
+    expect(document.documentElement.dataset.nativeApp).toBeUndefined()
+    expect(document.documentElement.dataset.nativeChrome).toBeUndefined()
   })
 })

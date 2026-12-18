@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/atlas_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,6 +12,7 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
+        android:background="@null"
         android:indeterminate="false"
         android:max="100"
         android:progress="0"
@@ -49,6 +51,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:background="@null"
                     android:letterSpacing="0.06"
                     android:text="STUDY IN CHINA ATLAS"
                     android:textColor="#B63B2A"
@@ -60,6 +63,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:background="@null"
                     android:text="Connection interrupted · 页面加载中断"
                     android:textColor="#20201E"
                     android:textSize="19sp"
@@ -70,6 +74,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:background="@null"
                     android:lineSpacingMultiplier="1.3"
                     android:text="Please check your Wi-Fi or mobile data and tap Retry to reload the official directory."
                     android:textColor="#484742"
@@ -122,152 +127,245 @@
     <LinearLayout
         android:id="@+id/atlas_bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="wrap_content"
+        android:minHeight="60dp"
         android:background="#FCF9F7"
         android:baselineAligned="false"
-        android:gravity="center"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="4dp"
-        android:paddingEnd="4dp">
+        android:paddingEnd="4dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
         <LinearLayout
             android:id="@+id/nav_tab_home"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <ImageView
                 android:id="@+id/nav_icon_home"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
                 android:contentDescription="Home"
                 android:src="@drawable/ic_nav_home" />
 
             <TextView
                 android:id="@+id/nav_label_home"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:background="@null"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:text="Home"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeStepGranularity="1sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/nav_tab_programs"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <ImageView
                 android:id="@+id/nav_icon_programs"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
                 android:contentDescription="Programs"
                 android:src="@drawable/ic_nav_programs" />
 
             <TextView
                 android:id="@+id/nav_label_programs"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:background="@null"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:text="Programs"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeStepGranularity="1sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/nav_tab_match"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <ImageView
                 android:id="@+id/nav_icon_match"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
                 android:contentDescription="Match"
                 android:src="@drawable/ic_nav_match" />
 
             <TextView
                 android:id="@+id/nav_label_match"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:background="@null"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:text="Match"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeStepGranularity="1sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/nav_tab_csc"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <ImageView
                 android:id="@+id/nav_icon_csc"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
                 android:contentDescription="CSC"
                 android:src="@drawable/ic_nav_csc" />
 
             <TextView
                 android:id="@+id/nav_label_csc"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:background="@null"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:text="CSC"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeStepGranularity="1sp" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/nav_tab_saved"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <ImageView
                 android:id="@+id/nav_icon_saved"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@null"
                 android:contentDescription="Saved"
                 android:src="@drawable/ic_nav_saved" />
 
             <TextView
                 android:id="@+id/nav_label_saved"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:background="@null"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:maxLines="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:text="Saved"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeStepGranularity="1sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
