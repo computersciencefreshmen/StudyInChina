@@ -5,10 +5,13 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav'
 import { PaywallPricingDrawer } from '@/components/features/PaywallPricingDrawer'
 import AccountDeletionPage from '@/app/[locale]/account-deletion/page'
+import LocaleErrorPage from '@/app/[locale]/error'
 import manifest from '@/app/manifest'
 import {
   NATIVE_APP_UA_TOKEN,
+  NATIVE_CHROME_UA_TOKEN,
   getNativePlatform,
+  hasNativeBottomChrome,
   isNativeAppShell,
   shouldHideExternalWebCheckout,
 } from '@/lib/mobile/native-bridge'
@@ -48,6 +51,7 @@ describe('Mobile store readiness & compliance', () => {
       }),
     )
     delete document.documentElement.dataset.nativeApp
+    delete document.documentElement.dataset.nativeChrome
     delete window.Capacitor
     delete process.env.NEXT_PUBLIC_NATIVE_IAP_ENABLED
   })
@@ -58,6 +62,7 @@ describe('Mobile store readiness & compliance', () => {
       Object.defineProperty(window, 'navigator', origNavigatorDescriptor)
     }
     delete document.documentElement.dataset.nativeApp
+    delete document.documentElement.dataset.nativeChrome
     delete window.Capacitor
     delete process.env.NEXT_PUBLIC_NATIVE_IAP_ENABLED
   })
@@ -147,5 +152,18 @@ describe('Mobile store readiness & compliance', () => {
     )
     const aasa = JSON.parse(aasaRaw) as { applinks: { details: Array<{ appIDs: string[] }> } }
     expect(aasa.applinks.details[0]?.appIDs[0]).toContain('com.studyinchinaatlas.app')
+  })
+
+  it('detects native Android bottom chrome token and renders branded error recovery', () => {
+    expect(hasNativeBottomChrome()).toBe(false)
+    setUserAgent(`Mozilla/5.0 ${NATIVE_APP_UA_TOKEN}/1.1 ${NATIVE_CHROME_UA_TOKEN} (Capacitor)`)
+    expect(hasNativeBottomChrome()).toBe(true)
+
+    const resetMock = vi.fn()
+    render(<LocaleErrorPage error={new Error('Network glitch')} reset={resetMock} />)
+    expect(screen.getByTestId('locale-error-recovery')).toBeInTheDocument()
+    const retryBtn = screen.getByTestId('locale-error-retry')
+    retryBtn.click()
+    expect(resetMock).toHaveBeenCalledTimes(1)
   })
 })

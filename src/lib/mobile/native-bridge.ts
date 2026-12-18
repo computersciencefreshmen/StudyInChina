@@ -1,4 +1,5 @@
 export const NATIVE_APP_UA_TOKEN = 'StudyInChinaAtlasApp'
+export const NATIVE_CHROME_UA_TOKEN = 'StudyInChinaAtlasNativeNav'
 
 export type NativePlatform = 'web' | 'android' | 'ios'
 
@@ -54,6 +55,17 @@ export function isNativeAppShell(): boolean {
     if (document.documentElement?.dataset.nativeApp === 'true') return true
     const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : ''
     return ua.includes(NATIVE_APP_UA_TOKEN)
+  } catch {
+    return false
+  }
+}
+
+export function hasNativeBottomChrome(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    if (document.documentElement?.dataset.nativeChrome === 'true') return true
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : ''
+    return ua.includes(NATIVE_CHROME_UA_TOKEN)
   } catch {
     return false
   }
