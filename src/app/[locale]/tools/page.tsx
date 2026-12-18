@@ -197,9 +197,11 @@ export default async function ToolsPage({
               <LinkButton href={`/${locale}/match`} variant="primary" size="medium">
                 {copy.shared.matchToolLink} →
               </LinkButton>
-              <LinkButton href={`/${locale}/pricing`} variant="secondary" size="medium">
-                {copy.shared.certaintyLink}
-              </LinkButton>
+              <span data-native-checkout-hide="true">
+                <LinkButton href={`/${locale}/pricing`} variant="secondary" size="medium">
+                  {copy.shared.certaintyLink}
+                </LinkButton>
+              </span>
             </div>
           </div>
         </Card>

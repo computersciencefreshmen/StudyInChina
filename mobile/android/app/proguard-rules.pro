@@ -4,6 +4,10 @@
 
 # Keep native app classes and custom MainActivity WebView helpers
 -keep class com.studyinchinaatlas.app.** { *; }
+-keep class com.studyinchinaatlas.app.MainActivity$AtlasNativeTheme { *; }
+-keepclassmembers class com.studyinchinaatlas.app.MainActivity$AtlasNativeTheme {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
 # Keep Capacitor runtime & plugin reflection hooks
 -keep class com.getcapacitor.** { *; }

@@ -45,6 +45,9 @@ interface CapacitorRuntime {
 declare global {
   interface Window {
     Capacitor?: CapacitorRuntime
+    AtlasNativeTheme?: {
+      setTheme?: (isNight: boolean) => void
+    }
   }
 }
 

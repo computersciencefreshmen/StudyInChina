@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
+import { useIsNativeAppShell } from './NativeComplianceGuards'
 
 const KEY = 'studycn:offline-programs:v1'
 const EVENT = 'studycn:offline-programs-changed'
@@ -84,6 +85,7 @@ type InstallPrompt = Event & { prompt: () => Promise<unknown> }
 export function OfflineViewTools({ locale }: { locale: LaunchLocale }) {
   const copy = labels[locale]
   const raw = useSyncExternalStore(subscribe, readStorage, () => '[]')
+  const isNative = useIsNativeAppShell()
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null)
   const [help, setHelp] = useState(false)
 
@@ -105,12 +107,17 @@ export function OfflineViewTools({ locale }: { locale: LaunchLocale }) {
     try { await prompt.prompt() } catch { setHelp(true) }
   }
 
+  const savedOfflineCount = readPrograms(raw).length
+  if (isNative && savedOfflineCount === 0) return null
+
   return <div className="atlas-stack" style={{ gap: '.5rem' }}>
     <div className="record-card__actions">
-      {readPrograms(raw).length > 0 && <a href={`/saved-offline.html?lang=${locale}`} className="atlas-button atlas-button--secondary atlas-button--small">{copy.open}</a>}
-      <Button type="button" variant="quiet" size="small" aria-expanded={!prompt ? help : undefined} onClick={() => void install()}>{copy.install}</Button>
+      {savedOfflineCount > 0 && <a href={`/saved-offline.html?lang=${locale}`} className="atlas-button atlas-button--secondary atlas-button--small">{copy.open}</a>}
+      {!isNative && (
+        <Button type="button" variant="quiet" size="small" data-native-hide-pwa="true" aria-expanded={!prompt ? help : undefined} onClick={() => void install()}>{copy.install}</Button>
+      )}
     </div>
-    {help && <p role="status">{copy.help}</p>}
+    {!isNative && help && <p role="status" data-native-hide-pwa="true">{copy.help}</p>}
   </div>
 }
 

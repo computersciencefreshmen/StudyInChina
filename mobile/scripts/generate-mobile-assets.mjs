@@ -57,7 +57,8 @@ async function generateRoundIcon(outPath, size) {
 
 async function generateAdaptiveForeground(outPath, size) {
   ensureDir(outPath)
-  const innerSize = Math.round(size * 0.62)
+  // Keep full squircle diagonal (~1.21x side) comfortably inside the 60% safe zone for Android 12+ SplashScreen circular masks.
+  const innerSize = Math.round(size * 0.45)
   const logoBuf = await sharp(sourceIconPath)
     .resize(innerSize, innerSize, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png()
@@ -78,7 +79,7 @@ async function generateAdaptiveForeground(outPath, size) {
 
 async function generateSplash(outPath, width, height) {
   ensureDir(outPath)
-  const logoSize = Math.max(96, Math.round(Math.min(width, height) * 0.24))
+  const logoSize = Math.max(72, Math.round(Math.min(width, height) * 0.20))
   const logoBuf = await sharp(sourceIconPath)
     .resize(logoSize, logoSize, { fit: 'contain', background: { r: 252, g: 249, b: 247, alpha: 0 } })
     .png()

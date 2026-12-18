@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { NativeCheckoutHide, NativeCompanionPricingNotice } from '@/components/features/NativeComplianceGuards'
 import { Card, PageHero, SectionHeading } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
 import { getPricingPageCopy } from '@/i18n/pricing-terms'
@@ -115,6 +116,12 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
       />
 
       <section className="atlas-container atlas-section">
+        <NativeCompanionPricingNotice locale={locale} />
+        <NativeCheckoutHide>
+          <div className="notice" style={{ marginBottom: '1.25rem' }} data-testid="pricing-anti-agency-banner">
+            <strong>{paywall.antiAgencyBanner}</strong>
+          </div>
+        </NativeCheckoutHide>
         <div className="content-grid">
           <Card>
             <p className="atlas-eyebrow">{freeTier.badge}</p>
@@ -133,72 +140,76 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
             </div>
           </Card>
 
-          <Card accent="vermilion">
-            <p className="atlas-eyebrow">{paywall.tier1Period}</p>
-            <h2 className="atlas-card__title">{paywall.tier1Title}</h2>
-            <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{paywall.tier1Price}</p>
-            <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{paywall.antiAgencyBanner}</p>
-            <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
-              {paywall.tier1Features.map((feat, idx) => (
-                <li key={idx}>{feat}</li>
-              ))}
-            </ul>
-            <div className="atlas-card__footer">
-              <Link className="atlas-button atlas-button--secondary atlas-button--small" href={`/${locale}/match`}>
-                {paywall.tier1Cta} →
-              </Link>
-            </div>
-          </Card>
+          <NativeCheckoutHide contents>
+            <Card accent="vermilion">
+              <p className="atlas-eyebrow">{paywall.tier1Period}</p>
+              <h2 className="atlas-card__title">{paywall.tier1Title}</h2>
+              <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{paywall.tier1Price}</p>
+              <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{paywall.tier1Period}</p>
+              <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
+                {paywall.tier1Features.map((feat, idx) => (
+                  <li key={idx}>{feat}</li>
+                ))}
+              </ul>
+              <div className="atlas-card__footer">
+                <Link className="atlas-button atlas-button--secondary atlas-button--small" href={`/${locale}/match`}>
+                  {paywall.tier1Cta} →
+                </Link>
+              </div>
+            </Card>
 
-          <Card accent="jade">
-            <p className="atlas-eyebrow">{copy.featuredBadge}</p>
-            <h2 className="atlas-card__title">{paywall.tier2Title}</h2>
-            <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{paywall.tier2Price}</p>
-            <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{paywall.tier2PppNote}</p>
-            <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
-              {paywall.tier2Features.map((feat, idx) => (
-                <li key={idx}>{feat}</li>
-              ))}
-            </ul>
-            <div className="atlas-card__footer">
-              <Link className="atlas-button atlas-button--primary atlas-button--small" href={`/${locale}/match`}>
-                {paywall.tier2Cta} →
-              </Link>
-            </div>
-          </Card>
+            <Card accent="jade">
+              <p className="atlas-eyebrow">{copy.featuredBadge}</p>
+              <h2 className="atlas-card__title">{paywall.tier2Title}</h2>
+              <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{paywall.tier2Price}</p>
+              <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{paywall.tier2PppNote}</p>
+              <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
+                {paywall.tier2Features.map((feat, idx) => (
+                  <li key={idx}>{feat}</li>
+                ))}
+              </ul>
+              <div className="atlas-card__footer">
+                <Link className="atlas-button atlas-button--primary atlas-button--small" href={`/${locale}/match`}>
+                  {paywall.tier2Cta} →
+                </Link>
+              </div>
+            </Card>
+          </NativeCheckoutHide>
         </div>
       </section>
 
-      <section className="atlas-container atlas-section section-block--tight">
-        <SectionHeading
-          title={certaintyRowsByLocale[locale].title}
-          description={certaintyRowsByLocale[locale].subtitle}
-        />
-        <Card>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.92rem' }}>
-              <thead>
-                <tr>
-                  {certaintyRowsByLocale[locale].headers.map((header) => (
-                    <th key={header} scope="col" style={{ textAlign: 'left', padding: '0.65rem 0.75rem', borderBottom: '2px solid var(--atlas-line, #d9d2c5)' }}>
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {certaintyRowsByLocale[locale].rows.map(([pain, agency, atlas]) => (
-                  <tr key={pain}>
-                    <th scope="row" style={{ textAlign: 'left', padding: '0.65rem 0.75rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', verticalAlign: 'top' }}>{pain}</th>
-                    <td style={{ padding: '0.65rem 0.75rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', opacity: 0.85, verticalAlign: 'top' }}>{agency}</td>
-                    <td style={{ padding: '0.65rem 0.75rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', fontWeight: 600, verticalAlign: 'top' }}>{atlas}</td>
+      <NativeCheckoutHide>
+        <section className="atlas-container atlas-section section-block--tight">
+          <SectionHeading
+            title={certaintyRowsByLocale[locale].title}
+            description={certaintyRowsByLocale[locale].subtitle}
+          />
+          <Card>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.92rem' }}>
+                <thead>
+                  <tr>
+                    {certaintyRowsByLocale[locale].headers.map((header) => (
+                      <th key={header} scope="col" style={{ textAlign: 'left', padding: '0.65rem 0.75rem', borderBottom: '2px solid var(--atlas-line, #d9d2c5)' }}>
+                        {header}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </section>
+                </thead>
+                <tbody>
+                  {certaintyRowsByLocale[locale].rows.map(([pain, agency, atlas]) => (
+                    <tr key={pain}>
+                      <th scope="row" style={{ textAlign: 'left', padding: '0.65rem 0.75rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', verticalAlign: 'top' }}>{pain}</th>
+                      <td style={{ padding: '0.65rem 0.75rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', opacity: 0.85, verticalAlign: 'top' }}>{agency}</td>
+                      <td style={{ padding: '0.65rem 0.75rem', borderBottom: '1px solid var(--atlas-line, #e5e0d5)', fontWeight: 600, verticalAlign: 'top' }}>{atlas}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </section>
+      </NativeCheckoutHide>
 
       <section className="atlas-container atlas-section section-block--tight">
         <SectionHeading title={copy.billingFactsTitle} />

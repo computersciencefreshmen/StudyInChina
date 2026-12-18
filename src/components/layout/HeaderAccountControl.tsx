@@ -374,7 +374,7 @@ function HeaderAccountModalContent({
                   <Link className="text-link" href={`/${locale}/favorites`} onClick={onClose}>
                     {messages.nav.favorites} →
                   </Link>
-                  <Link className="text-link" href={`/${locale}/pricing`} onClick={onClose}>
+                  <Link className="text-link" href={`/${locale}/pricing`} data-native-checkout-hide="true" onClick={onClose}>
                     {copy.pricingLink} →
                   </Link>
                 </div>

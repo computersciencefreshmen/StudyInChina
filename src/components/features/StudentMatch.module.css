@@ -1002,6 +1002,10 @@
     border-radius: 1.5rem 1.5rem 0 0;
   }
 
+  .paywallDrawer {
+    max-height: 92dvh;
+  }
+
   .sheet[data-keyboard-open='true'] {
     position: fixed;
     inset: var(--sheet-vvo, 0px) 0 auto 0;
@@ -1768,7 +1772,7 @@
   padding: 1.15rem 1.25rem;
   border: 1px solid color-mix(in srgb, var(--atlas-gold) 45%, transparent);
   border-radius: 1.35rem;
-  background: linear-gradient(180deg, #fffaf0 0%, var(--atlas-gold-pale) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--atlas-gold-pale) 40%, var(--atlas-paper-bright)) 0%, var(--atlas-gold-pale) 100%);
   color: var(--atlas-ink);
   overflow-wrap: anywhere;
 }
@@ -1810,7 +1814,7 @@
   padding: .75rem .9rem;
   border: 1px solid color-mix(in srgb, var(--atlas-gold) 28%, transparent);
   border-radius: 1rem;
-  background: rgb(255 253 247 / .88);
+  background: color-mix(in srgb, var(--atlas-paper-bright) 92%, transparent);
 }
 
 .realityCheckItem dt {
@@ -1879,7 +1883,7 @@
   padding: .9rem 1rem;
   border: 1px dashed color-mix(in srgb, var(--atlas-gold) 55%, transparent);
   border-radius: 1rem;
-  background: rgb(255 253 247 / .72);
+  background: color-mix(in srgb, var(--atlas-paper-bright) 82%, transparent);
   overflow: hidden;
 }
 
@@ -1953,6 +1957,8 @@
 
 .paywallDrawer {
   width: min(56rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
 }
 
 .antiAgencyBanner {

@@ -35,10 +35,10 @@ export function UniversityRankingLinks({ university, locale }: { university: Uni
   return <div className="tag-list">
     {latest.map((ranking) => {
       const key = rankingFilterKeys.find((item) => ({ qsRankMax: 'qs', theRankMax: 'the', usNewsRankMax: 'usnews', arwuRankMax: 'arwu' }[item] === ranking.system))!
-      return <div key={`${ranking.system}-${ranking.year}`}>
+      return <div key={`${ranking.system}-${ranking.year}`} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.25rem 0.65rem' }}>
         <a className="text-link" href={ranking.sourceUrl} target="_blank" rel="noreferrer">
           {rankingFilterLabel(key, locale)} {rankingEditionLabel(ranking)}: {ranking.rankLabel} ↗
-        </a>
+        </a>{' '}
         <small className="meta-text">{copy.lastVerified}: <time dateTime={ranking.checkedAt}>{formatDate(ranking.checkedAt, locale, '—')}</time>{ranking.reviewAfter && ranking.reviewAfter < today ? ` · ${copy.stale}` : ''}</small>
       </div>
     })}

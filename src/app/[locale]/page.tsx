@@ -6,6 +6,7 @@ import { CityConstellation } from '@/components/features/CityConstellation'
 import { CollectedProgramCard } from '@/components/features/CollectedProgram'
 import { CraftHomeVisual } from '@/components/features/CraftHomeVisual'
 import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
+import { HomePathwayStepLink, HomeValuePartnerStrip } from '@/components/features/NativeComplianceGuards'
 import { UniversityCard } from '@/components/features/RecordCards'
 import styles from '@/components/features/CraftHomeVisual.module.css'
 import { COLLECTIONS_QUICK_STARTS, VALUE_AND_PARTNER_STRIP } from '@/i18n/home-funnel-extra'
@@ -95,7 +96,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
     <section className={styles.section} aria-labelledby="applicant-pathway-title">
       <header className={styles.sectionHeading}><span className={styles.eyebrow}>{experience.pathwayEyebrow}</span><h2 id="applicant-pathway-title">{experience.pathwayTitle}</h2><p>{experience.pathwayIntro}</p></header>
-      <ol className={styles.pathway}>{experience.steps.map((step, index) => <li key={step.title}><Link href={`/${locale}/${pathwayHrefs[index]}`}><div className={styles.stepTop}><span>0{index + 1}</span><span aria-hidden="true">↗</span></div><h3>{step.title}</h3><p>{step.description}</p></Link></li>)}</ol>
+      <ol className={styles.pathway}>{experience.steps.map((step, index) => <li key={step.title}><HomePathwayStepLink locale={locale} hrefSegment={pathwayHrefs[index]} stepNumber={`0${index + 1}`} title={step.title} description={step.description} stepTopClassName={styles.stepTop} /></li>)}</ol>
     </section>
 
     <section className={styles.section} aria-labelledby="quick-starts-2027-title">
@@ -105,15 +106,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
     <section className={styles.section} aria-label={valueStrip.title}>
       <DeadlineAlertCapture locale={locale} targetType="general" targetId="home-2027" />
-      <div className="notice" style={{ marginTop: '1rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <strong>{valueStrip.title}</strong> — <span>{valueStrip.body}</span>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <Link className="text-link" href={`/${locale}/pricing`}>{valueStrip.pricingCta} →</Link>
-          <Link className="text-link" href={`/${locale}/partners`}>{valueStrip.partnersCta} →</Link>
-        </div>
-      </div>
+      <HomeValuePartnerStrip locale={locale} valueStrip={valueStrip} />
     </section>
 
     <section className={styles.section} aria-labelledby="featured-schools-title">

@@ -7,8 +7,18 @@ import { localize } from '@/lib/data/format'
 import type { RealityCheckSummary } from '@/lib/data/types'
 import { Button } from '@/components/ui'
 import { InlineOtpModal } from './InlineOtpModal'
+import { useHideExternalWebCheckout } from './NativeComplianceGuards'
 import { PaywallPricingDrawer } from './PaywallPricingDrawer'
 import styles from './StudentMatch.module.css'
+
+const NATIVE_LOCKED_NOTE: Record<LaunchLocale, string> = {
+  en: 'Deep local insights unlock automatically when signed in with an existing web pass.',
+  zh: '使用已开通通行证的邮箱登录后，将自动同步解锁深度本地洞察。',
+  ru: 'Подробные заметки автоматически открываются после входа в аккаунт с активным доступом.',
+  de: 'Detaillierte Hinweise werden nach Anmeldung mit einem bestehenden Web-Zugang automatisch freigeschaltet.',
+  fr: 'Les conseils détaillés se débloquent automatiquement après connexion avec un accès web existant.',
+  es: 'Los detalles avanzados se desbloquean automáticamente al iniciar sesión con un pase web existente.',
+}
 
 function approxUsd(cny: number): number {
   return Math.round(cny / 7.15)
@@ -29,6 +39,7 @@ export function RealityCheckCard({
 }) {
   const bp = getBillingPlaybookCopy(locale)
   const rc = bp.realityCheck
+  const hideExternalCheckout = useHideExternalWebCheckout()
   const [clientUnlockedKey, setClientUnlockedKey] = useState<string | null>(null)
   const [localPaywallOpen, setLocalPaywallOpen] = useState(false)
   const [localOtpOpen, setLocalOtpOpen] = useState(false)
@@ -130,15 +141,17 @@ export function RealityCheckCard({
             <p><strong>{rc.scholarshipTrapLabel}</strong> — •••••• •••••• ••••••</p>
           </div>
           <div className={styles.realityCheckLockOverlay}>
-            <p>{rc.tier2LockedHeading}</p>
-            <Button
-              size="small"
-              variant="primary"
-              data-testid="reality-check-unlock-cta"
-              onClick={handleUnlockClick}
-            >
-              {rc.tier2LockedCta}
-            </Button>
+            <p>{hideExternalCheckout ? NATIVE_LOCKED_NOTE[locale] : rc.tier2LockedHeading}</p>
+            {!hideExternalCheckout && (
+              <Button
+                size="small"
+                variant="primary"
+                data-testid="reality-check-unlock-cta"
+                onClick={handleUnlockClick}
+              >
+                {rc.tier2LockedCta}
+              </Button>
+            )}
           </div>
         </div>
       )}

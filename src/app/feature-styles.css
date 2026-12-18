@@ -68,7 +68,7 @@
 .city-map.city-map--geographic { box-sizing: content-box; width: calc(100% - 2px); min-height: 0; aspect-ratio: 1848 / 920; background: #c8e9df; }
 .city-map--geographic::before { content: none; }
 .city-map__background { position: absolute; inset: 0; width: 100%; height: 100%; }
-.city-map--geographic .city-map__compass { z-index: 2; padding: .4rem; border-radius: .35rem; background: #fffdf7e8; color: var(--ink); }
+.city-map--geographic .city-map__compass { z-index: 2; padding: .4rem; border-radius: .35rem; background: color-mix(in srgb, var(--paper-light) 92%, transparent); color: var(--ink); }
 .city-map__source { margin: .3rem 0 0; color: var(--muted); font-size: .68rem; }
 .city-map__source a { color: var(--jade-dark); text-decoration: underline; }
 .city-marker { min-width: 3rem; min-height: 2.75rem; align-content: center; gap: .18rem; padding: .12rem; border: 0; background: transparent; box-shadow: none; }

@@ -154,10 +154,49 @@ const copy = {
     summaryDetail: 'Проверяем при открытии или возвращении на сайт после выбранного интервала. Можно обновить вручную. При закрытом сайте нет фоновых уведомлений или писем.',
     storageError: 'Браузер не смог сохранить настройки. Проверьте разрешения на хранение данных сайта.', fallback: '',
   },
+  de: {
+    nav: 'Aktualisierungen', title: 'Aktualisierungen Ihrer Abonnements', eyebrow: 'Website-Benachrichtigungen', intro: 'Folgen Sie Hochschulen und Studiengängen, um wichtige geprüfte und veröffentlichte Änderungen beim nächsten Besuch zu sehen. Die erste Prüfung setzt eine Ausgangsbasis; spätere Änderungen erscheinen hier.',
+    websiteFollow: 'Auf dieser Website folgen', websiteUnfollow: 'Nicht mehr auf der Website folgen', websiteBulk: 'Website-Abonnements auswählen', websiteSave: 'Website-Abonnements speichern', websiteSaved: 'Website-Abonnements gespeichert.',
+    websiteIntro: 'Abonnements bleiben in diesem Browser. Änderungen werden bei Ihrer Rückkehr geprüft.', center: 'Meine Aktualisierungen', picker: 'Website-Abonnements auswählen', limit: 'Maximal 20 Einträge pro Auswahl.', selected: 'Ausgewählt',
+    loading: 'Aktualisierungen werden geladen…', unavailable: 'Aktualisierungen konnten nicht geladen werden. Versuchen Sie es später erneut. Ihre Abonnements bleiben in diesem Browser gespeichert.', retry: 'Erneut versuchen', detected: 'Erkannt',
+    noFollows: 'Noch keine Website-Abonnements', noFollowsDetail: 'Wählen Sie auf einer Hochschul- oder Studiengangsseite „Auf dieser Website folgen“, um wichtige Änderungen hier zu sehen.', explore: 'Hochschulen entdecken',
+    empty: 'Keine neuen wichtigen Aktualisierungen', emptyDetail: 'Die erste Prüfung setzt eine Ausgangsbasis. Erst danach gefundene wichtige Änderungen erzeugen Meldungen.',
+    followed: 'Meine Website-Abonnements', remove: 'Nicht mehr folgen', read: 'Als gelesen markieren', allRead: 'Alle als gelesen markieren', unread: 'Ungelesen', viewed: 'Gelesen', created: 'Neue Information', updated: 'Wichtige Aktualisierung',
+    local: 'Abonnements, Änderungsbasis und Lesestatus bleiben in diesem Browser und werden nicht geräteübergreifend synchronisiert. Das Löschen der Website-Daten entfernt diese Einstellungen. Bis zu 100 Meldungen werden maximal 30 Tage gespeichert.',
+    summaryFrequency: 'Prüfintervall', fiveHours: 'Alle 5 Stunden', daily: 'Tägliche Zusammenfassung', refresh: 'Jetzt aktualisieren',
+    summaryDetail: 'Prüfungen laufen beim Öffnen oder Zurückkehren nach dem gewählten Intervall. Jederzeit manuell aktualisierbar; kein Hintergrundversand oder E-Mail-Versand bei geschlossener Website.',
+    storageError: 'Dieser Browser konnte Ihre Einstellungen nicht speichern. Prüfen Sie die Speicherberechtigungen.', fallback: '',
+  },
+  fr: {
+    nav: 'Mises à jour', title: 'Mises à jour suivies', eyebrow: 'Notifications du site', intro: 'Suivez des universités et des programmes pour consulter les changements importants vérifiés et publiés à votre retour. La première vérification établit une base ; les changements suivants apparaissent ici.',
+    websiteFollow: 'Suivre sur ce site', websiteUnfollow: 'Ne plus suivre sur le site', websiteBulk: 'Choisir les suivis sur le site', websiteSave: 'Enregistrer les suivis', websiteSaved: 'Suivis enregistrés sur le site.',
+    websiteIntro: 'Les suivis restent dans ce navigateur. Les changements sont vérifiés à votre retour.', center: 'Voir mes mises à jour', picker: 'Choisir les suivis sur le site', limit: 'Jusqu’à 20 éléments par demande.', selected: 'Sélectionnés',
+    loading: 'Chargement des mises à jour…', unavailable: 'Impossible de charger les mises à jour. Réessayez plus tard. Vos suivis restent enregistrés dans ce navigateur.', retry: 'Réessayer', detected: 'Détecté',
+    noFollows: 'Aucun suivi sur le site pour le moment', noFollowsDetail: 'Sélectionnez « Suivre sur ce site » sur la page d’une université ou d’un programme pour afficher ici les changements importants.', explore: 'Explorer les universités',
+    empty: 'Aucune nouvelle mise à jour importante', emptyDetail: 'La première vérification établit une base. Seuls les changements importants détectés ensuite génèrent des notifications.',
+    followed: 'Mes suivis sur le site', remove: 'Ne plus suivre', read: 'Marquer comme lu', allRead: 'Tout marquer comme lu', unread: 'Non lu', viewed: 'Lu', created: 'Nouvelle information', updated: 'Mise à jour importante',
+    local: 'Les suivis, bases de comparaison et états de lecture restent dans ce navigateur sans synchronisation entre appareils. Effacer les données du site supprime ces réglages. Les 100 dernières notifications sont conservées jusqu’à 30 jours.',
+    summaryFrequency: 'Fréquence des résumés', fiveHours: 'Toutes les 5 heures', daily: 'Résumé quotidien', refresh: 'Actualiser maintenant',
+    summaryDetail: 'Les vérifications s’exécutent à l’ouverture ou au retour sur le site après l’intervalle choisi. Actualisable à tout moment ; aucun envoi en arrière-plan ni par e-mail lorsque le site est fermé.',
+    storageError: 'Ce navigateur n’a pas pu enregistrer vos réglages. Vérifiez les autorisations de stockage.', fallback: '',
+  },
+  es: {
+    nav: 'Actualizaciones', title: 'Actualizaciones que sigues', eyebrow: 'Notificaciones del sitio', intro: 'Sigue universidades y programas para revisar cambios importantes verificados y publicados cuando vuelvas. La primera comprobación fija una base; los cambios posteriores aparecen aquí.',
+    websiteFollow: 'Seguir en este sitio', websiteUnfollow: 'Dejar de seguir en el sitio', websiteBulk: 'Elegir seguimientos del sitio', websiteSave: 'Guardar seguimientos', websiteSaved: 'Seguimientos del sitio guardados.',
+    websiteIntro: 'Los seguimientos permanecen en este navegador. Los cambios se comprueban al volver.', center: 'Ver mis actualizaciones', picker: 'Elegir seguimientos del sitio', limit: 'Elige hasta 20 elementos por solicitud.', selected: 'Seleccionados',
+    loading: 'Cargando actualizaciones…', unavailable: 'No se pudieron cargar las actualizaciones. Inténtalo de nuevo más tarde. Tus seguimientos siguen guardados en este navegador.', retry: 'Reintentar', detected: 'Detectado',
+    noFollows: 'Aún no hay seguimientos en el sitio', noFollowsDetail: 'Elige «Seguir en este sitio» en la página de una universidad o programa para ver aquí los cambios importantes.', explore: 'Explorar universidades',
+    empty: 'No hay nuevas actualizaciones importantes', emptyDetail: 'La primera comprobación fija una base. Solo los cambios importantes detectados después generan notificaciones.',
+    followed: 'Mis seguimientos en el sitio', remove: 'Dejar de seguir', read: 'Marcar como leído', allRead: 'Marcar todo como leído', unread: 'No leído', viewed: 'Leído', created: 'Nueva información', updated: 'Actualización importante',
+    local: 'Los seguimientos, bases de cambio y estados de lectura permanecen en este navegador sin sincronización entre dispositivos. Borrar los datos del sitio elimina estos ajustes. Se conservan las últimas 100 notificaciones hasta 30 días.',
+    summaryFrequency: 'Frecuencia de resumen', fiveHours: 'Cada 5 horas', daily: 'Resumen diario', refresh: 'Actualizar ahora',
+    summaryDetail: 'Las comprobaciones se ejecutan al abrir o volver al sitio tras el intervalo elegido. Puedes actualizar en cualquier momento; no hay envíos en segundo plano ni por correo con el sitio cerrado.',
+    storageError: 'Este navegador no pudo guardar tus ajustes. Comprueba los permisos de almacenamiento.', fallback: '',
+  },
 }
 
 export function getSiteNotificationCopy(locale: LaunchLocale) {
-  return copy[locale === 'zh' || locale === 'ru' ? locale : 'en']
+  return copy[locale]
 }
 
 export function getNotificationPrivacy(locale: LaunchLocale) {
@@ -173,6 +212,27 @@ export function getNotificationPrivacy(locale: LaunchLocale) {
       'Выбранные вузы и программы, время подписки, исходные данные, уведомления и отметки о прочтении хранятся только в этом браузере без синхронизации. Очистка данных удаляет настройки. Храним последние 100 уведомлений до 30 дней.',
       'При возвращении браузер читает публичные проверенные записи и сравнивает их с местными исходными данными. Автоматические проверки выполняются с выбранным интервалом: 5 часов или сутки. Первая проверка задаёт исходное состояние; обновить можно вручную. При закрытом сайте фоновых уведомлений и писем нет.',
       'Настройки подписок не отправляются на сервер. Подписки и отметки о прочтении можно изменить на странице уведомлений. Непроверенные записи и обновление даты проверки не создают важных уведомлений.',
+    ],
+  }
+  if (locale === 'de') return {
+    title: 'Website-Abonnements und Benachrichtigungen', paragraphs: [
+      'Gefolgte Hochschul- und Studiengangs-IDs, Zeitpunkte, Prüfintervall, Änderungsbasis, Meldungen und Lesestatus bleiben ausschließlich in diesem Browser und werden nicht geräteübergreifend synchronisiert. Das Löschen der Website-Daten entfernt diese Einstellungen. Bis zu 100 Meldungen bleiben maximal 30 Tage erhalten.',
+      'Beim Zurückkehren liest der Browser eine öffentliche geprüfte Katalogzusammenfassung und vergleicht sie mit der lokalen Basis. Automatische Prüfungen folgen dem gewählten 5-Stunden- oder Tagesintervall. Die erste Prüfung setzt nur die Basis; manuelles Aktualisieren ist jederzeit möglich. Bei geschlossener Website erfolgen keine Hintergrund- oder E-Mail-Benachrichtigungen.',
+      'Abonnement-Einstellungen werden nicht hochgeladen. Sie können Abonnements beenden oder Meldungen im Benachrichtigungsbereich als gelesen markieren. Ungeprüfte Einträge und reine Datumsaktualisierungen erzeugen keine wichtigen Meldungen.',
+    ],
+  }
+  if (locale === 'fr') return {
+    title: 'Suivis et notifications sur le site', paragraphs: [
+      'Les identifiants d’universités et de programmes suivis, les dates de suivi, la fréquence des résumés, les bases de comparaison, les notifications et les statuts de lecture restent uniquement dans ce navigateur sans synchronisation entre appareils. Effacer les données du site supprime ces préférences. Les 100 dernières notifications sont conservées jusqu’à 30 jours.',
+      'À votre retour, le navigateur lit un résumé public vérifié du catalogue et le compare à la base locale. Les vérifications automatiques suivent votre intervalle de cinq heures ou quotidien. La première vérification établit uniquement une base ; vous pouvez aussi actualiser manuellement. Aucune notification en arrière-plan ni aucun e-mail n’est envoyé lorsque le site est fermé.',
+      'Vos préférences de suivi n’ont pas besoin d’être téléversées. Vous pouvez arrêter un suivi ou marquer les mises à jour comme lues dans le centre de notifications. Les fiches non vérifiées et les simples mises à jour de date de vérification ne génèrent pas de notification importante.',
+    ],
+  }
+  if (locale === 'es') return {
+    title: 'Seguimientos y notificaciones del sitio', paragraphs: [
+      'Los identificadores de universidades y programas seguidos, las fechas de seguimiento, la frecuencia de resumen, las bases de cambio, las notificaciones y los estados de lectura permanecen solo en este navegador y no se sincronizan entre dispositivos. Borrar los datos del sitio elimina estas preferencias. Se conservan las últimas 100 notificaciones hasta 30 días.',
+      'Al volver, el navegador lee un resumen público verificado del catálogo y lo compara con la base local. Las comprobaciones automáticas siguen el intervalo seleccionado de cinco horas o diario. La primera comprobación solo establece la base; también puedes actualizar manualmente. No hay notificaciones en segundo plano ni correos mientras el sitio está cerrado.',
+      'Las preferencias de seguimiento no se suben al servidor. Puedes dejar de seguir o marcar las actualizaciones como leídas en el centro de notificaciones. Los registros sin verificar y las simples actualizaciones de fecha de verificación no generan avisos importantes.',
     ],
   }
   return {

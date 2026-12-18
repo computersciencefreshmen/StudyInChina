@@ -277,9 +277,11 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
               <LinkButton href={matchHref} variant="primary" size="medium">
                 {copy.eligibility.matchCta} →
               </LinkButton>
-              <LinkButton href={`/${locale}/pricing`} variant="ghost" size="small">
-                {copy.shared.certaintyLink}
-              </LinkButton>
+              <span data-native-checkout-hide="true">
+                <LinkButton href={`/${locale}/pricing`} variant="ghost" size="small">
+                  {copy.shared.certaintyLink}
+                </LinkButton>
+              </span>
             </div>
           </div>
         </Card>

@@ -32,7 +32,7 @@
 .note:hover { translate: 0 -5px; box-shadow: 0 13px 30px rgb(25 35 42 / .1); }
 .programNote { top: 45px; right: 3%; background: var(--atlas-jade-pale); transform: rotate(9deg); }
 .guideNote { top: 180px; left: 4%; background: var(--atlas-vermilion-pale); transform: rotate(-9deg); }
-.cityNote { top: 246px; right: 10%; background: var(--atlas-gold-pale); transform: rotate(7deg); }
+.cityNote { top: 252px; right: 3.5%; background: var(--atlas-gold-pale); transform: rotate(7deg); }
 .section { max-width: 74rem; margin: 0 auto; padding: 4.8rem 1.5rem; }
 .sectionHeading { max-width: 43rem; margin: 0 auto 2.8rem; text-align: center; }
 .sectionHeading h2 { margin: .8rem 0 1rem; font-family: var(--atlas-font-display); font-size: 54px; font-weight: 400; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
@@ -76,11 +76,11 @@
 .guideCard p { flex: 1; margin: 0 0 1.5rem; color: var(--atlas-ink-soft); font-size: .9rem; line-height: 1.65; }
 .guideCard > span:last-child { display: flex; justify-content: space-between; font-size: .8rem; }
 .principle { max-width: 42rem; margin: 1.5rem auto 0; color: var(--atlas-muted); font-size: .78rem; text-align: center; text-wrap: pretty; }
-.home:lang(zh) .hero h1, .home:lang(zh) .sectionHeading h2 { letter-spacing: -.02em; }
+.home:lang(zh) .hero h1, .home:lang(zh) .sectionHeading h2 { letter-spacing: -.02em; text-wrap: initial; word-break: keep-all; overflow-wrap: break-word; }
 @media (max-width: 900px) {
   .hero { padding-top: 3.7rem; } .hero h1 { max-width: 45rem; font-size: 58px; }
   .collage { height: 390px; } .planner { width: 57%; left: 20%; }
-  .note { width: 145px; padding: 1rem; } .programNote { right: 0; } .guideNote { left: 0; } .cityNote { top: 230px; right: 3%; } .note > span { font-size: 1.35rem; }
+  .note { width: 145px; padding: 1rem; } .programNote { right: 0; } .guideNote { left: 0; } .cityNote { top: 242px; right: 1.5%; } .note > span { font-size: 1.35rem; }
   .pathway { grid-template-columns: repeat(2, 1fr); } .section { padding-top: 3.5rem; padding-bottom: 3.5rem; } .sectionHeading h2 { font-size: 46px; } .fieldGrid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
@@ -89,14 +89,14 @@
   .eyebrow { font-size: .64rem; letter-spacing: .06em; margin-bottom: .45rem; }
   .intro { max-width: 34ch; margin-top: .5rem; font-size: .86rem; line-height: 1.42; }
   .actions { margin-top: .8rem; gap: .45rem; }
-  .actions a:first-child { min-height: 2.55rem; padding: .5rem 1.2rem; font-size: .85rem; }
+  .actions a:first-child { min-height: 2.75rem; padding: .5rem 1.2rem; font-size: .85rem; }
   .actions a:not(:first-child) { display: none; }
   .collage { height: auto; margin-top: 1rem; padding: .75rem; border-radius: 1.25rem; background: var(--atlas-blue-pale, #dfeafa); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
   .bluePaper, .paperShadow, .routeDrawing { display: none; }
   .planner { position: static; grid-column: 1 / -1; width: 100%; left: auto; top: auto; transform: none; padding: .75rem .85rem; border-radius: .95rem; box-shadow: 0 8px 22px rgb(27 39 47 / .06); }
   .search { gap: .45rem; padding: .35rem .4rem .35rem .75rem; }
   .search input { font-size: .78rem; }
-  .search button { flex: 0 0 36px; width: 36px; height: 36px; font-size: 1rem; }
+  .search button { flex: 0 0 44px; width: 44px; height: 44px; font-size: 1rem; }
   .campus { width: 80%; max-width: 225px; margin: .45rem auto .15rem; }
   .universityLink { margin: .1rem .15rem 0; }
   .universityLink > span:first-child { font-size: 1.15rem; }

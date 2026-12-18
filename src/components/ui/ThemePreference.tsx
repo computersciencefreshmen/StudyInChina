@@ -1,10 +1,10 @@
 'use client'
 import { useSyncExternalStore } from 'react'
 import { RoundedSelect } from './RoundedSelect'
-import { siteThemes, type SiteTheme } from '@/lib/site-themes'
+import { getSiteThemeLabel, siteThemes, syncNativeTheme, type SiteTheme } from '@/lib/site-themes'
 export const THEME_KEY = 'studycn-theme'
 const subscribe = (callback: () => void) => {
-  const storage = (event: StorageEvent) => { if (event.key !== THEME_KEY) return; if (siteThemes.some(theme => theme.id === event.newValue)) document.documentElement.dataset.theme = event.newValue!; callback() }
+  const storage = (event: StorageEvent) => { if (event.key !== THEME_KEY) return; if (siteThemes.some(theme => theme.id === event.newValue)) { document.documentElement.dataset.theme = event.newValue!; syncNativeTheme(event.newValue) } callback() }
   window.addEventListener('studycn-theme-changed', callback); window.addEventListener('storage', storage)
   return () => { window.removeEventListener('studycn-theme-changed', callback); window.removeEventListener('storage', storage) }
 }
@@ -15,7 +15,8 @@ export function ThemePreference({ locale = 'zh', compact = false, defaultTheme =
   const label = ({ zh: '界面主题', en: 'Theme', ru: 'Тема', de: 'Design', fr: 'Thème', es: 'Tema' } as Record<string,string>)[locale] ?? 'Theme'
   return <span style={{ display: 'inline-block', minWidth: compact ? 110 : 150 }}><RoundedSelect aria-label={label} value={selected} onChange={event => {
     document.documentElement.dataset.theme = event.target.value
+    syncNativeTheme(event.target.value)
     try { localStorage.setItem(THEME_KEY, event.target.value) } catch { /* Preference still applies to this visit. */ }
     window.dispatchEvent(new Event('studycn-theme-changed'))
-  }}>{siteThemes.map(theme => <option value={theme.id} key={theme.id}>{locale === 'zh' ? theme.name : theme.english}</option>)}</RoundedSelect></span>
+  }}>{siteThemes.map(theme => <option value={theme.id} key={theme.id}>{getSiteThemeLabel(theme, locale)}</option>)}</RoundedSelect></span>
 }
