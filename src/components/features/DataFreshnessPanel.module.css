@@ -115,3 +115,34 @@
 @media (max-width: 380px) {
   .record dl { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 600px) {
+  .catalogNote {
+    display: block;
+    padding: .38rem .7rem;
+    margin-bottom: .4rem;
+    font-size: .72rem;
+    line-height: 1.35;
+  }
+
+  .catalogNote p {
+    margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .catalogNote strong {
+    margin-inline-end: .3rem;
+  }
+
+  .catalogNote :global(.text-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -.45rem -.55rem;
+    font-size: .72rem;
+  }
+}

@@ -52,13 +52,14 @@ function extractUniversityMatchRankings(university: University, today: string) {
   }
   const allRankings = [...effectiveUniversityRankings(university)].sort((a, b) => b.year - a.year)
   const qsFallback = qsCurrent ?? allRankings.find(r => r.system === 'qs')
-  const bestFallback = currentBest ?? (() => {
-    const newestBySystem = new Map<UniversityRanking['system'], UniversityRanking>()
-    for (const r of allRankings) {
-      if (!newestBySystem.has(r.system)) newestBySystem.set(r.system, r)
-    }
-    return [...newestBySystem.values()].sort((a, b) => a.rankMin - b.rankMin)[0]
-  })()
+  const newestBySystem = new Map<UniversityRanking['system'], UniversityRanking>()
+  for (const r of allRankings) {
+    if (!newestBySystem.has(r.system)) newestBySystem.set(r.system, r)
+  }
+  const allBest = [...newestBySystem.values()].sort((a, b) => a.rankMin - b.rankMin)[0]
+  const bestFallback = currentBest && allBest
+    ? (allBest.rankMin < currentBest.rankMin ? allBest : currentBest)
+    : (currentBest ?? allBest)
   return {
     qsRank: qsFallback?.rankMin,
     bestRank: bestFallback?.rankMin,
