@@ -12,6 +12,7 @@ import { formatDate, localize } from '@/lib/data/format'
 import { regionLabels } from '@/lib/data/labels'
 import { getCatalogData, getData } from '@/lib/data/load'
 import { getCityRealityCheck } from '@/lib/data/reality-checks'
+import { getCitySummary } from '@/lib/data/city-enrichment'
 import type { Program, University } from '@/lib/data/types'
 import { isIndexableCity } from '@/lib/seo/indexability'
 import { buildBreadcrumbJsonLd, buildCityJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
@@ -66,7 +67,7 @@ export async function generateMetadata({
   return pageMetadata(
     locale,
     localize(city.name, locale),
-    localize(city.overview, locale),
+    localize(getCitySummary(city.slug, city.overview), locale),
     `cities/${slug}`,
     { indexable: isIndexableCity(city, data.universities) },
   )
@@ -131,7 +132,7 @@ export default async function CityDetail({
       variant="compact"
       eyebrow={`${city.region ? regionLabels(locale)[city.region] : messages.common.unknown} · ${localize(city.province, locale)}`}
       title={localize(city.name, locale)}
-      description={localize(city.overview, locale)}
+      description={localize(getCitySummary(city.slug, city.overview), locale)}
       meta={<>
         <span>{universities.length} {messages.nav.universities}</span>
         <span>{messages.common.lastVerified}: {formatDate(city.verifiedAt, locale, '—')}</span>

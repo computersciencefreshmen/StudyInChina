@@ -11,7 +11,7 @@ import { isCurrentVerifiedRecord, isNeedsRefreshRecord } from './data/freshness'
 import { getUnifiedCatalogData } from './data/load'
 import { resolveProgramLifecycle } from './data/publication'
 import { hasDetailedPublicProgram } from './data/public-program-quality'
-import { currentUniversityRankings, latestUniversityRanking } from './data/rankings'
+import { currentUniversityRankings, effectiveUniversityRankings, latestUniversityRanking } from './data/rankings'
 import type { AdmissionCycle, AuditMeta, DataBundle, Program, University, UniversityRanking } from './data/types'
 import { languageConditionText } from './match-requirements'
 import { getProgramFeedIndex } from './program-feed'
@@ -50,7 +50,7 @@ function extractUniversityMatchRankings(university: University, today: string) {
   if (qsCurrent && currentBest) {
     return { qsRank: qsCurrent.rankMin, bestRank: currentBest.rankMin, bestRankSystem: currentBest.system }
   }
-  const allRankings = [...(university.rankings ?? [])].sort((a, b) => b.year - a.year)
+  const allRankings = [...effectiveUniversityRankings(university)].sort((a, b) => b.year - a.year)
   const qsFallback = qsCurrent ?? allRankings.find(r => r.system === 'qs')
   const bestFallback = currentBest ?? (() => {
     const newestBySystem = new Map<UniversityRanking['system'], UniversityRanking>()

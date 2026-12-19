@@ -5,7 +5,7 @@ import type { University } from '@/lib/data/types'
 import { formatDate } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
 import {
-  rankingEditionLabel, rankingFilterKeys, rankingFilterLabel, rankingFilterOptions, rankingFilterText,
+  effectiveUniversityRankings, rankingEditionLabel, rankingFilterKeys, rankingFilterLabel, rankingFilterOptions, rankingFilterText,
   type RankingFilters,
 } from '@/lib/data/rankings'
 
@@ -28,10 +28,11 @@ export function RankingNotice({ locale }: { locale: LaunchLocale }) {
 }
 
 export function UniversityRankingLinks({ university, locale }: { university: University; locale: LaunchLocale }) {
-  if (!university.rankings?.length) return null
+  const rankings = effectiveUniversityRankings(university)
+  if (!rankings.length) return null
   const copy = getMessages(locale).common
   const today = getTodayDate()
-  const latest = [...new Map([...university.rankings].sort((left, right) => left.year - right.year).map((ranking) => [ranking.system, ranking])).values()]
+  const latest = [...new Map([...rankings].sort((left, right) => left.year - right.year).map((ranking) => [ranking.system, ranking])).values()]
   return <div className="tag-list">
     {latest.map((ranking) => {
       const key = rankingFilterKeys.find((item) => ({ qsRankMax: 'qs', theRankMax: 'the', usNewsRankMax: 'usnews', arwuRankMax: 'arwu' }[item] === ranking.system))!

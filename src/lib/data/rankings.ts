@@ -1,6 +1,7 @@
 import type { LaunchLocale } from '@/i18n/config'
 import type { University, UniversityRanking } from './types'
 import { getTodayDate } from './freshness'
+import { UNIVERSITY_RANKINGS_SUPPLEMENT } from './university-rankings-supplement'
 
 export const rankingFilterKeys = ['qsRankMax', 'theRankMax', 'usNewsRankMax', 'arwuRankMax'] as const
 export type RankingFilterKey = (typeof rankingFilterKeys)[number]
@@ -19,8 +20,21 @@ export function parseRankingFilters(params: Record<string, string | string[] | u
   })) as RankingFilters
 }
 
+/**
+ * Base `university.rankings` always win for a given ranking system; the verified
+ * supplement only fills systems the base record does not carry at all.
+ */
+export function effectiveUniversityRankings(university: Pick<University, 'slug' | 'rankings'>): UniversityRanking[] {
+  const base = university.rankings ?? []
+  const supplement = Object.hasOwn(UNIVERSITY_RANKINGS_SUPPLEMENT, university.slug) ? UNIVERSITY_RANKINGS_SUPPLEMENT[university.slug] : undefined
+  if (!supplement?.length) return base as UniversityRanking[]
+  const baseSystems = new Set(base.map((ranking) => ranking.system))
+  const filler = supplement.filter((ranking) => !baseSystems.has(ranking.system))
+  return filler.length ? [...base, ...filler] : base as UniversityRanking[]
+}
+
 export function latestUniversityRanking(university: University, system: UniversityRanking['system'], today = getTodayDate()): UniversityRanking | undefined {
-  const ranking = university.rankings?.filter((ranking) => ranking.system === system)
+  const ranking = effectiveUniversityRankings(university).filter((ranking) => ranking.system === system)
     .sort((left, right) => right.year - left.year)[0]
   return ranking && (!ranking.reviewAfter || ranking.reviewAfter >= today) ? ranking : undefined
 }

@@ -1,5 +1,6 @@
 import { RoundedSelect } from '@/components/ui/RoundedSelect'
 import Link from 'next/link'
+import { getUniversitySummary } from '@/lib/data/university-enrichment'
 import { Badge, Button, Card, EmptyState, LinkButton, VerificationBadge } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
@@ -219,7 +220,7 @@ export function UniversityExplorerV2({
               <h2 className="record-card__title">{localize(institution.name, locale)}</h2>
               {city ? <p className="record-card__place">⌖ {localize(city.name, locale)}</p> : null}
             </div>
-            <p className="record-card__summary">{localize(institution.summary, locale)}</p>
+            <p className="record-card__summary">{localize(getUniversitySummary(institution.slug, institution.summary), locale)}</p>
             <UniversityRankingLinks university={institution} locale={locale} />
             <div className="tag-list">
               {disciplines.slice(0, 3).map((discipline) => (
