@@ -27,6 +27,8 @@ import * as dataLoad from '@/lib/data/load'
 import { resolveProgramLifecycle } from '@/lib/data/publication'
 import type { DataBundle } from '@/lib/data/types'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
+import { getUniversitySummary } from '@/lib/data/university-enrichment'
+import { universityTierBadges } from '@/lib/data/university-tier-badges'
 import { providerLabel } from '@/lib/data/scholarship'
 import { EXPANDED_SCHOLARSHIPS } from '@/lib/data/scholarship-expanded-catalog'
 import { isEligibleScholarship, scholarshipAppliesToUniversity } from '@/lib/data/scholarship-scope'
@@ -61,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const data = await loadUniversityBundle(getTodayDate())
   const university = data.universities.find((item) => item.slug === canonicalUniversitySlug(slug))
   if (!university) return {}
-  return pageMetadata(locale, localize(university.name, locale), localize(university.summary, locale), `universities/${university.slug}`)
+  return pageMetadata(locale, localize(university.name, locale), localize(getUniversitySummary(university.slug, university.summary), locale), `universities/${university.slug}`)
 }
 
 async function checkServerTier2Unlocked(): Promise<boolean> {
@@ -141,7 +143,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     '@context': 'https://schema.org',
     '@type': 'CollegeOrUniversity',
     name: uniName,
-    description: university.summary ? localize(university.summary, locale) : undefined,
+    description: getUniversitySummary(university.slug, university.summary) ? localize(getUniversitySummary(university.slug, university.summary), locale) : undefined,
     url: canonicalUrl,
     sameAs: [university.officialUrl, university.admissionsUrl].filter((value): value is string => Boolean(value)),
     address: city ? { '@type': 'PostalAddress', addressLocality: localize(city.name, locale), addressCountry: 'CN' } : undefined,
@@ -154,7 +156,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
 
   return <>
     <script type="application/ld+json" data-program-revision={unifiedPrograms.revision} data-public-program-count={unifiedPrograms.total} dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-    <PageHero variant="compact" eyebrow={city ? `${localize(city.name, locale)} · ${university.region ? regionLabels(locale)[university.region] : messages.common.unknown}` : university.region ? regionLabels(locale)[university.region] : messages.common.unknown} title={localize(university.name, locale)} description={localize(university.summary, locale)} actions={<><a className="atlas-button atlas-button--primary atlas-button--medium" href={university.admissionsUrl || university.officialUrl} target="_blank" rel="noreferrer">{university.admissionsUrl ? copy.admission : messages.common.officialSource} ↗</a><LinkButton href={`/${locale}/match`} variant="secondary" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton><a className="atlas-button atlas-button--ghost atlas-button--medium" href={university.officialUrl} target="_blank" rel="noreferrer">{copy.official} ↗</a></>} meta={<VerificationBadge collection="universities" recordId={university.id} status={university.status} verifiedAt={university.verifiedAt} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />} />
+    <PageHero variant="compact" eyebrow={city ? `${localize(city.name, locale)} · ${university.region ? regionLabels(locale)[university.region] : messages.common.unknown}` : university.region ? regionLabels(locale)[university.region] : messages.common.unknown} title={localize(university.name, locale)} description={localize(getUniversitySummary(university.slug, university.summary), locale)} actions={<><a className="atlas-button atlas-button--primary atlas-button--medium" href={university.admissionsUrl || university.officialUrl} target="_blank" rel="noreferrer">{university.admissionsUrl ? copy.admission : messages.common.officialSource} ↗</a><LinkButton href={`/${locale}/match`} variant="secondary" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton><a className="atlas-button atlas-button--ghost atlas-button--medium" href={university.officialUrl} target="_blank" rel="noreferrer">{copy.official} ↗</a></>} meta={<VerificationBadge collection="universities" recordId={university.id} status={university.status} verifiedAt={university.verifiedAt} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />} />
     <div className="atlas-container">
       <DataFreshnessPanel record={university} locale={locale} today={today} />
       <UniversityRankingLinks university={university} locale={locale} />
@@ -169,7 +171,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     </section>
     <section className="atlas-container section-block--tight detail-layout">
       <div className="detail-main">
-        <div className="prose-panel"><h2>{copy.facts}</h2><p>{localize(university.summary, locale)}</p><div className="tag-list">{fields.map((field) => <Badge key={field} tone="neutral">{disciplineLabels(locale)[field]}</Badge>)}</div></div>
+        <div className="prose-panel"><h2>{copy.facts}</h2><p>{localize(getUniversitySummary(university.slug, university.summary), locale)}</p>{universityTierBadges(university.slug, locale).length ? <div className="tag-list" data-testid="university-tier-tags">{universityTierBadges(university.slug, locale).map((label) => <Badge key={label} tone="gold">{label}</Badge>)}</div> : null}<div className="tag-list">{fields.map((field) => <Badge key={field} tone="neutral">{disciplineLabels(locale)[field]}</Badge>)}</div></div>
         <div>
           <SectionHeading title={copy.programs} level={2} />
           {unifiedPrograms.items.length ? <div className="content-grid content-grid--two">

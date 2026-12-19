@@ -4,7 +4,7 @@ import { classifyProgramField, isProgramField, programSearchKeywords } from '@/l
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
 import { hasCurrentDirectoryCycleDates, hasCurrentDirectoryField, hasCurrentDirectoryTuition } from '@/lib/data/discovery-state'
 import { canonicalUniversitySlug } from '@/lib/data/slug-aliases'
-import { currentUniversityRankings, hasRankingFilters, matchesUniversityRankings, type RankingFilters } from '@/lib/data/rankings'
+import { currentUniversityRankings, effectiveUniversityRankings, hasRankingFilters, matchesUniversityRankings, type RankingFilters } from '@/lib/data/rankings'
 import type {
   AdmissionCycle,
   AuditMeta,
@@ -230,7 +230,7 @@ export class CatalogApiService {
     }, this.today)
     return {
       ...university,
-      rankings: university.rankings ? currentUniversityRankings(university, this.today) : undefined,
+      rankings: effectiveUniversityRankings(university).length ? currentUniversityRankings(university, this.today) : undefined,
       summary: knownValue(dynamicMeta, 'summary', university.summary),
       disciplines,
       city: city ? { id: city.id, slug: city.slug, name: city.name, province: city.province, region: city.region } : null,
@@ -283,7 +283,7 @@ export class CatalogApiService {
       supplementaryDetails: scopedConditions ? supplementary : 'discovery' in program ? program.supplementaryDetails
         : knownValue(dynamicMeta, 'supplementaryDetails', program.supplementaryDetails ?? null) ?? undefined,
       programType: deriveProgramType(program),
-      university: { id: university.id, slug: university.slug, name: university.name, rankings: university.rankings ? currentUniversityRankings(university, this.today) : undefined },
+      university: { id: university.id, slug: university.slug, name: university.name, rankings: effectiveUniversityRankings(university).length ? currentUniversityRankings(university, this.today) : undefined },
       officialSources: officialSourcesFor(program.sourceIds, this.bundle.sources),
       fieldMeta: { ...identityMeta, ...dynamicMeta },
     }
