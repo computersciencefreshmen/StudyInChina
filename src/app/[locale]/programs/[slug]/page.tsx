@@ -36,6 +36,7 @@ import * as dataLoad from '@/lib/data/load'
 import { selectUnifiedProgramForDetail, type UnifiedProgramDetailResult } from '@/lib/data/publication'
 import type { DataBundle } from '@/lib/data/types'
 import { getProgramReplacementSlug, isWithdrawnProgramRouteSlug } from '@/lib/program-lifecycle-redirects'
+import { getProgramDetails } from '@/lib/data/program-detail-enrichment'
 import { getProgramCycleDisplayDetails } from '@/lib/data/program-details'
 import { localizeProgramSource, programSourceHref } from '@/lib/data/program-source-labels'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
@@ -194,7 +195,13 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const cycle = selectAdmissionCycle(data.admissionCycles, program.id, today)
   const hasScopedCycles = data.admissionCycles.some(item => item.programId === program.id && (item.teachingLanguage || item.applicationRound))
-  const details = getProgramCycleDisplayDetails(program, cycle, today, hasScopedCycles)
+  const enrichedDetails = getProgramDetails(program.slug, program.details)
+  const details = getProgramCycleDisplayDetails(
+    enrichedDetails && enrichedDetails !== program.details ? { ...program, details: enrichedDetails } : program,
+    cycle,
+    today,
+    hasScopedCycles,
+  )
   const applicationUrl = cycle?.teachingLanguage || cycle?.applicationRound ? cycle.applyUrl : program.applyUrl
   const badgeStatus = isArchived
     ? 'archived'

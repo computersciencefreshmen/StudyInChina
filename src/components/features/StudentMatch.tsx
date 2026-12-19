@@ -593,7 +593,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
         </div>
       </div>
       <p id="cv-local" className={styles.privacy}>{entry.local} <Link href={`/${locale}/privacy`}>{ui.privacyLink}</Link></p>
-      {(reading || notice || fileName) && <div className={styles.fileStatus}>
+      {(reading || notice || fileName || !pasteOpen) && <div className={styles.fileStatus}>
         {fileName && <span className={styles.fileName} dir="auto">{fileName}</span>}
         {(reading || notice) && <p role="status">{reading ? t.reading : notice}</p>}
         <div className={styles.statusActions}>
