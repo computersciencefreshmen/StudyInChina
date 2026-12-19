@@ -230,3 +230,44 @@
     flex-direction: column;
   }
 }
+
+/* Mobile-only catalogue top compaction (<= 600px). Desktop is untouched.
+   All copy stays in the DOM; we only tighten spacing/type and clamp visual lines. */
+@media (max-width: 600px) {
+
+
+  .quickFilters,
+  :global(.atlas-public) .quickFilters,
+  :global(html[data-design='craft'] .atlas-public) .quickFilters {
+    margin-bottom: .35rem;
+    padding-block: 0;
+  }
+
+  .quickFilter,
+  :global(.atlas-public) .quickFilter,
+  :global(html[data-design='craft'] .atlas-public) .quickFilter {
+    min-height: 2.75rem;
+  }
+
+  .panel:global(.filter-panel),
+  :global(html[data-design='craft'] .atlas-public) .panel:global(.filter-panel) {
+    padding: .45rem .6rem;
+    margin-bottom: .45rem;
+  }
+
+  :global(.atlas-public .catalog-top) .panel ~ :global(section[aria-label]:not([data-testid])),
+  :global(html[data-design='craft'] .atlas-public .catalog-top) .panel ~ :global(section[aria-label]:not([data-testid])) {
+    gap: .4rem;
+    margin-bottom: .45rem;
+    padding-block: .4rem;
+  }
+
+  :global(.atlas-public .catalog-top) .panel ~ :global(section[aria-label]:not([data-testid]) strong) {
+    font-size: 1.15rem;
+  }
+
+  :global(.atlas-public .catalog-top) .panel ~ :global(nav[aria-label]),
+  :global(html[data-design='craft'] .atlas-public .catalog-top) .panel ~ :global(nav[aria-label]) {
+    margin-block: .35rem .5rem;
+  }
+}

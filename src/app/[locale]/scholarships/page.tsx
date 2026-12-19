@@ -47,16 +47,17 @@ export default async function ScholarshipsPage({
   return <>
     <PageHero
       variant="compact"
+      className="catalog-hero"
       eyebrow={`${result.total} ${messages.nav.scholarships}`}
       title={messages.scholarships.title}
       description={messages.scholarships.intro}
       actions={<LinkButton href={`/${locale}/match`} variant="secondary">{cvMatchEntry(locale).title} →</LinkButton>}
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
-    <section className="atlas-container atlas-section">
+    <section className="atlas-container atlas-section catalog-top">
       <DiscoveryNotice locale={locale} />
-      <div className="notice" style={{ marginBlock: '0.75rem' }}>{messages.scholarships.catalogueNotice}</div>
-      <aside className="notice scholarship-notice" aria-label={cscCollection.eyebrow} data-testid="csc-scholarships-collection-shortcut">
+      <div className="notice catalog-prose-notice" style={{ marginBlock: '0.75rem' }}>{messages.scholarships.catalogueNotice}</div>
+      <aside className="notice scholarship-notice catalog-shortcut-notice" aria-label={cscCollection.eyebrow} data-testid="csc-scholarships-collection-shortcut">
         <Link className="text-link" href={`/${locale}/collections/csc-scholarship-universities`}>
           {collectionsNavLabel(locale)} · {cscCollection.title} — {cscCollection.ctaLabel} →
         </Link>

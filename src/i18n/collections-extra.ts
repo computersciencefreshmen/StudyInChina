@@ -479,7 +479,6 @@ function makeMbbsCopy(locale: LaunchLocale): CollectionPageCopy {
       primaryTableHeadings: ['项目名称与学位', '院校与城市', '学费 / 参考标准', '申请状态与截止日', '官方入口'],
       secondaryTableTitle: '主要生源国执业资质核查清单（中介通常不会主动告知）',
       secondaryTableDescription: '印度、巴基斯坦、孟加拉、尼泊尔学生报读来华临床医学前必须对照核实的关键规则。',
-      primaryCtaHrefNote: undefined,
       secondaryTableHeadings: ['生源国 / 监管机构', '核心合规卡点', '学制与实习规定', '官方核验建议'],
       highlightsTitle: '报读来华 MBBS 前的 3 条自保铁律',
       highlights: [
@@ -498,7 +497,7 @@ function makeMbbsCopy(locale: LaunchLocale): CollectionPageCopy {
         body: '直接检索院校官网招生简章、核验学费与真实截止日期。',
         ctaLabel: '进入医学项目筛查',
       },
-    } as CollectionPageCopy & { primaryCtaHrefNote?: undefined },
+    },
     ru: {
       slug: 'mbbs-in-china',
       metaTitle: 'MBBS в Китае 2027: программы медицины на английском и признание',

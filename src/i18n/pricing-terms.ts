@@ -402,25 +402,29 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
       {
         title: '1. Независимый сервис',
         paragraphs: [
-          'Сервис не представляет вузы, государственные органы или стипендиальные фонды. Официальные объявления университетов всегда имеют приоритет.',
+          'Сервис не представляет вузы, государственные органы, CSC или стипендиальные фонды.',
+          'Вы обязаны самостоятельно перепроверять окончательные сроки, стоимость, требования и визовые правила на официальных порталах университетов перед подачей заявки или оплатой.',
         ],
       },
       {
         title: '2. Аккаунты и правила использования',
         paragraphs: [
           'Просмотр каталога не требует регистрации. Вход по коду email используется только для синхронизации списка, напоминаний и оплаченных доступов.',
+          'Не загружайте конфиденциальные документы (паспорта, медсправки, выписки) в формы обратной связи. Автоматический парсинг, злоупотребление лимитами и обход проверок безопасности запрещены.',
         ],
       },
       {
         title: '3. Платные пакеты и оператор расчётов Paddle (MoR)',
         paragraphs: [
-          'Пакет для одного вуза ($9.90) и Сезонный пропуск на 180 дней ($29.00) оплачиваются разово без автопродления через авторизованного Merchant of Record Paddle.com Market Limited (Paddle.com). При апгрейде стоимость первого пакета засчитывается на 100%.',
+          'Пакет для одного вуза ($9.90) и Сезонный пропуск на 180 дней ($29.00) оплачиваются разово на 180 дней без автопродления.',
+          'Все онлайн-платежи, налоги и квитанции обрабатываются авторизованным Merchant of Record Paddle.com Market Limited (Paddle.com). При переходе на Сезонный пропуск неиспользованная стоимость первого пакета засчитывается на 100%.',
         ],
       },
       {
         title: '4. Возврат в течение 14 дней',
         paragraphs: [
-          'Вы можете запросить возврат в течение 14 дней с момента покупки по адресу support@studyinchinaatlas.com, через страницу контактов или квитанцию Paddle. При возврате или чарджбэке через Paddle.com соответствующие платные права доступа автоматически отзываются.',
+          'Вы можете запросить полный возврат в течение 14 дней с момента покупки по адресу support@studyinchinaatlas.com, через страницу контактов или квитанцию Paddle.',
+          'При оформлении возврата или чарджбэка через Paddle.com соответствующие права доступа по пакету и апгрейду автоматически отзываются.',
         ],
       },
       {
@@ -445,25 +449,29 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
       {
         title: '1. Unabhängiges Informationsangebot',
         paragraphs: [
-          'Das Projekt vertritt keine Universität, Regierung oder Stipendienstelle. Offizielle Hochschulseiten haben stets Vorrang.',
+          'Das Projekt vertritt keine Universität, Regierung, CSC-Stelle oder Stipendienstiftung.',
+          'Sie bleiben dafür verantwortlich, endgültige Fristen, Gebühren, Zulassungskriterien und Visaregeln vor einer Bewerbung oder Zahlung direkt auf den verlinkten offiziellen Hochschulseiten zu prüfen.',
         ],
       },
       {
         title: '2. Konten und zulässige Nutzung',
         paragraphs: [
           'Das Durchsuchen des Verzeichnisses erfordert kein Konto. Die optionale Anmeldung per E-Mail-Code dient ausschließlich der Synchronisierung von Merklisten, Erinnerungen und gekauften Paketen.',
+          'Übermitteln Sie keine sensiblen Ausweis-, Gesundheits- oder Finanzdokumente über Feedback-Formulare. Automatisiertes Scraping, Missbrauch von Rate-Limits oder Umgehung von Sicherheitsprüfungen ist untersagt.',
         ],
       },
       {
         title: '3. Kostenpflichtige Pakete & Paddle (Merchant of Record)',
         paragraphs: [
-          'Das Einzelhochschul-Paket ($9.90) und der 180-Tage-Saisonpass ($29.00) sind einmalige Käufe mit 180 Tagen Laufzeit ohne automatische Verlängerung. Die Abwicklung als Merchant of Record übernimmt Paddle.com Market Limited (Paddle.com); ein Einzelhochschul-Paket wird beim Upgrade zu 100 % angerechnet.',
+          'Das Einzelhochschul-Paket ($9.90) und der 180-Tage-Saisonpass ($29.00) sind einmalige Käufe mit 180 Tagen Laufzeit ohne automatische Verlängerung.',
+          'Alle Zahlungen, Steuern/MwSt. und Belege werden über Paddle.com Market Limited (Paddle.com) als autorisierten Merchant of Record abgewickelt; ein Einzelhochschul-Paket wird beim Upgrade zu 100 % angerechnet.',
         ],
       },
       {
         title: '4. 14-Tage-Erstattungsrichtlinie',
         paragraphs: [
-          'Innerhalb von 14 Tagen nach dem Kauf können Sie über support@studyinchinaatlas.com, die Kontaktseite oder Ihren Paddle-Beleg eine Erstattung anfordern. Bei Erstattung oder Rückbuchung über Paddle.com erlöschen die zugehörigen Freischaltungen automatisch.',
+          'Innerhalb von 14 Tagen nach dem Kauf können Sie über support@studyinchinaatlas.com, die Kontaktseite oder Ihren Paddle-Beleg eine volle Erstattung anfordern.',
+          'Bei Erstattung oder Rückbuchung über Paddle.com erlöschen die zugehörigen Paket- und Upgrade-Freischaltungen automatisch.',
         ],
       },
       {
@@ -488,25 +496,29 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
       {
         title: '1. Service d’information indépendant',
         paragraphs: [
-          'Ce site ne représente aucune université ni aucun organisme gouvernemental. Les avis officiels des établissements priment toujours.',
+          'Ce site ne représente aucune université, aucun organisme gouvernemental, ni le CSC ou un fonds de bourses.',
+          'Il vous appartient de revérifier les dates limites, frais, critères d’éligibilité et règles de visa directement sur les portails officiels des universités avant toute candidature ou paiement.',
         ],
       },
       {
         title: '2. Comptes et usage acceptable',
         paragraphs: [
           'Aucun compte n’est requis pour consulter le catalogue. La connexion facultative par code e-mail sert uniquement à synchroniser vos favoris, rappels et droits achetés.',
+          'N’envoyez aucun document sensible (passeport, dossier médical ou relevé financier) dans les formulaires de contact. Le scraping automatisé, l’abus de débit ou le contournement des contrôles de sécurité est interdit.',
         ],
       },
       {
         title: '3. Packs payants et Paddle (Merchant of Record)',
         paragraphs: [
-          'Le Pack 1 École ($9.90) et le Pass Saison 180 jours ($29.00) sont des achats uniques valables 180 jours sans renouvellement automatique. Paddle.com Market Limited (Paddle.com) intervient en qualité de Merchant of Record ; un Pack 1 École est crédité à 100 % lors du passage au Pass Saison.',
+          'Le Pack 1 École ($9.90) et le Pass Saison 180 jours ($29.00) sont des achats uniques valables 180 jours sans renouvellement automatique.',
+          'Paddle.com Market Limited (Paddle.com) gère les paiements, taxes applicables et reçus en qualité de Merchant of Record ; un Pack 1 École est crédité à 100 % lors du passage au Pass Saison.',
         ],
       },
       {
         title: '4. Remboursement sous 14 jours',
         paragraphs: [
-          'Un remboursement peut être demandé sous 14 jours via support@studyinchinaatlas.com, la page Contact ou votre reçu Paddle. Tout remboursement ou rejet de débit traité par Paddle.com entraîne la révocation automatique des accès associés.',
+          'Un remboursement intégral peut être demandé sous 14 jours via support@studyinchinaatlas.com, la page Contact ou votre reçu Paddle.',
+          'Tout remboursement ou rejet de débit traité par Paddle.com entraîne la révocation automatique des accès et crédits de mise à niveau associés.',
         ],
       },
       {
@@ -531,25 +543,29 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
       {
         title: '1. Servicio independiente',
         paragraphs: [
-          'Esta plataforma no representa a ninguna universidad, gobierno u organismo de becas. La información oficial publicada por cada universidad prevalece siempre.',
+          'Esta plataforma no representa a ninguna universidad, gobierno, CSC ni organismo de becas.',
+          'Sigues siendo responsable de verificar plazos finales, tasas, requisitos y normas de visado directamente en los portales universitarios oficiales antes de postular o pagar.',
         ],
       },
       {
         title: '2. Cuentas y uso permitido',
         paragraphs: [
           'Explorar el directorio no requiere cuenta. El inicio de sesión opcional por código de correo sirve únicamente para sincronizar favoritos, recordatorios y pases adquiridos.',
+          'No envíes documentos sensibles (pasaportes, historiales médicos o extractos financieros) en formularios de contacto. Queda prohibido el scraping automatizado, el abuso de límites o eludir controles de seguridad.',
         ],
       },
       {
         title: '3. Pases de pago único y Paddle (Merchant of Record)',
         paragraphs: [
-          'El Pack 1 Universidad ($9.90) y el Pase de Temporada de 180 días ($29.00) son compras únicas sin renovación automática procesadas por Paddle.com Market Limited (Paddle.com) como Merchant of Record. El importe neto del Pack 1 Universidad se descuenta al 100 % al mejorar al Pase de Temporada.',
+          'El Pack 1 Universidad ($9.90) y el Pase de Temporada de 180 días ($29.00) son compras únicas válidas por 180 días sin renovación automática.',
+          'Todos los pagos, impuestos aplicables y recibos son procesados por Paddle.com Market Limited (Paddle.com) como Merchant of Record; el importe neto del Pack 1 Universidad se descuenta al 100 % al mejorar al Pase de Temporada.',
         ],
       },
       {
         title: '4. Política de reembolso de 14 días',
         paragraphs: [
-          'Puedes solicitar un reembolso completo dentro de los 14 días posteriores a la compra en support@studyinchinaatlas.com, en Contacto o desde tu recibo de Paddle. Los reembolsos o contracargos procesados por Paddle.com revocan automáticamente los accesos asociados.',
+          'Puedes solicitar un reembolso completo dentro de los 14 días posteriores a la compra en support@studyinchinaatlas.com, en Contacto o desde tu recibo de Paddle.',
+          'Los reembolsos o contracargos procesados por Paddle.com revocan automáticamente los accesos y créditos de mejora asociados.',
         ],
       },
       {
