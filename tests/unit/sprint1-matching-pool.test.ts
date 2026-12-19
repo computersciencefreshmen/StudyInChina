@@ -228,4 +228,31 @@ describe('sprint 1 matching pool, Bilingual compatibility & ranking backfill', (
     expect(collectedInVerify).toHaveLength(16)
     expect(res.needsVerification[0]?.row.verificationTier).toBe('partial_official')
   })
+
+  it('returns 5 diversified elite matches for distinguished Bachelor->Master CS profile and preserves PKU/USTC rankings past reviewAfter', () => {
+    const data = bundleSchema.parse({ sources, cities, universities, programs, scholarships, admissionCycles })
+    const expanded = expandedStudentMatchCatalog(data, [], 'en', '2026-12-19', 's3-rank-check')
+
+    const pkuRow = expanded.find(r => r.university === 'Peking University')
+    const ustcRow = expanded.find(r => r.university === 'University of Science and Technology of China')
+    expect(pkuRow?.qsRank).toBe(13)
+    expect(pkuRow?.bestRank).toBe(13)
+    expect(ustcRow?.bestRank).toBe(39)
+
+    const result = buildStudentMatches(
+      {
+        education: 'bachelor',
+        degree: 'master',
+        field: 'computing-data',
+        language: 'English',
+        budget: '',
+        intake: '',
+        applicantTier: 'distinguished',
+      },
+      expanded,
+    )
+    expect(result.matches).toHaveLength(5)
+    expect(new Set(result.matches.map(m => m.row.university)).size).toBe(5)
+    expect((result.matches[0]?.row.bestRank ?? 999)).toBeLessThanOrEqual(100)
+  })
 })

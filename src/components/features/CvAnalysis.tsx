@@ -101,12 +101,26 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
       }
       if (!response.ok) throw new Error('cv_analysis_unavailable')
       const { profile, insights } = await response.json() as {
-        profile: { education: string | null; field: string | null }
+        profile: {
+          education: string | null
+          field: string | null
+          inProgressLevel?: 'secondary' | 'bachelor' | 'master' | 'doctorate'
+          degree?: string
+          language?: string
+          applicantTier?: 'standard' | 'strong' | 'distinguished'
+        }
         insights?: CvDeepInsights
       }
       if (request.signal.aborted) return
       onProfile(
-        { ...(profile.education ? { education: profile.education } : {}), ...(profile.field ? { field: profile.field } : {}) },
+        {
+          ...(profile.education ? { education: profile.education } : {}),
+          ...(profile.field ? { field: profile.field } : {}),
+          ...(profile.inProgressLevel ? { inProgressLevel: profile.inProgressLevel } : {}),
+          ...(profile.degree ? { degree: profile.degree } : {}),
+          ...(profile.language ? { language: profile.language } : {}),
+          ...(profile.applicantTier ? { applicantTier: profile.applicantTier } : {}),
+        },
         insights,
         safeExcerpt,
       )

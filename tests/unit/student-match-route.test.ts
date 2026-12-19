@@ -97,4 +97,36 @@ describe('mobile student match API', () => {
     expect((await POST(request({ locale: 'en', profile: { ...profile, budget: 'about 20000' } }))).status).toBe(400)
     expect(studentMatchCatalog).not.toHaveBeenCalled()
   })
+
+  it('accepts applicantTier and returns 5 diversified top-university matches ahead of rank 300+ rows', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin)
+    const makeUni = (id: string, university: string, rank: number, tier: MatchOpportunity['verificationTier']): MatchOpportunity => ({
+      ...row,
+      id,
+      slug: id,
+      cycleId: `cycle-${id}`,
+      university,
+      qsRank: rank,
+      bestRank: rank,
+      verificationTier: tier,
+      ...(tier === 'partial_official' ? { needsRefresh: true, education: null } : {}),
+    })
+    vi.mocked(studentMatchCatalog).mockReturnValue([
+      makeUni('u350', 'Regional #350 University', 350, 'verified'),
+      makeUni('pku', 'Peking University', 13, 'partial_official'),
+      makeUni('thu', 'Tsinghua University', 14, 'partial_official'),
+      makeUni('fdu', 'Fudan University', 26, 'verified'),
+      makeUni('sjtu', 'Shanghai Jiao Tong University', 36, 'partial_official'),
+      makeUni('zju', 'Zhejiang University', 47, 'partial_official'),
+    ])
+    const response = await POST(request({
+      locale: 'en',
+      profile: { ...profile, applicantTier: 'distinguished' },
+    }))
+    expect(response.status).toBe(200)
+    const payload = await response.json()
+    expect(payload.matches).toHaveLength(5)
+    expect(new Set(payload.matches.map((m: { row: MatchOpportunity }) => m.row.university)).size).toBe(5)
+    expect(payload.matches.every((m: { row: MatchOpportunity }) => (m.row.bestRank ?? 999) <= 50)).toBe(true)
+  })
 })

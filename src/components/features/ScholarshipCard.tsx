@@ -98,6 +98,12 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
       : scholarship.providerType === 'csc'
         ? cscStipendFallback[locale]
         : checkOfficialNotice[locale]
+  const resolvedAccommodation = scholarship.coverage.accommodation !== 'unknown'
+    ? scholarship.coverage.accommodation
+    : (enrichment?.accommodation ?? 'unknown')
+  const resolvedInsurance = scholarship.coverage.insurance !== 'unknown'
+    ? scholarship.coverage.insurance
+    : enrichment?.insurance
   const universities = formatUniversityCoverage(
     scholarship.universityIds.length,
     locale,
@@ -138,8 +144,8 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
     <dl className={`record-facts ${styles.supportingFacts}`}>
       <div><dt>{messages.scholarships.tuition}</dt><dd>{tuitionText}</dd></div>
       <div><dt>{messages.scholarships.stipend}</dt><dd>{stipendText}</dd></div>
-      {(scholarship.coverage.accommodation !== 'unknown' || enrichment?.accommodation) ? <div><dt>{messages.scholarships.accommodation}</dt><dd>{coverageLabel(scholarship.coverage.accommodation !== 'unknown' ? scholarship.coverage.accommodation : enrichment!.accommodation!, locale)}</dd></div> : null}
-      {(scholarship.coverage.insurance !== 'unknown' || enrichment?.insurance !== undefined) ? <div><dt>{messages.scholarships.insurance}</dt><dd>{(scholarship.coverage.insurance !== 'unknown' ? scholarship.coverage.insurance : enrichment!.insurance) ? messages.scholarships.included : messages.scholarships.notIncluded}</dd></div> : null}
+      {resolvedAccommodation !== 'unknown' ? <div><dt>{messages.scholarships.accommodation}</dt><dd>{coverageLabel(resolvedAccommodation, locale)}</dd></div> : null}
+      {resolvedInsurance !== undefined ? <div><dt>{messages.scholarships.insurance}</dt><dd>{resolvedInsurance ? messages.scholarships.included : messages.scholarships.notIncluded}</dd></div> : null}
       <div><dt>{messages.common.university}</dt><dd>{universities}</dd></div>
     </dl>
     <div className="record-card__actions">

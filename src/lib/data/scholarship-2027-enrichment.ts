@@ -1,3 +1,5 @@
+import { SHARD_SCHOLARSHIP_ENRICHMENT } from './scholarship-expanded-catalog'
+
 export type ScholarshipEnrichment = {
   tuition?: 'full' | 'partial' | 'none' | 'unknown'
   stipendCnyPerMonth?: number | null
@@ -16,12 +18,12 @@ export type ScholarshipEnrichment = {
 }
 
 /**
- * Pure presentation-layer enrichment for the 43 visible scholarships indexed in
- * the public directory snapshot. Keyed strictly by `scholarship.slug` so raw
+ * Pure presentation-layer enrichment for the base visible scholarships and
+ * expanded official entries. Keyed strictly by `scholarship.slug` so raw
  * `content/data/scholarships.json` identity files remain immutable.
- * All monetary figures and dates come from live `.edu.cn` pages fetched 2026-12-12.
+ * Hand-verified entries in `BASE_SCHOLARSHIP_2027_ENRICHMENT` take highest priority.
  */
-export const SCHOLARSHIP_2027_ENRICHMENT: Record<string, ScholarshipEnrichment> = {
+export const BASE_SCHOLARSHIP_2027_ENRICHMENT: Record<string, ScholarshipEnrichment> = {
   'xmu-new-international-students-bachelor-chinese-2027-first': {
     tuition: 'full',
     stipendCnyPerMonth: 2500,
@@ -441,6 +443,11 @@ export const SCHOLARSHIP_2027_ENRICHMENT: Record<string, ScholarshipEnrichment> 
   },
 }
 
+export const SCHOLARSHIP_2027_ENRICHMENT: Record<string, ScholarshipEnrichment> = {
+  ...SHARD_SCHOLARSHIP_ENRICHMENT,
+  ...BASE_SCHOLARSHIP_2027_ENRICHMENT,
+}
+
 export function getScholarshipEnrichment(slug: string): ScholarshipEnrichment | null {
-  return SCHOLARSHIP_2027_ENRICHMENT[slug] ?? null
+  return BASE_SCHOLARSHIP_2027_ENRICHMENT[slug] ?? SHARD_SCHOLARSHIP_ENRICHMENT[slug] ?? null
 }

@@ -30,7 +30,32 @@ export function studentMatchCopy(locale: LaunchLocale) {
     fr: 'Impossible d’extraire un texte lisible de cette image (JPG/PNG). Essayez une image plus nette, un PDF/.docx ou collez votre texte ci-dessous.',
     es: 'No se pudo reconocer texto legible en esta imagen (JPG/PNG). Prueba con una imagen más nítida, un PDF/.docx o pega tu texto abajo.',
   }[locale]
+  const applicantTierLabel = {
+    en: 'Academic standing',
+    zh: '学术背景强度',
+    ru: 'Академический уровень',
+    de: 'Akademisches Profil',
+    fr: 'Niveau académique',
+    es: 'Nivel académico',
+  }[locale]
+  const applicantTiers = {
+    en: { standard: 'Standard', strong: 'Strong', distinguished: 'Distinguished · 高材生' },
+    zh: { standard: '标准背景', strong: '优秀背景', distinguished: '拔尖 · 高材生' },
+    ru: { standard: 'Стандартный', strong: 'Сильный', distinguished: 'Выдающийся (топ)' },
+    de: { standard: 'Standard', strong: 'Stark', distinguished: 'Herausragend (Top)' },
+    fr: { standard: 'Standard', strong: 'Solide', distinguished: 'Excellent (Top)' },
+    es: { standard: 'Estándar', strong: 'Sólido', distinguished: 'Sobresaliente (Top)' },
+  }[locale]
+  const expectedBachelorBadge = {
+    en: 'Current / expected Bachelor detected',
+    zh: '已识别为本科在读 / 应届',
+    ru: 'Обнаружен текущий / ожидаемый бакалавриат',
+    de: 'Laufender / erwarteter Bachelor erkannt',
+    fr: 'Licence / Bachelor en cours détecté',
+    es: 'Grado / Bachelor en curso detectado',
+  }[locale]
   return { title, education, secondary, budget, cv, submit, met, unknown, conflict, empty, note, noFields, reading, prefilled,
+    applicantTierLabel, applicantTiers, expectedBachelorBadge,
     fileErrors: { unsupported, legacyWord, tooLarge, protectedPdf, noText, imageOnly, unreadable } }
 }
 

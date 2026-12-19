@@ -5,10 +5,14 @@ import programs from '../../content/data/programs.json'
 import scholarships from '../../content/data/scholarships.json'
 import sources from '../../content/data/sources.json'
 import universities from '../../content/data/universities.json'
+import { createJsonCatalogRepository } from '@/lib/catalog'
+import { getScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import { selectUnifiedOfficialBundle } from '@/lib/data/publication'
 import type { DataBundle, Scholarship } from '@/lib/data/types'
 import {
   parseScholarshipCatalogFilters,
   queryScholarshipCatalog,
+  queryScholarshipCatalogRepository,
   scholarshipCatalogHref,
   selectScholarshipCurrentCycle,
 } from '@/lib/scholarship-catalog'
@@ -48,6 +52,7 @@ describe('server-side scholarship catalogue', () => {
     const fullTuition: Scholarship = {
       ...data.scholarships[0],
       id: 'test-full-tuition-master',
+      slug: 'test-full-tuition-master',
       status: 'verified',
       verifiedAt: '2026-08-01',
       reviewAfter: '2026-09-01',
@@ -60,8 +65,8 @@ describe('server-side scholarship catalogue', () => {
       ...data,
       scholarships: [
         fullTuition,
-        { ...fullTuition, id: 'test-partial-tuition', coverage: { ...fullTuition.coverage, tuition: 'partial' } },
-        { ...fullTuition, id: 'test-stale-full-tuition', status: 'stale' },
+        { ...fullTuition, id: 'test-partial-tuition', slug: 'test-partial-tuition', coverage: { ...fullTuition.coverage, tuition: 'partial' } },
+        { ...fullTuition, id: 'test-stale-full-tuition', slug: 'test-stale-full-tuition', status: 'stale' },
       ],
     }
     const filters = parseScholarshipCatalogFilters({
@@ -97,6 +102,8 @@ describe('server-side scholarship catalogue', () => {
   it('keeps stale identities browseable without treating masked facts as not announced', () => {
     const staleScholarship = {
       ...data.scholarships[0],
+      id: 'test-stale-identity',
+      slug: 'test-stale-identity',
       status: 'stale' as const,
       deadline: null,
       coverage: {
@@ -168,5 +175,59 @@ describe('server-side scholarship catalogue', () => {
     expect(filters.funding).toBe('')
     expect(filters.deadline).toBe('')
     expect(filters.sort).toBe('default')
+  })
+
+  it('merges expanded scholarships and filters/sorts across enriched degree, funding, and deadline fields', () => {
+    const today = '2026-12-19'
+    const unified = selectUnifiedOfficialBundle(data, today)
+
+    const all = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({}), today, 100)
+    expect(all.total).toBeGreaterThanOrEqual(490)
+    expect(all.universityOptions.some((option) => option.value === 'hong-kong-polytechnic-university')).toBe(true)
+
+    const doctorate = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({ degree: 'doctorate' }), today, 100)
+    expect(doctorate.total).toBeGreaterThan(200)
+
+    const language = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({ degree: 'language' }), today, 100)
+    expect(language.total).toBeGreaterThan(50)
+
+    const stipend = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({ funding: 'stipend', sort: 'stipend-desc' }), today, 100)
+    expect(stipend.total).toBeGreaterThan(150)
+    const stipends = stipend.items.map(({ scholarship }) => (
+      scholarship.coverage.stipendCnyPerMonth ?? getScholarshipEnrichment(scholarship.slug)?.stipendCnyPerMonth ?? 0
+    ))
+    for (let i = 1; i < stipends.length; i++) {
+      expect(stipends[i]!).toBeLessThanOrEqual(stipends[i - 1]!)
+    }
+
+    const futureDeadlines = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({ deadline: 'future', sort: 'deadline' }), today, 100)
+    expect(futureDeadlines.total).toBeGreaterThanOrEqual(5)
+    expect(futureDeadlines.items.every(({ currentCycle }) => (
+      currentCycle.deadline !== null && currentCycle.deadline >= today
+    ))).toBe(true)
+  })
+
+  it('queries unified + expanded scholarships through the JSON repository with cursor pagination', async () => {
+    const today = '2026-12-19'
+    const repository = createJsonCatalogRepository()
+    const page1 = await queryScholarshipCatalogRepository(repository, parseScholarshipCatalogFilters({}), today)
+    expect(page1.total).toBeGreaterThanOrEqual(490)
+    expect(page1.items).toHaveLength(24)
+    expect(page1.filters.nextCursor).toBeTruthy()
+
+    const page2 = await queryScholarshipCatalogRepository(
+      repository,
+      parseScholarshipCatalogFilters({
+        page: '2',
+        cursor: page1.filters.nextCursor,
+        cursorHistory: '~',
+      }),
+      today,
+    )
+    expect(page2.page).toBe(2)
+    expect(page2.items).toHaveLength(24)
+    expect(page2.filters.cursorHistory).toEqual(['~'])
+    const page1Slugs = new Set(page1.items.map(({ scholarship }) => scholarship.slug))
+    expect(page2.items.some(({ scholarship }) => page1Slugs.has(scholarship.slug))).toBe(false)
   })
 })

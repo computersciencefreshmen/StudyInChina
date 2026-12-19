@@ -7,9 +7,13 @@ import type {
   University,
 } from '@/lib/data/types'
 import { hasCurrentDirectoryField } from '@/lib/data/discovery-state'
-import { getScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import { selectUnifiedOfficialBundle } from '@/lib/data/publication'
+import { getScholarshipEnrichment, type ScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
 import { hasRankingFilters, matchesUniversityRankings, parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/lib/data/rankings'
 import {
+  decodeJsonListCursor,
+  encodeJsonListCursor,
   readCatalogListCursorPageIndex,
   validatedCatalogCursorHistory,
 } from '@/lib/catalog/list-cursor'
@@ -198,16 +202,100 @@ export function selectScholarshipCurrentCycle(
   }
 }
 
-function matchesFunding(scholarship: Scholarship, expected: string): boolean {
+const DEGREE_SCOPE_PATTERNS: Record<DegreeLevel, RegExp> = {
+  bachelor: /\bbachelor|\bundergrad|\bug\b|本科|学士/i,
+  master: /\bmaster|\bpostgrad|\bgraduate\b|\bmba\b|\bmtcsol\b|硕士|研究生/i,
+  doctorate: /\bphd|\bdoctor|\bpostgrad|博士|研究生/i,
+  language: /\blanguage\b|chinese study|chinese language|\biclt\b|\bclec\b|non-degree|汉语|中文研修|中文进修|语言|研修|进修/i,
+  foundation: /\bfoundation\b|\bprep(?:aratory)?\b|预科/i,
+  other: /\bscholar\b|\bvisiting\b|\bexchange\b|\bother\b|访问|交流|学者|其他/i,
+}
+
+function resolveCatalogScholarships(data: DataBundle): Scholarship[] {
+  return data.scholarships.length >= 40 && data.universities.length >= 50
+    ? getMergedCatalogScholarships(data.scholarships)
+    : data.scholarships
+}
+
+type EffectiveCoverage = {
+  tuition: Scholarship['coverage']['tuition'] | null
+  accommodation: Scholarship['coverage']['accommodation'] | null
+  insurance: Scholarship['coverage']['insurance'] | null
+  stipendCnyPerMonth: number | null
+}
+
+function resolveEffectiveCoverage(
+  scholarship: Scholarship,
+  enrichment: ScholarshipEnrichment | null,
+  today: string,
+): EffectiveCoverage {
+  const tuition = hasCurrentDirectoryField(scholarship, 'coverage.tuition', today)
+    && scholarship.coverage.tuition !== 'unknown'
+    ? scholarship.coverage.tuition
+    : enrichment?.tuition && enrichment.tuition !== 'unknown'
+      ? enrichment.tuition
+      : hasCurrentDirectoryField(scholarship, 'coverage.tuition', today)
+        ? scholarship.coverage.tuition
+        : null
+
+  const accommodation = hasCurrentDirectoryField(scholarship, 'coverage.accommodation', today)
+    && scholarship.coverage.accommodation !== 'unknown'
+    ? scholarship.coverage.accommodation
+    : enrichment?.accommodation && enrichment.accommodation !== 'unknown'
+      ? enrichment.accommodation
+      : hasCurrentDirectoryField(scholarship, 'coverage.accommodation', today)
+        ? scholarship.coverage.accommodation
+        : null
+
+  const insurance = hasCurrentDirectoryField(scholarship, 'coverage.insurance', today)
+    && scholarship.coverage.insurance !== 'unknown'
+    ? scholarship.coverage.insurance
+    : enrichment?.insurance !== undefined
+      ? enrichment.insurance
+      : hasCurrentDirectoryField(scholarship, 'coverage.insurance', today)
+        ? scholarship.coverage.insurance
+        : null
+
+  const stipendCnyPerMonth = hasCurrentDirectoryField(scholarship, 'coverage.stipendCnyPerMonth', today)
+    && scholarship.coverage.stipendCnyPerMonth !== null
+    ? scholarship.coverage.stipendCnyPerMonth
+    : enrichment?.stipendCnyPerMonth !== undefined && enrichment.stipendCnyPerMonth !== null
+      ? enrichment.stipendCnyPerMonth
+      : null
+
+  return { tuition, accommodation, insurance, stipendCnyPerMonth }
+}
+
+function matchesFunding(
+  scholarship: Scholarship,
+  enrichment: ScholarshipEnrichment | null,
+  expected: string,
+  today: string,
+): boolean {
   if (!expected) return true
-  if (expected === 'full-tuition') return scholarship.coverage.tuition === 'full'
-  if (expected === 'partial-tuition') return scholarship.coverage.tuition === 'partial'
-  if (expected === 'stipend') return (scholarship.coverage.stipendCnyPerMonth || 0) > 0
+  const effective = resolveEffectiveCoverage(scholarship, enrichment, today)
+  if (expected === 'full-tuition') return effective.tuition === 'full'
+  if (expected === 'partial-tuition') return effective.tuition === 'partial'
+  if (expected === 'stipend') return (effective.stipendCnyPerMonth || 0) > 0
   if (expected === 'accommodation') {
-    return scholarship.coverage.accommodation === 'full'
-      || scholarship.coverage.accommodation === 'partial'
+    return effective.accommodation === 'full' || effective.accommodation === 'partial'
   }
-  return scholarship.coverage.insurance === true
+  return effective.insurance === true
+}
+
+function matchesDegreeScope(
+  programs: Program[],
+  enrichment: ScholarshipEnrichment | null,
+  expected: string,
+): boolean {
+  if (!expected) return true
+  if (programs.length > 0) {
+    return programs.some((item) => item.degreeLevel === expected)
+  }
+  const scopeText = `${enrichment?.degreeScope?.en ?? ''} ${enrichment?.degreeScope?.zh ?? ''}`.trim()
+  if (!scopeText) return false
+  const pattern = DEGREE_SCOPE_PATTERNS[expected as DegreeLevel]
+  return pattern ? pattern.test(scopeText) : false
 }
 
 function matchesDeadline(
@@ -236,6 +324,12 @@ function deadlineSortKey(item: ScholarshipCatalogItem, today: string): string {
   return '2:9999-12-31'
 }
 
+function effectiveStipendSortValue(scholarship: Scholarship): number {
+  return scholarship.coverage.stipendCnyPerMonth
+    ?? getScholarshipEnrichment(scholarship.slug)?.stipendCnyPerMonth
+    ?? -1
+}
+
 function defaultScholarshipRichnessScore(item: ScholarshipCatalogItem, today: string): number {
   const s = item.scholarship
   const enrichment = getScholarshipEnrichment(s.slug)
@@ -246,11 +340,15 @@ function defaultScholarshipRichnessScore(item: ScholarshipCatalogItem, today: st
     if (enrichment.deadline2027) score += 25
     if (enrichment.stipendCnyPerMonth !== null && enrichment.stipendCnyPerMonth !== undefined) score += 12
     if (enrichment.tuition && enrichment.tuition !== 'unknown') score += 8
+    if (enrichment.accommodation === 'full' || enrichment.accommodation === 'partial') score += 4
+    if (enrichment.insurance === true) score += 3
+    if (enrichment.officialSourceUrl) score += 4
   }
   if (item.currentCycle.deadline && item.currentCycle.deadline >= today) score += 30
   else if (item.currentCycle.deadline) score += 15
   if (s.coverage.stipendCnyPerMonth !== null) score += 12
   if (s.coverage.tuition !== 'unknown') score += 10
+  if (s.applicationUrl) score += 4
   if (s.providerType === 'csc') score += 6
   if (s.universityIds.length > 0) score += 2
   return score
@@ -263,8 +361,10 @@ function sortEntries(
 ): ScholarshipCatalogItem[] {
   if (sort === 'default') {
     return entries.sort(
-      (left, right) =>
-        defaultScholarshipRichnessScore(right, today) - defaultScholarshipRichnessScore(left, today),
+      (left, right) => (
+        defaultScholarshipRichnessScore(right, today) - defaultScholarshipRichnessScore(left, today)
+        || left.scholarship.slug.localeCompare(right.scholarship.slug, 'en')
+      ),
     )
   }
   return entries.sort((left, right) => {
@@ -275,16 +375,19 @@ function sortEntries(
     } else if (sort === 'deadline') {
       order = deadlineSortKey(left, today).localeCompare(deadlineSortKey(right, today))
     } else {
-      order = (right.scholarship.coverage.stipendCnyPerMonth || -1)
-        - (left.scholarship.coverage.stipendCnyPerMonth || -1)
+      order = effectiveStipendSortValue(right.scholarship)
+        - effectiveStipendSortValue(left.scholarship)
     }
     return order || left.scholarship.slug.localeCompare(right.scholarship.slug, 'en')
   })
 }
 
-function catalogOptions(data: DataBundle): ScholarshipCatalogOption[] {
-  const universityIds = new Set(data.scholarships.flatMap((item) => item.universityIds))
-  const programIds = new Set(data.scholarships.flatMap((item) => item.programIds))
+function catalogOptions(
+  data: DataBundle,
+  scholarships: readonly Scholarship[] = resolveCatalogScholarships(data),
+): ScholarshipCatalogOption[] {
+  const universityIds = new Set(scholarships.flatMap((item) => item.universityIds))
+  const programIds = new Set(scholarships.flatMap((item) => item.programIds))
   for (const program of data.programs) {
     if (programIds.has(program.id)) universityIds.add(program.universityId)
   }
@@ -305,8 +408,10 @@ export function queryScholarshipCatalog(
 ): ScholarshipCatalogResult {
   const universitiesById = new Map(data.universities.map((item) => [item.id, item]))
   const programsById = new Map(data.programs.map((item) => [item.id, item]))
+  const catalogScholarships = resolveCatalogScholarships(data)
 
-  const matching = data.scholarships.flatMap((scholarship): ScholarshipCatalogItem[] => {
+  const matching = catalogScholarships.flatMap((scholarship): ScholarshipCatalogItem[] => {
+    const enrichment = getScholarshipEnrichment(scholarship.slug)
     const universities = scholarship.universityIds.flatMap((id) => {
       const university = universitiesById.get(id)
       return university ? [university] : []
@@ -322,26 +427,33 @@ export function queryScholarshipCatalog(
         return university ? [university] : []
       }),
     ].map((university) => [university.id, university])).values()]
-    const currentCycle = selectScholarshipCurrentCycle(scholarship, today)
+    const effectiveDeadline = scholarship.deadline ?? enrichment?.deadline2027 ?? null
+    const currentCycle = effectiveDeadline !== scholarship.deadline
+      ? selectScholarshipCurrentCycle({ ...scholarship, deadline: effectiveDeadline }, today)
+      : selectScholarshipCurrentCycle(scholarship, today)
+    const hasKnownDeadline = hasCurrentDirectoryField(scholarship, 'deadline', today)
+      || Boolean(enrichment)
+    const deadlineFilterAuthorized = filters.deadline === 'not-announced'
+      ? hasKnownDeadline
+      : hasCurrentDirectoryField(scholarship, 'deadline', today) || Boolean(enrichment?.deadline2027)
 
     const matches = includesQuery([
       scholarship.name,
       scholarship.summary,
       scholarship.providerType,
+      enrichment?.degreeScope,
+      enrichment?.stipendRangeNote,
+      enrichment?.nationalityScope,
       universities.map((item) => item.name),
       programs.map((item) => item.name),
     ], filters.query)
       && (!filters.institution || rankingUniversities.some((item) => (
         item.slug === filters.institution || item.id === filters.institution
       )))
-      && (!filters.degree || programs.some((item) => item.degreeLevel === filters.degree))
-      && (!filters.funding || (
-        hasCurrentDirectoryField(scholarship, filters.funding === 'full-tuition' || filters.funding === 'partial-tuition' ? 'coverage.tuition'
-          : filters.funding === 'stipend' ? 'coverage.stipendCnyPerMonth' : `coverage.${filters.funding}`, today)
-        && matchesFunding(scholarship, filters.funding)
-      ))
+      && matchesDegreeScope(programs, enrichment, filters.degree)
+      && matchesFunding(scholarship, enrichment, filters.funding, today)
       && (!filters.deadline || (
-        hasCurrentDirectoryField(scholarship, 'deadline', today) && matchesDeadline(currentCycle, filters.deadline, today)
+        deadlineFilterAuthorized && matchesDeadline(currentCycle, filters.deadline, today)
       ))
 
     const matchesRankings = !hasRankingFilters(filters) || rankingUniversities.some((university) => (
@@ -365,7 +477,7 @@ export function queryScholarshipCatalog(
     page,
     pageCount,
     pageSize: normalizedPageSize,
-    universityOptions: catalogOptions(data),
+    universityOptions: catalogOptions(data, catalogScholarships),
   }
 }
 
@@ -420,11 +532,65 @@ function repositoryScholarshipResult(
   }
 }
 
+function jsonScholarshipQueryFingerprint(
+  filters: ScholarshipCatalogFilters,
+  today: string,
+): string {
+  return JSON.stringify([
+    'unified-scholarships-v1',
+    today,
+    ...rankingFilterKeys.map((key) => [key, filters[key] ?? '']),
+    ['q', filters.query],
+    ['institution', filters.institution],
+    ['degree', filters.degree],
+    ['funding', filters.funding],
+    ['deadline', filters.deadline],
+    ['sort', filters.sort],
+  ])
+}
+
 export async function queryScholarshipCatalogRepository(
   repository: CatalogRepository,
   filters: ScholarshipCatalogFilters,
   today: string,
 ): Promise<ScholarshipCatalogResult> {
+  if (repository.mode === 'json' && typeof repository.getBundle === 'function') {
+    const fingerprint = jsonScholarshipQueryFingerprint(filters, today)
+    let cursor = filters.cursor || undefined
+    let cursorPageIndex = cursor
+      ? readCatalogListCursorPageIndex(cursor, 'scholarships')
+      : null
+    if (cursor && cursorPageIndex !== null) {
+      try {
+        cursorPageIndex = decodeJsonListCursor(cursor, 'scholarships', fingerprint)
+      } catch {
+        cursor = undefined
+        cursorPageIndex = null
+      }
+    } else {
+      cursor = undefined
+    }
+    const history = cursor
+      ? validatedCatalogCursorHistory(cursor, filters.cursorHistory, cursorPageIndex)
+      : []
+    const page = cursor && cursorPageIndex !== null ? cursorPageIndex : 1
+    const rawBundle = await repository.getBundle()
+    const unifiedBundle = selectUnifiedOfficialBundle(rawBundle, today)
+    const result = queryScholarshipCatalog(unifiedBundle, { ...filters, page }, today)
+    const nextCursor = result.page < result.pageCount
+      ? encodeJsonListCursor('scholarships', fingerprint, result.page + 1)
+      : undefined
+    return {
+      ...result,
+      filters: {
+        ...result.filters,
+        cursor: cursor ?? '',
+        cursorHistory: history,
+        nextCursor,
+      },
+    }
+  }
+
   let cursor = filters.cursor || undefined
   const cursorPageIndex = cursor
     ? readCatalogListCursorPageIndex(cursor, 'scholarships')

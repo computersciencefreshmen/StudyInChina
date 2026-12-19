@@ -28,6 +28,8 @@ import { resolveProgramLifecycle } from '@/lib/data/publication'
 import type { DataBundle } from '@/lib/data/types'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { providerLabel } from '@/lib/data/scholarship'
+import { EXPANDED_SCHOLARSHIPS } from '@/lib/data/scholarship-expanded-catalog'
+import { isEligibleScholarship, scholarshipAppliesToUniversity } from '@/lib/data/scholarship-scope'
 import { canonicalUniversitySlug } from '@/lib/data/slug-aliases'
 import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale, siteUrl } from '@/lib/site'
@@ -95,7 +97,18 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     return lifecycle !== 'archived' && lifecycle !== 'withdrawn'
   })
   const fields = [...new Set(programs.map((item) => item.discipline))]
-  const scholarships = data.scholarships.filter((item) => item.universityIds.includes(university.id))
+  const citiesById = new Map(data.cities.map((item) => [item.id, item]))
+  const universitiesById = new Map(data.universities.map((item) => [item.id, item]))
+  const baseScholarships = data.scholarships.filter((item) => item.universityIds.includes(university.id))
+  const seenScholarshipIds = new Set(baseScholarships.map((item) => item.id))
+  const seenScholarshipSlugs = new Set(baseScholarships.map((item) => item.slug))
+  const linkedExpandedScholarships = EXPANDED_SCHOLARSHIPS.filter((item) => (
+    !seenScholarshipIds.has(item.id)
+    && !seenScholarshipSlugs.has(item.slug)
+    && isEligibleScholarship(item, today)
+    && scholarshipAppliesToUniversity(item, university, citiesById, universitiesById)
+  ))
+  const scholarships = [...baseScholarships, ...linkedExpandedScholarships]
   const nationalPathways = data.scholarships.filter(
     (item) => item.universityIds.length === 0 && item.providerType === 'csc',
   ).slice(0, 4)

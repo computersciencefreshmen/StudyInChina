@@ -1,15 +1,19 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import admissionCyclesJson from '../../content/data/admission-cycles.json'
 import programsJson from '../../content/data/programs.json'
 import universitiesJson from '../../content/data/universities.json'
 import { CollectedProgramCard } from '@/components/features/CollectedProgram'
+import { filterDrawerLabel } from '@/components/features/CollapsibleFilterDrawer'
 import { ProgramExplorer } from '@/components/features/ProgramExplorer'
 import { ProgramExplorerV2 } from '@/components/features/ProgramExplorerV2'
 import { ProgramCard } from '@/components/features/RecordCards'
+import { ScholarshipExplorerV2 } from '@/components/features/ScholarshipExplorerV2'
+import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { classifyProgramField } from '@/lib/data/fields'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
+import { parseScholarshipCatalogFilters, type ScholarshipCatalogResult } from '@/lib/scholarship-catalog'
 import { filterPrograms } from '@/lib/search'
 import type { AdmissionCycle, Program, University } from '@/lib/data/types'
 import type { CollectedProgramItem, UnifiedProgramResult } from '@/lib/unified-programs'
@@ -187,4 +191,146 @@ describe('ProgramExplorer', () => {
     expect(container.querySelector('[data-needs-refresh="true"]')).toHaveTextContent('Needs refresh')
     expect(container.querySelector('[data-last-verified="2026-06-01"]')).toHaveTextContent('Jun 1, 2026')
   })
+
+  it('renders compact mobile filter drawer collapsed by default with active filter count in ProgramExplorerV2', () => {
+    const baseResult: UnifiedProgramResult = {
+      items: [],
+      partialItems: [],
+      partialTotal: 0,
+      partialPage: 1,
+      partialPageCount: 0,
+      partialPageSize: 24,
+      revision: 'rev-1',
+      sourceConditionsUnknown: 0,
+      filters: parseProgramCatalogFilters({
+        q: 'robotics',
+        degree: 'master',
+        language: 'English',
+        qsRankMax: '100',
+      }),
+      total: 12,
+      totalExact: true,
+      page: 1,
+      pageCount: 1,
+      pageSize: 24,
+      universityOptions: [],
+      cityOptions: [],
+    }
+
+    const { container, rerender } = render(
+      <ProgramExplorerV2
+        result={baseResult}
+        locale="en"
+        messages={getMessages('en')}
+        today="2026-12-14"
+      />,
+    )
+
+    const toggle = screen.getByTestId('mobile-filter-toggle')
+    const drawer = screen.getByTestId('collapsible-filter-drawer')
+    expect(toggle).toHaveAttribute('type', 'button')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', 'program-filters-drawer')
+    expect(toggle).toHaveTextContent('Filters (3)')
+    expect(drawer).toHaveAttribute('id', 'program-filters-drawer')
+    expect(drawer).toHaveAttribute('data-open', 'false')
+
+    // All GET form controls remain in the form even while collapsed on mobile.
+    expect(container.querySelector('form[method="get"] select[name="degree"]')).toHaveValue('master')
+    expect(container.querySelector('form[method="get"] select[name="language"]')).toHaveValue('English')
+    expect(container.querySelector('form[method="get"] select[name="qsRankMax"]')).toHaveValue('100')
+
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(drawer).toHaveAttribute('data-open', 'true')
+
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(drawer).toHaveAttribute('data-open', 'false')
+
+    // Only query active (no dropdown filters) shows plain Filters label without count.
+    rerender(
+      <ProgramExplorerV2
+        result={{
+          ...baseResult,
+          filters: parseProgramCatalogFilters({ q: 'robotics' }),
+        }}
+        locale="en"
+        messages={getMessages('en')}
+        today="2026-12-14"
+      />,
+    )
+    expect(screen.getByTestId('mobile-filter-toggle')).toHaveTextContent(/^Filters$/)
+  })
+
+  it('renders compact mobile filter drawer collapsed by default with active filter count in ScholarshipExplorerV2', () => {
+    const result: ScholarshipCatalogResult = {
+      items: [],
+      filters: parseScholarshipCatalogFilters({ funding: 'full-tuition', institution: 'tsinghua' }),
+      total: 8,
+      totalExact: true,
+      page: 1,
+      pageCount: 1,
+      pageSize: 24,
+      universityOptions: [{ value: 'tsinghua', name: { en: 'Tsinghua University', zh: '清华大学' } }],
+    }
+
+    const { container } = render(
+      <ScholarshipExplorerV2
+        result={result}
+        locale="en"
+        messages={getMessages('en')}
+        today="2026-12-14"
+      />,
+    )
+
+    const toggle = screen.getByTestId('mobile-filter-toggle')
+    const drawer = screen.getByTestId('collapsible-filter-drawer')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', 'scholarship-filters-drawer')
+    expect(toggle).toHaveTextContent('Filters (2)')
+    expect(drawer).toHaveAttribute('id', 'scholarship-filters-drawer')
+    expect(drawer).toHaveAttribute('data-open', 'false')
+    expect(container.querySelector('form[method="get"] select[name="funding"]')).toHaveValue('full-tuition')
+    expect(container.querySelector('form[method="get"] select[name="institution"]')).toHaveValue('tsinghua')
+
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(drawer).toHaveAttribute('data-open', 'true')
+  })
+
+  it.each<LaunchLocale>(['en', 'zh', 'ru', 'de', 'fr', 'es'])(
+    'localizes mobile filter toggle label in %s',
+    (locale) => {
+      const result: UnifiedProgramResult = {
+        items: [],
+        partialItems: [],
+        partialTotal: 0,
+        partialPage: 1,
+        partialPageCount: 0,
+        partialPageSize: 24,
+        revision: 'rev-1',
+        sourceConditionsUnknown: 0,
+        filters: parseProgramCatalogFilters({ degree: 'master' }),
+        total: 1,
+        totalExact: true,
+        page: 1,
+        pageCount: 1,
+        pageSize: 24,
+        universityOptions: [],
+        cityOptions: [],
+      }
+
+      render(
+        <ProgramExplorerV2
+          result={result}
+          locale={locale}
+          messages={getMessages(locale)}
+          today="2026-12-14"
+        />,
+      )
+
+      expect(screen.getByTestId('mobile-filter-toggle')).toHaveTextContent(`${filterDrawerLabel(locale)} (1)`)
+    },
+  )
 })

@@ -183,6 +183,8 @@ const summaryCopy = {
     pastePlaceholder: 'Paste your education, major, graduation dates, or language scores…',
     pasteApply: 'Read pasted text',
     pasteSource: 'Pasted CV text',
+    academicStrength: 'Academic standing',
+    suggestedTarget: 'Suggested target',
   },
   zh: {
     heading: '本机识别到的学业背景',
@@ -200,6 +202,8 @@ const summaryCopy = {
     pastePlaceholder: '粘贴你的教育经历、专业、毕业时间或语言成绩…',
     pasteApply: '读取粘贴的文字',
     pasteSource: '粘贴的简历文字',
+    academicStrength: '学术背景',
+    suggestedTarget: '建议目标学位',
   },
   ru: {
     heading: 'Распознано локально из резюме',
@@ -217,6 +221,8 @@ const summaryCopy = {
     pastePlaceholder: 'Вставьте образование, специальность, годы окончания и языковые сертификаты…',
     pasteApply: 'Прочитать текст',
     pasteSource: 'Вставленный текст',
+    academicStrength: 'Академический профиль',
+    suggestedTarget: 'Целевая степень',
   },
   de: {
     heading: 'Lokal aus dem Lebenslauf erkannt',
@@ -234,6 +240,8 @@ const summaryCopy = {
     pastePlaceholder: 'Studium, Fachrichtung, Abschlussdaten oder Sprachzertifikate einfügen…',
     pasteApply: 'Text auslesen',
     pasteSource: 'Eingefügter Text',
+    academicStrength: 'Profilstärke',
+    suggestedTarget: 'Zielabschluss',
   },
   fr: {
     heading: 'Identifié localement depuis votre CV',
@@ -251,6 +259,8 @@ const summaryCopy = {
     pastePlaceholder: 'Collez vos diplômes, domaine, dates ou scores de langue…',
     pasteApply: 'Lire le texte collé',
     pasteSource: 'Texte collé',
+    academicStrength: 'Niveau académique',
+    suggestedTarget: 'Diplôme visé',
   },
   es: {
     heading: 'Reconocido localmente en tu CV',
@@ -268,6 +278,8 @@ const summaryCopy = {
     pastePlaceholder: 'Pega tus estudios, especialidad, fechas de graduación o certificados…',
     pasteApply: 'Leer texto pegado',
     pasteSource: 'Texto pegado',
+    academicStrength: 'Perfil académico',
+    suggestedTarget: 'Título objetivo',
   },
 } as const satisfies Record<LaunchLocale, object>
 
