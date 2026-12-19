@@ -10,6 +10,8 @@ import { getMessages } from '@/i18n/messages'
 import { parseProgramCatalogFilters, selectProgramCatalogItems } from '@/lib/program-catalog'
 import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { getProgramFeedIndex } from '@/lib/program-feed'
+import { AFRICA_MENA_COUNTRY_PROFILES } from './country-shard-africa-mena'
+import { CENTRAL_ASIA_SEA_SHARD_PROFILES } from './country-shard-central-asia-sea'
 import {
   combineProgramRecords,
   unifiedCatalogRevision,
@@ -24,6 +26,12 @@ export const ALL_COUNTRY_SLUGS = [
   'bangladesh',
   'nigeria',
   'russia',
+  'kazakhstan',
+  'malaysia',
+  'uzbekistan',
+  'kenya',
+  'ghana',
+  'egypt',
 ] as const
 export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
 export type CountryTrackSlug = SeaCountrySlug
@@ -76,6 +84,8 @@ export interface SeaCountryProfile {
 }
 
 const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
+  ...CENTRAL_ASIA_SEA_SHARD_PROFILES,
+  ...AFRICA_MENA_COUNTRY_PROFILES,
   thailand: {
     slug: 'thailand',
     countryName: 'Thailand',
@@ -812,6 +822,39 @@ export function getSeaCountryProfile(
   return SEA_COUNTRY_PROFILES[slug]
 }
 
+const CENTRAL_ASIA_PREFERRED_UNIVERSITIES = [
+  'xinjiang-university',
+  'lanzhou-university',
+  'peking-university',
+  'beijing-language-and-culture-university',
+  'harbin-institute-of-technology',
+  'zhejiang-university',
+  'wuhan-university',
+  'sichuan-university',
+] as const
+
+const MALAYSIA_PREFERRED_UNIVERSITIES = [
+  'xiamen-university',
+  'sun-yat-sen-university',
+  'zhejiang-university',
+  'wuhan-university',
+  'fudan-university',
+  'nanjing-university',
+  'sichuan-university',
+  'beijing-language-and-culture-university',
+] as const
+
+const AFRICA_MENA_PREFERRED_UNIVERSITIES = [
+  'zhejiang-university',
+  'jiangsu-university',
+  'wuhan-university',
+  'tianjin-university',
+  'huazhong-university-of-science-and-technology',
+  'sichuan-university',
+  'beijing-language-and-culture-university',
+  'nanjing-university',
+] as const
+
 export interface SeaReviewedProgramRow {
   id: string
   slug: string
@@ -922,6 +965,12 @@ export async function getSeaCountryTrackData(
   )
 
   const countryUniversityPreference: Record<CountryTrackSlug, readonly string[]> = {
+    kazakhstan: CENTRAL_ASIA_PREFERRED_UNIVERSITIES,
+    uzbekistan: CENTRAL_ASIA_PREFERRED_UNIVERSITIES,
+    malaysia: MALAYSIA_PREFERRED_UNIVERSITIES,
+    kenya: AFRICA_MENA_PREFERRED_UNIVERSITIES,
+    ghana: AFRICA_MENA_PREFERRED_UNIVERSITIES,
+    egypt: AFRICA_MENA_PREFERRED_UNIVERSITIES,
     thailand: [
       'sun-yat-sen-university',
       'zhejiang-university',
