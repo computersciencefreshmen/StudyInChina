@@ -280,6 +280,90 @@ html[data-design="craft"]:lang(zh) .atlas-public #home-title { line-height: 1.22
   html[data-design="craft"] .atlas-public .detail-facts { grid-template-columns: 1fr; }
   html[data-design="craft"] .atlas-public .atlas-footer__grid { padding-top: 2.5rem; }
 }
+/* Mobile-only catalogue top compaction (<= 600px). Desktop is untouched.
+   All copy stays in the DOM; we only tighten spacing/type and clamp visual lines. */
+@media (max-width: 600px) {
+  .atlas-public .atlas-hero.catalog-hero,
+  html[data-design='craft'] .atlas-public .atlas-hero.catalog-hero {
+    width: calc(100% - 2rem);
+    padding: .45rem 0 .45rem;
+    margin-block: .1rem .25rem;
+  }
+
+  .atlas-public .catalog-hero .atlas-hero__eyebrow,
+  html[data-design='craft'] .atlas-public .catalog-hero .atlas-hero__eyebrow {
+    margin-bottom: .18rem;
+    font-size: .66rem;
+  }
+
+  .atlas-public .catalog-hero .atlas-hero__title,
+  html[data-design='craft'] .atlas-public .catalog-hero .atlas-hero__title {
+    max-width: none;
+    font-size: clamp(1.45rem, 6.5vw, 1.75rem);
+    line-height: 1.12;
+  }
+
+  .atlas-public .catalog-hero .atlas-hero__description,
+  html[data-design='craft'] .atlas-public .catalog-hero .atlas-hero__description {
+    margin-top: .25rem;
+    font-size: .82rem;
+    line-height: 1.38;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .atlas-public .catalog-hero .atlas-hero__actions,
+  html[data-design='craft'] .atlas-public .catalog-hero .atlas-hero__actions {
+    margin-top: .4rem;
+  }
+
+  .atlas-public .catalog-hero .atlas-hero__actions > *,
+  .atlas-public .catalog-hero .atlas-hero__actions .atlas-button {
+    min-height: 2.75rem;
+    padding-block: .4rem;
+  }
+
+  .atlas-public .catalog-hero .atlas-hero__meta,
+  html[data-design='craft'] .atlas-public .catalog-hero .atlas-hero__meta {
+    margin-top: .35rem;
+    padding-top: .3rem;
+    gap: .25rem;
+    font-size: .68rem;
+    line-height: 1.32;
+  }
+
+  .atlas-public .atlas-section.catalog-top,
+  html[data-design='craft'] .atlas-public .atlas-section.catalog-top {
+    padding-block: .25rem 1.5rem;
+  }
+
+  .atlas-public .catalog-top .catalog-shortcut-notice,
+  html[data-design='craft'] .atlas-public .catalog-top .catalog-shortcut-notice {
+    margin-block: 0 .35rem !important;
+    padding: .15rem .7rem;
+    font-size: .76rem;
+    line-height: 1.25;
+  }
+
+  .catalog-top .catalog-shortcut-notice > a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .atlas-public .catalog-top .catalog-prose-notice,
+  .atlas-public .catalog-top [data-discovery-notice],
+  html[data-design='craft'] .atlas-public .catalog-top .catalog-prose-notice,
+  html[data-design='craft'] .atlas-public .catalog-top [data-discovery-notice] {
+    margin-block: 0 .3rem !important;
+    padding: .3rem .65rem;
+    font-size: .71rem;
+    line-height: 1.3;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html[data-design="craft"] .atlas-public *, html[data-design="craft"] .atlas-public *::before, html[data-design="craft"] .atlas-public *::after { animation: none !important; scroll-behavior: auto; transition: none !important; }
 }
