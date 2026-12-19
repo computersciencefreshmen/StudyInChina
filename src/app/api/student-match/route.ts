@@ -23,6 +23,7 @@ const profileSchema = z.object({
   expectedGraduation: z.string().regex(/^(?:20\d{2}(?:-(?:0[1-9]|1[0-2]))?)?$/).optional(),
   languageScores: z.array(languageScoreSchema).max(4).optional(),
   focusKeywords: z.array(focusKeywordSchema).max(6).optional(),
+  applicantTier: z.enum(['standard', 'strong', 'distinguished']).optional(),
 }).strict().refine(profile =>
   Boolean(profile.education || profile.language || profile.budget || profile.intake || profile.degree || profile.field)
 )

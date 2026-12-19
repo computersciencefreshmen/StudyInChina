@@ -1,0 +1,94 @@
+import type { Scholarship } from './types'
+import type { ScholarshipEnrichment } from './scholarship-2027-enrichment'
+import {
+  SHARD_ADDITIONS as SHARD_1_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_1_ENRICHMENT,
+} from './scholarship-shards/shard-1-csc'
+import {
+  SHARD_ADDITIONS as SHARD_2_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_2_ENRICHMENT,
+} from './scholarship-shards/shard-2-prov-city-a'
+import {
+  SHARD_ADDITIONS as SHARD_3_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_3_ENRICHMENT,
+} from './scholarship-shards/shard-3-prov-city-b'
+import {
+  SHARD_ADDITIONS as SHARD_4_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_4_ENRICHMENT,
+} from './scholarship-shards/shard-4-uni-a'
+import {
+  SHARD_ADDITIONS as SHARD_5_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_5_ENRICHMENT,
+} from './scholarship-shards/shard-5-uni-b'
+import {
+  SHARD_ADDITIONS as SHARD_6_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_6_ENRICHMENT,
+} from './scholarship-shards/shard-6-uni-c'
+import {
+  SHARD_ADDITIONS as SHARD_7_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_7_ENRICHMENT,
+} from './scholarship-shards/shard-7-other'
+import {
+  SHARD_ADDITIONS as SHARD_8_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_8_ENRICHMENT,
+} from './scholarship-shards/shard-8-gaps'
+
+function dedupeScholarships(items: readonly Scholarship[]): Scholarship[] {
+  const seenIds = new Set<string>()
+  const seenSlugs = new Set<string>()
+  const deduped: Scholarship[] = []
+
+  for (const item of items) {
+    if (seenIds.has(item.id) || seenSlugs.has(item.slug)) continue
+    seenIds.add(item.id)
+    seenSlugs.add(item.slug)
+    deduped.push(item)
+  }
+
+  return deduped
+}
+
+/**
+ * Aggregated 2027 enrichment records across all 8 verified scholarship shards.
+ */
+export const SHARD_SCHOLARSHIP_ENRICHMENT: Record<string, ScholarshipEnrichment> = {
+  ...SHARD_1_ENRICHMENT,
+  ...SHARD_2_ENRICHMENT,
+  ...SHARD_3_ENRICHMENT,
+  ...SHARD_4_ENRICHMENT,
+  ...SHARD_5_ENRICHMENT,
+  ...SHARD_6_ENRICHMENT,
+  ...SHARD_7_ENRICHMENT,
+  ...SHARD_8_ENRICHMENT,
+}
+
+/**
+ * Flagship official scholarships added across all 8 shards, strictly deduplicated
+ * by both `id` and `slug`.
+ */
+export const EXPANDED_SCHOLARSHIPS: Scholarship[] = dedupeScholarships([
+  ...SHARD_1_ADDITIONS,
+  ...SHARD_2_ADDITIONS,
+  ...SHARD_3_ADDITIONS,
+  ...SHARD_4_ADDITIONS,
+  ...SHARD_5_ADDITIONS,
+  ...SHARD_6_ADDITIONS,
+  ...SHARD_7_ADDITIONS,
+  ...SHARD_8_ADDITIONS,
+])
+
+const EXPANDED_SCHOLARSHIPS_BY_SLUG = new Map<string, Scholarship>(
+  EXPANDED_SCHOLARSHIPS.map((item) => [item.slug, item]),
+)
+
+export function getExpandedScholarshipBySlug(slug: string): Scholarship | undefined {
+  return EXPANDED_SCHOLARSHIPS_BY_SLUG.get(slug)
+}
+
+/**
+ * Returns `base` followed by non-colliding expanded scholarship additions,
+ * deduplicated strictly by both `id` and `slug`.
+ */
+export function getMergedCatalogScholarships(base: readonly Scholarship[]): Scholarship[] {
+  return dedupeScholarships([...base, ...EXPANDED_SCHOLARSHIPS])
+}

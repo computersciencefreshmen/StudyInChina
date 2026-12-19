@@ -26,7 +26,14 @@ import {
   type PersistedChecklistState,
   type PersistedMatchWorkspaceState,
 } from '@/lib/student-match-storage'
-import { cvAcademicSummary, type CvAcademicSummary, type StudentProfile } from '@/lib/student-matching'
+import {
+  cvAcademicSummary,
+  extractApplicantProfileSignals,
+  type ApplicantProfileSignals,
+  type ApplicantTier,
+  type CvAcademicSummary,
+  type StudentProfile,
+} from '@/lib/student-matching'
 import type { CVReadErrorCode } from '@/lib/cv-document'
 import { Button, Card } from '@/components/ui'
 import { CvAnalysis } from './CvAnalysis'
@@ -76,6 +83,9 @@ function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | nu
   if (insights?.focusKeywords.length) {
     next.focusKeywords = insights.focusKeywords
   }
+  if (!next.applicantTier) {
+    delete next.applicantTier
+  }
   return next
 }
 
@@ -118,6 +128,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const [modelPhase, setModelPhase] = useState<'analyzing' | 'matching' | null>(null)
   const [fileName, setFileName] = useState('')
   const [cvSummary, setCvSummary] = useState<RecognizedCv | null>(null)
+  const [cvSignals, setCvSignals] = useState<ApplicantProfileSignals | null>(null)
   const [pasteOpen, setPasteOpen] = useState(false)
   const [pastedText, setPastedText] = useState('')
   const [manualOpen, setManualOpen] = useState(hasInitialFilters)
@@ -243,6 +254,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     commitPersistedState(prev => ({ ...prev, sharedFacts: [] }))
     setSuggestions({})
     setCvSummary(null)
+    setCvSignals(null)
     setExcerpt(null)
     setReading(false)
     setOcrState(null)
@@ -278,13 +290,37 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
 
   function applyParsedCvText(text: string, version: number, scannedPages = 0, ocrPages = 0) {
     const summary = cvAcademicSummary(text)
+    const signals = extractApplicantProfileSignals(text)
     const suggested: Partial<StudentProfile> = {}
-    if (summary.completedEducation) suggested.education = summary.completedEducation
+    if (summary.completedEducation) {
+      suggested.education = summary.completedEducation
+    } else if (summary.inProgressEducation?.level === 'bachelor') {
+      suggested.education = 'bachelor'
+      suggested.inProgressLevel = 'bachelor'
+      if (summary.inProgressEducation.expectedYear) {
+        const m = summary.inProgressEducation.expectedMonth
+        suggested.expectedGraduation = m
+          ? `${summary.inProgressEducation.expectedYear}-${String(m).padStart(2, '0')}`
+          : String(summary.inProgressEducation.expectedYear)
+      }
+    }
     if (summary.language) suggested.language = summary.language
     const academicExcerpt = cvAcademicExcerpt(text)
     const field = cvStudyField(academicExcerpt)
     if (field) suggested.field = field
+    const suggestedDegree = signals.intendedDegree ?? (
+      suggested.education === 'bachelor' || summary.inProgressEducation?.level === 'bachelor'
+        ? 'master'
+        : suggested.education === 'master'
+          ? 'doctorate'
+          : suggested.education === 'secondary'
+            ? 'bachelor'
+            : undefined
+    )
+    if (suggestedDegree) suggested.degree = suggestedDegree
+    if (signals.applicantTier !== 'standard') suggested.applicantTier = signals.applicantTier
     setSuggestions(suggested)
+    setCvSignals(signals)
     setM4Conflict('')
     setCvSummary({
       ...summary,
@@ -292,7 +328,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       ...(scannedPages > 0 ? { scannedPages } : {}),
       ...(ocrPages > 0 ? { ocrPages } : {}),
     })
-    setShowQualification(Boolean(suggested.education || summary.ambiguousEducation))
+    setShowQualification(Boolean(suggested.education || summary.ambiguousEducation || summary.inProgressEducation))
     const shareable = cvSiteKey ? cvAnalysisExcerptWithMeta(text) : { text: '', weakFallback: false }
     if (shareable.text) setExcerpt({ text: shareable.text, weakFallback: shareable.weakFallback, version })
     setNotice(shareable.text ? ai.sourceReady : Object.keys(suggested).length ? entry.identified : entry.unclear)
@@ -311,6 +347,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setConsentedExcerpt(undefined)
     setSuggestions({})
     setCvSummary(null)
+    setCvSignals(null)
     setExcerpt(null)
     setNotice('')
     setReading(true)
@@ -361,6 +398,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     setConsentedExcerpt(undefined)
     setSuggestions({})
     setCvSummary(null)
+    setCvSignals(null)
     setExcerpt(null)
     setReading(false)
     setOcrState(null)
@@ -407,30 +445,57 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     if (insights) setM4Insights(insights)
     if (sharedExcerpt) setConsentedExcerpt(sharedExcerpt)
 
-    // Guard 1: Never allow M4 to promote an in-progress/expected degree into completed education.
+    // Guard 1: Never allow AI analysis to promote an in-progress/expected Master/Doctorate into completed education.
+    // Current/expected Bachelor candidates are allowed to populate editable Bachelor with an explicit badge.
     const inProgressLeak = Boolean(
       fields.education
       && !suggestions.education
-      && cvSummary?.inProgressEducation?.level === fields.education,
+      && cvSummary?.inProgressEducation?.level === fields.education
+      && fields.education !== 'bachelor',
     )
-    // Guard 2: Stop for student confirmation when M4 disagrees with explicit local parsing.
+    // Guard 2: Stop for student confirmation when AI analysis disagrees with explicit local parsing.
     const eduMismatch = Boolean(suggestions.education && fields.education && suggestions.education !== fields.education)
     const fieldMismatch = Boolean(suggestions.field && fields.field && suggestions.field !== fields.field)
 
-    const safeEducation = inProgressLeak ? suggestions.education : (suggestions.education ?? fields.education)
+    const safeEducation = inProgressLeak
+      ? suggestions.education
+      : (suggestions.education ?? fields.education ?? (fields.inProgressLevel === 'bachelor' ? 'bachelor' : undefined))
     const safeField = fieldMismatch ? suggestions.field : (suggestions.field ?? fields.field)
+    const nextDegree = suggestions.degree ?? fields.degree ?? (
+      safeEducation === 'bachelor' || fields.inProgressLevel === 'bachelor'
+        ? 'master'
+        : safeEducation === 'master'
+          ? 'doctorate'
+          : safeEducation === 'secondary'
+            ? 'bachelor'
+            : undefined
+    )
+    const tierOrder: Record<ApplicantTier, number> = { standard: 0, strong: 1, distinguished: 2 }
+    const mergedTier = (() => {
+      const local = suggestions.applicantTier
+      const aiTier = fields.applicantTier
+      if (!local) return aiTier
+      if (!aiTier) return local
+      return tierOrder[aiTier] > tierOrder[local] ? aiTier : local
+    })()
     const updatedSuggestions: Partial<StudentProfile> = {
       ...suggestions,
       ...(safeField ? { field: safeField } : {}),
       ...(safeEducation ? { education: safeEducation } : {}),
+      ...(fields.inProgressLevel && !suggestions.inProgressLevel ? { inProgressLevel: fields.inProgressLevel } : {}),
+      ...(nextDegree ? { degree: nextDegree } : {}),
+      ...(!suggestions.language && fields.language ? { language: fields.language } : {}),
+      ...(mergedTier && mergedTier !== 'standard' ? { applicantTier: mergedTier } : {}),
     }
     setSuggestions(updatedSuggestions)
     if (updatedSuggestions.education || inProgressLeak || eduMismatch) setShowQualification(true)
-    if (updatedSuggestions.field || updatedSuggestions.education) {
+    if (updatedSuggestions.field || updatedSuggestions.education || fields.inProgressLevel) {
       setCvSummary(current => current ? {
         ...current,
-        ...(updatedSuggestions.education && !current.completedEducation
+        ...(updatedSuggestions.education && !current.completedEducation && !current.inProgressEducation
           ? { completedEducation: updatedSuggestions.education as CvAcademicSummary['completedEducation'] } : {}),
+        ...(fields.inProgressLevel && !current.inProgressEducation && !current.completedEducation
+          ? { inProgressEducation: { level: fields.inProgressLevel } } : {}),
         ...(updatedSuggestions.field ? { field: updatedSuggestions.field } : {}),
       } : current)
     }
@@ -477,19 +542,27 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     education: t.education, budget: t.budget, language: m.programs.languageFilter,
     intake: m.programs.intake, degree: a.degree, field: a.field,
   }
+  const showExpectedBachelorBadge = Boolean(
+    profile.education === 'bachelor'
+    && !cvSummary?.completedEducation
+    && cvSummary?.inProgressEducation?.level === 'bachelor',
+  )
   function selectField(key: keyof typeof options) {
     return <label className="field" key={key}>{labels[key]}
       <select value={profile[key] ?? ''} onChange={event => select(key, event.target.value)}>
         <option value="">{m.common.all}</option>
         {options[key].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
+      {key === 'education' && showExpectedBachelorBadge && (
+        <span className={styles.expectedEduBadge} data-testid="expected-bachelor-badge">{t.expectedBachelorBadge}</span>
+      )}
     </label>
   }
 
   const hasSummaryDetails = Boolean(cvSummary && (
     cvSummary.completedEducation || cvSummary.inProgressEducation || cvSummary.field
     || cvSummary.languageScores.length || cvSummary.ambiguousEducation || (cvSummary.scannedPages ?? 0) > 0
-    || (cvSummary.ocrPages ?? 0) > 0
+    || (cvSummary.ocrPages ?? 0) > 0 || (cvSignals && cvSignals.indicators.length > 0)
   ))
 
   const stageOrder: Array<{ key: ProgressStage | 'ready'; label: string }> = [
@@ -556,6 +629,10 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
           </li>}
           {cvSummary.languageScores.length > 0 && <li data-kind="score">
             <span>{summaryCopy.scores}</span><strong>{cvSummary.languageScores.join(' · ')}</strong>
+          </li>}
+          {cvSignals && cvSignals.indicators.length > 0 && <li data-kind="strength">
+            <span>{summaryCopy.academicStrength}</span>
+            <strong>{t.applicantTiers[cvSignals.applicantTier]} ({cvSignals.indicators.slice(0, 3).join(' · ')})</strong>
           </li>}
         </ul>
         {cvSummary.inProgressEducation && <p className={styles.cvSummaryNote}>{summaryCopy.inProgressNote}</p>}
@@ -641,6 +718,17 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
         <div className={styles.fields}>
           {(['degree', 'field', 'language'] as const).map(selectField)}
           {showQualification && selectField('education')}
+          <label className="field">{t.applicantTierLabel}
+            <select
+              data-testid="applicant-tier-select"
+              value={profile.applicantTier ?? 'standard'}
+              onChange={event => select('applicantTier', event.target.value)}
+            >
+              {(['standard', 'strong', 'distinguished'] as const).map(tier => (
+                <option key={tier} value={tier}>{t.applicantTiers[tier]}</option>
+              ))}
+            </select>
+          </label>
         </div>
         <details className={styles.conditions} open={profile.budget || profile.intake ? true : undefined}>
           <summary>{entry.moreFilters}</summary>

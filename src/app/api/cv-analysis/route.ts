@@ -1,6 +1,7 @@
 import { cvAnalysisRequest, interpretCv, interpretCvDeep } from '@/lib/cv-minimax'
 import { stripCvContacts } from '@/lib/cv-profile'
 import { consumeFeedbackRateLimit, getClientIp, hashClientIp, isAllowedFeedbackOrigin, readFeedbackJson, verifyTurnstileToken } from '@/lib/feedback'
+import { extractApplicantProfileSignals } from '@/lib/student-matching'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -29,7 +30,14 @@ export async function POST(request: Request) {
     if (!capacity.allowed) return reply({ error: 'rate_limited' }, 429, { 'Retry-After': String(capacity.retryAfterSeconds) })
     if (parsed.data.mode === 'deep') {
       const deep = await interpretCvDeep(excerpt, key, parsed.data.locale ?? 'en')
-      return reply({ profile: deep.profile, insights: deep.insights }, 200)
+      const localSignals = extractApplicantProfileSignals(excerpt)
+      const mergedProfile = {
+        ...deep.profile,
+        ...(!deep.profile.applicantTier && localSignals.applicantTier !== 'standard'
+          ? { applicantTier: localSignals.applicantTier }
+          : {}),
+      }
+      return reply({ profile: mergedProfile, insights: deep.insights }, 200)
     }
     const profile = await interpretCv(excerpt, key)
     return reply({ profile }, 200)

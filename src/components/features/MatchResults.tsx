@@ -27,7 +27,15 @@ import {
 } from '@/lib/student-match-storage'
 import { getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import type { PlaybookCycleExport } from '@/lib/export/playbook-export'
-import { selectDiversePreview, type MatchOpportunity, type MatchReason, type MatchReasonKey, type StudentProfile } from '@/lib/student-matching'
+import {
+  selectDiversePreview,
+  type MatchOpportunity,
+  type MatchReason,
+  type MatchReasonKey,
+  type MatchVerifyTag,
+  type MatchWhyTag,
+  type StudentProfile,
+} from '@/lib/student-matching'
 import { Badge, Button } from '@/components/ui'
 import { ApplicationChecklistSheet } from './ApplicationChecklistSheet'
 import { FavoriteButton } from './FavoriteButton'
@@ -39,7 +47,13 @@ import { ProgramFitAdvisor, type PaywallReasonCode, type ProgramFitErrorCode } f
 import { RealityCheckCard } from './RealityCheckCard'
 import styles from './StudentMatch.module.css'
 
-export type Match = { row: MatchOpportunity; reasons: MatchReason[] }
+export type Match = {
+  row: MatchOpportunity
+  reasons: MatchReason[]
+  whyTags?: MatchWhyTag[]
+  verifyTags?: MatchVerifyTag[]
+  isSoftFallback?: boolean
+}
 export type MatchResult = {
   matches: Match[]
   confirmedMatches?: Match[]
@@ -180,9 +194,10 @@ function humanRound(round: string) {
   return /^[a-z0-9-]+$/u.test(round) ? round.replace(/-/gu, ' ').replace(/^\w/u, c => c.toUpperCase()) : round
 }
 
-function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEvaluating, onToggleSelect, onOpen, onOpenAdvisor }: {
+function MatchCard({ locale, match, rankPosition, selected, disableSelect, cachedVerdict, isEvaluating, onToggleSelect, onOpen, onOpenAdvisor }: {
   locale: LaunchLocale
   match: Match
+  rankPosition?: number
   selected: boolean
   disableSelect: boolean
   cachedVerdict?: ProgramFitEvaluation['fitVerdict']
@@ -193,7 +208,7 @@ function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEv
 }) {
   const { m, r, amount, tags } = useFormatters(locale)
   const c = applicationChecklistCopy(locale)
-  const { row, reasons } = match
+  const { row, reasons, whyTags = [], verifyTags = [] } = match
   const statusLabels = useStatusLabels(locale)
   const tier = row.verificationTier ?? 'verified'
   const isVerifiedRow = tier === 'verified'
@@ -206,6 +221,9 @@ function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEv
     <div className={styles.cardTop}>
       <p className={styles.school}>{row.university}</p>
       <div className={styles.cardTopBadges}>
+        {rankPosition != null && (
+          <span className={styles.rankOrderPill} data-testid="top5-rank-pill">{r.rankOrderBadge(rankPosition)}</span>
+        )}
         <Badge tone={tier === 'verified' ? 'jade' : tier === 'partial_official' ? 'gold' : 'neutral'} data-verification-tier={tier}>
           {tierBadgeLabel}
         </Badge>
@@ -221,6 +239,16 @@ function MatchCard({ locale, match, selected, disableSelect, cachedVerdict, isEv
     {tags(row).length > 0 && <ul className={styles.tags}>
       {tags(row).map(tag => <li key={tag.text} data-rank={tag.rank ? 'true' : undefined}>{tag.text}</li>)}
     </ul>}
+    {(whyTags.length > 0 || verifyTags.length > 0) && (
+      <ul className={styles.matchInsightPills} data-testid="match-insight-pills">
+        {whyTags.map(tag => (
+          <li key={`why-${tag}`} data-kind="why">{r.whyTags[tag]}</li>
+        ))}
+        {verifyTags.map(tag => (
+          <li key={`verify-${tag}`} data-kind="verify">{r.verifyTags[tag]}</li>
+        ))}
+      </ul>
+    )}
     {(row.budget || row.duration || row.deadline) && <dl className={styles.miniFacts}>
       {row.budget && <div><dt>{mobileMatchCopy(locale).annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
       {row.duration && <div><dt>{m.common.duration}</dt><dd>{row.duration.value}</dd></div>}
@@ -866,8 +894,37 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
   const verifyTotal = result.totals.needsVerification ?? verifyList.length
   const totalNonConflicting = confirmedList.length + verifyList.length
 
+  const curatedTop5: Match[] = (() => {
+    if (sortMode === 'best') {
+      if (result.matches.length > 0) return result.matches.slice(0, 5)
+      return selectDiversePreview([...confirmedList, ...verifyList], 5, 1)
+    }
+    const mergedByCycle = new Map<string, Match>()
+    for (const item of [...confirmedList, ...verifyList, ...result.matches]) {
+      if (!mergedByCycle.has(item.row.cycleId)) mergedByCycle.set(item.row.cycleId, item)
+    }
+    const sortedPool = sortMatches([...mergedByCycle.values()], sortMode)
+    const diverse = selectDiversePreview(sortedPool, 5, 1)
+    if (diverse.length < 5) {
+      const seen = new Set(diverse.map(item => item.row.cycleId))
+      for (const item of sortedPool) {
+        if (diverse.length >= 5) break
+        if (!seen.has(item.row.cycleId)) {
+          seen.add(item.row.cycleId)
+          diverse.push(item)
+        }
+      }
+    }
+    return diverse
+  })()
+
+  const top5CycleIds = new Set(curatedTop5.map(item => item.row.cycleId))
+  const remainingConfirmed = confirmedList.filter(item => !top5CycleIds.has(item.row.cycleId))
+  const remainingVerify = verifyList.filter(item => !top5CycleIds.has(item.row.cycleId))
+  const hasPrimaryResults = curatedTop5.length > 0 || remainingConfirmed.length > 0 || remainingVerify.length > 0
+
   const allShownRows = new Map<string, MatchOpportunity>()
-  for (const item of [...confirmedList, ...verifyList, ...result.nearMatches]) {
+  for (const item of [...curatedTop5, ...confirmedList, ...verifyList, ...result.nearMatches]) {
     allShownRows.set(item.row.cycleId, item.row)
   }
   const activeSelectedIds = selectedIds.filter(id => allShownRows.has(id))
@@ -891,22 +948,22 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
   }
   const conflictingFields = [...new Set(result.nearMatches.flatMap(({ reasons }) =>
     reasons.filter(reason => reason.state === 'conflict').map(reason => reason.key)))]
-  const levels = new Set([...confirmedList, ...verifyList].map(({ row }) => row.degree?.value).filter(Boolean))
+  const levels = new Set([...curatedTop5, ...confirmedList, ...verifyList].map(({ row }) => row.degree?.value).filter(Boolean))
   const askDegree = Boolean(confirmed && !confirmed.degree && levels.size > 1)
 
-  const confirmedSchools = new Set(confirmedList.map(item => item.row.university))
-  const verifySchools = new Set(verifyList.map(item => item.row.university))
+  const confirmedSchools = new Set(remainingConfirmed.map(item => item.row.university))
+  const verifySchools = new Set(remainingVerify.map(item => item.row.university))
 
   const visibleConfirmed = expandConfirmed
-    ? confirmedList
+    ? remainingConfirmed
     : confirmedSchools.size > 1
-      ? selectDiversePreview(confirmedList, 5, 2)
-      : confirmedList.slice(0, 5)
+      ? selectDiversePreview(remainingConfirmed, 5, 2)
+      : remainingConfirmed.slice(0, 5)
   const visibleVerify = expandVerify
-    ? verifyList
+    ? remainingVerify
     : verifySchools.size > 1
-      ? selectDiversePreview(verifyList, 5, 2)
-      : verifyList.slice(0, 5)
+      ? selectDiversePreview(remainingVerify, 5, 2)
+      : remainingVerify.slice(0, 5)
 
   return <section className={styles.results} aria-labelledby="match-results">
     <div className={styles.resultHeading}>
@@ -914,14 +971,14 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       <time dateTime={result.evaluatedOn}>{result.evaluatedOn}</time>
     </div>
     {result.evaluatedOn !== getTodayDate() && <p role="status">{m.common.stale}</p>}
-    {totalNonConflicting > 1 && <div className={styles.sortBar} role="group" aria-label={r.sortLabel}>
+    {(totalNonConflicting > 1 || curatedTop5.length > 1) && <div className={styles.sortBar} role="group" aria-label={r.sortLabel}>
       <span className={styles.sortLabel}>{r.sortLabel}</span>
       <div className={styles.sortPills}>
         {sortKeys.map(mode => <Button key={mode} variant={sortMode === mode ? 'primary' : 'secondary'} size="small"
           aria-pressed={sortMode === mode} onClick={() => setSortMode(mode)}>{r.sortModes[mode]}</Button>)}
       </div>
     </div>}
-    {totalNonConflicting > 0 && selectedCycles.length === 0 && (
+    {hasPrimaryResults && selectedCycles.length === 0 && (
       <p className={styles.checklistHint}>{r.checklistHint}</p>
     )}
     {askDegree && <div className={styles.degreePrompt} role="group" aria-labelledby="degree-prompt">
@@ -932,16 +989,33 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       </div>
     </div>}
 
-    {totalNonConflicting === 0 && <div className={styles.empty}>
+    {!hasPrimaryResults && <div className={styles.empty}>
       <p role="status">{t.empty}</p>
       {conflictingFields.length > 0 && <ul>{conflictingFields.map(key => <li key={key}>{labels[key]}</li>)}</ul>}
       <Button variant="secondary" onClick={onReviewFilters}>{ui.reviewFilters}</Button>
     </div>}
 
-    {totalNonConflicting > 0 && <div className={styles.groups} data-testid="shortlist-cards">
-      {confirmedList.length > 0 ? <div className={styles.groupBlock} data-group="confirmed">
+    {hasPrimaryResults && <div className={styles.groups} data-testid="shortlist-cards">
+      {curatedTop5.length > 0 && <div className={styles.groupBlock} data-group="top5" data-testid="top5-shortlist">
         <div className={styles.groupHeading}>
-          <h3>{r.confirmedHeading(confirmedTotal)}</h3>
+          <h3>{r.topFiveHeading}</h3>
+          <p>{r.topFiveHint}</p>
+        </div>
+        <div className={styles.cards}>
+          {curatedTop5.map((match, index) => <MatchCard key={match.row.cycleId} locale={locale} match={match}
+            rankPosition={index + 1}
+            selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+            cachedVerdict={advisorCache[advisorKey(match.row.cycleId)]?.evaluation?.fitVerdict}
+            isEvaluating={Boolean(loadingMap[advisorKey(match.row.cycleId)]?.evaluating)}
+            onToggleSelect={() => toggleSelect(match.row.cycleId)}
+            onOpen={() => setOpen({ match, initialSection: 'overview' })}
+            onOpenAdvisor={() => setOpen({ match, initialSection: 'advisor' })} />)}
+        </div>
+      </div>}
+
+      {remainingConfirmed.length > 0 && <div className={styles.groupBlock} data-group="confirmed">
+        <div className={styles.groupHeading}>
+          <h3>{curatedTop5.length > 0 ? r.moreConfirmedHeading(remainingConfirmed.length) : r.confirmedHeading(confirmedTotal)}</h3>
         </div>
         <div className={styles.cards}>
           {visibleConfirmed.map(match => <MatchCard key={match.row.cycleId} locale={locale} match={match}
@@ -952,13 +1026,13 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
             onOpen={() => setOpen({ match, initialSection: 'overview' })}
             onOpenAdvisor={() => setOpen({ match, initialSection: 'advisor' })} />)}
         </div>
-        {(expandConfirmed || visibleConfirmed.length < confirmedList.length) && <Button variant="secondary" size="small" aria-expanded={expandConfirmed}
+        {(expandConfirmed || visibleConfirmed.length < remainingConfirmed.length) && <Button variant="secondary" size="small" aria-expanded={expandConfirmed}
           onClick={() => setExpandConfirmed(v => !v)}>
-          {expandConfirmed ? r.showFirstFive : r.showAll(confirmedList.length)}
+          {expandConfirmed ? r.showFirstFive : r.showAll(remainingConfirmed.length)}
         </Button>}
-      </div> : verifyList.length > 0 && <p className={styles.groupNote} role="status">{r.noConfirmedHint}</p>}
+      </div>}
 
-      {verifyList.length > 0 && <div className={styles.groupBlock} data-group="verify">
+      {remainingVerify.length > 0 && <div className={styles.groupBlock} data-group="verify">
         <div className={styles.groupHeading}>
           <h3>{r.verifyHeading(verifyTotal)}</h3>
           <p>{r.verifyHint}</p>
@@ -972,9 +1046,9 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
             onOpen={() => setOpen({ match, initialSection: 'overview' })}
             onOpenAdvisor={() => setOpen({ match, initialSection: 'advisor' })} />)}
         </div>
-        {(expandVerify || visibleVerify.length < verifyList.length) && <Button variant="secondary" size="small" aria-expanded={expandVerify}
+        {(expandVerify || visibleVerify.length < remainingVerify.length) && <Button variant="secondary" size="small" aria-expanded={expandVerify}
           onClick={() => setExpandVerify(v => !v)}>
-          {expandVerify ? r.showFirstFive : r.showAll(verifyList.length)}
+          {expandVerify ? r.showFirstFive : r.showAll(remainingVerify.length)}
         </Button>}
       </div>}
     </div>}

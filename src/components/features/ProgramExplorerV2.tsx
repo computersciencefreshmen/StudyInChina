@@ -23,6 +23,7 @@ import {
   type CatalogFilterChip,
 } from './CatalogFilterSummary'
 import { CatalogPagination } from './CatalogPagination'
+import { CollapsibleFilterDrawer } from './CollapsibleFilterDrawer'
 import { CatalogFreshnessNote } from './DataFreshnessPanel'
 import { CollectedProgramCard } from './CollectedProgram'
 import type { UnifiedProgramItem, UnifiedProgramResult } from '@/lib/unified-programs'
@@ -202,6 +203,7 @@ export function ProgramExplorerV2({
     filters.scholarship,
     filters.sort === 'default' ? '' : filters.sort,
   ].filter(Boolean).length
+  const drawerFilterCount = activeFilters.filter((filter) => filter.key !== 'query').length
 
   const statusHref = (applicationState: '' | 'open' | 'upcoming') => programCatalogHref(locale, {
     ...filters,
@@ -278,11 +280,24 @@ export function ProgramExplorerV2({
       action={`/${locale}/programs`}
       method="get"
     >
-      <div className={styles.primaryGrid}>
-      <div className={`field ${styles.search}`}>
-        <label htmlFor="program-search">{messages.common.search}</label>
-        <input id="program-search" name="q" defaultValue={filters.query} placeholder={messages.programs.searchPlaceholder} />
-      </div>
+      <CollapsibleFilterDrawer
+        drawerId="program-filters-drawer"
+        locale={locale}
+        activeFilterCount={drawerFilterCount}
+        searchRowClassName={styles.searchRow}
+        toggleClassName={styles.filterToggle}
+        drawerClassName={styles.drawer}
+        searchRow={
+          <>
+            <div className={`field ${styles.searchField}`}>
+              <label htmlFor="program-search" className={styles.searchLabel}>{messages.common.search}</label>
+              <input id="program-search" name="q" defaultValue={filters.query} placeholder={messages.programs.searchPlaceholder} />
+            </div>
+            <Button type="submit" className={styles.searchSubmit}>{messages.common.search}</Button>
+          </>
+        }
+      >
+        <div className={styles.primaryGrid}>
       <div className="field">
         <label htmlFor="program-degree">{messages.programs.degree}</label>
         <RoundedSelect id="program-degree" name="degree" defaultValue={filters.degree}>
@@ -316,11 +331,13 @@ export function ProgramExplorerV2({
         </RoundedSelect>
       </div>
       <RankingFilterFields filters={filters} locale={locale} prefix="program" allLabel={messages.common.all} />
-      </div>
-      <RankingNotice locale={locale} />
-      <details className={styles.advanced} open={advancedFilterCount > 0}>
-        <summary>{controls.advancedFilters}{advancedFilterCount ? ` (${advancedFilterCount})` : ''}</summary>
-        <div className={styles.advancedGrid}>
+        </div>
+        <div className={styles.rankingNotice}>
+          <RankingNotice locale={locale} />
+        </div>
+        <details className={styles.advanced} open={advancedFilterCount > 0}>
+          <summary>{controls.advancedFilters}{advancedFilterCount ? ` (${advancedFilterCount})` : ''}</summary>
+          <div className={styles.advancedGrid}>
       <div className="field">
         <label htmlFor="program-institution">{messages.programs.university}</label>
         <RoundedSelect id="program-institution" name="institution" defaultValue={filters.institution}>
@@ -368,12 +385,13 @@ export function ProgramExplorerV2({
           <option value="tuition-desc">{messages.common.tuition} ↓</option>
         </RoundedSelect>
       </div>
+          </div>
+        </details>
+        <div className={styles.actions}>
+          <Button type="submit">{text.apply}</Button>
+          <LinkButton variant="ghost" href={`/${locale}/programs`}>{messages.common.clear}</LinkButton>
         </div>
-      </details>
-      <div className={styles.actions}>
-        <Button type="submit">{text.apply}</Button>
-        <LinkButton variant="ghost" href={`/${locale}/programs`}>{messages.common.clear}</LinkButton>
-      </div>
+      </CollapsibleFilterDrawer>
     </form>
 
     <CatalogFilterSummary

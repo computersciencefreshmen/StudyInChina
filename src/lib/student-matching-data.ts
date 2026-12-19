@@ -12,7 +12,7 @@ import { getUnifiedCatalogData } from './data/load'
 import { resolveProgramLifecycle } from './data/publication'
 import { hasDetailedPublicProgram } from './data/public-program-quality'
 import { currentUniversityRankings, latestUniversityRanking } from './data/rankings'
-import type { AdmissionCycle, AuditMeta, DataBundle, Program } from './data/types'
+import type { AdmissionCycle, AuditMeta, DataBundle, Program, University, UniversityRanking } from './data/types'
 import { languageConditionText } from './match-requirements'
 import { getProgramFeedIndex } from './program-feed'
 import { programWithdrawalReason } from './program-publication-policy.mjs'
@@ -42,6 +42,28 @@ function isExcludedOfficialProgram(program: Program): boolean {
       schoolId: program.universityId,
       provider: 'official',
     }))
+}
+
+function extractUniversityMatchRankings(university: University, today: string) {
+  const qsCurrent = latestUniversityRanking(university, 'qs', today)
+  const currentBest = currentUniversityRankings(university, today).sort((a, b) => a.rankMin - b.rankMin)[0]
+  if (qsCurrent && currentBest) {
+    return { qsRank: qsCurrent.rankMin, bestRank: currentBest.rankMin, bestRankSystem: currentBest.system }
+  }
+  const allRankings = [...(university.rankings ?? [])].sort((a, b) => b.year - a.year)
+  const qsFallback = qsCurrent ?? allRankings.find(r => r.system === 'qs')
+  const bestFallback = currentBest ?? (() => {
+    const newestBySystem = new Map<UniversityRanking['system'], UniversityRanking>()
+    for (const r of allRankings) {
+      if (!newestBySystem.has(r.system)) newestBySystem.set(r.system, r)
+    }
+    return [...newestBySystem.values()].sort((a, b) => a.rankMin - b.rankMin)[0]
+  })()
+  return {
+    qsRank: qsFallback?.rankMin,
+    bestRank: bestFallback?.rankMin,
+    bestRankSystem: bestFallback?.system,
+  }
 }
 
 export function studentMatchCatalog(data: DataBundle, locale: LaunchLocale, today: string): MatchOpportunity[] {
@@ -145,11 +167,7 @@ function buildExpandedMatchCatalog(
 
       const validHttpsUrl = /^https:\/\//.test(p.programUrl)
       const cycle = item.cycle ?? selectAdmissionCycle(programCycles, p.id, today)
-      const qsRank = latestUniversityRanking(item.university, 'qs', today)?.rankMin
-      const bestRankEntry = currentUniversityRankings(item.university, today)
-        .sort((a, b) => a.rankMin - b.rankMin)[0]
-      const bestRank = bestRankEntry?.rankMin
-      const bestRankSystem = bestRankEntry?.system
+      const { qsRank, bestRank, bestRankSystem } = extractUniversityMatchRankings(item.university, today)
       const year = cycle ? admissionIntakeYear(cycle.academicYear, cycle.intake) : ''
       const appState = cycle ? getApplicationState(cycle, today) : 'not-announced'
       const durationText = (p.durationMonths || p.durationText) ? formatProgramDuration(p, locale, months) : ''
@@ -201,12 +219,9 @@ function buildExpandedMatchCatalog(
     const sourceUrl = record.sourceUrl
     const localizedName = findReviewedProgramTranslation(record.name, locale) || record.name
     const universityName = item.university ? localize(item.university.name, locale) : record.schoolName
-    const qsRank = item.university ? latestUniversityRanking(item.university, 'qs', today)?.rankMin : undefined
-    const bestRankEntry = item.university
-      ? currentUniversityRankings(item.university, today).sort((a, b) => a.rankMin - b.rankMin)[0]
-      : undefined
-    const bestRank = bestRankEntry?.rankMin
-    const bestRankSystem = bestRankEntry?.system
+    const { qsRank, bestRank, bestRankSystem } = item.university
+      ? extractUniversityMatchRankings(item.university, today)
+      : { qsRank: undefined, bestRank: undefined, bestRankSystem: undefined }
     const annualTuition = parseAnnualTuitionCny(record.fields.tuition)
     const degree = item.degree ?? recoverCollectedDegree(record)
     const fieldKey = classifyProgramField({
@@ -274,11 +289,7 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
     const year = admissionIntakeYear(cycle.academicYear, cycle.intake)
     const state = getApplicationState(cycle, today)
     const durationField = p.durationText ? 'durationText' : 'durationMonths'
-    const qsRank = latestUniversityRanking(school, 'qs', today)?.rankMin
-    const bestRankEntry = currentUniversityRankings(school, today)
-      .sort((a, b) => a.rankMin - b.rankMin)[0]
-    const bestRank = bestRankEntry?.rankMin
-    const bestRankSystem = bestRankEntry?.system
+    const { qsRank, bestRank, bestRankSystem } = extractUniversityMatchRankings(school, today)
     return [{ id: p.id, slug: p.slug, cycleId: cycle.id, name: localize(p.name, locale), university: localize(school.name, locale),
       ...(qsRank ? { qsRank } : {}),
       ...(bestRank ? { bestRank, ...(bestRankSystem ? { bestRankSystem } : {}) } : {}),

@@ -4,6 +4,51 @@
   position: static;
 }
 
+.searchRow {
+  display: flex;
+  align-items: flex-end;
+  gap: .8rem;
+}
+
+.searchField {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.searchField input {
+  color: var(--atlas-ink, var(--ink));
+  background: var(--atlas-paper-bright, var(--paper-light));
+}
+
+.searchLabel {
+  display: block;
+}
+
+.searchSubmit {
+  flex: 0 0 auto;
+  min-height: 3rem;
+}
+
+.filterToggle {
+  display: none;
+}
+
+.drawer {
+  display: block;
+  margin-top: 1rem;
+}
+
+.rankingNotice {
+  margin: .85rem 0 0;
+}
+
+.rankingNotice :global(.meta-text) {
+  margin: 0;
+  color: var(--atlas-muted, var(--muted));
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
 .primaryGrid,
 .advancedGrid {
   display: grid;
@@ -70,12 +115,107 @@
 :global(html[data-design='craft'] .atlas-public) .advancedGrid { padding-block: .35rem 1.35rem; }
 :global(html[data-design='craft'] .atlas-public) .actions { justify-content: flex-end; gap: .65rem; margin-top: 1.25rem; }
 
-@media (max-width: 560px) {
-  :global(html[data-design='craft'] .atlas-public) .panel { padding: 1.25rem; border-radius: 1.25rem; }
-  :global(html[data-design='craft'] .atlas-public) .actions { align-items: stretch; }
+@media (max-width: 768px) {
+  .panel:global(.filter-panel),
+  :global(html[data-design='craft'] .atlas-public) .panel:global(.filter-panel) {
+    padding: .65rem .75rem;
+    margin-bottom: .75rem;
+    border-radius: 1rem;
+  }
+
+  .searchRow {
+    align-items: center;
+    gap: .45rem;
+    min-width: 0;
+  }
+
+  .searchLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .searchField input,
+  :global(.atlas-public) .searchField input {
+    min-height: 2.75rem;
+    height: 2.75rem;
+    padding: .45rem .72rem;
+    font-size: .9rem;
+  }
+
+  .searchSubmit,
+  :global(.atlas-public) .searchSubmit {
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    white-space: nowrap;
+    font-size: .82rem;
+  }
+
+  .filterToggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .32rem;
+    min-height: 2.75rem;
+    padding: .5rem .72rem;
+    border: 1px solid var(--atlas-line-strong, var(--line-strong));
+    border-radius: 999px;
+    color: var(--atlas-ink, var(--ink));
+    background: var(--atlas-paper-bright, var(--paper-light));
+    font-family: var(--atlas-font-sans, inherit);
+    font-size: .82rem;
+    font-weight: 650;
+    line-height: 1.15;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .filterToggle:hover {
+    border-color: var(--atlas-jade, var(--jade));
+    background: var(--atlas-jade-pale);
+  }
+
+  .filterToggle[aria-expanded='true'],
+  .filterToggle[data-active-count]:not([data-active-count='0']) {
+    color: var(--atlas-jade-dark, var(--jade-dark));
+    border-color: var(--atlas-jade, var(--jade));
+    background: var(--atlas-jade-pale);
+  }
+
+  .filterToggle:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--atlas-jade, var(--jade)) 28%, transparent);
+    outline-offset: 2px;
+  }
+
+  .drawer {
+    display: none;
+    margin-top: .8rem;
+    padding-top: .8rem;
+    border-top: 1px solid var(--atlas-line, var(--line));
+  }
+
+  .drawer[data-open='true'] {
+    display: block;
+  }
+}
+
+@media (max-width: 380px) {
+  .filterToggle svg {
+    display: none;
+  }
 }
 
 @media (max-width: 560px) {
+  :global(html[data-design='craft'] .atlas-public) .actions { align-items: stretch; }
+
   .primaryGrid,
   .advancedGrid {
     grid-template-columns: 1fr;

@@ -3,6 +3,7 @@ import { indexedLocales } from '@/i18n/config'
 import { getTodayDate } from '@/lib/data/freshness'
 import * as dataLoad from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
+import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
 import { guides } from '@/lib/guides'
 import {
   isIndexableCity,
@@ -52,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...data.programs
       .filter((item) => isIndexableProgram(item, data.admissionCycles, today))
       .map((item) => ({ path: `programs/${item.slug}`, lastModified: item.verifiedAt })),
-    ...data.scholarships
+    ...getMergedCatalogScholarships(data.scholarships)
       .filter(isIndexableScholarship)
       .map((item) => ({ path: `scholarships/${item.slug}`, lastModified: item.verifiedAt })),
     ...data.cities

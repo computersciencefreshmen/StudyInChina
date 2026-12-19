@@ -408,4 +408,33 @@ describe('optional CV interpretation', () => {
       }
     }
   })
+
+  it('extracts Chinese Bachelor study field and deep bilingual profile fields (inProgressLevel, degree, language, applicantTier)', async () => {
+    expect(cvStudyField('清华大学 计算机科学与技术 本科')).toBe('computing-data')
+    expect(cvStudyField('复旦大学 金融学 全日制本科')).toBe('business-economics')
+
+    const cnCv = '北京大学 计算机科学与技术 本科在读（大四，预计2027毕业），GPA 3.85/4.0，985高校，国家奖学金，拟申请英文授课硕士'
+    const deepJson = JSON.stringify({
+      education: null,
+      inProgressLevel: 'bachelor',
+      degree: 'master',
+      field: 'computing-data',
+      language: 'English',
+      applicantTier: 'distinguished',
+      focusKeywords: ['computer science', 'artificial intelligence'],
+      strengths: ['985 university CS major with GPA 3.85/4.0 and National Scholarship'],
+      gapsToVerify: ['Confirm expected graduation certificate timeline'],
+      summary: 'High-achieving CS undergraduate applying for English-taught Master programs.',
+    })
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(completedReply(deepJson))
+    const out = await interpretCvDeep(cnCv, 'synthetic-key', 'zh', fetcher)
+    expect(out.profile).toEqual({
+      education: null,
+      inProgressLevel: 'bachelor',
+      degree: 'master',
+      field: 'computing-data',
+      language: 'English',
+      applicantTier: 'distinguished',
+    })
+  })
 })

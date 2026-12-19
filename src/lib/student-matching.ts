@@ -1,5 +1,34 @@
 import type { ApplicationState } from './data/admission'
 
+export type ApplicantTier = 'standard' | 'strong' | 'distinguished'
+
+export type ApplicantProfileSignals = {
+  applicantTier: ApplicantTier
+  score: number
+  indicators: string[]
+  intendedDegree?: 'bachelor' | 'master' | 'doctorate'
+}
+
+export type MatchWhyTag =
+  | 'rank-top50'
+  | 'rank-top100'
+  | 'rank-top200'
+  | 'prestige-fit'
+  | 'field-match'
+  | 'degree-match'
+  | 'language-match'
+  | 'focus-match'
+  | 'score-met'
+
+export type MatchVerifyTag =
+  | 'official-check'
+  | 'third-party-source'
+  | 'education-check'
+  | 'language-check'
+  | 'intake-check'
+  | 'field-adjacent'
+  | 'deadline-check'
+
 export type StudentProfile = {
   education: string
   language: string
@@ -11,6 +40,7 @@ export type StudentProfile = {
   expectedGraduation?: string
   languageScores?: string[]
   focusKeywords?: string[]
+  applicantTier?: ApplicantTier
 }
 export type MatchSignal<T> = { value: T; url: string } | null
 export type MatchOpportunity = {
@@ -38,6 +68,13 @@ export type MatchOpportunity = {
 }
 export type MatchReasonKey = 'education' | 'language' | 'budget' | 'intake' | 'degree' | 'field' | 'languageProof'
 export type MatchReason = { key: MatchReasonKey; state: 'met' | 'conflict' | 'unknown'; url?: string; detail?: string }
+export type StudentMatchEntry = {
+  row: MatchOpportunity
+  reasons: MatchReason[]
+  whyTags?: MatchWhyTag[]
+  verifyTags?: MatchVerifyTag[]
+  isSoftFallback?: boolean
+}
 
 type EducationPrerequisite = {
   level: 'secondary' | 'bachelor' | 'master'
@@ -235,13 +272,76 @@ export function opportunityCompleteness(row: MatchOpportunity) {
   return score
 }
 
-function universityStandingBonus(rank?: number) {
+function reasonAlignmentScore(reasons: readonly MatchReason[]): number {
+  const weights: Record<MatchReasonKey, number> = {
+    field: 24,
+    degree: 22,
+    language: 20,
+    education: 18,
+    languageProof: 12,
+    intake: 10,
+    budget: 10,
+  }
+  let score = 0
+  for (const reason of reasons) {
+    if (reason.state === 'met') score += weights[reason.key]
+  }
+  return score
+}
+
+function universityPrestigeScore(rank?: number, applicantTier: ApplicantTier = 'standard'): number {
   if (!rank || rank <= 0) return 0
-  if (rank <= 100) return 6
-  if (rank <= 300) return 4
-  if (rank <= 600) return 3
-  if (rank <= 1000) return 2
-  return 1
+  const tierMultiplier = applicantTier === 'distinguished' ? 1.75 : applicantTier === 'strong' ? 1.35 : 1
+  let base = 0
+  if (rank <= 20) base = 56
+  else if (rank <= 50) base = 48
+  else if (rank <= 100) base = 38
+  else if (rank <= 200) base = 26
+  else if (rank <= 300) base = 14
+  else if (rank <= 500) base = 7
+  else if (rank <= 1000) base = 3
+  const fine = rank <= 1000 ? (1000 - rank) * 0.01 : 0
+  return base * tierMultiplier + fine
+}
+
+function buildMatchTags(
+  row: MatchOpportunity,
+  reasons: readonly MatchReason[],
+  focus: number,
+  applicantTier: ApplicantTier = 'standard',
+  isSoftFallback = false,
+): { whyTags: MatchWhyTag[]; verifyTags: MatchVerifyTag[] } {
+  const whyTags: MatchWhyTag[] = []
+  const verifyTags: MatchVerifyTag[] = []
+  const rank = row.bestRank ?? row.qsRank
+  if (rank && rank <= 50) whyTags.push('rank-top50')
+  else if (rank && rank <= 100) whyTags.push('rank-top100')
+  else if (rank && rank <= 200) whyTags.push('rank-top200')
+  if (rank && rank <= 200 && applicantTier !== 'standard') whyTags.push('prestige-fit')
+  if (focus > 0) whyTags.push('focus-match')
+  for (const reason of reasons) {
+    if (reason.state === 'met') {
+      if (reason.key === 'field') whyTags.push('field-match')
+      else if (reason.key === 'degree') whyTags.push('degree-match')
+      else if (reason.key === 'language') whyTags.push('language-match')
+      else if (reason.key === 'languageProof') whyTags.push('score-met')
+    } else if (reason.state === 'unknown') {
+      if (reason.key === 'education') verifyTags.push('education-check')
+      else if (reason.key === 'language' || reason.key === 'languageProof') verifyTags.push('language-check')
+      else if (reason.key === 'intake') verifyTags.push('intake-check')
+    } else if (reason.state === 'conflict') {
+      if (reason.key === 'intake') verifyTags.push('intake-check')
+      else if (reason.key === 'field') verifyTags.push('field-adjacent')
+    }
+  }
+  if (row.verificationTier === 'collected_third_party') verifyTags.push('third-party-source')
+  else if (row.verificationTier === 'partial_official' || row.needsRefresh || isSoftFallback) {
+    verifyTags.push('official-check')
+  }
+  return {
+    whyTags: [...new Set(whyTags)].slice(0, 4),
+    verifyTags: [...new Set(verifyTags)].slice(0, 3),
+  }
 }
 
 export function focusKeywordScore(row: MatchOpportunity, focusKeywords?: readonly string[]) {
@@ -304,6 +404,7 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
   const tierOrder = (row: MatchOpportunity) => isVerified(row) ? 0 : row.verificationTier === 'partial_official' ? 1 : 2
   const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
     : row.applicationState === 'upcoming' ? 1 : 2
+  const applicantTier = profile.applicantTier ?? 'standard'
   const ranked = rows.filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle')
     .map(row => {
       const reasons = matchOpportunity(profile, row)
@@ -311,49 +412,54 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
       const unknown = reasons.filter(reason => reason.state === 'unknown').length
       const conflicts = reasons.filter(reason => reason.state === 'conflict').length
       const focus = focusKeywordScore(row, profile.focusKeywords)
-      const quality = opportunityCompleteness(row) * 2 + universityStandingBonus(row.bestRank ?? row.qsRank)
-      return { row, reasons, met, unknown, conflicts, focus, quality }
+      const rank = row.bestRank ?? row.qsRank
+      const prestige = universityPrestigeScore(rank, applicantTier)
+      const alignment = reasonAlignmentScore(reasons)
+      const tierBonus = isVerified(row) ? 10 : row.verificationTier === 'partial_official' ? 7 : 0
+      const readinessBonus = readiness(row) === 0 ? 4 : readiness(row) === 1 ? 2 : 0
+      const completenessBonus = opportunityCompleteness(row) * 0.8
+      const compositeScore = alignment + focus * 14 + prestige + tierBonus + readinessBonus + completenessBonus - unknown * 2.5
+      return { row, reasons, met, unknown, conflicts, focus, compositeScore }
     })
     .sort((a, b) => a.conflicts - b.conflicts
-      || (a.unknown === 0 && isVerified(a.row) ? 0 : 1) - (b.unknown === 0 && isVerified(b.row) ? 0 : 1)
-      || (isVerified(a.row) ? 0 : 1) - (isVerified(b.row) ? 0 : 1)
-      || b.met - a.met
-      || a.unknown - b.unknown
-      || b.focus - a.focus
+      || b.compositeScore - a.compositeScore
+      || (a.row.bestRank ?? a.row.qsRank ?? 999_999) - (b.row.bestRank ?? b.row.qsRank ?? 999_999)
       || tierOrder(a.row) - tierOrder(b.row)
       || readiness(a.row) - readiness(b.row)
-      || b.quality - a.quality
-      || (a.row.bestRank ?? a.row.qsRank ?? 999_999) - (b.row.bestRank ?? b.row.qsRank ?? 999_999)
       || a.row.name.localeCompare(b.row.name) || a.row.cycleId.localeCompare(b.row.cycleId))
   const selected = new Set<string>()
-  const rawConfirmed: Array<{ row: MatchOpportunity; reasons: MatchReason[] }> = []
-  const verifyCandidates: typeof rawConfirmed = []
+  const rawConfirmed: StudentMatchEntry[] = []
+  const nonConflictingScored: StudentMatchEntry[] = []
+  const verifyCandidates: StudentMatchEntry[] = []
   const verifyOther: number[] = []
   const verifyPartialOfficial: number[] = []
   const verifyCollected: number[] = []
-  const nearMatches: typeof rawConfirmed = []
+  const nearMatches: StudentMatchEntry[] = []
   let confirmed = 0
   let needsVerificationCount = 0
   let conflicts = 0
   for (const result of ranked) {
-    const { row, reasons } = result
+    const { row, reasons, focus } = result
     if ((!result.met && !result.conflicts) || selected.has(row.id)) continue
     selected.add(row.id)
+    const tags = buildMatchTags(row, reasons, focus, applicantTier)
+    const entry: StudentMatchEntry = { row, reasons, ...tags }
     if (result.conflicts === 0) {
+      nonConflictingScored.push(entry)
       if (result.unknown === 0 && isVerified(row)) {
         confirmed++
-        if (rawConfirmed.length < MAX_GROUP_RESULTS) rawConfirmed.push({ row, reasons })
+        if (rawConfirmed.length < MAX_GROUP_RESULTS) rawConfirmed.push(entry)
       } else {
         needsVerificationCount++
         const idx = verifyCandidates.length
-        verifyCandidates.push({ row, reasons })
+        verifyCandidates.push(entry)
         if (row.verificationTier === 'partial_official') verifyPartialOfficial.push(idx)
         else if (row.verificationTier === 'collected_third_party') verifyCollected.push(idx)
         else verifyOther.push(idx)
       }
     } else {
       conflicts++
-      if (nearMatches.length < MAX_NEAR_RESULTS) nearMatches.push({ row, reasons })
+      if (nearMatches.length < MAX_NEAR_RESULTS) nearMatches.push(entry)
     }
   }
   const chosenVerifyIndices = new Set<number>()
@@ -374,7 +480,50 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
   const rawVerify = verifyCandidates.filter((_, idx) => chosenVerifyIndices.has(idx))
   const confirmedMatches = diversifyTop(rawConfirmed)
   const needsVerification = diversifyTop(rawVerify)
-  const matches = [...confirmedMatches, ...needsVerification].slice(0, 5)
+
+  // Curated Top 5 shortlist: draw from both verified & partial_official (and collected) scored together,
+  // prioritizing 5 distinct universities before topping up or using soft-fallback close matches.
+  const top5Candidates = selectDiversePreview(nonConflictingScored, 5, 1)
+  const pickedTopIds = new Set(top5Candidates.map(item => item.row.id))
+  if (top5Candidates.length < 5) {
+    for (const item of nonConflictingScored) {
+      if (top5Candidates.length >= 5) break
+      if (pickedTopIds.has(item.row.id)) continue
+      pickedTopIds.add(item.row.id)
+      top5Candidates.push(item)
+    }
+  }
+  if (top5Candidates.length < 5) {
+    const softZeroConflict = ranked
+      .filter(result => result.conflicts === 0 && result.met === 0 && !pickedTopIds.has(result.row.id))
+      .map(result => {
+        const tags = buildMatchTags(result.row, result.reasons, result.focus, applicantTier, true)
+        return { row: result.row, reasons: result.reasons, ...tags, isSoftFallback: true } satisfies StudentMatchEntry
+      })
+    for (const item of selectDiversePreview(softZeroConflict, 5 - top5Candidates.length, 1)) {
+      if (top5Candidates.length >= 5) break
+      pickedTopIds.add(item.row.id)
+      top5Candidates.push(item)
+    }
+  }
+  if (top5Candidates.length < 5) {
+    const softCloseMatches = ranked
+      .filter(result => {
+        if (result.conflicts !== 1 || result.met < 1 || pickedTopIds.has(result.row.id)) return false
+        const conflictKey = result.reasons.find(reason => reason.state === 'conflict')?.key
+        return conflictKey === 'intake' || conflictKey === 'field'
+      })
+      .map(result => {
+        const tags = buildMatchTags(result.row, result.reasons, result.focus, applicantTier, true)
+        return { row: result.row, reasons: result.reasons, ...tags, isSoftFallback: true } satisfies StudentMatchEntry
+      })
+    for (const item of selectDiversePreview(softCloseMatches, 5 - top5Candidates.length, 1)) {
+      if (top5Candidates.length >= 5) break
+      pickedTopIds.add(item.row.id)
+      top5Candidates.push(item)
+    }
+  }
+  const matches = top5Candidates.slice(0, 5)
   const matching = confirmed + needsVerificationCount
   return {
     matches,
@@ -391,19 +540,19 @@ export function shortlist(profile: StudentProfile, rows: MatchOpportunity[], inc
 }
 
 const educationLevels = [
-  ['doctorate', /(?<!\p{L})(?:ph\.?\s?d|doctorate|doctoral degree|doctor of philosophy|doctorat|doctorado|doktorgrad)(?!\p{L})|博士(?!后)/iu],
-  ['master', /(?<!\p{L})(?:master(?:'s)?(?=\s*(?:$|(?:in|of|degree|en|de)\b|[|,;(]))|m\.?\s?(?:sc|eng|tech|com|ed|ba)|m\.\s?[as]\.?|ma\s+in|maestría|máster|masterabschluss|магистр(?:атура)?)(?!\p{L})|硕士/iu],
-  ['bachelor', /(?<!\p{L})(?:bachelor(?:'s)?(?=\s*(?:$|(?:in|of|degree)\b|[|,;(]))|b\.?\s?(?:sc|eng|tech|com|ed|ba)|b\.\s?[as]\.?|ba\s+in|licence\s+(?:en|de|ès|professionnelle)|licenciatura|grado\s+en|bachelorabschluss|бакалавр(?:иат)?)(?!\p{L})|本科|学士/iu],
+  ['doctorate', /(?<!\p{L})(?:ph\.?\s?d|doctorate|doctoral degree|doctor of philosophy|doctorat|doctorado|doktorgrad)(?!\p{L})|博士(?:研究生)?(?!后)|博[一二三四](?=[\s,，。;；)）]|在读|学生|$)/iu],
+  ['master', /(?<!\p{L})(?:master(?:'s)?(?=\s*(?:$|(?:in|of|degree|en|de|program)\b|[|,;(:–.-]))|m\.?\s?(?:sc|eng|tech|com|ed|ba)|m\.\s?[as]\.?|ma\s+in|ms\s+in|maestría|máster|masterabschluss|магистр(?:атура)?)(?!\p{L})|硕士(?:研究生)?|研[一二三](?=[\s,，。;；)）]|在读|学生|$)/iu],
+  ['bachelor', /(?<!\p{L})(?:bachelor(?:'s)?(?=\s*(?:$|(?:in|of|degree|program)\b|[|,;(:–.-]))|b\.?\s?(?:sc|eng|tech|com|ed|ba)|b\.\s?[ase]\.?|b[as]\s+(?:in|of)\b|undergraduate|licence\s+(?:en|de|ès|professionnelle)|licenciatura|grado\s+en|bachelorabschluss|бакалавр(?:иат)?)(?!\p{L})|全日制本科|普通本科|统招本科|大学本科|本科学历|本科生?|学士(?:学位)?|大[一二三四](?=[\s,，。;；)）]|在读|学生|$)/iu],
   ['secondary', /(?<!\p{L})(?:high school(?: diploma)?|baccalauréat|bachillerato|abitur)(?!\p{L})|高中/iu],
 ] as const
 
-const educationHeading = /^(?:education(?:al background| and qualifications)?|academic (?:background|qualifications|history)|formation(?: académique)?|études|ausbildung|studium|formación(?: académica)?|educación|образование|教育(?:经历|背景)?|学习经历|学历背景)(?:\s*[:|]\s*|$)/iu
-const otherHeading = /^(?:work(?: experience)?|(?:professional|research|teaching|employment|internship) experience|experience|employment(?: history)?|projects?|publications?|skills|languages?|references?|(?:career )?objectives?|awards?|certifications?|expérience(?: professionnelle)?|expériences professionnelles|compétences|langues|projets|berufserfahrung|kenntnisse|sprachen|projekte|experiencia(?: laboral| profesional)?|habilidades|idiomas|proyectos|опыт работы|навыки|языки|проекты|工作(?:经历|经验)|实习经历|项目经历|研究经历|获奖情况|技能|语言能力|自我评价|求职意向)(?:\s*[:|]\s*|$)/iu
-const explicitEducation = /^(?:highest (?:completed )?(?:degree|qualification)|最高(?:学历|学位))\s*:\s*/iu
+const educationHeading = /^(?:education(?:al)?(?:\s+(?:background|history|qualifications|and qualifications))?(?:\s*[&/]\s*[^\n:：|]{1,24})?|academic\s+(?:background|qualifications|history)(?:\s*[&/]\s*[^\n:：|]{1,24})?|formation(?: académique)?|études|ausbildung|studium|formación(?: académica)?|educación|образование|教育(?:经历|背景|情况)?(?:[与和及][^:：\n]{1,18})?|学历(?:背景|信息|情况)?|学习经历)(?:\s*[:|]\s*|$)/iu
+const otherHeading = /^(?:work(?: experience)?|(?:professional|research|teaching|employment|internship) experience|experience|employment(?: history)?|projects?|publications?|skills|languages?|references?|(?:career )?objectives?|awards?|certifications?|expérience(?: professionnelle)?|expériences professionnelles|compétences|langues|projets|berufserfahrung|kenntnisse|sprachen|projekte|experiencia(?: laboral| profesional)?|habilidades|idiomas|proyectos|опыт работы|навыки|языки|проекты|工作(?:经历|经验)|实习经历|项目经历|研究经历|获奖情况|技能|语言能力|自我评价|求职意向|申请意向|申请目标)(?:\s*[:|]\s*|$)/iu
+const explicitEducation = /^(?:highest (?:completed )?(?:degree|qualification)|最高(?:学历|学位)|学历)\s*:\s*/iu
 const degreeLabel = /^(?:degree|qualification|diplôme|título|abschluss|学位)\s*:\s*/iu
 const personalAward = /^I (?:hold|(?:have )?(?:earned|obtained|graduated with))\s+(?:an?\s+)?/iu
-const unfinished = /\b(?:expected|anticipated|pursuing|pursue|candidates?|students?|ongoing|present|currently|in progress|incomplete|withdrawn|withdraw|dropped out|dropout|pending|awaiting|not yet|not (?:completed|awarded|graduated|earned|received|obtained)|did(?: not|n't) (?:graduate|complete|earn|receive|obtain)|never (?:graduated|completed|earned|received|obtained)|no (?:degree|diploma)|to be (?:awarded|conferred|completed)|coursework completed|completed (?:all )?(?:coursework|credits)|applying|seeking|prerequisites?|requirements?|mentored|advised|supervised|first year of|master\s+1)\b|en cours|prév[ue]e?|non obtenu|non diplômé|en curso|previst[oa]|pendiente|incomplet[oa]|no graduad[oa]|sin titulación|voraussichtlich|nicht abgeschlossen|abgebrochen|обучаюсь|в процессе|не окончил|без диплома|预计|预期|在读|在学|至今|尚未|未(?:能|曾)?(?:取得|获得|毕业|完成)|肄业|退学|申请|拟攻读|导师/iu
-const completed = /(?<!\p{L})(?:graduated|diplômée?|diplôme obtenu|graduad[oa]|titulad[oa]|título obtenido|abgeschlossen|verliehen|диплом получен|окончил[аи]?)(?!\p{L})|已毕业|毕业于|获(?:得)?(?:学士|硕士|博士)学位|毕业(?:$|[\s,(，。])/iu
+const unfinished = /\b(?:expected|anticipated|pursuing|pursue|candidates?|students?|ongoing|present|currently|in progress|incomplete|withdrawn|withdraw|dropped out|dropout|pending|awaiting|not yet|not (?:completed|awarded|graduated|earned|received|obtained)|did(?: not|n't) (?:graduate|complete|earn|receive|obtain)|never (?:graduated|completed|earned|received|obtained)|no (?:degree|diploma)|to be (?:awarded|conferred|completed)|coursework completed|completed (?:all )?(?:coursework|credits)|applying|seeking|prerequisites?|requirements?|mentored|advised|supervised|first year of|master\s+1|graduating|final[- ]year)\b|en cours|prév[ue]e?|non obtenu|non diplômé|en curso|previst[oa]|pendiente|incomplet[oa]|no graduad[oa]|sin titulación|voraussichtlich|nicht abgeschlossen|abgebrochen|обучаюсь|в процессе|не окончил|без диплома|预计|预期|在读|在学|在读生|应届|大[一二三四]|研[一二三]|博[一二三四]|至今|尚未|未(?:能|曾)?(?:取得|获得|毕业|完成)|肄业|退学|申请|拟攻读|导师/iu
+const completed = /(?<!\p{L})(?:graduated|diplômée?|diplôme obtenu|graduad[oa]|titulad[oa]|título obtenido|abgeschlossen|verliehen|диплом получен|окончил[аи]?)(?!\p{L})|已毕业|毕业于|获(?:得)?(?:学士|硕士|博士)学位|(?<!应届(?:本科)?)毕业(?:$|[\s,(，。;；])/iu
 // A bare award verb must be followed by its date or the end of the entry.
 // In particular, "awarded a scholarship" does not complete the degree.
 const datedCompletion = /\b(?:awarded|conferred|earned|obtained|completed)(?=\s*[-:|,;.)]?\s*$|\s+(?:(?:in|on)\s+)?(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+)?(?:19|20)\d{2}(?!\d))/iu
@@ -442,34 +591,40 @@ export type CvAcademicSummary = {
   languageScores: string[]
 }
 
-const discontinued = /\b(?:withdrawn|withdraw|dropped out|dropout|not (?:completed|awarded|graduated|earned|received|obtained)|did(?: not|n't) (?:graduate|complete|earn|receive|obtain)|never (?:graduated|completed|earned|received|obtained)|no (?:degree|diploma)|applying|seeking|prerequisites?|requirements?|mentored|advised|supervised)\b|non obtenu|non diplômé|no graduad[oa]|sin titulación|nicht abgeschlossen|abgebrochen|не окончил|без диплома|肄业|退学|申请|拟攻读|导师/iu
+const discontinued = /\b(?:withdrawn|withdraw|dropped out|dropout|not (?:completed|awarded|graduated|earned|received|obtained)|did(?: not|n't) (?:graduate|complete|earn|receive|obtain)|never (?:graduated|completed|earned|received|obtained)|no (?:degree|diploma)|applying|seeking|prerequisites?|requirements?|mentored|advised|supervised)\b|non obtenu|non diplômé|no graduad[oa]|sin titulación|nicht abgeschlossen|abgebrochen|не окончил|без диплома|肄业|退学|申请|拟申请|拟攻读|意向学位|目标学位|报考|导师/iu
+const explicitAlternativeDegree = /\b(?:mba|phd|ph\.?d|bachelor(?:'s)?|master(?:'s)?|doctorate|本科|硕士|博士)\s*(?:or|\/|或)\s*(?:mba|phd|ph\.?d|bachelor(?:'s)?|master(?:'s)?|doctorate|本科|硕士|博士)\b/iu
+const intendedSplit = /(?:[,，(（]?\s*(?=(?:拟申请|申请|拟攻读|意向学位|目标学位|报考|applying\s+for|intended\s+degree|target\s+degree|seeking)))|[;；|]/iu
+const institutionCue = /(?:大学|学院|\buniversity\b|\bcollege\b|\binstitute\b|\bschool of\b)/iu
+const explicitFullTimeCredential = /(?:全日制(?:本科|学士|硕士|博士)|普通本科|统招本科|大学本科|本科学历)/iu
 
 function inspectEducationInCV(lines: string[], year: number, month?: number) {
   let section: 'education' | 'other' | undefined
   const completedLevels = new Set<EducationLevel>()
   const labelledLevels = new Set<EducationLevel>()
   const inProgressLevels = new Map<EducationLevel, { expectedYear?: number; expectedMonth?: number }>()
-  for (const [i, raw] of lines.entries()) {
-    if (educationHeading.test(raw)) section = 'education'
-    if (otherHeading.test(raw)) section = 'other'
-    const body = raw.replace(educationHeading, '')
-    const labelled = explicitEducation.test(body)
-    if (!body || (!labelled && section === 'other')) continue
-    const entry = body.replace(explicitEducation, '').replace(degreeLabel, '').replace(personalAward, '')
+
+  const evaluateSegment = (segment: string, bodyRaw: string, nextLine: string, labelled: boolean) => {
+    const entry = segment.trim().replace(explicitEducation, '').replace(degreeLabel, '').replace(personalAward, '')
+    if (!entry) return
     const found = educationLevels.filter(([, pattern]) => pattern.test(entry))
-    if (found.length !== 1) continue
+    if (found.length !== 1) return
     const [level, pattern] = found[0]
-    // Require a degree entry at the start of an unlabelled line, and a clear
-    // completion status. A past attendance period alone is weaker evidence.
-    if (!labelled && !section && entry.search(pattern) !== 0) continue
-    const continuation = statusContinuation(lines[i + 1] ?? '')
+    const hasAcademicContext = section === 'education'
+      || labelled
+      || entry.search(pattern) === 0
+      || institutionCue.test(entry)
+      || explicitFullTimeCredential.test(entry)
+      || completed.test(entry)
+      || unfinished.test(entry)
+    if (!hasAcademicContext) return
+    const continuation = statusContinuation(nextLine)
     const detail = continuation ? entry + ' ' + continuation : entry
     const years = [...detail.matchAll(/(?<!\d)(?:19|20)\d{2}(?!\d)/gu)].map(match => Number(match[0]))
     const end = rangeEnd(detail)
     const endMonthDifference = end?.year === year && end.month !== undefined && month !== undefined ? end.month - month : 0
     const futureDate = years.some(value => value > year) || endMonthDifference > 0
-    if (unfinished.test(body) || unfinished.test(detail) || futureDate) {
-      if (!discontinued.test(body) && !discontinued.test(detail)) {
+    if (unfinished.test(segment) || unfinished.test(detail) || futureDate) {
+      if (!discontinued.test(segment) && !discontinued.test(detail)) {
         const expectedYear = end && (end.year > year || endMonthDifference > 0)
           ? end.year
           : years.filter(value => value >= year).at(-1)
@@ -479,16 +634,46 @@ function inspectEducationInCV(lines: string[], year: number, month?: number) {
           inProgressLevels.set(level, { ...(expectedYear ? { expectedYear } : {}), ...(expectedMonth ? { expectedMonth } : {}) })
         }
       }
-      continue
+      return
     }
     if (labelled) {
       labelledLevels.add(level)
-      continue
+      return
     }
     // When only a month is stated, wait until that month has ended.
     const ended = end && (end.year < year || endMonthDifference < 0)
     const pastAward = awardDate.test(detail) && years.length > 0 && years.at(-1)! < year
-    if (completed.test(detail) || datedCompletion.test(detail) || personalAward.test(body) || pastAward || (section === 'education' && ended)) completedLevels.add(level)
+    const undateCredential = years.length === 0
+      && !discontinued.test(segment)
+      && !discontinued.test(detail)
+      && (institutionCue.test(entry) || explicitFullTimeCredential.test(entry))
+    const chineseInstitutionEnded = Boolean(ended && institutionCue.test(entry) && /[\u4e00-\u9fff]/u.test(entry))
+    if (completed.test(detail) || datedCompletion.test(detail) || personalAward.test(bodyRaw) || pastAward || (section === 'education' && ended) || chineseInstitutionEnded || undateCredential) {
+      completedLevels.add(level)
+    }
+  }
+
+  for (const [i, raw] of lines.entries()) {
+    if (educationHeading.test(raw)) section = 'education'
+    if (otherHeading.test(raw)) section = 'other'
+    const body = raw.replace(educationHeading, '')
+    const labelled = explicitEducation.test(body)
+    if (!body || (!labelled && section === 'other')) continue
+    const stripped = body.replace(explicitEducation, '').replace(degreeLabel, '').replace(personalAward, '')
+    const found = educationLevels.filter(([, pattern]) => pattern.test(stripped))
+    if (found.length === 0) continue
+    if (found.length === 1) {
+      evaluateSegment(stripped, body, lines[i + 1] ?? '', labelled)
+      continue
+    }
+    if (explicitAlternativeDegree.test(stripped)) continue
+    const segments = body.split(intendedSplit).map(s => s.trim()).filter(Boolean)
+    if (segments.length <= 1) continue
+    for (let idx = 0; idx < segments.length; idx++) {
+      const seg = segments[idx]!
+      const nextLine = idx === segments.length - 1 ? (lines[i + 1] ?? '') : ''
+      evaluateSegment(seg, seg, nextLine, idx === 0 && labelled)
+    }
   }
   const ambiguousEducation = labelledLevels.size > 1
   const completedEducation: EducationLevel | undefined = ambiguousEducation
@@ -557,4 +742,104 @@ export function cvSuggestions(text: string, asOf: Date | number = new Date()): P
   if (summary.completedEducation) fields.education = summary.completedEducation
   if (summary.language) fields.language = summary.language
   return fields
+}
+
+const eliteInstitutionPattern = /(?<!\p{L})C9(?:\s*(?:联盟|高校|League))?(?!\p{L})|(?<!\d)(?:985|211)(?:工程|高校|大学|院校)?(?!\d)|双一流|Double\s+First[- ]Class|QS\s*(?:Top\s*)?(?:50|100|150|200)\b|清华大学|北京大学|复旦大学|上海交通大学|浙江大学|中国科学技术大学|南京大学|哈尔滨工业大学|西安交通大学|中国人民大学|北京师范大学|北京航空航天大学|同济大学|武汉大学|华中科技大学|中山大学|南开大学|天津大学|北京理工大学|东南大学|厦门大学|中国科学院大学|Tsinghua\s+University|Peking\s+University|Fudan\s+University|Shanghai\s+Jiao\s*Tong\s+University|Zhejiang\s+University|University\s+of\s+Science\s+and\s+Technology\s+of\s+China|Nanjing\s+University|Harbin\s+Institute\s+of\s+Technology|Xi['’]?an\s+Jiao\s*Tong\s+University/iu
+const topTierSchoolCue = /(?<!\p{L})C9(?:\s*(?:联盟|高校|League))?(?!\p{L})|(?<!\d)985(?:工程|高校|大学|院校)?(?!\d)|QS\s*(?:Top\s*)?(?:50|100)\b|清华大学|北京大学|复旦大学|上海交通大学|浙江大学|中国科学技术大学|南京大学|哈尔滨工业大学|西安交通大学|中国人民大学|北京师范大学|北京航空航天大学|同济大学|武汉大学|华中科技大学|中山大学|南开大学|天津大学|北京理工大学|东南大学|厦门大学|中国科学院大学|Tsinghua|Peking\s+University|Fudan|Shanghai\s+Jiao\s*Tong|Zhejiang\s+University|USTC|Nanjing\s+University/iu
+const intendedTargetCue = /(?:applying\s+(?:for|to)|intended\s+(?:degree|program)|target\s+(?:degree|school|university|program)|seeking\s+admission|拟申请|申请院校|申请目标|目标院校|报考)/iu
+
+/** Extracts academic excellence signals (GPA, 985/C9/QS Top-200, honors, papers, top scores) & intended degree from bilingual CVs. */
+export function extractApplicantProfileSignals(text: string): ApplicantProfileSignals {
+  const normalized = text.normalize('NFKC').replace(/[’‘]/gu, "'")
+  const lines = normalized.split(/\r\n|[\r\n\f]/u).map(line => line.trim()).filter(Boolean)
+  const indicators: string[] = []
+  let score = 0
+  const addIndicator = (label: string, points: number) => {
+    if (!indicators.includes(label)) indicators.push(label)
+    score += points
+  }
+
+  // 1. GPA / Average score / Class rank
+  let bestGpaScore = 0
+  let bestGpaLabel = ''
+  for (const m of normalized.matchAll(/(?:\bGPA|绩点|平均绩点)\s*[:：]?\s*(\d\.\d{1,2})(?:\s*\/\s*(\d(?:\.\d)?))?/giu)) {
+    const val = Number(m[1])
+    const scale = m[2] ? Number(m[2]) : 4.0
+    if (scale === 4 || (scale >= 3.9 && scale <= 4.1)) {
+      if (val >= 3.7 && val <= 4.0 && bestGpaScore < 3) { bestGpaScore = 3; bestGpaLabel = `GPA ${m[1]}/4.0` }
+      else if (val >= 3.5 && val <= 4.0 && bestGpaScore < 2) { bestGpaScore = 2; bestGpaLabel = `GPA ${m[1]}/4.0` }
+    } else if (scale === 5 && val >= 4.3 && val <= 5.0 && bestGpaScore < 3) {
+      bestGpaScore = 3; bestGpaLabel = `GPA ${m[1]}/5.0`
+    } else if (scale === 5 && val >= 4.0 && val <= 5.0 && bestGpaScore < 2) {
+      bestGpaScore = 2; bestGpaLabel = `GPA ${m[1]}/5.0`
+    }
+  }
+  if (!bestGpaLabel) {
+    for (const m of normalized.matchAll(/(?:均分|平均分|加权平均分|weighted\s+average|average\s+score)\s*[:：]?\s*(\d{2}(?:\.\d{1,2})?)\s*(?:\/\s*100|%|分)?/giu)) {
+      const val = Number(m[1])
+      if (val >= 88 && val <= 100) { bestGpaScore = 3; bestGpaLabel = `${m[1]}/100` }
+      else if (val >= 85 && val <= 100 && bestGpaScore < 2) { bestGpaScore = 2; bestGpaLabel = `${m[1]}/100` }
+    }
+  }
+  if (bestGpaLabel) addIndicator(bestGpaLabel, bestGpaScore)
+
+  const rankMatch = normalized.match(/(?:Top|前|年级前|专业前)\s*(\d{1,2})\s*%|(?:排名|rank)\s*[:：]?\s*([1-5])\s*\/\s*\d{2,4}|专业第[一1]|First[- ]Class\s+Honours|Summa\s+Cum\s+Laude/iu)
+  if (rankMatch) {
+    const pct = rankMatch[1] ? Number(rankMatch[1]) : undefined
+    if (pct === undefined || pct <= 10) addIndicator(rankMatch[0].trim(), 3)
+    else if (pct <= 15) addIndicator(rankMatch[0].trim(), 2)
+  }
+
+  // 2. Institution standing (ignore target-application lines so applying-to Tsinghua isn't counted as alma mater)
+  const nonTargetText = lines.filter(line => !intendedTargetCue.test(line)).join('\n')
+  if (topTierSchoolCue.test(nonTargetText)) {
+    addIndicator('C9 / 985 / Top-100', 3)
+  } else if (eliteInstitutionPattern.test(nonTargetText)) {
+    addIndicator('211 / Double First-Class / Top-200', 2)
+  }
+
+  // 3. Scholarships & honors
+  if (/国家奖学金|\bNational\s+Scholarship\b|特等奖学金|校长奖学金|ACM\/ICPC|ICPC\s+(?:Gold|Silver)|MCM\/ICM\s+(?:Outstanding|Finalist|Meritorious)/iu.test(normalized)) {
+    addIndicator('National Scholarship / Top Honor', 3)
+  } else if (/省政府奖学金|国家励志奖学金|一等奖学金|\bProvincial\s+Scholarship\b|\bFirst[- ]Class\s+Scholarship\b|\bDean'?s\s+List\b|优秀毕业生|\bOutstanding\s+Graduate\b/iu.test(normalized)) {
+    addIndicator('Provincial / First-Class Honor', 2)
+  }
+
+  // 4. Research / publications
+  if (/\b(?:SCI|SSCI|CCF[-\s]?[AB]|CVPR|NeurIPS|ICML|ICLR|ACL|EMNLP|AAAI|KDD|Nature|Science)\b|第一作者|一作|共同一作|\bfirst\s+author\b/iu.test(normalized)) {
+    addIndicator('Top-venue / First-author Research', 3)
+  } else if (/\b(?:EI|IEEE|ACM|CCF[-\s]?C)\b|发表论文|学术论文|发明专利|\bpatent\b/iu.test(normalized)) {
+    addIndicator('Indexed Paper / Patent', 2)
+  }
+
+  // 5. High language scores
+  const langScores = extractLanguageScores(normalized)
+  const hasHighLang = langScores.some(item => {
+    const ielts = /^IELTS\s+(\d(?:\.\d)?)$/i.exec(item)
+    if (ielts && Number(ielts[1]) >= 7.0) return true
+    const toefl = /^TOEFL\s+(\d{2,3})$/i.exec(item)
+    if (toefl && Number(toefl[1]) >= 95) return true
+    const hsk = /^HSK\s+([1-9])/i.exec(item)
+    if (hsk && Number(hsk[1]) >= 5) return true
+    return false
+  })
+  if (hasHighLang) addIndicator('High Language Proficiency', 2)
+
+  // 6. Intended target degree
+  const intendedMatches = new Set<'bachelor' | 'master' | 'doctorate'>()
+  for (const m of normalized.matchAll(/(?:applying\s+for|intended\s+degree|target\s+degree|seeking|pursuing|拟申请|申请|拟攻读|意向学位|目标学位|报考)[^\n]{0,36}?(doctorate|ph\.?\s?d|博士|master(?:'s)?|m\.?\s?sc|m\.?\s?eng|硕士|bachelor(?:'s)?|本科)/giu)) {
+    const token = m[1]!.toLowerCase()
+    if (/doc|ph|博/.test(token)) intendedMatches.add('doctorate')
+    else if (/mas|m\.|硕/.test(token)) intendedMatches.add('master')
+    else if (/bach|本/.test(token)) intendedMatches.add('bachelor')
+  }
+  const intendedDegree = intendedMatches.size === 1 ? intendedMatches.values().next().value : undefined
+
+  const applicantTier: ApplicantTier = score >= 5 ? 'distinguished' : score >= 2 ? 'strong' : 'standard'
+  return {
+    applicantTier,
+    score,
+    indicators: indicators.slice(0, 6),
+    ...(intendedDegree ? { intendedDegree } : {}),
+  }
 }

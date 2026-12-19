@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildStudentMatches, cvAcademicSummary, cvSuggestions, evaluateLanguageProof, matchOpportunity, parseEducationPrerequisite, selectDiversePreview, shortlist, type MatchOpportunity } from '@/lib/student-matching'
+import { buildStudentMatches, cvAcademicSummary, cvSuggestions, evaluateLanguageProof, extractApplicantProfileSignals, matchOpportunity, parseEducationPrerequisite, selectDiversePreview, shortlist, type MatchOpportunity } from '@/lib/student-matching'
 import { feedbackRequestSchema } from '@/lib/feedback/schema'
 
 const url = 'https://admissions.example.edu/2027'
@@ -220,5 +220,148 @@ describe('evidence-bound profile matching', () => {
       replyEmail: 'student@example.com', consent: true, turnstileToken: 'test' }
     expect(feedbackRequestSchema.safeParse(inquiry).success).toBe(true)
     expect(feedbackRequestSchema.safeParse({ ...inquiry, replyEmail: undefined }).success).toBe(false)
+  })
+
+  it('extracts Bachelor degree & Distinguished tier from realistic Chinese high-achiever CVs ("本科" + 985/GPA 3.85)', () => {
+    const distinguishedCnCv = [
+      '个人简历',
+      '清华大学 计算机科学与技术 本科（2021.09–2025.06），拟申请人工智能硕士',
+      'GPA 3.85/4.0（专业前5%），985高校',
+      '荣誉奖项：国家奖学金',
+      '科研成果：CCF-A 第一作者论文 1 篇',
+      '语言成绩：IELTS 7.5，TOEFL 106',
+    ].join('\n')
+    const summary = cvAcademicSummary(distinguishedCnCv, 2026)
+    expect(summary.completedEducation).toBe('bachelor')
+    expect(summary.languageScores).toEqual(['IELTS 7.5', 'TOEFL 106'])
+    expect(cvSuggestions(distinguishedCnCv, 2026)).toEqual({ education: 'bachelor' })
+
+    const signals = extractApplicantProfileSignals(distinguishedCnCv)
+    expect(signals.applicantTier).toBe('distinguished')
+    expect(signals.intendedDegree).toBe('master')
+    expect(signals.indicators.length).toBeGreaterThanOrEqual(4)
+
+    // Full-time undergraduate & unheaded formats + current/graduating Bachelor formats
+    expect(cvAcademicSummary('全日制本科', 2026).completedEducation).toBe('bachelor')
+    expect(cvAcademicSummary('复旦大学 计算机 本科', 2026).completedEducation).toBe('bachelor')
+    expect(cvAcademicSummary('南京大学 软件工程 本科在读（大四，预计2027年毕业）', 2026).inProgressEducation).toEqual({
+      level: 'bachelor',
+      expectedYear: 2027,
+    })
+    expect(cvAcademicSummary('应届本科毕业生 | 浙江大学 电子信息 大四', 2026).inProgressEducation?.level).toBe('bachelor')
+    expect(cvAcademicSummary('Undergraduate in Computer Science, Example University, Expected 2027', 2026).inProgressEducation).toEqual({
+      level: 'bachelor',
+      expectedYear: 2027,
+    })
+    expect(cvAcademicSummary('B.Eng. Computer Science, Graduated June 2024', 2026).completedEducation).toBe('bachelor')
+  })
+
+  it('always returns 5 diversified matches across distinct universities and ranks Top-50/100 ahead of #300+', () => {
+    const baseOpp: MatchOpportunity = {
+      id: 'base',
+      slug: 'base',
+      cycleId: 'cycle-base',
+      name: 'Computer Science and Technology',
+      university: 'Base University',
+      year: '2027',
+      track: 'English',
+      round: 'round-1',
+      education: fact(["Applicants must hold a bachelor's degree."]),
+      language: fact(['English']),
+      budget: fact(30000),
+      intake: fact('2027-autumn'),
+      languageConditions: fact(['IELTS 6.5']),
+      degree: fact('master'),
+      field: fact('computing-data'),
+      applicationState: 'open',
+      deadline: fact('2027-04-30'),
+      materials: fact(['Transcript']),
+      applicationFee: fact(800),
+      verificationTier: 'verified',
+    }
+
+    // Only 1 confirmed (unknown===0 & verified) row from a #350+ university, while Top-50/100 official rows are partial_official or have 1 unknown field
+    const rank350Confirmed: MatchOpportunity = {
+      ...baseOpp,
+      id: 'u-350',
+      slug: 'u-350',
+      cycleId: 'c-350',
+      university: 'Regional College #350',
+      qsRank: 350,
+      bestRank: 350,
+      verificationTier: 'verified',
+    }
+    const tsinghua: MatchOpportunity = {
+      ...baseOpp,
+      id: 'u-thu',
+      slug: 'u-thu',
+      cycleId: 'c-thu',
+      university: 'Tsinghua University',
+      qsRank: 14,
+      bestRank: 11,
+      verificationTier: 'partial_official',
+      needsRefresh: true,
+      education: null,
+      deadline: undefined,
+    }
+    const pku: MatchOpportunity = {
+      ...baseOpp,
+      id: 'u-pku',
+      slug: 'u-pku',
+      cycleId: 'c-pku',
+      university: 'Peking University',
+      qsRank: 13,
+      bestRank: 13,
+      verificationTier: 'partial_official',
+      needsRefresh: true,
+      education: null,
+    }
+    const fudan: MatchOpportunity = {
+      ...baseOpp,
+      id: 'u-fdu',
+      slug: 'u-fdu',
+      cycleId: 'c-fdu',
+      university: 'Fudan University',
+      qsRank: 26,
+      bestRank: 26,
+      verificationTier: 'verified',
+      languageConditions: null,
+    }
+    const sjtu: MatchOpportunity = {
+      ...baseOpp,
+      id: 'u-sjtu',
+      slug: 'u-sjtu',
+      cycleId: 'c-sjtu',
+      university: 'Shanghai Jiao Tong University',
+      qsRank: 36,
+      bestRank: 27,
+      verificationTier: 'partial_official',
+      needsRefresh: true,
+      education: null,
+    }
+    const zju: MatchOpportunity = {
+      ...baseOpp,
+      id: 'u-zju',
+      slug: 'u-zju',
+      cycleId: 'c-zju',
+      university: 'Zhejiang University',
+      qsRank: 47,
+      bestRank: 24,
+      verificationTier: 'partial_official',
+      needsRefresh: true,
+      education: null,
+    }
+
+    const res = buildStudentMatches(
+      { education: 'bachelor', language: 'English', budget: '40000', intake: '2027-autumn', degree: 'master', field: 'computing-data', applicantTier: 'distinguished' },
+      [rank350Confirmed, zju, sjtu, fudan, pku, tsinghua],
+    )
+
+    expect(res.matches).toHaveLength(5)
+    expect(new Set(res.matches.map(m => m.row.university)).size).toBe(5)
+    // All 5 slots go to Top-50 elite universities ahead of #350+ Regional College
+    expect(res.matches.every(m => (m.row.bestRank ?? 999) <= 50)).toBe(true)
+    expect(res.matches.map(m => m.row.id)).not.toContain('u-350')
+    expect(res.matches[0]?.whyTags).toContain('rank-top50')
   })
 })

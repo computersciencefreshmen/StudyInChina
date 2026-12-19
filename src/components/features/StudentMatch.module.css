@@ -2204,6 +2204,66 @@
   background: var(--atlas-jade-pale);
 }
 
+.expectedEduBadge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: .25rem;
+  padding: .18rem .6rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-gold) 45%, transparent);
+  border-radius: 999px;
+  background: var(--atlas-gold-pale);
+  color: color-mix(in srgb, var(--atlas-gold) 76%, var(--atlas-ink));
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.cvSummaryList li[data-kind='strength'] {
+  border-color: color-mix(in srgb, var(--atlas-jade) 35%, transparent);
+  background: var(--atlas-blue-pale);
+}
+
+.rankOrderPill {
+  display: inline-flex;
+  align-items: center;
+  padding: .18rem .55rem;
+  border-radius: 999px;
+  background: var(--atlas-ink);
+  color: var(--atlas-paper-bright);
+  font-size: .76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.matchInsightPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.matchInsightPills li {
+  padding: .16rem .55rem;
+  border-radius: 999px;
+  font-size: .77rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.matchInsightPills li[data-kind='why'] {
+  background: var(--atlas-blue-pale);
+  color: var(--atlas-ink);
+  border: 1px solid color-mix(in srgb, var(--atlas-ink) 14%, transparent);
+}
+
+.matchInsightPills li[data-kind='verify'] {
+  background: var(--atlas-gold-pale);
+  color: color-mix(in srgb, var(--atlas-gold) 76%, var(--atlas-ink));
+  border: 1px solid color-mix(in srgb, var(--atlas-gold) 35%, transparent);
+}
+
 @media (max-width: 40rem) {
   .paywallGrid {
     grid-template-columns: minmax(0, 1fr);
