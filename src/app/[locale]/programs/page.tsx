@@ -55,14 +55,14 @@ export default async function ProgramsPage({
     <PageHero
       variant="compact"
       className="catalog-hero"
-      eyebrow={`${result.total} ${messages.nav.programs}`}
+      eyebrow={`${result.total.toLocaleString(locale)} ${messages.nav.programs}`}
       title={messages.programs.title}
       description={messages.programs.intro}
       actions={<LinkButton href={matchHref} variant="primary">{cvMatchEntry(locale).title} →</LinkButton>}
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section catalog-top">
-      <aside className="notice catalog-shortcut-notice" aria-label={mastersCollection.eyebrow} data-testid="english-masters-collection-shortcut" style={{ marginBlockEnd: '1rem' }}>
+      <aside className="notice catalog-shortcut-notice" aria-label={mastersCollection.eyebrow} data-testid="english-masters-collection-shortcut" style={{ marginBlockEnd: '0.65rem', paddingBlock: '0.6rem' }}>
         <Link className="text-link" href={`/${locale}/collections/english-taught-masters`}>
           {collectionsNavLabel(locale)} · {mastersCollection.title} — {mastersCollection.ctaLabel} →
         </Link>

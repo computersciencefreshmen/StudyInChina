@@ -67,18 +67,19 @@ export default async function UniversitiesPage({
     fr: 'Couverture des universités civiles Double First-Class',
     es: 'Cobertura de universidades civiles Double First-Class',
   }[locale]
-  const totalLabel = `${result.total}${result.totalExact ? '' : '+'}`
+  const totalLabel = `${result.total.toLocaleString(locale)}${result.totalExact ? '' : '+'}`
 
   return <>
     <PageHero
       variant="compact"
+      className="catalog-hero"
       eyebrow={`${totalLabel} ${messages.nav.universities}`}
       title={messages.universities.title}
       description={messages.universities.intro}
       actions={<><LinkButton href={`/${locale}/match`} variant="primary">{cvMatchEntry(locale).title} →</LinkButton><LinkButton href={`/${locale}/double-first-class`} variant="secondary">{coverageLabel} →</LinkButton></>}
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
-    <section className="atlas-container atlas-section">
+    <section className="atlas-container atlas-section catalog-top">
       <UniversityExplorerV2 result={result} locale={locale} messages={messages} />
     </section>
   </>

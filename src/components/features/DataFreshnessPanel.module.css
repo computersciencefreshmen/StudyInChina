@@ -90,9 +90,9 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: .4rem 1rem;
-  padding: .85rem 1rem;
-  margin-bottom: 1rem;
+  gap: .5rem 1rem;
+  padding: .65rem 1rem;
+  margin-bottom: .75rem;
   border-inline-start: 3px solid var(--atlas-jade);
   background: var(--atlas-paper-bright);
   color: var(--atlas-ink-soft);
@@ -106,6 +106,12 @@
 
 .catalogNote strong {
   margin-inline-end: .5rem;
+}
+
+.catalogNote :global(.text-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
 }
 
 @media (max-width: 760px) {
@@ -141,6 +147,7 @@
   .catalogNote :global(.text-link) {
     display: inline-flex;
     align-items: center;
+    gap: .35rem;
     min-height: 2.75rem;
     margin-block: -.45rem -.55rem;
     font-size: .72rem;

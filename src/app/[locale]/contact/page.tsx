@@ -65,19 +65,23 @@ export default async function ContactPage({ params, searchParams }: {
         <Card accent="jade" data-testid="contact-fallback-channels">
           <h2 className="atlas-card__title">{channelCopy.heading}</h2>
           <p>{channelCopy.helper}</p>
-          <dl className="record-facts">
-            <div>
-              <dt>{channelCopy.emailLabel}</dt>
-              <dd>
+          <dl className="legal-list" style={{ margin: 0, gap: '0.75rem' }}>
+            <div style={{ borderInlineStart: '2px solid var(--atlas-paper-deep)', paddingInlineStart: '0.75rem', minWidth: 0 }}>
+              <dt style={{ color: 'var(--atlas-muted)', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                {channelCopy.emailLabel}
+              </dt>
+              <dd style={{ margin: '0.2rem 0 0', fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.5, overflowWrap: 'break-word' }}>
                 <a className="text-link" href={channels.mailtoHref}>
                   {channels.email}
                 </a>
               </dd>
             </div>
             {channels.whatsappConfiguredDirect ? (
-              <div>
-                <dt>{channelCopy.whatsappLabel}</dt>
-                <dd>
+              <div style={{ borderInlineStart: '2px solid var(--atlas-paper-deep)', paddingInlineStart: '0.75rem', minWidth: 0 }}>
+                <dt style={{ color: 'var(--atlas-muted)', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  {channelCopy.whatsappLabel}
+                </dt>
+                <dd style={{ margin: '0.2rem 0 0', fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.5, overflowWrap: 'break-word' }}>
                   <a className="text-link" href={channels.whatsappUrl} target="_blank" rel="noopener noreferrer">
                     {channelCopy.whatsappAction} ↗
                   </a>

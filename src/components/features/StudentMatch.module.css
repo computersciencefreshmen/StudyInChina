@@ -185,6 +185,15 @@
   gap: .5rem;
 }
 
+.pastePromptRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: min(100%, 29rem);
+}
+
 .pasteRecovery {
   display: grid;
   gap: .65rem;

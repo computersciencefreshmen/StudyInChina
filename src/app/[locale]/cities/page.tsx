@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CityExplorer } from '@/components/features/CityExplorer'
-import { PageHero, SectionHeading } from '@/components/ui'
+import { PageHero } from '@/components/ui'
 import { collectionsNavLabel, getCollectionsHubCopy } from '@/i18n/collections'
 import { formatStudentCityTitle } from '@/i18n/home-experience'
 import { getMessages } from '@/i18n/messages'
@@ -65,17 +65,19 @@ export default async function CitiesPage({
   return <>
     <PageHero
       variant="compact"
-      eyebrow={`${cities.length} ${messages.nav.cities}`}
+      className="catalog-hero"
+      eyebrow={`${cities.length.toLocaleString(locale)} ${messages.nav.cities}`}
       title={messages.cities.title}
       description={messages.cities.intro}
+      meta={<span>{messages.cities.mapNote}</span>}
     />
-    <section className="atlas-container atlas-section">
-      <aside className="notice" aria-label={topCitiesCollection.eyebrow} data-testid="top-cities-collection-shortcut" style={{ marginBlockEnd: '1.5rem' }}>
+    <section className="atlas-container atlas-section catalog-top">
+      <aside className="notice catalog-shortcut-notice" aria-label={topCitiesCollection.eyebrow} data-testid="top-cities-collection-shortcut" style={{ marginBlockEnd: '0.75rem', paddingBlock: '0.6rem' }}>
         <Link className="text-link" href={`/${locale}/collections/top-study-cities`}>
           {collectionsNavLabel(locale)} · {topCitiesCollection.title} — {topCitiesCollection.ctaLabel} →
         </Link>
       </aside>
-      <SectionHeading title={formatStudentCityTitle(cities.length, locale)} description={messages.cities.mapNote} />
+      <h2 className="atlas-sr-only">{formatStudentCityTitle(cities.length, locale)}</h2>
       <CityExplorer
         cities={explorerCities}
         initialState={explorerState}

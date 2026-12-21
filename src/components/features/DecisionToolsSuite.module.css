@@ -185,12 +185,14 @@
   overflow-wrap: break-word;
 }
 
-.subBox h4 {
+.suite .resultPanel .subBox h3 {
   margin: 0;
+  font-family: var(--atlas-font-sans);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  line-height: 1.35;
   color: var(--atlas-muted);
 }
 

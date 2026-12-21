@@ -51,7 +51,7 @@
 .city-map-detail__schools { padding-block: .85rem; border-block: 1px solid var(--line); }
 .city-map-detail__schools strong { font-size: .8rem; }
 .city-map-detail__schools ul { list-style: none; margin: .5rem 0 0; padding: 0; }
-.city-map-detail__schools a { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 32px; color: var(--ink-soft); font-size: .74rem; text-decoration: none; }
+.city-map-detail__schools a { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 2.75rem; color: var(--ink-soft); font-size: .74rem; text-decoration: none; }
 .city-map-detail__schools a:hover { color: var(--jade-dark); text-decoration: underline; }
 .city-map-detail__actions { display: grid; gap: .3rem; padding-top: .75rem; }
 .city-map-detail__actions a { display: flex; align-items: center; justify-content: space-between; gap: .7rem; min-height: 44px; border-radius: .5rem; padding: .55rem .75rem; font-size: .76rem; font-weight: 700; text-decoration: none; color: var(--jade-dark); }
@@ -77,3 +77,8 @@
   .city-map-canvas__help { left: .5rem; right: auto; bottom: 1.7rem; font-size: .58rem; }
 }
 @media (prefers-reduced-motion: reduce) { .city-map-pin__dot, .city-map-results button { transition: none; } }
+html[data-theme='night'] .city-map-stage,
+html[data-theme='night'] .city-map-canvas__surface { background: var(--atlas-paper-deep); }
+html[data-theme='night'] .city-map-canvas .leaflet-tile-pane { filter: brightness(0.76) contrast(1.08) saturate(0.85); }
+html[data-theme='night'] .city-map-results button[aria-pressed='true'] .city-map-results__pin,
+html[data-theme='night'] .city-map-detail__actions a:first-child { color: #15251c; }

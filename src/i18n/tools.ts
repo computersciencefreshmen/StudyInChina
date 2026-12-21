@@ -154,6 +154,8 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       { id: 'agency-type-ab', label: '2. Type A/B & Agency Code' },
       { id: 'csca-mapping', label: '3. CSCA Subjects' },
       { id: 'hsk-thresholds', label: '4. HSK Dual Threshold' },
+      { id: 'professor-outreach-kit', label: '5. Professor Outreach Kit' },
+      { id: 'csca-prep-guide', label: '6. CSCA 2026/27 Prep Guide' },
     ],
     shared: {
       officialPortalLink: 'Admissions Portal',
@@ -482,6 +484,8 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       { id: 'agency-type-ab', label: '2. Type A/B 与机构代码' },
       { id: 'csca-mapping', label: '3. CSCA 必考科目' },
       { id: 'hsk-thresholds', label: '4. HSK 双门槛' },
+      { id: 'professor-outreach-kit', label: '5. 导师套磁信模板库' },
+      { id: 'csca-prep-guide', label: '6. CSCA 2026/27 备考指南' },
     ],
     shared: {
       officialPortalLink: '招生官网',
@@ -789,6 +793,8 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       { id: 'agency-type-ab', label: '2. Type A/B и код вуза' },
       { id: 'csca-mapping', label: '3. Предметы CSCA' },
       { id: 'hsk-thresholds', label: '4. Пороги HSK' },
+      { id: 'professor-outreach-kit', label: '5. Письма профессорам' },
+      { id: 'csca-prep-guide', label: '6. Подготовка к CSCA 2026/27' },
     ],
     shared: {
       officialPortalLink: 'Портал приёма',
@@ -1105,6 +1111,8 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       { id: 'agency-type-ab', label: '2. Typ A/B & Code' },
       { id: 'csca-mapping', label: '3. CSCA-Fächer' },
       { id: 'hsk-thresholds', label: '4. HSK-Doppelschwelle' },
+      { id: 'professor-outreach-kit', label: '5. Professoren-Anschreiben' },
+      { id: 'csca-prep-guide', label: '6. CSCA 2026/27 Guide' },
     ],
     shared: {
       officialPortalLink: 'Bewerbungsportal',
@@ -1421,6 +1429,8 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       { id: 'agency-type-ab', label: '2. Type A/B & Code' },
       { id: 'csca-mapping', label: '3. Matières CSCA' },
       { id: 'hsk-thresholds', label: '4. Double seuil HSK' },
+      { id: 'professor-outreach-kit', label: '5. Kit emails professeurs' },
+      { id: 'csca-prep-guide', label: '6. Guide CSCA 2026/27' },
     ],
     shared: {
       officialPortalLink: 'Portail d’admission',
@@ -1737,6 +1747,8 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       { id: 'agency-type-ab', label: '2. Tipo A/B y código' },
       { id: 'csca-mapping', label: '3. Materias CSCA' },
       { id: 'hsk-thresholds', label: '4. Umbrales HSK' },
+      { id: 'professor-outreach-kit', label: '5. Kit de correos a profesores' },
+      { id: 'csca-prep-guide', label: '6. Guía CSCA 2026/27' },
     ],
     shared: {
       officialPortalLink: 'Portal de admisión',

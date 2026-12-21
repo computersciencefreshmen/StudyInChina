@@ -164,6 +164,7 @@ export function HeaderAccountTrigger({
       type="button"
       className="atlas-site-header__shortlist"
       data-testid="header-account-button"
+      title={label}
       aria-label={label}
       onClick={handleClick}
     >

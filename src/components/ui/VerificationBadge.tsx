@@ -61,11 +61,24 @@ export function VerificationBadge({
     }
   }
 
-  const statusLabel = labels?.[status] ?? defaultLabels[status]
-  const label = formattedDate ? `${statusLabel} · ${verifiedDateLabel} ${formattedDate}` : statusLabel
+  const statusLabel = labels?.[status] ?? defaultLabels[status] ?? ''
+  const trimmedStatus = statusLabel.trim()
+  const trimmedDateLabel = (verifiedDateLabel ?? '').trim()
+  const avoidsDuplicatePrefix = (
+    status === 'verified'
+    && trimmedStatus.length > 0
+    && trimmedDateLabel.toLowerCase().startsWith(trimmedStatus.toLowerCase())
+  )
+  const label = formattedDate
+    ? avoidsDuplicatePrefix
+      ? `${verifiedDateLabel} ${formattedDate}`
+      : statusLabel
+        ? `${statusLabel} · ${verifiedDateLabel} ${formattedDate}`
+        : `${verifiedDateLabel} ${formattedDate}`
+    : statusLabel
 
   return (
-    <Badge tone={tones[status]} dot className={className} title={label}>
+    <Badge tone={tones[status] ?? 'neutral'} dot className={className} title={label}>
       {label}
     </Badge>
   )

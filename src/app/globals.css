@@ -238,6 +238,9 @@ body::before {
   z-index: 200;
   inset-block-start: 0.6rem;
   inset-inline-start: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 0.65rem 0.95rem;
   color: var(--atlas-paper-bright);
   background: var(--atlas-ink);
@@ -452,7 +455,7 @@ body::before {
 
 .atlas-language-switcher summary {
   display: flex;
-  min-height: 2.55rem;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.48rem;
   padding: 0.45rem 0.65rem;
@@ -532,6 +535,7 @@ body::before {
 
 .atlas-language-switcher li a {
   display: flex;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;

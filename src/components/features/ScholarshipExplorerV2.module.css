@@ -4,6 +4,35 @@
   position: static;
 }
 
+.noticeStack {
+  display: grid;
+  gap: .5rem;
+  margin-bottom: .85rem;
+}
+
+.verificationPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: .6rem;
+  align-items: stretch;
+}
+
+.verificationPair > :global(.notice),
+:global(html[data-design='craft'] .atlas-public) .verificationPair > :global(.notice) {
+  margin: 0;
+  padding: .55rem .85rem;
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.shortcutNotice:global(.notice),
+:global(html[data-design='craft'] .atlas-public) .shortcutNotice:global(.notice) {
+  margin: 0;
+  padding: .5rem .9rem;
+  font-size: .86rem;
+  line-height: 1.45;
+}
+
 .searchRow {
   display: flex;
   align-items: flex-end;
@@ -52,7 +81,7 @@
 .primaryGrid,
 .advancedGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: .8rem;
   align-items: end;
 }
@@ -101,7 +130,7 @@
 :global(.atlas-public) .actions { justify-content: flex-end; margin-top: 1rem; }
 
 :global(html[data-design='craft'] .atlas-public) .panel {
-  padding: clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(1rem, 2.2vw, 1.5rem);
   background: var(--atlas-paper-bright);
   border: 1px solid var(--atlas-line);
   border-radius: 1.5rem;
@@ -109,13 +138,25 @@
 }
 
 :global(html[data-design='craft'] .atlas-public) .primaryGrid,
-:global(html[data-design='craft'] .atlas-public) .advancedGrid { gap: 1.1rem; }
-:global(html[data-design='craft'] .atlas-public) .advanced { margin-top: 1.5rem; border-color: var(--atlas-line); }
-:global(html[data-design='craft'] .atlas-public) .advanced summary { min-height: 2.75rem; padding: .9rem 0; font-family: var(--font-body); font-size: .9rem; font-weight: 400; letter-spacing: 0; }
-:global(html[data-design='craft'] .atlas-public) .advancedGrid { padding-block: .35rem 1.35rem; }
-:global(html[data-design='craft'] .atlas-public) .actions { justify-content: flex-end; gap: .65rem; margin-top: 1.25rem; }
+:global(html[data-design='craft'] .atlas-public) .advancedGrid { gap: .85rem 1rem; }
+:global(html[data-design='craft'] .atlas-public) .advanced { margin-top: 1rem; border-color: var(--atlas-line); }
+:global(html[data-design='craft'] .atlas-public) .advanced summary { min-height: 2.75rem; padding: .75rem 0; font-family: var(--font-body); font-size: .9rem; font-weight: 400; letter-spacing: 0; }
+:global(html[data-design='craft'] .atlas-public) .advancedGrid { padding-block: .35rem 1.05rem; }
+:global(html[data-design='craft'] .atlas-public) .actions { justify-content: flex-end; gap: .65rem; margin-top: .95rem; }
+
+@media (max-width: 900px) {
+  .primaryGrid,
+  .advancedGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 @media (max-width: 768px) {
+  .verificationPair {
+    grid-template-columns: 1fr;
+    gap: .35rem;
+  }
+
   .panel:global(.filter-panel),
   :global(html[data-design='craft'] .atlas-public) .panel:global(.filter-panel) {
     padding: .65rem .75rem;
@@ -234,7 +275,17 @@
 /* Mobile-only catalogue top compaction (<= 600px). Desktop is untouched.
    All copy stays in the DOM; we only tighten spacing/type and clamp visual lines. */
 @media (max-width: 600px) {
+  .noticeStack {
+    gap: .3rem;
+    margin-bottom: .45rem;
+  }
 
+  .verificationPair > :global(.notice),
+  :global(html[data-design='craft'] .atlas-public) .verificationPair > :global(.notice) {
+    padding: .3rem .65rem;
+    font-size: .71rem;
+    line-height: 1.3;
+  }
 
   .quickFilters,
   :global(.atlas-public) .quickFilters,

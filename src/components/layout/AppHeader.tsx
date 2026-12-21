@@ -23,7 +23,9 @@ function ShortlistLink({ href, label, active }: { href: string; label: string; a
   return (
     <Link
       className={cx('atlas-site-header__shortlist', active && 'is-active')}
+      data-header-action="saved"
       href={href}
+      title={count > 0 ? `${label} (${count})` : label}
       aria-label={count > 0 ? `${label} (${count})` : label}
       aria-current={active ? 'page' : undefined}
     >
@@ -39,7 +41,9 @@ function MatchLink({ locale, active }: { locale: LaunchLocale; active: boolean }
   return (
     <Link
       className={cx('atlas-site-header__shortlist', active && 'is-active')}
+      data-header-action="match"
       href={`/${locale}/match`}
+      title={nav.navLabel}
       aria-label={nav.navLabel}
       aria-current={active ? 'page' : undefined}
     >
@@ -53,7 +57,7 @@ function NotificationLink({ locale, active }: { locale: LaunchLocale; active: bo
   const { follows, events, readIds, now, ready } = useSiteNotifications()
   const navLabel = getSiteNotificationCopy(locale).nav
   const count = ready ? followedSiteUpdates(follows, events).filter(event => event.publishedAt >= now - 30 * 86_400_000 && !readIds.includes(event.eventId)).length : 0
-  return <Link className={cx('atlas-site-header__shortlist', active && 'is-active')} href={`/${locale}/notifications`} aria-label={count > 0 ? `${navLabel} (${count})` : navLabel} aria-current={active ? 'page' : undefined}>
+  return <Link className={cx('atlas-site-header__shortlist', active && 'is-active')} data-header-action="updates" href={`/${locale}/notifications`} title={count > 0 ? `${navLabel} (${count})` : navLabel} aria-label={count > 0 ? `${navLabel} (${count})` : navLabel} aria-current={active ? 'page' : undefined}>
     <span aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
     <span>{navLabel}</span>{count > 0 ? <strong aria-label={`${count}`}>{count}</strong> : null}
   </Link>

@@ -101,7 +101,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
     <section className={styles.section} aria-labelledby="quick-starts-2027-title">
       <header className={styles.sectionHeading}><span className={styles.eyebrow}>{quickStarts.eyebrow}</span><h2 id="quick-starts-2027-title">{quickStarts.title}</h2><p>{quickStarts.intro}</p><Link href={`/${locale}/collections`}>{messages.common.explore} ↗</Link></header>
-      <div className={styles.guideGrid}>{quickStarts.cards.map((card, index) => <Link className={styles.guideCard} href={`/${locale}/${card.href}`} key={card.href}><span className={styles.guideNumber}>0{index + 1}</span><h3>{card.title}</h3><p>{card.description}</p><span>{card.cta}<span aria-hidden="true">↗</span></span></Link>)}</div>
+      <div className={`${styles.guideGrid} ${styles.guideGridFour}`}>{quickStarts.cards.map((card, index) => <Link className={styles.guideCard} href={`/${locale}/${card.href}`} key={card.href}><span className={styles.guideNumber}>0{index + 1}</span><h3>{card.title}</h3><p>{card.description}</p><span>{card.cta}<span aria-hidden="true">↗</span></span></Link>)}</div>
     </section>
 
     <section className={styles.section} aria-label={valueStrip.title}>
