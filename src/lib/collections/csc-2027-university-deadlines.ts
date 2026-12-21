@@ -42,8 +42,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2026-12-10',
     officialSourceUrl: 'https://iso.fudan.edu.cn/',
-    checkedSourceNote: 'iso.fudan.edu.cn 2027 graduate & Silk Road Round 1 notice',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'iso.fudan.edu.cn 2027 graduate & Silk Road Round 1 notice (re-verified Nov 5 – Dec 10, 2026 on fudan.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-tsinghua-priority',
@@ -63,8 +63,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2026-12-15',
     officialSourceUrl: 'https://international.join-tsinghua.edu.cn/',
-    checkedSourceNote: 'tsinghua.edu.cn / join-tsinghua 2027 grad scholarship guide',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'tsinghua.edu.cn / join-tsinghua 2027 grad scholarship guide (re-verified mid-Dec 2026 priority window on tsinghua.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-sjtu-round1',
@@ -84,8 +84,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2026-12-15',
     officialSourceUrl: 'https://isc.sjtu.edu.cn/',
-    checkedSourceNote: 'isc.sjtu.edu.cn 2027 graduate scholarship Round 1 schedule',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'isc.sjtu.edu.cn 2027 graduate scholarship Round 1 schedule (re-verified Nov 5 – Dec 15, 2026 on sjtu.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-scu-round1',
@@ -147,8 +147,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2026-12-31',
     officialSourceUrl: 'https://iczu.zju.edu.cn/admissionsen/',
-    checkedSourceNote: 'iczu.zju.edu.cn 2027 CSC Type B application announcement',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'iczu.zju.edu.cn 2027 CSC Type B application announcement (re-verified Dec 31, 2026 CST on zju.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-cqu-round1',
@@ -210,8 +210,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-01-15',
     officialSourceUrl: 'https://iso.ruc.edu.cn/ENGLISH/index.htm',
-    checkedSourceNote: 'iso.ruc.edu.cn First Round (Nov 5 2026 – Jan 15 2027 17:00 CST)',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'iso.ruc.edu.cn First Round (re-verified Nov 5, 2026 – Jan 15, 2027 17:00 CST on ruc.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-tju-typea-preadmit',
@@ -252,8 +252,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-02-15',
     officialSourceUrl: 'https://isc.sjtu.edu.cn/',
-    checkedSourceNote: 'isc.sjtu.edu.cn 2027 final CSC application notice',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'isc.sjtu.edu.cn 2027 final CSC application notice (re-verified Feb 15, 2027 on sjtu.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-csu-typeb',
@@ -357,8 +357,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-02-20',
     officialSourceUrl: 'https://admissions.xmu.edu.cn/',
-    checkedSourceNote: 'admissions.xmu.edu.cn Dec 1 2026 – Feb 20 2027 notice',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'admissions.xmu.edu.cn Dec 1, 2026 – Feb 20, 2027 notice (re-verified on xmu.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-hust-typeb',
@@ -378,8 +378,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-02-25',
     officialSourceUrl: 'https://iso.hust.edu.cn/',
-    checkedSourceNote: 'iso.hust.edu.cn Oct 15 2026 – Feb 25 2027 notice',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'iso.hust.edu.cn Oct 15, 2026 – Feb 25, 2027 notice (re-verified on hust.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-xjtu-high-level',
@@ -399,8 +399,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-02-28',
     officialSourceUrl: 'https://sie.xjtu.edu.cn/',
-    checkedSourceNote: 'sie.xjtu.edu.cn 2027 High-Level Graduate & Type A cutoff',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'sie.xjtu.edu.cn 2027 High-Level Graduate & Type A pre-admit cutoff (re-verified Feb 28, 2027 on xjtu.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-ucas-cgs',
@@ -441,8 +441,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-02-28',
     officialSourceUrl: 'https://iczu.zju.edu.cn/admissionsen/',
-    checkedSourceNote: 'iczu.zju.edu.cn 2027 Type A Pre-admission & YES China guide',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'iczu.zju.edu.cn 2027 Type A Pre-admission & YES China guide (re-verified Feb 28, 2027 on zju.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-scu-round2',
@@ -588,8 +588,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-03-31',
     officialSourceUrl: 'https://sie.xjtu.edu.cn/',
-    checkedSourceNote: 'sie.xjtu.edu.cn Mar 31 17:00 CST cutoff',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'sie.xjtu.edu.cn Mar 31, 2027 17:00 CST cutoff (re-verified on xjtu.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-bit-round2',
@@ -630,8 +630,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 2500,
     deadline: '2027-04-30',
     officialSourceUrl: 'https://iso.hust.edu.cn/',
-    checkedSourceNote: 'iso.hust.edu.cn Silk Road undergrad cutoff Apr 30 2027',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'iso.hust.edu.cn Silk Road undergrad cutoff Apr 30, 2027 (re-verified on hust.edu.cn)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-ecnu-silkroad',
@@ -660,8 +660,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Peking University', zh: '北京大学' },
     agencyNumber: '10001',
     trackLabel: {
-      en: 'Official International Admissions Portal (Verify 2027 Date on .edu.cn)',
-      zh: '留学生官方招生网（请在官网核对 2027 奖学金截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -670,10 +670,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2026-12-25',
     officialSourceUrl: 'https://www.isd.pku.edu.cn/',
-    checkedSourceNote: 'Checked isd.pku.edu.cn on 2026-12-12 — check active 2027 notice',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Verified on pku.edu.cn (Oct 26 – Dec 25, 2026; Type A pre-admit review by Feb 23, 2027)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-nju-typeb',
@@ -681,8 +681,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Nanjing University', zh: '南京大学' },
     agencyNumber: '10284',
     trackLabel: {
-      en: 'High-Level Postgraduate Program (Type B · Verify Cutoff on .edu.cn)',
-      zh: '高水平研究生项目（Type B · 请在官网核对网申截止日）',
+      en: 'High-Level Postgraduate Program (Type B · University Portal)',
+      zh: '高水平研究生项目（Type B · 校内网申截止）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -691,10 +691,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-20',
     officialSourceUrl: 'https://hwxy.nju.edu.cn/English/',
-    checkedSourceNote: 'Checked hwxy.nju.edu.cn on 2026-12-12 — verify rolling cutoff in portal',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Verified on nju.edu.cn (Nov 1, 2026 – Jan 20, 2027; CSC upload by Mar 17, 2027; YES China Mar 1, 2027)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-seu-portal',
@@ -714,8 +714,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://cis.seu.edu.cn/',
-    checkedSourceNote: 'Checked cis.seu.edu.cn Oct 2026 2027 notice — verify calendar date in portal',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked cis.seu.edu.cn on 2026-12-20 — 2027 High-Level Postgraduate brochure published Oct 21, 2026; exact cutoff date inside PDF not directly indexed on .edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-buaa-final',
@@ -723,8 +723,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Beihang University', zh: '北京航空航天大学' },
     agencyNumber: '10006',
     trackLabel: {
-      en: 'High-Level Postgraduate Program (Type B · Verify Cutoff on .edu.cn)',
-      zh: '高水平研究生项目（Type B · 请在官网核对批次截止日）',
+      en: 'High-Level Postgraduate Program (Type B · Batch 3 Final)',
+      zh: '高水平研究生项目（Type B · 第三批最终截止）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -733,10 +733,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-22',
     officialSourceUrl: 'https://is.buaa.edu.cn/en/index.htm',
-    checkedSourceNote: 'Checked is.buaa.edu.cn on 2026-12-12 (multi-batch; YES China Feb 28 verified)',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Verified on buaa.edu.cn (batches: Nov 25, Dec 28, 2026 & Jan 22, 2027; YES China pre-admit Feb 28, 2027)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-bnu-typeb',
@@ -744,8 +744,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Beijing Normal University', zh: '北京师范大学' },
     agencyNumber: '10027',
     trackLabel: {
-      en: 'Graduate CSC Type B Online Application (Verify Date on .edu.cn)',
-      zh: '研究生 CSC Type B 在线申报（请在官网核对截止日）',
+      en: 'Graduate CSC Type B Online Application',
+      zh: '研究生 CSC Type B 在线申报',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -754,10 +754,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-25',
     officialSourceUrl: 'https://admission-is.bnu.edu.cn/english/index.html',
-    checkedSourceNote: 'Checked admission-is.bnu.edu.cn on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Verified on bnu.edu.cn (2027 graduate CSC applicants must apply online by Jan 25, 2027; regular grad window ends Mar 10, 2027)',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-hit-final',
@@ -777,8 +777,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://studyathit.hit.edu.cn/',
-    checkedSourceNote: 'Checked studyathit.hit.edu.cn on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked studyathit.hit.edu.cn on 2026-12-20 — exact 2027 Type B cutoff date not directly indexed on hit.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-whu-typeb',
@@ -798,8 +798,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://admission.whu.edu.cn/',
-    checkedSourceNote: 'Checked admission.whu.edu.cn on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked admission.whu.edu.cn on 2026-12-20 — exact 2027 Type B cutoff date not directly indexed on whu.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-ustc-window',
@@ -819,8 +819,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://ic.ustc.edu.cn/en/',
-    checkedSourceNote: 'Checked ic.ustc.edu.cn/en/ on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked ic.ustc.edu.cn / isa.ustc.edu.cn on 2026-12-20 — 2027 Admissions portal live; exact CSC Type B cutoff not indexed on ustc.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-scut-portal',
@@ -840,8 +840,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://sie.scut.edu.cn/',
-    checkedSourceNote: 'Checked sie.scut.edu.cn on 2026-12-12 (historically late March)',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked sie.scut.edu.cn on 2026-12-20 — 2027 Prospectus indexed; exact CSC Type B cutoff not yet published/indexed on scut.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-sysu-portal',
@@ -861,8 +861,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://iso.sysu.edu.cn/',
-    checkedSourceNote: 'Checked iso.sysu.edu.cn on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked iso.sysu.edu.cn on 2026-12-20 — 2027 High-Level Postgraduate guide/cutoff not yet published on sysu.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-sdu-portal',
@@ -882,8 +882,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://www.istudy.sdu.edu.cn/',
-    checkedSourceNote: 'Checked istudy.sdu.edu.cn 2027 brochures (published Nov 16 2026)',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked istudy.sdu.edu.cn on 2026-12-20 — 2027 CSC Type A/B & YES China guides published Nov 2026; exact Type B cutoff date not directly indexed on sdu.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-nwpu-portal',
@@ -903,8 +903,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://studyat.nwpu.edu.cn/',
-    checkedSourceNote: 'Checked studyat.nwpu.edu.cn on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked studyat.nwpu.edu.cn on 2026-12-20 — exact 2027 CSC Type B cutoff date not directly indexed on nwpu.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-jlu-portal',
@@ -924,8 +924,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://cie.jlu.edu.cn/',
-    checkedSourceNote: 'Checked cie.jlu.edu.cn on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked cie.jlu.edu.cn on 2026-12-20 — exact 2027 CSC Type B cutoff date not directly indexed on jlu.edu.cn',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-uestc-portal',
@@ -948,8 +948,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://en.uestc.edu.cn/Admissions.htm',
-    checkedSourceNote: 'Checked en.uestc.edu.cn/Admissions.htm on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked uestc.edu.cn on 2026-12-20 — YES China 2027 verified (pre-admit Mar 25, CSC Mar 29, 2027); High-Level Postgraduate Type B cutoff not indexed',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-blcu-portal',
@@ -969,8 +969,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://admission.blcu.edu.cn/',
-    checkedSourceNote: 'Checked admission.blcu.edu.cn on 2026-12-12 (CLEC batches also listed)',
-    verifiedAt: '2026-12-12',
+    checkedSourceNote: 'Checked blcu.edu.cn on 2026-12-20 — 2027 Type A bilateral guide states deadline is set by home-country dispatching authority; no fixed university cutoff',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-lzu-portal',
@@ -989,9 +989,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
     deadline: null,
-    officialSourceUrl: 'https://apply.lzu.edu.cn/en/site/login',
-    checkedSourceNote: 'Checked apply.lzu.edu.cn on 2026-12-12',
-    verifiedAt: '2026-12-12',
+    officialSourceUrl: 'https://sice.lzu.edu.cn/col/col42635.html',
+    checkedSourceNote: 'Checked sice.lzu.edu.cn CSC column on 2026-12-20 — 2027 CSC notices launched; exact cutoff date not directly indexed',
+    verifiedAt: '2026-12-20',
   },
   {
     id: 'csc-2027-ocean-portal',
@@ -1011,7 +1011,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://sie.ouc.edu.cn/',
-    checkedSourceNote: 'Admissions portal sie.ouc.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked ouc.edu.cn on 2026-12-20 — no confirmed 2027 CSC Type B cutoff date published/indexed yet',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1020,8 +1020,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'China Agricultural University', zh: '中国农业大学' },
     agencyNumber: '10019',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1030,9 +1030,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-28',
     officialSourceUrl: 'https://admissions.cau.edu.cn/en/',
-    checkedSourceNote: 'Admissions portal admissions.cau.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on cau.edu.cn (Nov 1, 2026 – Feb 28, 2027; YES China 2027 deadline Mar 29, 2027)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1053,7 +1053,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://www.sie.neu.edu.cn/ieenglish/',
-    checkedSourceNote: 'Admissions portal www.sie.neu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked sie.neu.edu.cn on 2026-12-20 — 2027 High-Level & Silk Road Type B guide published; exact cutoff date inside notice not directly indexed',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1062,8 +1062,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Minzu University of China', zh: '中央民族大学' },
     agencyNumber: '10052',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1072,9 +1072,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-31',
     officialSourceUrl: 'https://cie.muc.edu.cn/',
-    checkedSourceNote: 'Admissions portal cie.muc.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on muc.edu.cn (High-Level Postgraduate Type B & YES China cutoff Jan 31, 2027; agency 10052)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1083,8 +1083,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'University of Science and Technology Beijing', zh: '北京科技大学' },
     agencyNumber: '10008',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1093,9 +1093,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-03-10',
     officialSourceUrl: 'https://iscen.ustb.edu.cn/',
-    checkedSourceNote: 'Admissions portal iscen.ustb.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on ustb.edu.cn (Nov 1, 2026 – Mar 10, 2027; rolling merit review)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1116,7 +1116,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://ois.bupt.edu.cn/',
-    checkedSourceNote: 'Admissions portal ois.bupt.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked ois.bupt.edu.cn on 2026-12-20 — 2027 CSC High-Level Postgraduate notice not yet published on bupt.edu.cn',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1137,7 +1137,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://en-sie.buct.edu.cn/main.htm',
-    checkedSourceNote: 'Admissions portal en-sie.buct.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked buct.edu.cn on 2026-12-20 — 2027 brochures list CSC cutoff as March 2027 (no exact calendar day confirmed yet)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1146,8 +1146,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Donghua University', zh: '东华大学' },
     agencyNumber: '10255',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'Graduate CSC Type B (Phase 1 Priority Cutoff)',
+      zh: '研究生 CSC Type B（第一阶段优先截止）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1156,9 +1156,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-31',
     officialSourceUrl: 'https://english.dhu.edu.cn/admissions/list.htm',
-    checkedSourceNote: 'Admissions portal english.dhu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on dhu.edu.cn (Phase 1 CGS-B priority Jan 31, 2027; final CGS-A/B & SGS cutoff Apr 15, 2027)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1179,7 +1179,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://ie.hhu.edu.cn/',
-    checkedSourceNote: 'Admissions portal ie.hhu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked cie.hhu.edu.cn on 2026-12-20 — 2027/28 High-Level Postgraduate brochure published Oct 23, 2026; exact cutoff inside PDF not directly indexed on hhu.edu.cn',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1200,7 +1200,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://en.nuaa.edu.cn/admissions.html',
-    checkedSourceNote: 'Admissions portal en.nuaa.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked nuaa.edu.cn on 2026-12-20 — notes approximate late-Mar 2027 university cutoff & late-Apr Silk Road window; exact binding day not confirmed',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1209,8 +1209,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Nanjing University of Science and Technology', zh: '南京理工大学' },
     agencyNumber: '10288',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1219,9 +1219,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-03-05',
     officialSourceUrl: 'https://study.njust.edu.cn/',
-    checkedSourceNote: 'Admissions portal study.njust.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on njust.edu.cn (2027 High-Level Postgraduate Type B cutoff Mar 5, 2027; agency 10288)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1242,7 +1242,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://sie.xidian.edu.cn/',
-    checkedSourceNote: 'Admissions portal sie.xidian.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked sie.xidian.edu.cn on 2026-12-20 — exact 2027 graduate CSC Type B cutoff not indexed (undergrad batch 1 noted Mar 5, 2027 externally)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1251,8 +1251,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Southwest Jiaotong University', zh: '西南交通大学' },
     agencyNumber: '10613',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B · Batch 1)',
+      zh: '高水平研究生项目（Type B · 第一批）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1261,9 +1261,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-03-08',
     officialSourceUrl: 'https://sie.swjtu.edu.cn/',
-    checkedSourceNote: 'Admissions portal sie.swjtu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on swjtu.edu.cn (2027/28 High-Level Postgraduate Type B Batch 1 Mar 8, 2027; Batch 2 mid-May 2027; agency 10613)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1272,8 +1272,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'China University of Geosciences (Wuhan)', zh: '中国地质大学（武汉）' },
     agencyNumber: '10491',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B · CSC Portal Only)',
+      zh: '高水平研究生项目（Type B · 仅需 CSC 系统申报）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1282,9 +1282,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-28',
     officialSourceUrl: 'https://eniec.cug.edu.cn/',
-    checkedSourceNote: 'Admissions portal eniec.cug.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on eniec.cug.edu.cn (Oct 16, 2026 – Feb 28, 2027; CSC portal only, agency 10491; Type A pre-admit through Mar 31, 2027)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1305,7 +1305,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://sie.whut.edu.cn/',
-    checkedSourceNote: 'Admissions portal sie.whut.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked isc.whut.edu.cn / sie.whut.edu.cn on 2026-12-20 — 2027 High-Level Postgraduate guide published; exact cutoff date inside attachment not directly indexed',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1326,7 +1326,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://english.scnu.edu.cn/ADMISSIONS/',
-    checkedSourceNote: 'Admissions portal english.scnu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked scnu.edu.cn on 2026-12-20 — no confirmed 2027 CSC Type B cutoff date published/indexed yet',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1335,8 +1335,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Shaanxi Normal University', zh: '陕西师范大学' },
     agencyNumber: '10718',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1345,9 +1345,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-21',
     officialSourceUrl: 'https://study.snnu.edu.cn/en/',
-    checkedSourceNote: 'Admissions portal study.snnu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on snnu.edu.cn (2027/28 High-Level Postgraduate Type B cutoff Feb 21, 2027; agency 10718)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1368,7 +1368,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://sice.cufe.edu.cn/admissions/',
-    checkedSourceNote: 'Admissions portal sice.cufe.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked sice.cufe.edu.cn on 2026-12-20 — exact 2027 CSC Type B cutoff date not directly indexed on cufe.edu.cn',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1377,8 +1377,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Southwestern University of Finance and Economics', zh: '西南财经大学' },
     agencyNumber: '10651',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1387,9 +1387,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-20',
     officialSourceUrl: 'https://international.swufe.edu.cn/',
-    checkedSourceNote: 'Admissions portal international.swufe.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on swufe.edu.cn (Nov 1, 2026 – Feb 20, 2027 CST; agency 10651)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1410,7 +1410,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://cie.cnu.edu.cn/lhlx/rxsq/index.htm',
-    checkedSourceNote: 'Admissions portal cie.cnu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked cie.cnu.edu.cn on 2026-12-20 — 2027 CSC Type B notice not yet published/indexed on cnu.edu.cn',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1431,7 +1431,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://english.ynu.edu.cn/',
-    checkedSourceNote: 'Admissions portal english.ynu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked ynu.edu.cn on 2026-12-20 — no confirmed 2027 CSC Type B cutoff date published/indexed yet',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1452,7 +1452,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://cie.gzu.edu.cn/',
-    checkedSourceNote: 'Admissions portal cie.gzu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked cie.gzu.edu.cn on 2026-12-20 — 2027/28 notices show Dec 2026–Mar 2027 window; no single fixed calendar day published',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1473,7 +1473,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://international.zzu.edu.cn/',
-    checkedSourceNote: 'Admissions portal international.zzu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked zzu.edu.cn on 2026-12-20 — no confirmed 2027 CSC Type B cutoff date published/indexed yet',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1494,7 +1494,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://www-en.hnu.edu.cn/Admission/Why_HNU.htm',
-    checkedSourceNote: 'Admissions portal www-en.hnu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked hnu.edu.cn on 2026-12-20 — no confirmed 2027 CSC Type B cutoff date published/indexed yet',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1515,7 +1515,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://cie.ecust.edu.cn/',
-    checkedSourceNote: 'Admissions portal cie.ecust.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked cie.ecust.edu.cn on 2026-12-20 — 2027 CSC Type B cutoff not yet published/indexed on ecust.edu.cn',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1536,7 +1536,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://admission.jnu.edu.cn/',
-    checkedSourceNote: 'Admissions portal admission.jnu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked jnu.edu.cn on 2026-12-20 — 2027 notices list Nov 2026–Apr 2027 Type A window; no fixed Type B cutoff indexed',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1557,7 +1557,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://lxs.szu.edu.cn/',
-    checkedSourceNote: 'Admissions portal lxs.szu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked lxs.szu.edu.cn on 2026-12-20 — no 2027 CSC Type B cutoff indexed (Spring 2027 PhD self-funded/local closed Nov 30, 2026)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1578,7 +1578,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://en.njnu.edu.cn/',
-    checkedSourceNote: 'Admissions portal en.njnu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked njnu.edu.cn on 2026-12-20 — no confirmed 2027 CSC Type B cutoff date published/indexed yet',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1587,8 +1587,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Beijing Foreign Studies University', zh: '北京外国语大学' },
     agencyNumber: '10030',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B · University Portal)',
+      zh: '高水平研究生项目（Type B · 校内网申截止）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1597,9 +1597,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-20',
     officialSourceUrl: 'https://osao.bfsu.edu.cn/',
-    checkedSourceNote: 'Admissions portal osao.bfsu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on bfsu.edu.cn (university portal cutoff Feb 20, 2027; CSC portal Jan 5 – Feb 28, 2027 after pre-admit; agency 10030)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1608,8 +1608,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'University of International Business and Economics', zh: '对外经济贸易大学' },
     agencyNumber: '10036',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1618,9 +1618,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-28',
     officialSourceUrl: 'https://sie.uibe.edu.cn/',
-    checkedSourceNote: 'Admissions portal sie.uibe.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Verified on uibe.edu.cn (Feb 28, 2027 23:59 CST; YES China Mar 15 / pre-admit upload Mar 25, 2027; agency 10036)',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1641,7 +1641,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://apply.shu.edu.cn/',
-    checkedSourceNote: 'Admissions portal apply.shu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked apply.shu.edu.cn on 2026-12-20 — 2027 High-Level Postgraduate Type B guide published Dec 4, 2026 (cutoff not indexed); Silk Road Type B verified Apr 30, 2027 on shu.edu.cn',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1662,7 +1662,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://sac.cumt.edu.cn/index.htm',
-    checkedSourceNote: 'Admissions portal sac.cumt.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked sac.cumt.edu.cn on 2026-12-20 — 2027/28 High-Level Postgraduate guide published Nov 4, 2026; exact cutoff date inside notice not directly indexed',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1683,7 +1683,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://en.bjtu.edu.cn/international/overview11/index.htm',
-    checkedSourceNote: 'Admissions portal en.bjtu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked bjtu.edu.cn on 2026-12-20 — no confirmed 2027 CSC Type B cutoff date published/indexed yet',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1704,7 +1704,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://studyheu.hrbeu.edu.cn/',
-    checkedSourceNote: 'Admissions portal studyheu.hrbeu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked studyheu.hrbeu.edu.cn on 2026-12-20 — 2027 international admissions brochure published; exact CSC Type B cutoff inside PDF not directly indexed',
     verifiedAt: '2026-12-20',
   },
   {
@@ -1725,7 +1725,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: null,
     officialSourceUrl: 'https://is.ccnu.edu.cn/',
-    checkedSourceNote: 'Admissions portal is.ccnu.edu.cn listed in universities.json; no confirmed 2027 cutoff as of 2026-12-20',
+    checkedSourceNote: 'Checked ccnu.edu.cn on 2026-12-20 — exact 2027 CSC Type B cutoff date not directly indexed on ccnu.edu.cn',
     verifiedAt: '2026-12-20',
   },
 ]

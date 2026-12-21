@@ -10,6 +10,7 @@ export function resolveActivePaymentProviderId(env: Record<string, string | unde
   const configured = env.BILLING_PROVIDER?.trim().toLowerCase()
   if (configured === 'creem') return 'creem'
   if (configured === 'paddle') return 'paddle'
+  if (env.PADDLE_API_KEY?.trim()) return 'paddle'
   if (env.CREEM_API_KEY?.trim()) return 'creem'
   return 'paddle'
 }

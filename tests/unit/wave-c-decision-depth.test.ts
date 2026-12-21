@@ -21,7 +21,7 @@ import type { LocalizedText, ProgramDetails } from '@/lib/data/types'
 
 const universitySlugs = new Set((universities as Array<{ slug: string }>).map((item) => item.slug))
 const programSlugs = new Set((programs as Array<{ slug: string }>).map((item) => item.slug))
-const NEW_COUNTRIES = ['kazakhstan', 'malaysia', 'uzbekistan', 'kenya', 'ghana', 'egypt'] as const
+const NEW_COUNTRIES = ['kazakhstan', 'malaysia', 'uzbekistan', 'kenya', 'ghana', 'egypt', 'myanmar', 'ethiopia', 'tanzania', 'nepal'] as const
 const FORBIDDEN = /minimax|\bm4\b/iu
 
 function filled(value: LocalizedText | undefined): boolean {
@@ -50,9 +50,9 @@ describe('wave C decision depth', () => {
     }
   })
 
-  it('enriched program details cover exactly 120 real programs with bilingual content', () => {
+  it('enriched program details cover exactly 280 real programs with bilingual content', () => {
     const entries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(entries).toHaveLength(120)
+    expect(entries).toHaveLength(280)
     for (const [slug, details] of entries) {
       expect(programSlugs.has(slug), slug).toBe(true)
       expect(filled(details.faculty), `${slug} faculty`).toBe(true)
@@ -75,9 +75,9 @@ describe('wave C decision depth', () => {
     expect(getProgramDetails('constructor', undefined)).toBeUndefined()
   })
 
-  it('exposes 12 country guides that all resolve', () => {
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(12)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(12)
+  it('exposes 16 country guides that all resolve', () => {
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(16)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(16)
     for (const slug of NEW_COUNTRIES) expect(ALL_COUNTRY_SLUGS).toContain(slug)
     for (const slug of ALL_COUNTRY_SLUGS) {
       expect(isSeaCountrySlug(slug)).toBe(true)

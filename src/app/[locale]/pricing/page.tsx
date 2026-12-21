@@ -162,6 +162,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
               <p className="atlas-eyebrow">{copy.featuredBadge}</p>
               <h2 className="atlas-card__title">{paywall.tier2Title}</h2>
               <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{paywall.tier2Price}</p>
+              <p style={{ opacity: 0.85, marginBottom: '0.25rem' }}>{paywall.tier2Period}</p>
               <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{paywall.tier2PppNote}</p>
               <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
                 {paywall.tier2Features.map((feat, idx) => (

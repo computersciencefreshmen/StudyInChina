@@ -1,11 +1,15 @@
 import type { ProgramDetails } from './types'
 import { PROGRAM_DETAIL_SHARD_1 } from './program-detail-shards/prog-detail-1'
 import { PROGRAM_DETAIL_SHARD_2 } from './program-detail-shards/prog-detail-2'
+import { PROGRAM_DETAIL_SHARD_3 } from './program-detail-shards/prog-detail-3'
+import { PROGRAM_DETAIL_SHARD_4 } from './program-detail-shards/prog-detail-4'
 
-/** Bilingual (EN/ZH) program detail enrichment for 120 programs (Wave C shards 1-2). */
+/** Bilingual (EN/ZH) program detail enrichment for 280 programs (shards 1-4). */
 export const ENRICHED_PROGRAM_DETAILS: Record<string, ProgramDetails> = {
   ...PROGRAM_DETAIL_SHARD_1,
   ...PROGRAM_DETAIL_SHARD_2,
+  ...PROGRAM_DETAIL_SHARD_3,
+  ...PROGRAM_DETAIL_SHARD_4,
 }
 
 /**

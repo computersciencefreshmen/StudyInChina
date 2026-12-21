@@ -484,7 +484,7 @@ describe('R2.2 English-only Southeast Asia country tracks (/en/countries/{thaila
     expect(allLocales).not.toContain('id')
   })
 
-  it('generates static params for English (12 tracks) plus Russian (/ru/countries/russia) and enforces strict locale guard via notFound()', async () => {
+  it('generates static params for English (16 tracks) plus Russian (/ru/countries/russia) and enforces strict locale guard via notFound()', async () => {
     expect(seaDynamic).toBe('force-dynamic')
     expect(seaStaticParams()).toEqual([
       { locale: 'en', slug: 'thailand' },
@@ -500,6 +500,10 @@ describe('R2.2 English-only Southeast Asia country tracks (/en/countries/{thaila
       { locale: 'en', slug: 'kenya' },
       { locale: 'en', slug: 'ghana' },
       { locale: 'en', slug: 'egypt' },
+      { locale: 'en', slug: 'myanmar' },
+      { locale: 'en', slug: 'ethiopia' },
+      { locale: 'en', slug: 'tanzania' },
+      { locale: 'en', slug: 'nepal' },
     ])
 
     for (const nonEnLocale of ['zh', 'ru', 'de', 'fr', 'es']) {
