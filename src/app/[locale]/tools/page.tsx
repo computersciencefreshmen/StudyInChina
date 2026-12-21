@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
 import { DecisionToolsSuite } from '@/components/features/DecisionToolsSuite'
+import { ProfessorOutreachCscaSection } from '@/components/features/ProfessorOutreachCscaSection'
 import { Badge, Card, LinkButton, PageHero } from '@/components/ui'
 import { getToolsCopy } from '@/i18n/tools'
 import { localize } from '@/lib/data/format'
@@ -157,6 +158,10 @@ export default async function ToolsPage({
 
       <section className="atlas-container atlas-section section-block--tight">
         <DecisionToolsSuite locale={locale} universities={universities} />
+      </section>
+
+      <section className="atlas-container atlas-section section-block--tight">
+        <ProfessorOutreachCscaSection locale={locale} />
       </section>
 
       <section className="atlas-container atlas-section section-block--tight">

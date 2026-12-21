@@ -58,8 +58,8 @@ describe('Catalog architecture & referential integrity gates', () => {
       citiesWithSummaries: 65,
       rawUniversities: 305,
       universitiesMissingSummaries: 0,
-      enrichedProgramDetails: 120,
-      countryGuides: 12,
+      enrichedProgramDetails: 280,
+      countryGuides: 16,
       placeholderContactHits: 0,
     })
     expect(report.metrics.universitiesWithRealityChecks).toBeGreaterThanOrEqual(101)

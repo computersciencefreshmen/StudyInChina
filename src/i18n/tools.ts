@@ -160,7 +160,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       atlasProfileLink: 'Atlas Profile',
       cscGuideLink: 'CSC 2027 Deadlines & Rules',
       matchToolLink: 'Open AI Program Match',
-      certaintyLink: 'See Certainty Review Options',
+      certaintyLink: 'See Pricing & Plans',
       referenceCaveatBadge: 'Verify on .edu.cn',
     },
     eligibility: {
@@ -488,7 +488,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       atlasProfileLink: '院校档案',
       cscGuideLink: 'CSC 2027 截止与规则',
       matchToolLink: '前往 AI 选校匹配',
-      certaintyLink: '查看人工核验与复核服务',
+      certaintyLink: '查看套餐与定价',
       referenceCaveatBadge: '以 .edu.cn 简章为准',
     },
     eligibility: {
@@ -795,7 +795,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       atlasProfileLink: 'Профиль в Atlas',
       cscGuideLink: 'Дедлайны и правила CSC 2027',
       matchToolLink: 'Подобрать программы в AI-матче',
-      certaintyLink: 'Услуги экспертной проверки',
+      certaintyLink: 'Тарифы и пакеты',
       referenceCaveatBadge: 'Проверить на .edu.cn',
     },
     eligibility: {
@@ -1111,7 +1111,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       atlasProfileLink: 'Atlas-Profil',
       cscGuideLink: 'CSC 2027 Fristen & Regeln',
       matchToolLink: 'Zum KI-Programm-Match',
-      certaintyLink: 'Prüf- & Beratungsoptionen',
+      certaintyLink: 'Preise & Pakete ansehen',
       referenceCaveatBadge: 'Auf .edu.cn prüfen',
     },
     eligibility: {
@@ -1427,7 +1427,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       atlasProfileLink: 'Fiche Atlas',
       cscGuideLink: 'Calendrier & règles CSC 2027',
       matchToolLink: 'Lancer le Matching IA',
-      certaintyLink: 'Options d’audit & vérification',
+      certaintyLink: 'Voir les tarifs et packs',
       referenceCaveatBadge: 'Vérifier sur .edu.cn',
     },
     eligibility: {
@@ -1743,7 +1743,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       atlasProfileLink: 'Perfil en Atlas',
       cscGuideLink: 'Plazos y reglas CSC 2027',
       matchToolLink: 'Ir al Matching con IA',
-      certaintyLink: 'Ver servicios de revisión',
+      certaintyLink: 'Ver planes y precios',
       referenceCaveatBadge: 'Confirmar en .edu.cn',
     },
     eligibility: {

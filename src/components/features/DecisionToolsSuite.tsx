@@ -409,7 +409,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
 
             <div className={styles.caveatNotice}>{copy.agency.caveatNotice}</div>
 
-            <div>
+            <div className={styles.tableSection}>
               <h4 style={{ margin: '0 0 0.6rem', fontSize: '0.9rem' }}>{copy.agency.tableHeading}</h4>
               {agencyResult.matchedUniversities.length > 0 ? (
                 <div className={styles.tableWrapper}>

@@ -1,6 +1,8 @@
 .suite {
   display: grid;
   gap: 2rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .quickNav {
@@ -12,12 +14,15 @@
   border-radius: 1rem;
   background: var(--atlas-paper-bright);
   box-shadow: var(--atlas-shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .quickNavLink {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  max-width: 100%;
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--atlas-line-strong);
   border-radius: 999px;
@@ -38,17 +43,22 @@
 
 .toolSection {
   scroll-margin-top: 5.5rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .toolCard {
   display: grid;
   gap: 1.35rem;
   padding: clamp(1.25rem, 3vw, 2rem);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .toolHeader {
   display: grid;
   gap: 0.45rem;
+  min-width: 0;
 }
 
 .toolTitle {
@@ -68,14 +78,16 @@
 
 .controlsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1rem;
+  min-width: 0;
 }
 
 .field {
   display: grid;
   gap: 0.4rem;
   align-content: start;
+  min-width: 0;
 }
 
 .field label {
@@ -88,6 +100,9 @@
 .field select,
 .field input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: 2.75rem;
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--atlas-line-strong);
@@ -111,6 +126,8 @@
   border: 1px solid var(--atlas-line);
   border-radius: 0.95rem;
   background: var(--atlas-paper);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .resultPanelJade {
@@ -153,6 +170,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  min-width: 0;
 }
 
 .subBox {
@@ -163,6 +181,8 @@
   border: 1px solid var(--atlas-line);
   border-radius: 0.8rem;
   background: var(--atlas-paper-bright);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .subBox h4 {
@@ -206,10 +226,21 @@
   color: var(--atlas-ink);
   font-size: 0.88rem;
   line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.tableSection {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tableWrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--atlas-line);
   border-radius: 0.85rem;
   background: var(--atlas-paper-bright);
@@ -272,7 +303,8 @@
 }
 
 @media (max-width: 720px) {
+  .controlsGrid,
   .subGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
