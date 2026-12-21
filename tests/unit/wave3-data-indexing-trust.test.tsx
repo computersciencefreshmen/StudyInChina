@@ -129,7 +129,7 @@ describe('Wave 3 Task 3: MBBS purity, Pricing JSON-LD/jargon, Contact, Tsinghua,
     const mbbs = await getMbbsInChinaCollection('en', '2026-12-12')
     expect(mbbs.reviewedCount).toBeGreaterThanOrEqual(15)
     expect(mbbs.reviewedItems.every((item) => /mbbs|clinical medicine/i.test(item.name))).toBe(true)
-    expect(mbbs.reviewedItems.every((item) => item.moeRosterBadge.includes('MOE English MBBS'))).toBe(true)
+    expect(mbbs.reviewedItems.every((item) => /MOE English MBBS|教外厅函〔2021〕6号/.test(item.moeRosterBadge))).toBe(true)
     expect(mbbs.reviewedItems.every((item) => item.durationDisplay === '6 yrs')).toBe(true)
 
     const markup = renderToStaticMarkup(

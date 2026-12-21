@@ -18,6 +18,9 @@ import { PROGRAM_DETAIL_SHARD_1 } from '@/lib/data/program-detail-shards/prog-de
 import { PROGRAM_DETAIL_SHARD_2 } from '@/lib/data/program-detail-shards/prog-detail-2'
 import { PROGRAM_DETAIL_SHARD_3 } from '@/lib/data/program-detail-shards/prog-detail-3'
 import { PROGRAM_DETAIL_SHARD_4 } from '@/lib/data/program-detail-shards/prog-detail-4'
+import { PROGRAM_DETAIL_SHARD_5 } from '@/lib/data/program-detail-shards/prog-detail-5'
+import { PROGRAM_DETAIL_SHARD_6 } from '@/lib/data/program-detail-shards/prog-detail-6'
+import { PROGRAM_DETAIL_SHARD_7 } from '@/lib/data/program-detail-shards/prog-detail-7'
 import {
   CSCA_PREP_FAMILIES,
   OUTREACH_DISCIPLINES,
@@ -34,8 +37,8 @@ function isValidIsoDate(value: string): boolean {
 }
 
 describe('wave E verified content growth', () => {
-  it('CSC_2027_UNIVERSITY_DEADLINES has 81 tracks, >= 45 valid YYYY-MM-DD dates, 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(81)
+  it('CSC_2027_UNIVERSITY_DEADLINES has >= 106 tracks, >= 60 valid YYYY-MM-DD dates, 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES.length).toBeGreaterThanOrEqual(106)
     let datedCount = 0
     for (const row of CSC_2027_UNIVERSITY_DEADLINES) {
       if (row.deadline !== null) {
@@ -43,23 +46,26 @@ describe('wave E verified content growth', () => {
         datedCount += 1
       }
     }
-    expect(datedCount).toBeGreaterThanOrEqual(45)
+    expect(datedCount).toBeGreaterThanOrEqual(60)
   })
 
-  it('mbbs-2027-official.ts has 35 entries, all verifiedAt 2026-12-20, zero placeholder fee strings', () => {
-    expect(MBBS_2027_OFFICIAL_RECORDS).toHaveLength(35)
+  it('mbbs-2027-official.ts has 43 entries, all verifiedAt 2026-12-20 or 2026-12-21, zero placeholder fee strings', () => {
+    expect(MBBS_2027_OFFICIAL_RECORDS).toHaveLength(43)
     for (const entry of MBBS_2027_OFFICIAL_RECORDS) {
-      expect(entry.verifiedAt, `${entry.id} verifiedAt`).toBe('2026-12-20')
+      expect(['2026-12-20', '2026-12-21'], `${entry.id} verifiedAt`).toContain(entry.verifiedAt)
       expect(JSON.stringify(entry)).not.toContain('Check latest official fee schedule')
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 280 unique keys with zero overlap across shards 1-4 and all real programs.json slugs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has 520 unique keys with zero overlap across shards 1-7 and all real programs.json slugs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
       PROGRAM_DETAIL_SHARD_3,
       PROGRAM_DETAIL_SHARD_4,
+      PROGRAM_DETAIL_SHARD_5,
+      PROGRAM_DETAIL_SHARD_6,
+      PROGRAM_DETAIL_SHARD_7,
     ]
     const seen = new Set<string>()
     let totalRaw = 0
@@ -72,18 +78,18 @@ describe('wave E verified content growth', () => {
     }
 
     const enrichedKeys = Object.keys(ENRICHED_PROGRAM_DETAILS)
-    expect(totalRaw).toBe(280)
-    expect(seen.size).toBe(280)
-    expect(enrichedKeys).toHaveLength(280)
+    expect(totalRaw).toBe(520)
+    expect(seen.size).toBe(520)
+    expect(enrichedKeys).toHaveLength(520)
     for (const slug of enrichedKeys) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
     }
   })
 
-  it('country list has 16 unique entries including myanmar, ethiopia, tanzania, nepal', () => {
+  it('country list has 20 unique entries including myanmar, ethiopia, tanzania, nepal', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(16)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(16)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(20)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(20)
     for (const slug of GLOBAL_SOUTH_SLUGS) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)
       expect(isSeaCountrySlug(slug)).toBe(true)

@@ -131,17 +131,25 @@ export default async function Csc2027DeadlinesPage({
     faqs: copy.faqs,
   })
 
+  const uniTrackCount = data.universityDeadlines.length
+  const uniCount = new Set(data.universityDeadlines.map((row) => row.universitySlug)).size
+  const uniDatedCount = data.universityDeadlines.filter((row) => row.deadline !== null).length
+  const latestUniVerifiedAt = data.universityDeadlines.reduce(
+    (latest, row) => (row.verifiedAt > latest ? row.verifiedAt : latest),
+    '2026-12-12',
+  )
+
   const universityTableCopy = locale === 'zh' ? {
     title: '2027 届高校 CSC 逐校截止日期、机构代码与导师函要求（.edu.cn 官方核验）',
-    description: '已核查 32 所重点 CSC Type B 高校（含 27 条精确 2027 截止批次与导师接收函指引）；暂未公布具体日历日的高校均已如实标注核查门户页面（不编造日期）。',
+    description: `已核查 ${uniCount} 所重点 CSC Type B 高校、共 ${uniTrackCount} 条申请赛道（含 ${uniDatedCount} 条精确 2027 截止批次与导师接收函指引）；暂未公布具体日历日的高校均已如实标注核查门户页面（不编造日期）。`,
     headings: ['接收高校与 5 位代码', '奖学金通道与导师接收函', '月度津贴（CSC 标准）', '2027 截止日期与倒计时', '官方 .edu.cn 简章与核查记录'],
-    badge: '32 所高校 .edu.cn 核验',
+    badge: `${uniCount} 所高校 · ${uniTrackCount} 条赛道`,
     verifyOnPortal: '未公布具体日（见右侧官网核查）',
   } : {
     title: 'Verified 2027 CSC Deadlines, Agency Numbers & Professor Letter Rules (.edu.cn)',
-    description: '32 flagship CSC Type B universities checked against official `.edu.cn` / `.ac.cn` portals on 2026-12-12 (27 explicit 2027 cutoffs + honest portal-check audit logs for unannounced calendars — never an invented deadline).',
+    description: `${uniTrackCount} CSC Type B tracks across ${uniCount} universities checked against official .edu.cn / .ac.cn portals through ${latestUniVerifiedAt} (${uniDatedCount} explicit 2027 cutoffs + honest portal-check audit logs for unannounced calendars — never an invented deadline).`,
     headings: ['University & Agency Code', 'CSC Track, Degree & Supervisor Letter', 'Monthly Stipend', '2027 Deadline & Countdown', 'Official .edu.cn Source & Audit Note'],
-    badge: '32 Universities Verified',
+    badge: `${uniCount} Universities · ${uniTrackCount} Tracks`,
     verifyOnPortal: 'Not announced (verify on .edu.cn)',
   }
 

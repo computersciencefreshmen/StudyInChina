@@ -13,6 +13,11 @@ import { getProgramFeedIndex } from '@/lib/program-feed'
 import { AFRICA_MENA_COUNTRY_PROFILES } from './country-shard-africa-mena'
 import { CENTRAL_ASIA_SEA_SHARD_PROFILES } from './country-shard-central-asia-sea'
 import {
+  EMEA_SOUTH_ASIA_COUNTRY_PROFILES,
+  EMEA_SOUTH_ASIA_COUNTRY_SLUGS,
+  EMEA_SOUTH_ASIA_PREFERRED_UNIVERSITIES,
+} from './country-shard-emea-south-asia'
+import {
   GLOBAL_SOUTH_COUNTRY_PROFILES,
   GLOBAL_SOUTH_COUNTRY_SLUGS,
   GLOBAL_SOUTH_PREFERRED_UNIVERSITIES,
@@ -38,6 +43,7 @@ export const ALL_COUNTRY_SLUGS = [
   'ghana',
   'egypt',
   ...GLOBAL_SOUTH_COUNTRY_SLUGS,
+  ...EMEA_SOUTH_ASIA_COUNTRY_SLUGS,
 ] as const
 export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
 export type CountryTrackSlug = SeaCountrySlug
@@ -93,6 +99,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
   ...CENTRAL_ASIA_SEA_SHARD_PROFILES,
   ...AFRICA_MENA_COUNTRY_PROFILES,
   ...GLOBAL_SOUTH_COUNTRY_PROFILES,
+  ...EMEA_SOUTH_ASIA_COUNTRY_PROFILES,
   thailand: {
     slug: 'thailand',
     countryName: 'Thailand',
@@ -979,6 +986,7 @@ export async function getSeaCountryTrackData(
     ghana: AFRICA_MENA_PREFERRED_UNIVERSITIES,
     egypt: AFRICA_MENA_PREFERRED_UNIVERSITIES,
     ...GLOBAL_SOUTH_PREFERRED_UNIVERSITIES,
+    ...EMEA_SOUTH_ASIA_PREFERRED_UNIVERSITIES,
     thailand: [
       'sun-yat-sen-university',
       'zhejiang-university',

@@ -160,7 +160,7 @@ export default async function MbbsInChinaPage({
         <CollectionTableSection
           id="collected-medical-leads"
           title={locale === 'zh' ? '第三方平台采集医学与 MBBS 线索（需在大学官网核实）' : 'Collected Third-Party MBBS & Medical Leads (Verify on University Portal)'}
-          description={locale === 'zh' ? '严格与上述官方核验项目分区展示，申请及汇款前请直接对照大学 .edu.cn 官网与 MOE/NMC/PMDC 名单核查。' : 'Kept strictly separate from university-reviewed records; always verify MOE English MBBS approval, NMC/PMDC status, and tuition directly on the university `.edu.cn` portal.'}
+          description={locale === 'zh' ? '严格与上述官方核验项目分区展示，申请及汇款前请直接对照大学 .edu.cn 官网与 MOE/NMC/PMDC 名单核查。' : 'Kept strictly separate from university-reviewed records; always verify MOE English MBBS approval, NMC/PMDC status, and tuition directly on the university .edu.cn portal.'}
           headings={locale === 'zh' ? ['项目线索', '院校', '来源平台', '来源所列学费', '来源页'] : ['Program Lead', 'Institution', 'Source', 'Tuition (Source)', 'Origin Link']}
           scrollHint={ui.tableScrollHint}
           badge={{ label: ui.collectedLead, tone: 'blue' }}
