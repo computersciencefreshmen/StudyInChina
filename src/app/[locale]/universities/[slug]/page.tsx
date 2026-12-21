@@ -159,7 +159,7 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     <PageHero variant="compact" eyebrow={city ? `${localize(city.name, locale)} · ${university.region ? regionLabels(locale)[university.region] : messages.common.unknown}` : university.region ? regionLabels(locale)[university.region] : messages.common.unknown} title={localize(university.name, locale)} description={localize(getUniversitySummary(university.slug, university.summary), locale)} actions={<><a className="atlas-button atlas-button--primary atlas-button--medium" href={university.admissionsUrl || university.officialUrl} target="_blank" rel="noreferrer">{university.admissionsUrl ? copy.admission : messages.common.officialSource} ↗</a><LinkButton href={`/${locale}/match`} variant="secondary" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton><a className="atlas-button atlas-button--ghost atlas-button--medium" href={university.officialUrl} target="_blank" rel="noreferrer">{copy.official} ↗</a></>} meta={<VerificationBadge collection="universities" recordId={university.id} status={university.status} verifiedAt={university.verifiedAt} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />} />
     <div className="atlas-container">
       <DataFreshnessPanel record={university} locale={locale} today={today} />
-      <UniversityRankingLinks university={university} locale={locale} />
+      <UniversityRankingLinks university={university} locale={locale} style={{ marginBlockStart: '1rem' }} />
     </div>
     <section className="atlas-container atlas-section">
       <div className="stat-strip">

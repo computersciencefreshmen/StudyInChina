@@ -67,9 +67,11 @@
 .field > span { display: flex; justify-content: space-between; margin-top: .5rem; color: var(--atlas-ink-soft); font-size: .78rem; }
 .cityFrame { overflow: hidden; border: 1px solid var(--atlas-line); border-radius: 1.5rem; }
 .guideGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.guideGridFour { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .guideCard { display: flex; flex-direction: column; padding: 2rem; border-radius: 1.1rem; background: var(--atlas-blue-pale); color: var(--atlas-ink); text-decoration: none; transition: translate 180ms ease; }
 .guideCard:nth-child(2) { background: var(--atlas-jade-pale); }
 .guideCard:nth-child(3) { background: var(--atlas-gold-pale); }
+.guideCard:nth-child(4) { background: var(--atlas-vermilion-pale); }
 .guideCard:hover { translate: 0 -4px; }
 .guideNumber { color: var(--atlas-muted); font-size: .75rem; }
 .guideCard h3 { margin: 2rem 0 1rem; font-family: var(--atlas-font-display); font-size: 1.9rem; font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
@@ -109,7 +111,7 @@
   .ledger { padding: .85rem 1rem 1.75rem; } .metrics { grid-template-columns: repeat(2, 1fr); gap: 1rem 0; } .metrics > div:nth-child(3) { border-left: 0; } .metrics dt { font-size: .7rem; } .metrics dd { font-size: 2rem; }
   .section { padding: 2rem 1rem; } .sectionHeading { margin-bottom: 1.5rem; } .sectionHeading h2 { font-size: 28px; line-height: 1.14; } .sectionHeading p { font-size: .88rem; }
   .pathway { gap: .65rem; } .pathway a { padding: 1.1rem 1rem; } .stepTop { margin-bottom: 1.3rem; } .pathway h3 { font-size: 1.3rem; } .pathway p { font-size: .76rem; }
-  .fieldGrid { grid-template-columns: 1fr; } .field { padding: 1.1rem 1.2rem; } .guideGrid { grid-template-columns: 1fr; } .guideCard { padding: 1.5rem; } .guideCard h3 { margin-top: 1.2rem; font-size: 1.65rem; }
+  .fieldGrid { grid-template-columns: 1fr; } .field { padding: 1.1rem 1.2rem; } .guideGrid, .guideGridFour { grid-template-columns: 1fr; } .guideCard { padding: 1.5rem; } .guideCard h3 { margin-top: 1.2rem; font-size: 1.65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .actions a, .note, .pathway a, .field, .guideCard { transition: none; }

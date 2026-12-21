@@ -117,16 +117,6 @@ export function ProfessorOutreachCscaSection({ locale }: ProfessorOutreachCscaSe
 
   return (
     <div className={styles.wrapper}>
-      <nav className={styles.quickJump} aria-label={ui.quickJumpLabel}>
-        <span className={styles.quickJumpLabel}>{ui.quickJumpLabel}</span>
-        <a href="#professor-outreach-kit" className={styles.quickJumpLink}>
-          {ui.jumpOutreach}
-        </a>
-        <a href="#csca-prep-guide" className={styles.quickJumpLink}>
-          {ui.jumpCsca}
-        </a>
-      </nav>
-
       {/* Tool 05: Professor Acceptance Letter Outreach Kit */}
       <section
         id="professor-outreach-kit"

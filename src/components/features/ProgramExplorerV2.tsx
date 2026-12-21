@@ -38,13 +38,14 @@ const labels: Record<LaunchLocale, {
   sortBy: string
   linkedScholarship: string
   statusShortcuts: string
+  resultsHeading: string
 }> = {
-  en: { apply: 'Apply filters', defaultOrder: 'Default order', next: 'Next', pagination: 'Program catalogue pages', previous: 'Previous', sortBy: 'Sort by', linkedScholarship: 'Linked scholarship', statusShortcuts: 'Application status shortcuts' },
-  zh: { apply: '应用筛选', defaultOrder: '默认顺序', next: '下一页', pagination: '项目目录分页', previous: '上一页', sortBy: '排序方式', linkedScholarship: '有关联奖学金', statusShortcuts: '申请状态快捷筛选' },
-  ru: { apply: 'Применить фильтры', defaultOrder: 'По умолчанию', next: 'Далее', pagination: 'Страницы каталога программ', previous: 'Назад', sortBy: 'Сортировка', linkedScholarship: 'Есть связанная стипендия', statusShortcuts: 'Быстрый выбор статуса заявки' },
-  de: { apply: 'Filter anwenden', defaultOrder: 'Standardreihenfolge', next: 'Weiter', pagination: 'Studiengangseiten', previous: 'Zurück', sortBy: 'Sortieren nach', linkedScholarship: 'Verknüpftes Stipendium', statusShortcuts: 'Schnellfilter für Bewerbungsstatus' },
-  fr: { apply: 'Appliquer les filtres', defaultOrder: 'Ordre par défaut', next: 'Suivant', pagination: 'Pages du catalogue des programmes', previous: 'Précédent', sortBy: 'Trier par', linkedScholarship: 'Bourse associée', statusShortcuts: 'Filtres rapides du statut de candidature' },
-  es: { apply: 'Aplicar filtros', defaultOrder: 'Orden predeterminado', next: 'Siguiente', pagination: 'Páginas del catálogo de programas', previous: 'Anterior', sortBy: 'Ordenar por', linkedScholarship: 'Beca vinculada', statusShortcuts: 'Filtros rápidos del estado de solicitud' },
+  en: { apply: 'Apply filters', defaultOrder: 'Default order', next: 'Next', pagination: 'Program catalogue pages', previous: 'Previous', sortBy: 'Sort by', linkedScholarship: 'Linked scholarship', statusShortcuts: 'Application status shortcuts', resultsHeading: 'Program results' },
+  zh: { apply: '应用筛选', defaultOrder: '默认顺序', next: '下一页', pagination: '项目目录分页', previous: '上一页', sortBy: '排序方式', linkedScholarship: '有关联奖学金', statusShortcuts: '申请状态快捷筛选', resultsHeading: '项目列表' },
+  ru: { apply: 'Применить фильтры', defaultOrder: 'По умолчанию', next: 'Далее', pagination: 'Страницы каталога программ', previous: 'Назад', sortBy: 'Сортировка', linkedScholarship: 'Есть связанная стипендия', statusShortcuts: 'Быстрый выбор статуса заявки', resultsHeading: 'Список программ' },
+  de: { apply: 'Filter anwenden', defaultOrder: 'Standardreihenfolge', next: 'Weiter', pagination: 'Studiengangseiten', previous: 'Zurück', sortBy: 'Sortieren nach', linkedScholarship: 'Verknüpftes Stipendium', statusShortcuts: 'Schnellfilter für Bewerbungsstatus', resultsHeading: 'Studiengänge' },
+  fr: { apply: 'Appliquer les filtres', defaultOrder: 'Ordre par défaut', next: 'Suivant', pagination: 'Pages du catalogue des programmes', previous: 'Précédent', sortBy: 'Trier par', linkedScholarship: 'Bourse associée', statusShortcuts: 'Filtres rapides du statut de candidature', resultsHeading: 'Résultats des programmes' },
+  es: { apply: 'Aplicar filtros', defaultOrder: 'Orden predeterminado', next: 'Siguiente', pagination: 'Páginas del catálogo de programas', previous: 'Anterior', sortBy: 'Ordenar por', linkedScholarship: 'Beca vinculada', statusShortcuts: 'Filtros rápidos del estado de solicitud', resultsHeading: 'Resultados de programas' },
 }
 
 type SelectOption = { value: string; label: string }
@@ -424,11 +425,14 @@ export function ProgramExplorerV2({
       text={controls}
     />
     {result.items.length ? (
-      <div className="content-grid">
-        {result.items.map(item => 'collected' in item
-          ? <CollectedProgramCard key={item.collected.id} item={item} locale={locale} messages={messages} />
-          : <LocalizedProgramCard key={item.program.id} program={item.program} university={item.university} cycle={item.cycle} latestTuitionReference={item.latestTuitionReference} scholarshipLinkage={'scholarshipLinkage' in item ? item.scholarshipLinkage : undefined} locale={locale} messages={messages} today={today} />)}
-      </div>
+      <>
+        <h2 className="atlas-sr-only">{text.resultsHeading}</h2>
+        <div className="content-grid">
+          {result.items.map(item => 'collected' in item
+            ? <CollectedProgramCard key={item.collected.id} item={item} locale={locale} messages={messages} />
+            : <LocalizedProgramCard key={item.program.id} program={item.program} university={item.university} cycle={item.cycle} latestTuitionReference={item.latestTuitionReference} scholarshipLinkage={'scholarshipLinkage' in item ? item.scholarshipLinkage : undefined} locale={locale} messages={messages} today={today} />)}
+        </div>
+      </>
     ) : <EmptyState title={messages.programs.noResults} action={<><LinkButton href={`/${locale}/programs`} variant="secondary" size="small">{messages.common.clear}</LinkButton><LinkButton href={`/${locale}/match${filters.degree || (filters.discipline && isProgramField(filters.discipline)) || filters.language === 'English' || filters.language === 'Chinese' ? `?${new URLSearchParams({ ...(filters.degree ? { degree: filters.degree } : {}), ...(filters.discipline && isProgramField(filters.discipline) ? { field: filters.discipline } : {}), ...(filters.language === 'English' || filters.language === 'Chinese' ? { language: filters.language } : {}) }).toString()}` : ''}`} size="small">{matchNavCopy(locale).tryAiMatch} →</LinkButton></>} />}
 
     <CatalogPagination

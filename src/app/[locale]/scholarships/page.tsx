@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ScholarshipExplorerV2 } from '@/components/features/ScholarshipExplorerV2'
 import { DiscoveryNotice } from '@/components/features/DiscoveryNotice'
+import styles from '@/components/features/ScholarshipExplorerV2.module.css'
 import { LinkButton, PageHero } from '@/components/ui'
 import { collectionsNavLabel, getCollectionsHubCopy } from '@/i18n/collections'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
@@ -48,20 +49,24 @@ export default async function ScholarshipsPage({
     <PageHero
       variant="compact"
       className="catalog-hero"
-      eyebrow={`${result.total} ${messages.nav.scholarships}`}
+      eyebrow={`${result.total.toLocaleString(locale)} ${messages.nav.scholarships}`}
       title={messages.scholarships.title}
       description={messages.scholarships.intro}
       actions={<LinkButton href={`/${locale}/match`} variant="secondary">{cvMatchEntry(locale).title} →</LinkButton>}
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section catalog-top">
-      <DiscoveryNotice locale={locale} />
-      <div className="notice catalog-prose-notice" style={{ marginBlock: '0.75rem' }}>{messages.scholarships.catalogueNotice}</div>
-      <aside className="notice scholarship-notice catalog-shortcut-notice" aria-label={cscCollection.eyebrow} data-testid="csc-scholarships-collection-shortcut">
-        <Link className="text-link" href={`/${locale}/collections/csc-scholarship-universities`}>
-          {collectionsNavLabel(locale)} · {cscCollection.title} — {cscCollection.ctaLabel} →
-        </Link>
-      </aside>
+      <div className={styles.noticeStack}>
+        <div className={styles.verificationPair}>
+          <DiscoveryNotice locale={locale} />
+          <div className="notice catalog-prose-notice">{messages.scholarships.catalogueNotice}</div>
+        </div>
+        <aside className={`notice scholarship-notice catalog-shortcut-notice ${styles.shortcutNotice}`} aria-label={cscCollection.eyebrow} data-testid="csc-scholarships-collection-shortcut">
+          <Link className="text-link" href={`/${locale}/collections/csc-scholarship-universities`}>
+            {collectionsNavLabel(locale)} · {cscCollection.title} — {cscCollection.ctaLabel} →
+          </Link>
+        </aside>
+      </div>
       <ScholarshipExplorerV2 result={result} locale={locale} messages={messages} today={today} />
     </section>
   </>

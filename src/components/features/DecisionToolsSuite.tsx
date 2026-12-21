@@ -251,7 +251,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
 
             <div className={styles.subGrid}>
               <div className={styles.subBox}>
-                <h4>{copy.eligibility.routesHeading}</h4>
+                <h3>{copy.eligibility.routesHeading}</h3>
                 <ul className={styles.bulletList}>
                   {eligibilityResult.recommendedRoutes.map((routeKey) => (
                     <li key={routeKey}>{copy.eligibility.routeLabels[routeKey] ?? routeKey}</li>
@@ -260,7 +260,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
               </div>
 
               <div className={styles.subBox}>
-                <h4>{copy.eligibility.flagsHeading}</h4>
+                <h3>{copy.eligibility.flagsHeading}</h3>
                 {eligibilityResult.flags.length > 0 ? (
                   <ul className={styles.bulletList}>
                     {eligibilityResult.flags.map((flagKey) => (
@@ -384,7 +384,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
 
             <div className={styles.subGrid}>
               <div className={styles.subBox}>
-                <h4>{copy.agency.capRuleHeading}</h4>
+                <h3>{copy.agency.capRuleHeading}</h3>
                 <p>
                   {agencyResult.recommendedTrack === 'type_a'
                     ? copy.agency.capRuleLabels.typeA
@@ -393,7 +393,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
               </div>
 
               <div className={styles.subBox}>
-                <h4>{copy.agency.agencySourceHeading}</h4>
+                <h3>{copy.agency.agencySourceHeading}</h3>
                 <p>
                   {agencyResult.recommendedTrack === 'type_a'
                     ? copy.agency.agencySourceLabels.typeA
@@ -403,7 +403,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
             </div>
 
             <div className={styles.subBox}>
-              <h4>{copy.agency.countryHintHeading}</h4>
+              <h3>{copy.agency.countryHintHeading}</h3>
               <p>{copy.agency.countryHints[agencyResult.countryDispatchHintKey]}</p>
             </div>
 
@@ -552,7 +552,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
 
             <div className={styles.subGrid}>
               <div className={styles.subBox}>
-                <h4>{copy.csca.mandatoryHeading}</h4>
+                <h3>{copy.csca.mandatoryHeading}</h3>
                 <ul className={styles.bulletList}>
                   {cscaResult.mandatorySubjects.map((subj) => (
                     <li key={subj}>{copy.csca.subjectLabels[subj] ?? subj}</li>
@@ -561,7 +561,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
               </div>
 
               <div className={styles.subBox}>
-                <h4>{copy.csca.electiveHeading}</h4>
+                <h3>{copy.csca.electiveHeading}</h3>
                 <ul className={styles.bulletList}>
                   {cscaResult.electiveOrTrackSubjects.map((subj) => (
                     <li key={subj}>{copy.csca.subjectLabels[subj] ?? subj}</li>
@@ -572,7 +572,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
 
             <div className={styles.subGrid}>
               <div className={styles.subBox}>
-                <h4>{copy.csca.languageRuleHeading}</h4>
+                <h3>{copy.csca.languageRuleHeading}</h3>
                 <p>
                   {cscaLanguage === 'English'
                     ? copy.csca.englishRuleText
@@ -581,7 +581,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
               </div>
 
               <div className={styles.subBox}>
-                <h4>{copy.csca.reminderHeading}</h4>
+                <h3>{copy.csca.reminderHeading}</h3>
                 <p>
                   {cscaFunding === 'csc_undergrad'
                     ? copy.csca.cscReminderText
@@ -664,7 +664,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
           >
             <div className={styles.subGrid}>
               <div className={styles.subBox}>
-                <h4>{copy.hsk.admissionHeading}</h4>
+                <h3>{copy.hsk.admissionHeading}</h3>
                 <div className={styles.thresholdValue}>
                   {hskResult.admissionThreshold.level === 0
                     ? copy.hsk.exemptLabel
@@ -678,7 +678,7 @@ export function DecisionToolsSuite({ locale, universities }: DecisionToolsSuiteP
               </div>
 
               <div className={styles.subBox}>
-                <h4>{copy.hsk.graduationHeading}</h4>
+                <h3>{copy.hsk.graduationHeading}</h3>
                 <div className={styles.thresholdValue}>
                   {`${copy.hsk.levelPrefix} ${hskResult.graduationThreshold.level}`}
                 </div>

@@ -593,13 +593,15 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
         </div>
       </div>
       <p id="cv-local" className={styles.privacy}>{entry.local} <Link href={`/${locale}/privacy`}>{ui.privacyLink}</Link></p>
-      {(reading || notice || fileName || !pasteOpen) && <div className={styles.fileStatus}>
+      {(reading || notice || fileName) && <div className={styles.fileStatus}>
         {fileName && <span className={styles.fileName} dir="auto">{fileName}</span>}
         {(reading || notice) && <p role="status">{reading ? t.reading : notice}</p>}
-        <div className={styles.statusActions}>
-          {fileName && <Button variant="secondary" size="small" onClick={() => { clearCv(); chooseFile.current?.focus() }}>{ui.clearCv}</Button>}
-          {!reading && !pasteOpen && <Button variant="quiet" size="small" onClick={() => setPasteOpen(true)}>{summaryCopy.pasteToggle}</Button>}
-        </div>
+        {fileName && <div className={styles.statusActions}>
+          <Button variant="secondary" size="small" onClick={() => { clearCv(); chooseFile.current?.focus() }}>{ui.clearCv}</Button>
+        </div>}
+      </div>}
+      {!reading && !pasteOpen && <div className={styles.pastePromptRow}>
+        <Button variant="quiet" size="small" onClick={() => setPasteOpen(true)}>{summaryCopy.pasteToggle}</Button>
       </div>}
       {pasteOpen && <div className={styles.pasteRecovery}>
         <label className="field">{summaryCopy.pasteLabel}
