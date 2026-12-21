@@ -188,7 +188,7 @@ function makeCsc2027PageCopy(locale: LaunchLocale): CollectionPageCopy {
         },
         {
           question: 'How do I check a university’s genuine CSC Agency Number?',
-          answer: 'Always take the 5-digit Agency Number directly from the university’s official `.edu.cn` international admissions notice or the official campuschina.org university list—never trust third-party blog posts.',
+          answer: 'Always take the 5-digit Agency Number directly from the university’s official .edu.cn international admissions notice or the official campuschina.org university list—never trust third-party blog posts.',
         },
         {
           question: 'Is a professor pre-acceptance letter mandatory for CSC Master’s/PhD?',
@@ -244,7 +244,7 @@ function makeCsc2027PageCopy(locale: LaunchLocale): CollectionPageCopy {
         },
         {
           question: '如何查询正确的大学 Agency Number（机构代码）？',
-          answer: '仅采信目标大学 `.edu.cn` 官网国际招生简章或 `campuschina.org` 官网院校库公布的 5 位代码，切勿直接复制过时贴吧或论坛帖子。',
+          answer: '仅采信目标大学 .edu.cn 官网国际招生简章或 campuschina.org 官网院校库公布的 5 位代码，切勿直接复制过时贴吧或论坛帖子。',
         },
         {
           question: '申请 CSC 硕博必须先拿到教授接收函（Acceptance Letter）吗？',
@@ -436,7 +436,7 @@ function makeMbbsCopy(locale: LaunchLocale): CollectionPageCopy {
         },
         {
           title: 'Pay tuition only to the university’s official institutional bank account',
-          body: 'Legitimate Chinese universities publish official fee schedules on `.edu.cn` pages and never ask you to wire seat-booking deposits to an agent’s personal account.',
+          body: 'Legitimate Chinese universities publish official fee schedules on .edu.cn pages and never ask you to wire seat-booking deposits to an agent’s personal account.',
         },
       ],
       faqs: [
@@ -454,7 +454,7 @@ function makeMbbsCopy(locale: LaunchLocale): CollectionPageCopy {
         },
         {
           question: 'How can I verify if an MBBS seat letter or JW202 form is genuine?',
-          answer: 'Cross-check admission offers directly via the university international admissions portal `.edu.cn` email domain and verify your visa form JW201/JW202 through official university confirmation before booking travel.',
+          answer: 'Cross-check admission offers directly via the university international admissions portal .edu.cn email domain and verify your visa form JW201/JW202 through official university confirmation before booking travel.',
         },
       ],
       bottomCta: {
@@ -490,7 +490,7 @@ function makeMbbsCopy(locale: LaunchLocale): CollectionPageCopy {
         { question: '所有英文授课的中国临床医学都能在印度/巴基斯坦执业吗？', answer: '不能。必须同时满足中国教育部当期批准清单，以及申请者本国医学理事会（如 NMC、PMDC、BMDC）的学制和注册规定。' },
         { question: '中国英文 MBBS 通常是几年制？', answer: '常见为 6 年（5 年医学理论与见习 + 1 年临床实习）。' },
         { question: '英文授课 MBBS 能拿全额 CSC 奖学金吗？', answer: '绝大多数 CSC 本科项目以中文授课为主并涉及 CSCA/HSK；英文 MBBS 多以自费或省/校级部分奖学金减免为主。' },
-        { question: '如何辨别真假 MBBS 录取通知书和 JW202 表？', answer: '务必通过高校 `.edu.cn` 官网联系邮箱或官方在线网申系统后台直接核验录取状态，不要仅凭中介转发的 PDF 付款。' },
+        { question: '如何辨别真假 MBBS 录取通知书和 JW202 表？', answer: '务必通过高校 .edu.cn 官网联系邮箱或官方在线网申系统后台直接核验录取状态，不要仅凭中介转发的 PDF 付款。' },
       ],
       bottomCta: {
         title: '用透明官方入口取代黑盒中介渠道',

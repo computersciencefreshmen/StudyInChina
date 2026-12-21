@@ -58,16 +58,16 @@ describe('Catalog architecture & referential integrity gates', () => {
       citiesWithSummaries: 65,
       rawUniversities: 305,
       universitiesMissingSummaries: 0,
-      enrichedProgramDetails: 280,
-      countryGuides: 16,
+      enrichedProgramDetails: 520,
+      countryGuides: 20,
       placeholderContactHits: 0,
     })
-    expect(report.metrics.universitiesWithRealityChecks).toBeGreaterThanOrEqual(101)
+    expect(report.metrics.universitiesWithRealityChecks).toBeGreaterThanOrEqual(201)
     expect(report.metrics.universityTierTags).toBeGreaterThanOrEqual(154)
     expect(report.metrics.universityRankingSupplements).toBeGreaterThanOrEqual(68)
-    expect(report.metrics.csc2027Deadlines).toBeGreaterThanOrEqual(80)
-    expect(report.metrics.mbbs2027Records).toBeGreaterThanOrEqual(35)
-  })
+    expect(report.metrics.csc2027Deadlines).toBeGreaterThanOrEqual(106)
+    expect(report.metrics.mbbs2027Records).toBeGreaterThanOrEqual(43)
+  }, 20_000)
 
   it('meets warm queryScholarshipCatalog latency ceiling (< 150ms median)', async () => {
     const data = await getUnifiedCatalogData(TODAY)

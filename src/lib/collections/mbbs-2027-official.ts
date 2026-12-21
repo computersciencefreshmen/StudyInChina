@@ -16,13 +16,16 @@ export type OfficialMbbsProgramEntry = {
 }
 
 /**
- * Curated undergraduate Clinical Medicine (MBBS) program directory audited on 2026-12-20
- * against official .edu.cn admissions pages and China's Ministry of Education (MOE)
- * English-medium MBBS annual notices (教外厅函〔2021〕6号: 45 schools; 教外厅函〔2023〕10号: 44 schools;
- * recent cycle summaries cite 43–45).
+ * Curated undergraduate Clinical Medicine (MBBS) program directory audited on 2026-12-20 (Wave E)
+ * and expanded on 2026-12-21 (Wave F) against official .edu.cn admissions pages and China's
+ * Ministry of Education (MOE) English-medium MBBS annual notices (教外厅函〔2021〕6号: 45 schools;
+ * 教外厅函〔2023〕10号: 44 schools, 3,048 seats; full 44-school annex is distributed internally).
  *
- * IMPORTANT: 32 of 35 institutions hold MOE English-medium MBBS whitelist status;
- * 3 legacy/comparison entries (mbbs-csu, mbbs-glmu, mbbs-hainmu) are NOT on the
+ * IMPORTANT: 39 of 43 entries are confirmed on the 教外厅函〔2021〕6号 45-school MOE English MBBS
+ * whitelist (6 additional MOE-45 schools are absent from content/data/universities.json and
+ * documented in docs/audits/wave-f-mbbs-complete-20261221.md without inventing fake slugs).
+ * 1 legacy entry (mbbs-sjtu) is NOT on the 教外厅函〔2021〕6号 45-school list and is flagged for
+ * re-verification; 3 legacy/comparison entries (mbbs-csu, mbbs-glmu, mbbs-hainmu) are NOT on the
  * 2021–2024 MOE English-medium MBBS whitelist and are explicitly flagged in `moeRosterStatus`.
  * Official 2027-intake fee notices should always be re-confirmed before paying deposits.
  * Non-MBBS allied-health majors (Nursing, Pharmacy, Rehabilitation) are omitted.
@@ -257,9 +260,9 @@ export const MBBS_2027_OFFICIAL_RECORDS: readonly OfficialMbbsProgramEntry[] = [
     universitySlug: 'shanghai-jiao-tong-university',
     universityName: { en: 'Shanghai Jiao Tong University', zh: '上海交通大学' },
     cityName: { en: 'Shanghai', zh: '上海' },
-    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    programName: { en: 'Clinical Medicine (Verify MOE Whitelist & Track)', zh: '临床医学本科（请核实教育部英文 MBBS 名单与项目类别）' },
     durationYears: 6,
-    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    moeRosterStatus: { en: 'Not on 教外厅函〔2021〕6号 45-school list — verify track', zh: '未见于教外厅函〔2021〕6号 45所名单（请核实项目）' },
     tuitionDisplay: { en: '¥75,000 / year (verify 2027 notice)', zh: '¥75,000 / 学年（以 2027 简章为准）' },
     hskRule: { en: 'Medical Chinese in curriculum; baseline HSK 4 milestone for graduation', zh: '含医学汉语课程；毕业通常须达到 HSK 4 级基础要求' },
     englishRequirement: { en: 'IELTS 6.0+ / TOEFL or Duolingo equiv.; check CSCA notice', zh: '雅思 6.0+ / 托福或多邻国同等成绩；核对最新 CSCA 通知' },
@@ -517,6 +520,118 @@ export const MBBS_2027_OFFICIAL_RECORDS: readonly OfficialMbbsProgramEntry[] = [
     englishRequirement: { en: 'IELTS 6.0+ / TOEFL 80+ (or MOI proof)', zh: '雅思 6.0+ / 托福 80+（或全英文授课证明）' },
     officialSourceUrl: 'https://oversea.suda.edu.cn/',
     verifiedAt: '2026-12-20',
+  },
+  {
+    id: 'mbbs-ccmu',
+    universitySlug: 'moe-4111010025',
+    universityName: { en: 'Capital Medical University', zh: '首都医科大学' },
+    cityName: { en: 'Beijing', zh: '北京' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥50,000 / year (verify 2027 notice)', zh: '¥50,000 / 学年（以 2027 简章为准）' },
+    hskRule: { en: 'No HSK required at entry; Chinese courses included for clinical rotations', zh: '入学不要求 HSK；含汉语课程以衔接医院临床实习' },
+    englishRequirement: { en: 'IELTS 6.0+ / TOEFL 80+ (or MOI / school English test)', zh: '雅思 6.0+ / 托福 80+（或全英文授课证明 / 校考）' },
+    officialSourceUrl: 'https://gjxy.ccmu.edu.cn/zsxx_8209/',
+    verifiedAt: '2026-12-21',
+  },
+  {
+    id: 'mbbs-hebmu',
+    universitySlug: 'hebei-medical-university',
+    universityName: { en: 'Hebei Medical University', zh: '河北医科大学' },
+    cityName: { en: 'Shijiazhuang', zh: '石家庄' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥36,000 / year (Chinese-medium ¥30,000; verify 2027)', zh: '¥36,000 / 学年（中文授课 ¥30,000；以 2027 为准）' },
+    hskRule: { en: 'No HSK required at entry; compulsory Chinese courses toward clinical internship / graduation', zh: '入学不要求 HSK；含必修汉语课程以满足临床实习与毕业要求' },
+    englishRequirement: { en: 'IELTS / TOEFL or English-medium schooling proof (verify 2027 cutoff)', zh: '雅思 / 托福或全英文授课证明（以 2027 简章分数线为准）' },
+    officialSourceUrl: 'https://iec.hebmu.edu.cn/',
+    verifiedAt: '2026-12-21',
+  },
+  {
+    id: 'mbbs-shzu',
+    universitySlug: 'shihezi-university',
+    universityName: { en: 'Shihezi University', zh: '石河子大学' },
+    cityName: { en: 'Shihezi', zh: '石河子' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥25,000–¥30,000 / year (unconfirmed on direct .edu.cn; verify 2027)', zh: '¥25,000–¥30,000 / 学年（官网未直列，以 2027 简章为准）' },
+    hskRule: { en: 'No HSK required at entry; Chinese communication required for clinical internship', zh: '入学不要求 HSK；临床实习阶段须具备基础汉语沟通能力' },
+    englishRequirement: { en: 'Online interview / English proficiency assessment (verify 2027 test rule)', zh: '线上面试或英语能力评估（以 2027 简章要求为准）' },
+    officialSourceUrl: 'https://www.shzu.edu.cn/',
+    verifiedAt: '2026-12-21',
+  },
+  {
+    id: 'mbbs-nbu',
+    universitySlug: 'ningbo-university',
+    universityName: { en: 'Ningbo University', zh: '宁波大学' },
+    cityName: { en: 'Ningbo', zh: '宁波' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥28,000–¥38,000 / year (unconfirmed on direct .edu.cn; verify 2027)', zh: '¥28,000–¥38,000 / 学年（各渠道口径不一，以 2027 简章为准）' },
+    hskRule: { en: 'No HSK required at entry; medical Chinese / HSK milestone before clinical rotation', zh: '入学不要求 HSK；临床实习前须满足校方汉语要求' },
+    englishRequirement: { en: 'IELTS 6.0+ / TOEFL 80+ (or MOI waiver; verify 2027 cutoff)', zh: '雅思 6.0+ / 托福 80+（或豁免，以 2027 简章为准）' },
+    officialSourceUrl: 'https://icnbu.nbu.edu.cn/',
+    verifiedAt: '2026-12-21',
+  },
+  {
+    id: 'mbbs-fjmu',
+    universitySlug: 'fujian-medical-university',
+    universityName: { en: 'Fujian Medical University', zh: '福建医科大学' },
+    cityName: { en: 'Fuzhou', zh: '福州' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥35,000 / year (verify 2027 notice)', zh: '¥35,000 / 学年（以 2027 简章为准）' },
+    hskRule: { en: 'No HSK required at entry; medical Chinese courses in curriculum', zh: '入学不要求 HSK；培养方案包含医学汉语课程' },
+    englishRequirement: { en: 'IELTS 6.0 (min 5.0/band) / TOEFL iBT 85 (min 20) or MOI', zh: '雅思 6.0（单项≥5.0）/ 托福网考 85（单项≥20）或全英文证明' },
+    officialSourceUrl: 'https://oec.fjmu.edu.cn/',
+    verifiedAt: '2026-12-21',
+  },
+  {
+    id: 'mbbs-ahmu',
+    universitySlug: 'anhui-medical-university',
+    universityName: { en: 'Anhui Medical University', zh: '安徽医科大学' },
+    cityName: { en: 'Hefei', zh: '合肥' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥31,200 / year (unconfirmed on direct .edu.cn; verify 2027)', zh: '¥31,200 / 学年（官网未直列，以 2027 简章为准）' },
+    hskRule: { en: 'No HSK required at entry; medical Chinese coursework for clinical practice', zh: '入学不要求 HSK；含医学汉语课程以衔接临床实习' },
+    englishRequirement: { en: 'Good English proficiency / MOI or test proof (verify 2027 cutoff)', zh: '良好英语应用能力 / 全英文证明或成绩单（以 2027 简章为准）' },
+    officialSourceUrl: 'https://gjy.ahmu.edu.cn/2025/1126/c6038a193883/page.htm',
+    verifiedAt: '2026-12-21',
+  },
+  {
+    id: 'mbbs-xzhmu',
+    universitySlug: 'xuzhou-medical-university',
+    universityName: { en: 'Xuzhou Medical University', zh: '徐州医科大学' },
+    cityName: { en: 'Xuzhou', zh: '徐州' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥33,000 / year (verify 2027 notice)', zh: '¥33,000 / 学年（以 2027 简章为准）' },
+    hskRule: { en: 'No HSK required at entry; compulsory medical Chinese courses included', zh: '入学不要求 HSK；含医学汉语与基础汉语课程' },
+    englishRequirement: { en: 'IELTS Academic 6.0 (min 5.5/band) / MOI proof / online interview', zh: '雅思学术类 6.0（单项≥5.5）/ 全英文证明或线上面试' },
+    officialSourceUrl: 'https://gjjy.xzhmu.edu.cn/info/1010/2412.htm',
+    verifiedAt: '2026-12-21',
+  },
+  {
+    id: 'mbbs-gzhmu',
+    universitySlug: 'guangzhou-medical-university',
+    universityName: { en: 'Guangzhou Medical University', zh: '广州医科大学' },
+    cityName: { en: 'Guangzhou', zh: '广州' },
+    programName: { en: 'Clinical Medicine (MBBS, English-taught)', zh: '临床医学本科（MBBS 全英文授课）' },
+    durationYears: 6,
+    moeRosterStatus: { en: 'MOE English MBBS List (43/45 Roster)', zh: '教育部英文 MBBS 名单高校' },
+    tuitionDisplay: { en: '¥40,000 / year (verify 2027 notice)', zh: '¥40,000 / 学年（以 2027 简章为准）' },
+    hskRule: { en: 'No HSK required at entry; Chinese language & culture courses in curriculum', zh: '入学不要求 HSK；培养方案含汉语与中国文化课程' },
+    englishRequirement: { en: 'IELTS 6.0 (min 5.0/band) / TOEFL 85 (min 15) / Duolingo 115 / MOI', zh: '雅思 6.0（单项≥5.0）/ 托福 85（单项≥15）/ 多邻国 115 或全英文证明' },
+    officialSourceUrl: 'https://fao.gzhmu.edu.cn/lxgy/zsjz.htm',
+    verifiedAt: '2026-12-21',
   },
 ]
 
