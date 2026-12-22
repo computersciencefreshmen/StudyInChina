@@ -95,7 +95,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave G 100% coverage expansion', () => {
-  it('UNIVERSITY_REALITY_CHECKS has 241 unique keys with 0 overlap across uni shards 1-6 + base and all 6 locales non-empty', () => {
+  it('UNIVERSITY_REALITY_CHECKS has 305 unique keys (shards 1-6 + base contribute 241 with 0 overlap) and all 6 locales non-empty', () => {
     const shards = [
       ['uni-shard-1', UNI_SHARD_1],
       ['uni-shard-2', UNI_SHARD_2],
@@ -121,14 +121,14 @@ describe('wave G 100% coverage expansion', () => {
     expect(seen.size).toBe(241)
 
     const entries = Object.entries(UNIVERSITY_REALITY_CHECKS)
-    expect(entries).toHaveLength(241)
+    expect(entries).toHaveLength(305)
     for (const [slug, rc] of entries) {
       expect(universitySlugs.has(slug), `Unknown university slug: ${slug}`).toBe(true)
       expect(realityCheckHasAllLocales(rc), `Incomplete 6-locale reality check: ${slug}`).toBe(true)
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 815 unique keys with 0 overlap across shards 1-12 and all real programs.json slugs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has 869 unique keys (shards 1-12 contribute 815 with 0 overlap) and all real programs.json slugs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -163,7 +163,7 @@ describe('wave G 100% coverage expansion', () => {
     expect(seen.size).toBe(815)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(815)
+    expect(enrichedEntries).toHaveLength(869)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(hasBilingualText(details.faculty), `${slug} faculty`).toBe(true)
@@ -207,10 +207,10 @@ describe('wave G 100% coverage expansion', () => {
     expect(uncovered).toEqual([])
   }, 20_000)
 
-  it('exposes 24 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
+  it('exposes 28 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(24)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(24)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(28)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(28)
 
     for (const slug of WAVE_G_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

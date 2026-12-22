@@ -11,8 +11,9 @@ import { PROGRAM_DETAIL_SHARD_9 } from './program-detail-shards/prog-detail-9'
 import { PROGRAM_DETAIL_SHARD_10 } from './program-detail-shards/prog-detail-10'
 import { PROGRAM_DETAIL_SHARD_11 } from './program-detail-shards/prog-detail-11'
 import { PROGRAM_DETAIL_SHARD_12 } from './program-detail-shards/prog-detail-12'
+import { PROGRAM_DETAIL_SHARD_13 } from './program-detail-shards/prog-detail-13'
 
-/** Bilingual (EN/ZH) program detail enrichment for 815 programs (shards 1-12). */
+/** Bilingual (EN/ZH) program detail enrichment for 869 programs (shards 1-13, 100% of English official catalog). */
 export const ENRICHED_PROGRAM_DETAILS: Record<string, ProgramDetails> = {
   ...PROGRAM_DETAIL_SHARD_1,
   ...PROGRAM_DETAIL_SHARD_2,
@@ -26,6 +27,7 @@ export const ENRICHED_PROGRAM_DETAILS: Record<string, ProgramDetails> = {
   ...PROGRAM_DETAIL_SHARD_10,
   ...PROGRAM_DETAIL_SHARD_11,
   ...PROGRAM_DETAIL_SHARD_12,
+  ...PROGRAM_DETAIL_SHARD_13,
 }
 
 /**

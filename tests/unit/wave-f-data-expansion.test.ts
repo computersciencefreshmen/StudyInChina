@@ -64,7 +64,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave F data expansion', () => {
-  it('ENRICHED_PROGRAM_DETAILS has 815 unique keys (shards 1-7 contribute 520 with zero overlap) and all real programs.json slugs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has 869 unique keys (shards 1-7 contribute 520 with zero overlap) and all real programs.json slugs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -88,7 +88,7 @@ describe('wave F data expansion', () => {
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
     expect(rawCount).toBe(520)
     expect(seen.size).toBe(520)
-    expect(enrichedEntries).toHaveLength(815)
+    expect(enrichedEntries).toHaveLength(869)
 
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
@@ -131,8 +131,8 @@ describe('wave F data expansion', () => {
     expect(sjtu!.moeRosterStatus.en.toLowerCase()).toContain('verify')
   })
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 106 tracks, 94 unique unis, >= 60 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(106)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 131 tracks, 119 unique unis, >= 69 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(131)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -151,14 +151,14 @@ describe('wave F data expansion', () => {
       }
     }
 
-    expect(unis.size).toBe(94)
-    expect(datedCount).toBeGreaterThanOrEqual(60)
+    expect(unis.size).toBe(119)
+    expect(datedCount).toBeGreaterThanOrEqual(69)
   })
 
-  it('country tracks have 24 unique entries including india, morocco, cambodia, mongolia and zero non-comment backticks in country-shard-emea-south-asia.ts', () => {
+  it('country tracks have 28 unique entries including india, morocco, cambodia, mongolia and zero non-comment backticks in country-shard-emea-south-asia.ts', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(24)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(24)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(28)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(28)
 
     for (const slug of WAVE_F_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

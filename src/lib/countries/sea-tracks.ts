@@ -10,6 +10,11 @@ import { getMessages } from '@/i18n/messages'
 import { parseProgramCatalogFilters, selectProgramCatalogItems } from '@/lib/program-catalog'
 import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { getProgramFeedIndex } from '@/lib/program-feed'
+import {
+  AFRICA_CA_2_COUNTRY_PROFILES,
+  AFRICA_CA_2_COUNTRY_SLUGS,
+  AFRICA_CA_2_PREFERRED_UNIVERSITIES,
+} from './country-shard-africa-ca-2'
 import { AFRICA_MENA_COUNTRY_PROFILES } from './country-shard-africa-mena'
 import { CENTRAL_ASIA_SEA_SHARD_PROFILES } from './country-shard-central-asia-sea'
 import {
@@ -50,6 +55,7 @@ export const ALL_COUNTRY_SLUGS = [
   ...GLOBAL_SOUTH_COUNTRY_SLUGS,
   ...EMEA_SOUTH_ASIA_COUNTRY_SLUGS,
   ...MENA_SEA_AF_COUNTRY_SLUGS,
+  ...AFRICA_CA_2_COUNTRY_SLUGS,
 ] as const
 export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
 export type CountryTrackSlug = SeaCountrySlug
@@ -107,6 +113,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
   ...GLOBAL_SOUTH_COUNTRY_PROFILES,
   ...EMEA_SOUTH_ASIA_COUNTRY_PROFILES,
   ...MENA_SEA_AF_COUNTRY_PROFILES,
+  ...AFRICA_CA_2_COUNTRY_PROFILES,
   thailand: {
     slug: 'thailand',
     countryName: 'Thailand',
@@ -995,6 +1002,7 @@ export async function getSeaCountryTrackData(
     ...GLOBAL_SOUTH_PREFERRED_UNIVERSITIES,
     ...EMEA_SOUTH_ASIA_PREFERRED_UNIVERSITIES,
     ...MENA_SEA_AF_PREFERRED_UNIVERSITIES,
+    ...AFRICA_CA_2_PREFERRED_UNIVERSITIES,
     thailand: [
       'sun-yat-sen-university',
       'zhejiang-university',

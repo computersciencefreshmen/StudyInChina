@@ -62,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...guides.map((item) => ({ path: `guides/${item.slug}`, lastModified: item.updatedAt })),
   ]
   const enOnlyCountryEntries: MetadataRoute.Sitemap = (
-    ['thailand', 'vietnam', 'indonesia', 'bangladesh', 'nigeria', 'kazakhstan', 'malaysia', 'uzbekistan', 'kenya', 'ghana', 'egypt', 'myanmar', 'ethiopia', 'tanzania', 'nepal', 'india', 'morocco', 'cambodia', 'mongolia', 'laos', 'sri-lanka', 'zimbabwe', 'saudi-arabia'] as const
+    ['thailand', 'vietnam', 'indonesia', 'bangladesh', 'nigeria', 'kazakhstan', 'malaysia', 'uzbekistan', 'kenya', 'ghana', 'egypt', 'myanmar', 'ethiopia', 'tanzania', 'nepal', 'india', 'morocco', 'cambodia', 'mongolia', 'laos', 'sri-lanka', 'zimbabwe', 'saudi-arabia', 'south-africa', 'kyrgyzstan', 'algeria', 'cameroon'] as const
   ).map((slug) => {
     const enUrl = new URL(`/en/countries/${slug}`, siteUrl).toString()
     return {
