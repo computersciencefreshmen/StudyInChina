@@ -23,6 +23,11 @@ import {
   GLOBAL_SOUTH_PREFERRED_UNIVERSITIES,
 } from './country-shard-global-south'
 import {
+  MENA_SEA_AF_COUNTRY_PROFILES,
+  MENA_SEA_AF_COUNTRY_SLUGS,
+  MENA_SEA_AF_PREFERRED_UNIVERSITIES,
+} from './country-shard-mena-sea-af'
+import {
   combineProgramRecords,
   unifiedCatalogRevision,
   type CollectedProgramItem,
@@ -44,6 +49,7 @@ export const ALL_COUNTRY_SLUGS = [
   'egypt',
   ...GLOBAL_SOUTH_COUNTRY_SLUGS,
   ...EMEA_SOUTH_ASIA_COUNTRY_SLUGS,
+  ...MENA_SEA_AF_COUNTRY_SLUGS,
 ] as const
 export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
 export type CountryTrackSlug = SeaCountrySlug
@@ -100,6 +106,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
   ...AFRICA_MENA_COUNTRY_PROFILES,
   ...GLOBAL_SOUTH_COUNTRY_PROFILES,
   ...EMEA_SOUTH_ASIA_COUNTRY_PROFILES,
+  ...MENA_SEA_AF_COUNTRY_PROFILES,
   thailand: {
     slug: 'thailand',
     countryName: 'Thailand',
@@ -987,6 +994,7 @@ export async function getSeaCountryTrackData(
     egypt: AFRICA_MENA_PREFERRED_UNIVERSITIES,
     ...GLOBAL_SOUTH_PREFERRED_UNIVERSITIES,
     ...EMEA_SOUTH_ASIA_PREFERRED_UNIVERSITIES,
+    ...MENA_SEA_AF_PREFERRED_UNIVERSITIES,
     thailand: [
       'sun-yat-sen-university',
       'zhejiang-university',
