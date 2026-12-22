@@ -261,6 +261,10 @@ describe('R4 invariants: data integrity, zero vendor branding, zero leaked secre
           { locale: 'en', slug: 'united-kingdom' },
           { locale: 'en', slug: 'germany' },
           { locale: 'en', slug: 'france' },
+          { locale: 'en', slug: 'canada' },
+          { locale: 'en', slug: 'australia' },
+          { locale: 'en', slug: 'spain' },
+          { locale: 'en', slug: 'italy' },
         ])
       }
 
