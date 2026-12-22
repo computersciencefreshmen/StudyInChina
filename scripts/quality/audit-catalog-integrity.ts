@@ -139,7 +139,7 @@ export async function runCatalogIntegrityAudit(
     .map((university) => university.slug)
 
   const scholarshipErrors: string[] = []
-  if (mergedScholarships.length !== 856) scholarshipErrors.push(`Expected 856 merged scholarships, got ${mergedScholarships.length}`)
+  if (mergedScholarships.length !== 928) scholarshipErrors.push(`Expected 928 merged scholarships, got ${mergedScholarships.length}`)
   if (unified.universities.length !== 296) scholarshipErrors.push(`Expected 296 unified universities, got ${unified.universities.length}`)
   if (uncoveredUniversities.length > 0) scholarshipErrors.push(`Uncovered universities: ${uncoveredUniversities.join(', ')}`)
   if (dupScholarshipIds.length > 0) scholarshipErrors.push(`Duplicate IDs: ${dupScholarshipIds.join(', ')}`)
@@ -163,7 +163,7 @@ export async function runCatalogIntegrityAudit(
     else cityErrors.push(`Missing/incomplete city summary: ${city.slug}`)
   }
 
-  // 3. Universities: 305/305 reality checks, 0/305 missing summaries, 154+ tier tags, 68+ ranked schools
+  // 3. Universities: 305/305 reality checks, 0/305 missing summaries, 154+ tier tags, 108+ ranked schools
   const universityErrors: string[] = []
   let universitiesWithRealityChecks = 0
   for (const [slug, rc] of Object.entries(UNIVERSITY_REALITY_CHECKS)) {
@@ -205,18 +205,18 @@ export async function runCatalogIntegrityAudit(
   for (const slug of rankingSupplementSlugs) {
     if (!rawUniversitySlugs.has(slug)) universityErrors.push(`Unknown ranking supplement slug: ${slug}`)
   }
-  if (rankingSupplementSlugs.length < 68) {
-    universityErrors.push(`Expected >= 68 supplemented ranked schools, got ${rankingSupplementSlugs.length}`)
+  if (rankingSupplementSlugs.length < 108) {
+    universityErrors.push(`Expected >= 108 supplemented ranked schools, got ${rankingSupplementSlugs.length}`)
   }
   const universitiesWithEffectiveRankings = universities.filter(
     (university) => effectiveUniversityRankings(university).length > 0,
   ).length
 
-  // 4. CSC 2027 deadlines: 241+ tracks, 0 dup IDs, real university slugs
+  // 4. CSC 2027 deadlines: 271+ tracks, 0 dup IDs, real university slugs
   const cscErrors: string[] = []
   const cscIds = new Set<string>()
-  if (CSC_2027_UNIVERSITY_DEADLINES.length < 241) {
-    cscErrors.push(`Expected >= 241 CSC 2027 deadline tracks, got ${CSC_2027_UNIVERSITY_DEADLINES.length}`)
+  if (CSC_2027_UNIVERSITY_DEADLINES.length < 271) {
+    cscErrors.push(`Expected >= 271 CSC 2027 deadline tracks, got ${CSC_2027_UNIVERSITY_DEADLINES.length}`)
   }
   for (const row of CSC_2027_UNIVERSITY_DEADLINES) {
     if (cscIds.has(row.id)) cscErrors.push(`Duplicate CSC deadline ID: ${row.id}`)
@@ -261,11 +261,11 @@ export async function runCatalogIntegrityAudit(
     }
   }
 
-  // 7. Source country guides: 44 countries, all resolving via getSeaCountryProfile
+  // 7. Source country guides: 48 countries, all resolving via getSeaCountryProfile
   const countryErrors: string[] = []
   const uniqueCountries = new Set(ALL_COUNTRY_SLUGS)
-  if (ALL_COUNTRY_SLUGS.length !== 44 || uniqueCountries.size !== 44) {
-    countryErrors.push(`Expected 44 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
+  if (ALL_COUNTRY_SLUGS.length !== 48 || uniqueCountries.size !== 48) {
+    countryErrors.push(`Expected 48 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
   }
   for (const slug of ALL_COUNTRY_SLUGS) {
     const profile = getSeaCountryProfile(slug)
