@@ -86,7 +86,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave I deep collection integration', () => {
-  it('wires prog-detail-14..17 (+240) to 1,109 unique enriched program details (1,130 total with existing details)', () => {
+  it('wires prog-detail-14..17 (+240) to 1,349 unique enriched program details (1,370 total with existing details)', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -125,7 +125,7 @@ describe('wave I deep collection integration', () => {
     expect(seen.size).toBe(1109)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(1109)
+    expect(enrichedEntries).toHaveLength(1349)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(hasBilingualText(details.faculty), `${slug} faculty`).toBe(true)
@@ -138,10 +138,10 @@ describe('wave I deep collection integration', () => {
     const totalWithDetails = rawPrograms.filter(
       (p) => p.details || Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
     ).length
-    expect(totalWithDetails).toBe(1130)
+    expect(totalWithDetails).toBe(1370)
   })
 
-  it('wires shard-13 (+32) & shard-14 (+32) into 664 merged scholarships covering 296/296 unified universities', async () => {
+  it('wires shard-13 (+32) & shard-14 (+32) into 728 merged scholarships covering 296/296 unified universities', async () => {
     expect(SHARD_13_ADDITIONS).toHaveLength(32)
     expect(SHARD_14_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_13_ENRICHMENT)).toHaveLength(32)
@@ -156,13 +156,13 @@ describe('wave I deep collection integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(308)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(664)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(372)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(728)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(664)
+    expect(merged).toHaveLength(728)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -184,8 +184,8 @@ describe('wave I deep collection integration', () => {
     expect(uncovered).toEqual([])
   }, 20_000)
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 156 tracks, 144 unique unis, 78 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(156)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 181 tracks, 169 unique unis, 80 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(181)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -203,14 +203,14 @@ describe('wave I deep collection integration', () => {
       }
     }
 
-    expect(unis.size).toBe(144)
-    expect(datedCount).toBe(78)
+    expect(unis.size).toBe(169)
+    expect(datedCount).toBe(80)
   })
 
-  it('exposes 32 unique country tracks and wires turkmenistan, tajikistan, iraq, jordan into SEO & IndexNow routes', () => {
+  it('exposes 36 unique country tracks and wires turkmenistan, tajikistan, iraq, jordan into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(32)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(32)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(36)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(36)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

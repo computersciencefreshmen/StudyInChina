@@ -16,8 +16,12 @@ import { PROGRAM_DETAIL_SHARD_14 } from './program-detail-shards/prog-detail-14'
 import { PROGRAM_DETAIL_SHARD_15 } from './program-detail-shards/prog-detail-15'
 import { PROGRAM_DETAIL_SHARD_16 } from './program-detail-shards/prog-detail-16'
 import { PROGRAM_DETAIL_SHARD_17 } from './program-detail-shards/prog-detail-17'
+import { PROGRAM_DETAIL_SHARD_18 } from './program-detail-shards/prog-detail-18'
+import { PROGRAM_DETAIL_SHARD_19 } from './program-detail-shards/prog-detail-19'
+import { PROGRAM_DETAIL_SHARD_20 } from './program-detail-shards/prog-detail-20'
+import { PROGRAM_DETAIL_SHARD_21 } from './program-detail-shards/prog-detail-21'
 
-/** Bilingual (EN/ZH) program detail enrichment for 1,109 programs (shards 1-17). */
+/** Bilingual (EN/ZH) program detail enrichment for 1,349 programs (shards 1-21). */
 export const ENRICHED_PROGRAM_DETAILS: Record<string, ProgramDetails> = {
   ...PROGRAM_DETAIL_SHARD_1,
   ...PROGRAM_DETAIL_SHARD_2,
@@ -36,6 +40,10 @@ export const ENRICHED_PROGRAM_DETAILS: Record<string, ProgramDetails> = {
   ...PROGRAM_DETAIL_SHARD_15,
   ...PROGRAM_DETAIL_SHARD_16,
   ...PROGRAM_DETAIL_SHARD_17,
+  ...PROGRAM_DETAIL_SHARD_18,
+  ...PROGRAM_DETAIL_SHARD_19,
+  ...PROGRAM_DETAIL_SHARD_20,
+  ...PROGRAM_DETAIL_SHARD_21,
 }
 
 /**

@@ -44,14 +44,14 @@ const rawBundle = {
 } as DataBundle
 
 describe('expanded scholarship catalog and 2027 enrichment merge', () => {
-  it('merges all 356 unified base scholarships with 308 expanded scholarships without duplicates', () => {
+  it('merges all 356 unified base scholarships with 372 expanded scholarships without duplicates', () => {
     const unified = selectUnifiedOfficialBundle(rawBundle, TODAY)
     expect(unified.scholarships).toHaveLength(356)
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(308)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(372)
 
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged.length).toBeGreaterThanOrEqual(664)
-    expect(merged).toHaveLength(664)
+    expect(merged.length).toBeGreaterThanOrEqual(728)
+    expect(merged).toHaveLength(728)
 
     const ids = new Set(merged.map((item) => item.id))
     const slugs = new Set(merged.map((item) => item.slug))
@@ -76,7 +76,7 @@ describe('expanded scholarship catalog and 2027 enrichment merge', () => {
       expect(SCHOLARSHIP_2027_ENRICHMENT[slug]).toEqual(baseEntry)
       expect(getScholarshipEnrichment(slug)).toEqual(baseEntry)
     }
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT).length).toBe(664)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT).length).toBe(728)
   })
 
   it('references valid universityIds and respects provincial scope across all expanded awards', () => {
