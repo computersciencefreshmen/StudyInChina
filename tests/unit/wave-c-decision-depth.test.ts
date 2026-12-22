@@ -50,9 +50,9 @@ describe('wave C decision depth', () => {
     }
   })
 
-  it('enriched program details cover all 869 real programs with bilingual content', () => {
+  it('enriched program details cover all 1109 real programs with bilingual content', () => {
     const entries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(entries).toHaveLength(869)
+    expect(entries).toHaveLength(1109)
     for (const [slug, details] of entries) {
       expect(programSlugs.has(slug), slug).toBe(true)
       expect(filled(details.faculty), `${slug} faculty`).toBe(true)
@@ -75,9 +75,9 @@ describe('wave C decision depth', () => {
     expect(getProgramDetails('constructor', undefined)).toBeUndefined()
   })
 
-  it('exposes 28 country guides that all resolve', () => {
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(28)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(28)
+  it('exposes 32 country guides that all resolve', () => {
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(32)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(32)
     for (const slug of NEW_COUNTRIES) expect(ALL_COUNTRY_SLUGS).toContain(slug)
     for (const slug of ALL_COUNTRY_SLUGS) {
       expect(isSeaCountrySlug(slug)).toBe(true)
