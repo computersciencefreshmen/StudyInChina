@@ -18,7 +18,7 @@ export type Csc2027UniversityDeadline = {
 
 /**
  * Curated 2027-intake Chinese Government Scholarship (CSC Type B & bilateral
- * pre-admission) tracks across 259 Chinese universities.
+ * pre-admission) tracks across 261 Chinese universities.
  * Dates are populated strictly from `.edu.cn` / `.ac.cn` official admissions
  * notices; portals without an explicit 2027 cutoff remain `null` and link to
  * the exact checked `.edu.cn` admissions page ("Unknown means unknown").
@@ -1641,8 +1641,29 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     stipendCnyPerMonth: 3500,
     deadline: '2027-02-15',
     officialSourceUrl: 'https://apply.shu.edu.cn/',
-    checkedSourceNote: 'Verified on shu.edu.cn (2027 High-Level Postgraduate Type B submission cutoff Feb 15, 2027; Silk Road Type B cutoff Apr 30, 2027; agency 10280)',
-    verifiedAt: '2026-12-21',
+    checkedSourceNote: 'Re-verified on shu.edu.cn on 2026-12-22 (2027 High-Level Postgraduate Type B submission cutoff Feb 15, 2027; agency 10280)',
+    verifiedAt: '2026-12-22',
+  },
+  {
+    id: 'csc-2027-shu-silkroad',
+    universitySlug: 'shanghai-university',
+    universityName: { en: 'Shanghai University', zh: '上海大学' },
+    agencyNumber: '10280',
+    trackLabel: {
+      en: 'Silk Road Program (CSC Type B · Belt & Road)',
+      zh: '“丝绸之路”项目（CSC Type B · 一带一路）',
+    },
+    degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
+    professorLetter: {
+      en: 'Eligible Belt & Road nationalities & designated majors only',
+      zh: '限规定生源国别及指定“一带一路”相关专业申请',
+    },
+    stipendDisplay: '¥3,000–¥3,500/mo',
+    stipendCnyPerMonth: 3500,
+    deadline: '2027-04-30',
+    officialSourceUrl: 'https://apply.shu.edu.cn/',
+    checkedSourceNote: 'Verified on shu.edu.cn on 2026-12-22 — 2027-2028 Silk Road Program (CSC Type B) deadline Apr 30, 2027 (designated Master/PhD majors; agency 10280)',
+    verifiedAt: '2026-12-22',
   },
   {
     id: 'csc-2027-cumt-portal',
@@ -1713,8 +1734,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Central China Normal University', zh: '华中师范大学' },
     agencyNumber: '10511',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1723,9 +1744,9 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
-    officialSourceUrl: 'https://is.ccnu.edu.cn/',
-    checkedSourceNote: 'Re-checked ccnu.edu.cn on 2026-12-22 — 2027 High-Level Postgraduate brochure published Oct 2026; exact cutoff date not directly indexed on ccnu.edu.cn',
+    deadline: '2027-02-20',
+    officialSourceUrl: 'https://international.ccnu.edu.cn/',
+    checkedSourceNote: 'Verified on international.ccnu.edu.cn on 2026-12-22 — 2027 High-Level Postgraduate (Type B) guide window Nov 1, 2026 – Feb 20, 2027 (agency 10511)',
     verifiedAt: '2026-12-22',
   },
   // Wave F expansion (2026-12-21): +25 real CSC Type B Chinese universities
@@ -5720,6 +5741,49 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.buu.edu.cn/',
     checkedSourceNote: 'Checked buu.edu.cn on 2026-12-22 — agency 11417 verified; exact 2027 CSC Type B cutoff not yet indexed on buu.edu.cn',
+    verifiedAt: '2026-12-22',
+  },
+  // Wave N expansion (2026-12-22): +2 remaining verified CSC Type B universities (complete 305-uni audit)
+  {
+    id: 'csc-2027-kmmu-typeb',
+    universitySlug: 'kunming-medical-university',
+    universityName: { en: 'Kunming Medical University', zh: '昆明医科大学' },
+    agencyNumber: '10678',
+    trackLabel: {
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
+    },
+    degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
+    professorLetter: {
+      en: 'Supervisor acceptance strongly advised; dual submit on CSC & KMU portal',
+      zh: '建议提前联系导师获取接收函；须在 CSC 与校内平台双系统提交',
+    },
+    stipendDisplay: '¥3,000–¥3,500/mo',
+    stipendCnyPerMonth: 3500,
+    deadline: '2027-01-03',
+    officialSourceUrl: 'https://www.kmmu.edu.cn/',
+    checkedSourceNote: 'Verified on 2026-12-22 — 2027 High-Level Postgraduate (Type B) guide on official KMU international portal (kmmc.cn/list1924.aspx; main domain kmmu.edu.cn): Nov 25, 2026 – Jan 3, 2027 (agency 10678)',
+    verifiedAt: '2026-12-22',
+  },
+  {
+    id: 'csc-2027-xzhmu-portal',
+    universitySlug: 'xuzhou-medical-university',
+    universityName: { en: 'Xuzhou Medical University', zh: '徐州医科大学' },
+    agencyNumber: '10313',
+    trackLabel: {
+      en: 'CSC & Medical Postgraduate Admissions Portal',
+      zh: '中国政府奖学金及医学研究生招生门户',
+    },
+    degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
+    professorLetter: {
+      en: 'Confirm current-year CSC Type B quotas with School of International Education',
+      zh: '请向徐州医科大学国际教育学院核对当年 CSC Type B 招生名额与截止时间',
+    },
+    stipendDisplay: '¥3,000–¥3,500/mo',
+    stipendCnyPerMonth: 3500,
+    deadline: null,
+    officialSourceUrl: 'https://gjjyen.xzhmu.edu.cn/',
+    checkedSourceNote: 'Checked xzhmu.edu.cn on 2026-12-22 — CSC receiving institution (approved 2013 as Xuzhou Medical College, renamed 2016; agency 10313); exact 2027 CSC Type B cutoff not yet indexed on xzhmu.edu.cn',
     verifiedAt: '2026-12-22',
   },
 ]

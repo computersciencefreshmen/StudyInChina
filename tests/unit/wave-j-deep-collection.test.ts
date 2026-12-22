@@ -156,8 +156,8 @@ describe('wave J deep collection integration', () => {
     expect(totalWithDetails).toBe(2486)
   })
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 271 tracks, 259 unique unis, >= 88 valid dated official deadlines, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(271)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 274 tracks, 261 unique unis, >= 91 valid dated official deadlines, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(274)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -177,11 +177,11 @@ describe('wave J deep collection integration', () => {
       }
     }
 
-    expect(unis.size).toBe(259)
-    expect(datedCount).toBeGreaterThanOrEqual(88)
+    expect(unis.size).toBe(261)
+    expect(datedCount).toBeGreaterThanOrEqual(91)
   })
 
-  it('wires shard-15 (+32) & shard-16 (+32) into 928 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
+  it('wires shard-15 (+32) & shard-16 (+32) into 1000 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
     expect(SHARD_15_ADDITIONS).toHaveLength(32)
     expect(SHARD_16_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_15_ENRICHMENT)).toHaveLength(32)
@@ -191,13 +191,13 @@ describe('wave J deep collection integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(572)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(928)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(644)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1000)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(928)
+    expect(merged).toHaveLength(1000)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -222,10 +222,10 @@ describe('wave J deep collection integration', () => {
     expect(nonIndexable).toContain('schol-prov2027-tibet-university')
   }, 20_000)
 
-  it('exposes 48 source countries including philippines, turkey, brazil, peru and wires them into SEO & IndexNow routes', () => {
+  it('exposes 52 source countries including philippines, turkey, brazil, peru and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(48)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(48)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(52)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(52)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

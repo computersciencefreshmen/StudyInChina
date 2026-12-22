@@ -141,7 +141,7 @@ describe('wave I deep collection integration', () => {
     expect(totalWithDetails).toBe(2486)
   })
 
-  it('wires shard-13 (+32) & shard-14 (+32) into 928 merged scholarships covering 296/296 unified universities', async () => {
+  it('wires shard-13 (+32) & shard-14 (+32) into 1000 merged scholarships covering 296/296 unified universities', async () => {
     expect(SHARD_13_ADDITIONS).toHaveLength(32)
     expect(SHARD_14_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_13_ENRICHMENT)).toHaveLength(32)
@@ -156,13 +156,13 @@ describe('wave I deep collection integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(572)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(928)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(644)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1000)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(928)
+    expect(merged).toHaveLength(1000)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -184,8 +184,8 @@ describe('wave I deep collection integration', () => {
     expect(uncovered).toEqual([])
   }, 20_000)
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 271 tracks, 259 unique unis, >= 88 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(271)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 274 tracks, 261 unique unis, >= 91 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(274)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -203,14 +203,14 @@ describe('wave I deep collection integration', () => {
       }
     }
 
-    expect(unis.size).toBe(259)
-    expect(datedCount).toBeGreaterThanOrEqual(88)
+    expect(unis.size).toBe(261)
+    expect(datedCount).toBeGreaterThanOrEqual(91)
   })
 
-  it('exposes 48 unique country tracks and wires turkmenistan, tajikistan, iraq, jordan into SEO & IndexNow routes', () => {
+  it('exposes 52 unique country tracks and wires turkmenistan, tajikistan, iraq, jordan into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(48)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(48)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(52)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(52)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

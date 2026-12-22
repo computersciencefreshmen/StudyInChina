@@ -179,8 +179,8 @@ describe('wave H 100% coverage & live verification', () => {
     expect(uncoveredEnglish.map((p) => p.slug)).toEqual([])
   })
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 271 tracks, 259 unique unis, >= 88 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(271)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 274 tracks, 261 unique unis, >= 91 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(274)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -198,14 +198,14 @@ describe('wave H 100% coverage & live verification', () => {
       }
     }
 
-    expect(unis.size).toBe(259)
-    expect(datedCount).toBeGreaterThanOrEqual(88)
+    expect(unis.size).toBe(261)
+    expect(datedCount).toBeGreaterThanOrEqual(91)
   })
 
-  it('merges 928 scholarships and shard-11 has exactly 2 dated 2027 rows (2027-06-15, 2027-04-30)', async () => {
+  it('merges 1000 scholarships and shard-11 has exactly 2 dated 2027 rows (2027-06-15, 2027-04-30)', async () => {
     const unified = await getUnifiedCatalogData(TODAY)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(928)
+    expect(merged).toHaveLength(1000)
 
     expect(SHARD_11_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)
@@ -222,10 +222,10 @@ describe('wave H 100% coverage & live verification', () => {
     expect(datedEnrichments).toEqual(['2027-04-30', '2027-06-15'])
   }, 20_000)
 
-  it('exposes 48 unique country tracks including south-africa, kyrgyzstan, algeria, cameroon', () => {
+  it('exposes 52 unique country tracks including south-africa, kyrgyzstan, algeria, cameroon', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(48)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(48)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(52)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(52)
 
     for (const slug of WAVE_H_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

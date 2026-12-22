@@ -86,10 +86,10 @@ describe('wave E verified content growth', () => {
     }
   })
 
-  it('country list has 48 unique entries including myanmar, ethiopia, tanzania, nepal', () => {
+  it('country list has 52 unique entries including myanmar, ethiopia, tanzania, nepal', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(48)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(48)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(52)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(52)
     for (const slug of GLOBAL_SOUTH_SLUGS) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)
       expect(isSeaCountrySlug(slug)).toBe(true)

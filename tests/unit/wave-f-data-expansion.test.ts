@@ -131,8 +131,8 @@ describe('wave F data expansion', () => {
     expect(sjtu!.moeRosterStatus.en.toLowerCase()).toContain('verify')
   })
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 271 tracks, 259 unique unis, >= 88 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(271)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 274 tracks, 261 unique unis, >= 91 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(274)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -151,14 +151,14 @@ describe('wave F data expansion', () => {
       }
     }
 
-    expect(unis.size).toBe(259)
-    expect(datedCount).toBeGreaterThanOrEqual(88)
+    expect(unis.size).toBe(261)
+    expect(datedCount).toBeGreaterThanOrEqual(91)
   })
 
-  it('country tracks have 48 unique entries including india, morocco, cambodia, mongolia and zero non-comment backticks in country-shard-emea-south-asia.ts', () => {
+  it('country tracks have 52 unique entries including india, morocco, cambodia, mongolia and zero non-comment backticks in country-shard-emea-south-asia.ts', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(48)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(48)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(52)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(52)
 
     for (const slug of WAVE_F_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)
