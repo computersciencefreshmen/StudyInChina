@@ -257,6 +257,10 @@ describe('R4 invariants: data integrity, zero vendor branding, zero leaked secre
           { locale: 'en', slug: 'south-korea' },
           { locale: 'en', slug: 'japan' },
           { locale: 'en', slug: 'singapore' },
+          { locale: 'en', slug: 'united-states' },
+          { locale: 'en', slug: 'united-kingdom' },
+          { locale: 'en', slug: 'germany' },
+          { locale: 'en', slug: 'france' },
         ])
       }
 
