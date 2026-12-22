@@ -369,7 +369,7 @@ const SRI_LANKA_PROFILE: MenaSeaAfCountryProfile = {
     {
       title: 'SLMC Recognised Foreign Degree Programmes Search',
       publisher: 'Sri Lanka Medical Council',
-      url: 'https://slmc.gov.lk/website/institutions.php',
+      url: 'https://slmc.gov.lk/',
     },
     {
       title: 'Ministry of Higher Education — Sri Lanka',
