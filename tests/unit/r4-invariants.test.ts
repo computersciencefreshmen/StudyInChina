@@ -245,6 +245,10 @@ describe('R4 invariants: data integrity, zero vendor branding, zero leaked secre
           { locale: 'en', slug: 'kyrgyzstan' },
           { locale: 'en', slug: 'algeria' },
           { locale: 'en', slug: 'cameroon' },
+          { locale: 'en', slug: 'turkmenistan' },
+          { locale: 'en', slug: 'tajikistan' },
+          { locale: 'en', slug: 'iraq' },
+          { locale: 'en', slug: 'jordan' },
         ])
       }
 

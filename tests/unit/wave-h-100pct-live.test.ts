@@ -134,7 +134,7 @@ describe('wave H 100% coverage & live verification', () => {
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 869 unique keys and 0 uncovered English official programs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has 1109 unique keys (shards 1-13 contribute 869) and 0 uncovered English official programs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -166,7 +166,7 @@ describe('wave H 100% coverage & live verification', () => {
     expect(seen.size).toBe(869)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(869)
+    expect(enrichedEntries).toHaveLength(1109)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(hasBilingualText(details.faculty), `${slug} faculty`).toBe(true)
@@ -179,8 +179,8 @@ describe('wave H 100% coverage & live verification', () => {
     expect(uncoveredEnglish.map((p) => p.slug)).toEqual([])
   })
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 131 tracks, 119 unique unis, >= 69 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(131)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 156 tracks, 144 unique unis, >= 78 valid YYYY-MM-DD dates, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(156)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -198,14 +198,14 @@ describe('wave H 100% coverage & live verification', () => {
       }
     }
 
-    expect(unis.size).toBe(119)
-    expect(datedCount).toBeGreaterThanOrEqual(69)
+    expect(unis.size).toBe(144)
+    expect(datedCount).toBeGreaterThanOrEqual(78)
   })
 
-  it('merges 600 scholarships and shard-11 has exactly 2 dated 2027 rows (2027-06-15, 2027-04-30)', async () => {
+  it('merges 664 scholarships and shard-11 has exactly 2 dated 2027 rows (2027-06-15, 2027-04-30)', async () => {
     const unified = await getUnifiedCatalogData(TODAY)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(600)
+    expect(merged).toHaveLength(664)
 
     expect(SHARD_11_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)
@@ -222,10 +222,10 @@ describe('wave H 100% coverage & live verification', () => {
     expect(datedEnrichments).toEqual(['2027-04-30', '2027-06-15'])
   }, 20_000)
 
-  it('exposes 28 unique country tracks including south-africa, kyrgyzstan, algeria, cameroon', () => {
+  it('exposes 32 unique country tracks including south-africa, kyrgyzstan, algeria, cameroon', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(28)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(28)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(32)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(32)
 
     for (const slug of WAVE_H_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

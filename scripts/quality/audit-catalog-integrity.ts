@@ -139,7 +139,7 @@ export async function runCatalogIntegrityAudit(
     .map((university) => university.slug)
 
   const scholarshipErrors: string[] = []
-  if (mergedScholarships.length !== 600) scholarshipErrors.push(`Expected 600 merged scholarships, got ${mergedScholarships.length}`)
+  if (mergedScholarships.length !== 664) scholarshipErrors.push(`Expected 664 merged scholarships, got ${mergedScholarships.length}`)
   if (unified.universities.length !== 296) scholarshipErrors.push(`Expected 296 unified universities, got ${unified.universities.length}`)
   if (uncoveredUniversities.length > 0) scholarshipErrors.push(`Uncovered universities: ${uncoveredUniversities.join(', ')}`)
   if (dupScholarshipIds.length > 0) scholarshipErrors.push(`Duplicate IDs: ${dupScholarshipIds.join(', ')}`)
@@ -212,11 +212,11 @@ export async function runCatalogIntegrityAudit(
     (university) => effectiveUniversityRankings(university).length > 0,
   ).length
 
-  // 4. CSC 2027 deadlines: 131+ tracks, 0 dup IDs, real university slugs
+  // 4. CSC 2027 deadlines: 156+ tracks, 0 dup IDs, real university slugs
   const cscErrors: string[] = []
   const cscIds = new Set<string>()
-  if (CSC_2027_UNIVERSITY_DEADLINES.length < 131) {
-    cscErrors.push(`Expected >= 131 CSC 2027 deadline tracks, got ${CSC_2027_UNIVERSITY_DEADLINES.length}`)
+  if (CSC_2027_UNIVERSITY_DEADLINES.length < 156) {
+    cscErrors.push(`Expected >= 156 CSC 2027 deadline tracks, got ${CSC_2027_UNIVERSITY_DEADLINES.length}`)
   }
   for (const row of CSC_2027_UNIVERSITY_DEADLINES) {
     if (cscIds.has(row.id)) cscErrors.push(`Duplicate CSC deadline ID: ${row.id}`)
@@ -240,11 +240,11 @@ export async function runCatalogIntegrityAudit(
     if (!rawUniversitySlugs.has(row.universitySlug)) mbbsErrors.push(`Unknown MBBS universitySlug: ${row.id}->${row.universitySlug}`)
   }
 
-  // 6. Enriched Program Details: 869 slugs (100% of English official programs), all real in programs.json, bilingual non-empty
+  // 6. Enriched Program Details: 1,109 slugs, all real in programs.json, bilingual non-empty
   const programErrors: string[] = []
   const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-  if (enrichedEntries.length !== 869) {
-    programErrors.push(`Expected 869 enriched program details, got ${enrichedEntries.length}`)
+  if (enrichedEntries.length !== 1109) {
+    programErrors.push(`Expected 1109 enriched program details, got ${enrichedEntries.length}`)
   }
   for (const [slug, details] of enrichedEntries) {
     if (!rawProgramSlugs.has(slug)) programErrors.push(`Unknown enriched program slug: ${slug}`)
@@ -261,11 +261,11 @@ export async function runCatalogIntegrityAudit(
     }
   }
 
-  // 7. Source country guides: 28 countries, all resolving via getSeaCountryProfile
+  // 7. Source country guides: 32 countries, all resolving via getSeaCountryProfile
   const countryErrors: string[] = []
   const uniqueCountries = new Set(ALL_COUNTRY_SLUGS)
-  if (ALL_COUNTRY_SLUGS.length !== 28 || uniqueCountries.size !== 28) {
-    countryErrors.push(`Expected 28 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
+  if (ALL_COUNTRY_SLUGS.length !== 32 || uniqueCountries.size !== 32) {
+    countryErrors.push(`Expected 32 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
   }
   for (const slug of ALL_COUNTRY_SLUGS) {
     const profile = getSeaCountryProfile(slug)
