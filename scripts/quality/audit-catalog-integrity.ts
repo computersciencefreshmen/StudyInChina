@@ -163,7 +163,7 @@ export async function runCatalogIntegrityAudit(
     else cityErrors.push(`Missing/incomplete city summary: ${city.slug}`)
   }
 
-  // 3. Universities: 241+ reality checks, 0/305 missing summaries, 154+ tier tags, 68+ ranked schools
+  // 3. Universities: 305/305 reality checks, 0/305 missing summaries, 154+ tier tags, 68+ ranked schools
   const universityErrors: string[] = []
   let universitiesWithRealityChecks = 0
   for (const [slug, rc] of Object.entries(UNIVERSITY_REALITY_CHECKS)) {
@@ -175,8 +175,8 @@ export async function runCatalogIntegrityAudit(
       universitiesWithRealityChecks += 1
     }
   }
-  if (universitiesWithRealityChecks < 241) {
-    universityErrors.push(`Expected >= 241 university reality checks, got ${universitiesWithRealityChecks}`)
+  if (universitiesWithRealityChecks !== universities.length) {
+    universityErrors.push(`Expected ${universities.length} university reality checks (100%), got ${universitiesWithRealityChecks}`)
   }
 
   const missingSummaries = universities
@@ -212,11 +212,11 @@ export async function runCatalogIntegrityAudit(
     (university) => effectiveUniversityRankings(university).length > 0,
   ).length
 
-  // 4. CSC 2027 deadlines: 106+ tracks, 0 dup IDs, real university slugs
+  // 4. CSC 2027 deadlines: 131+ tracks, 0 dup IDs, real university slugs
   const cscErrors: string[] = []
   const cscIds = new Set<string>()
-  if (CSC_2027_UNIVERSITY_DEADLINES.length < 106) {
-    cscErrors.push(`Expected >= 106 CSC 2027 deadline tracks, got ${CSC_2027_UNIVERSITY_DEADLINES.length}`)
+  if (CSC_2027_UNIVERSITY_DEADLINES.length < 131) {
+    cscErrors.push(`Expected >= 131 CSC 2027 deadline tracks, got ${CSC_2027_UNIVERSITY_DEADLINES.length}`)
   }
   for (const row of CSC_2027_UNIVERSITY_DEADLINES) {
     if (cscIds.has(row.id)) cscErrors.push(`Duplicate CSC deadline ID: ${row.id}`)
@@ -240,11 +240,11 @@ export async function runCatalogIntegrityAudit(
     if (!rawUniversitySlugs.has(row.universitySlug)) mbbsErrors.push(`Unknown MBBS universitySlug: ${row.id}->${row.universitySlug}`)
   }
 
-  // 6. Enriched Program Details: 815 slugs, all real in programs.json, bilingual non-empty
+  // 6. Enriched Program Details: 869 slugs (100% of English official programs), all real in programs.json, bilingual non-empty
   const programErrors: string[] = []
   const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-  if (enrichedEntries.length !== 815) {
-    programErrors.push(`Expected 815 enriched program details, got ${enrichedEntries.length}`)
+  if (enrichedEntries.length !== 869) {
+    programErrors.push(`Expected 869 enriched program details, got ${enrichedEntries.length}`)
   }
   for (const [slug, details] of enrichedEntries) {
     if (!rawProgramSlugs.has(slug)) programErrors.push(`Unknown enriched program slug: ${slug}`)
@@ -261,11 +261,11 @@ export async function runCatalogIntegrityAudit(
     }
   }
 
-  // 7. Source country guides: 24 countries, all resolving via getSeaCountryProfile
+  // 7. Source country guides: 28 countries, all resolving via getSeaCountryProfile
   const countryErrors: string[] = []
   const uniqueCountries = new Set(ALL_COUNTRY_SLUGS)
-  if (ALL_COUNTRY_SLUGS.length !== 24 || uniqueCountries.size !== 24) {
-    countryErrors.push(`Expected 24 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
+  if (ALL_COUNTRY_SLUGS.length !== 28 || uniqueCountries.size !== 28) {
+    countryErrors.push(`Expected 28 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
   }
   for (const slug of ALL_COUNTRY_SLUGS) {
     const profile = getSeaCountryProfile(slug)

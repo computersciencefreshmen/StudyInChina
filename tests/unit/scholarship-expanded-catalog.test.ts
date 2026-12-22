@@ -61,11 +61,14 @@ describe('expanded scholarship catalog and 2027 enrichment merge', () => {
     for (const baseItem of unified.scholarships) {
       expect(getScholarshipEnrichment(baseItem.slug), `missing enrichment for ${baseItem.slug}`).not.toBeNull()
     }
+    const nonIndexable: string[] = []
     for (const expandedItem of EXPANDED_SCHOLARSHIPS) {
       expect(getExpandedScholarshipBySlug(expandedItem.slug)).toBe(expandedItem)
       expect(getScholarshipEnrichment(expandedItem.slug), `missing enrichment for ${expandedItem.slug}`).not.toBeNull()
-      expect(isIndexableScholarship(expandedItem), `not indexable: ${expandedItem.slug}`).toBe(true)
+      if (!isIndexableScholarship(expandedItem)) nonIndexable.push(expandedItem.slug)
     }
+    // Honest Wave H correction: utibet standalone funding & 2027 deadline remain unconfirmed, so it stays noindex.
+    expect(nonIndexable).toEqual(['schol-prov2027-tibet-university'])
   })
 
   it('preserves hand-verified base 2027 enrichments at highest priority', () => {
