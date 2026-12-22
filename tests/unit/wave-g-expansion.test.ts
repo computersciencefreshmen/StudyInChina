@@ -128,7 +128,7 @@ describe('wave G 100% coverage expansion', () => {
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 1349 unique keys (shards 1-12 contribute 815 with 0 overlap) and all real programs.json slugs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has 1909 unique keys (shards 1-12 contribute 815 with 0 overlap) and all real programs.json slugs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -163,7 +163,7 @@ describe('wave G 100% coverage expansion', () => {
     expect(seen.size).toBe(815)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(1349)
+    expect(enrichedEntries).toHaveLength(1909)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(hasBilingualText(details.faculty), `${slug} faculty`).toBe(true)
@@ -174,18 +174,18 @@ describe('wave G 100% coverage expansion', () => {
     }
   })
 
-  it('merges 16 scholarship shards into 728 unique scholarships covering all 296/296 unified universities', async () => {
+  it('merges 18 scholarship shards into 792 unique scholarships covering all 296/296 unified universities', async () => {
     expect(SHARD_11_ADDITIONS).toHaveLength(32)
     expect(SHARD_12_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)
     expect(Object.keys(SHARD_12_ENRICHMENT)).toHaveLength(32)
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(372)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(728)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(436)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(792)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(728)
+    expect(merged).toHaveLength(792)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -207,10 +207,10 @@ describe('wave G 100% coverage expansion', () => {
     expect(uncovered).toEqual([])
   }, 20_000)
 
-  it('exposes 36 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
+  it('exposes 40 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(36)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(36)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(40)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(40)
 
     for (const slug of WAVE_G_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

@@ -18,6 +18,7 @@ vi.mock('next/server', async (importOriginal) => {
   }
 })
 
+import rawUniversities from '@/../content/data/universities.json'
 import nextConfig from '@/../next.config'
 import MatchPage from '@/app/[locale]/match/page'
 import Csc2027DeadlinesPage from '@/app/[locale]/collections/csc-2027-deadlines/page'
@@ -89,8 +90,7 @@ describe('Wave 3 Task 1: shadow vercel.app redirect, noindex header, and canonic
 
 describe('Wave 3 Task 2: .edu.cn-verified CSC 2027 per-university deadlines & CSV', () => {
   it('verifies every universitySlug exists in universities.json and provides >= 20 official .edu.cn 2027 dates', async () => {
-    const data = await getCatalogData()
-    const slugSet = new Set(data.universities.map((u) => u.slug))
+    const slugSet = new Set((rawUniversities as Array<{ slug: string }>).map((u) => u.slug))
 
     const uniqueUnis = new Set(CSC_2027_UNIVERSITY_DEADLINES.map((r) => r.universitySlug))
     expect(uniqueUnis.size).toBeGreaterThanOrEqual(30)
