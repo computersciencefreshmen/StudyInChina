@@ -72,6 +72,14 @@ import {
   SHARD_ADDITIONS as SHARD_18_ADDITIONS,
   SHARD_ENRICHMENT as SHARD_18_ENRICHMENT,
 } from './scholarship-shards/shard-18-coastal-belt-2027'
+import {
+  SHARD_ADDITIONS as SHARD_19_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_19_ENRICHMENT,
+} from './scholarship-shards/shard-19-central-west-2027'
+import {
+  SHARD_ADDITIONS as SHARD_20_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_20_ENRICHMENT,
+} from './scholarship-shards/shard-20-flagship-csc-2027'
 
 function dedupeScholarships(items: readonly Scholarship[]): Scholarship[] {
   const seenIds = new Set<string>()
@@ -89,7 +97,7 @@ function dedupeScholarships(items: readonly Scholarship[]): Scholarship[] {
 }
 
 /**
- * Aggregated 2027 enrichment records across all 18 verified scholarship shards.
+ * Aggregated 2027 enrichment records across all 20 verified scholarship shards.
  */
 export const SHARD_SCHOLARSHIP_ENRICHMENT: Record<string, ScholarshipEnrichment> = {
   ...SHARD_1_ENRICHMENT,
@@ -110,10 +118,12 @@ export const SHARD_SCHOLARSHIP_ENRICHMENT: Record<string, ScholarshipEnrichment>
   ...SHARD_16_ENRICHMENT,
   ...SHARD_17_ENRICHMENT,
   ...SHARD_18_ENRICHMENT,
+  ...SHARD_19_ENRICHMENT,
+  ...SHARD_20_ENRICHMENT,
 }
 
 /**
- * Flagship official scholarships added across all 18 shards, strictly deduplicated
+ * Flagship official scholarships added across all 20 shards, strictly deduplicated
  * by both `id` and `slug`.
  */
 export const EXPANDED_SCHOLARSHIPS: Scholarship[] = dedupeScholarships([
@@ -135,6 +145,8 @@ export const EXPANDED_SCHOLARSHIPS: Scholarship[] = dedupeScholarships([
   ...SHARD_16_ADDITIONS,
   ...SHARD_17_ADDITIONS,
   ...SHARD_18_ADDITIONS,
+  ...SHARD_19_ADDITIONS,
+  ...SHARD_20_ADDITIONS,
 ])
 
 const EXPANDED_SCHOLARSHIPS_BY_SLUG = new Map<string, Scholarship>(

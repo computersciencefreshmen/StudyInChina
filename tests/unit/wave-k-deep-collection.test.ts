@@ -101,7 +101,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave K deep collection integration', () => {
-  it('wires prog-detail-22..25 (+560) to 1,909 enriched program details (1,930 total), 0 dupes, 0 overlap with program.details, and 0 uncovered official programs in a-r', () => {
+  it('wires prog-detail-22..25 (+560) and Wave L shards to 2,465 enriched program details (2,486 total), 0 dupes, 0 overlap with program.details, and 0 uncovered official programs in a-r', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -148,7 +148,7 @@ describe('wave K deep collection integration', () => {
     expect(seen.size).toBe(1909)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(1909)
+    expect(enrichedEntries).toHaveLength(2465)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(programsWithDetailsSlugs.has(slug), `Enrichment overlaps program.details for ${slug}`).toBe(false)
@@ -162,7 +162,7 @@ describe('wave K deep collection integration', () => {
     const totalWithDetails = rawPrograms.filter(
       (p) => p.details || Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
     ).length
-    expect(totalWithDetails).toBe(1930)
+    expect(totalWithDetails).toBe(2486)
 
     const uncoveredAR = rawPrograms
       .filter((p) => {
@@ -173,8 +173,8 @@ describe('wave K deep collection integration', () => {
     expect(uncoveredAR).toEqual([])
   })
 
-  it('CSC_2027_UNIVERSITY_DEADLINES has 211 tracks, 199 unique unis, >= 86 valid dated official academic deadlines, and 0 malformed dates', () => {
-    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(211)
+  it('CSC_2027_UNIVERSITY_DEADLINES has 241 tracks, 229 unique unis, >= 87 valid dated official academic deadlines, and 0 malformed dates', () => {
+    expect(CSC_2027_UNIVERSITY_DEADLINES).toHaveLength(241)
 
     const ids = new Set<string>()
     const unis = new Set<string>()
@@ -194,11 +194,11 @@ describe('wave K deep collection integration', () => {
       }
     }
 
-    expect(unis.size).toBe(199)
-    expect(datedCount).toBeGreaterThanOrEqual(86)
+    expect(unis.size).toBe(229)
+    expect(datedCount).toBeGreaterThanOrEqual(87)
   })
 
-  it('wires shard-17 (+32) & shard-18 (+32) into 792 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
+  it('wires shard-17 (+32) & shard-18 (+32) into 856 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
     expect(SHARD_17_ADDITIONS).toHaveLength(32)
     expect(SHARD_18_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_17_ENRICHMENT)).toHaveLength(32)
@@ -208,13 +208,13 @@ describe('wave K deep collection integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(436)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(792)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(500)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(856)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(792)
+    expect(merged).toHaveLength(856)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -239,10 +239,10 @@ describe('wave K deep collection integration', () => {
     expect(nonIndexable).toContain('schol-prov2027-tibet-university')
   }, 20_000)
 
-  it('exposes 40 source countries including pakistan, south-korea, japan, singapore, wires SEO & IndexNow routes, and uses pmdc.pk (0 pmc.gov.pk) for pakistan', () => {
+  it('exposes 44 source countries including pakistan, south-korea, japan, singapore, wires SEO & IndexNow routes, and uses pmdc.pk (0 pmc.gov.pk) for pakistan', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(40)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(40)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(44)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(44)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')
