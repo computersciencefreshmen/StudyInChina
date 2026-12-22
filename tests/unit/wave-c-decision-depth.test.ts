@@ -75,9 +75,9 @@ describe('wave C decision depth', () => {
     expect(getProgramDetails('constructor', undefined)).toBeUndefined()
   })
 
-  it('exposes 48 country guides that all resolve', () => {
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(48)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(48)
+  it('exposes 52 country guides that all resolve', () => {
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(52)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(52)
     for (const slug of NEW_COUNTRIES) expect(ALL_COUNTRY_SLUGS).toContain(slug)
     for (const slug of ALL_COUNTRY_SLUGS) {
       expect(isSeaCountrySlug(slug)).toBe(true)

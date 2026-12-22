@@ -180,6 +180,7 @@ export const UNIVERSITY_TIER_TAGS: Record<string, UniversityTierTag> = {
 
 const CHECKED_AT = '2026-12-20'
 const WAVE_M_CHECKED_AT = '2026-12-22'
+const WAVE_N_CHECKED_AT = '2026-12-22'
 const REVIEW_AFTER = '2027-06-30'
 
 function qs(rankMin: number, rankMax: number, rankLabel = `${rankMin}–${rankMax}`, checkedAt = CHECKED_AT): UniversityRanking {
@@ -355,4 +356,41 @@ export const UNIVERSITY_RANKINGS_SUPPLEMENT: Record<string, UniversityRanking[]>
   'nantong-university': [arwu(401, 500, '401–500', WAVE_M_CHECKED_AT), usnews(1251, 1360, '1251–1360', WAVE_M_CHECKED_AT)],
   'sichuan-agricultural-university': [arwu(801, 900, '801–900', WAVE_M_CHECKED_AT), usnews(801, 900, '801–900', WAVE_M_CHECKED_AT)],
   'capital-normal-university': [the(1201, 1400, '1201–1400', WAVE_M_CHECKED_AT), arwu(801, 900, '801–900', WAVE_M_CHECKED_AT), usnews(1301, 1400, '1301–1400', WAVE_M_CHECKED_AT)],
+
+  // Wave N live-verified globally ranked universities (+35 entries; 2026-12-22)
+  'moe-4111010025': [the(601, 800, '601–800', WAVE_N_CHECKED_AT), arwu(201, 300, '201–300', WAVE_N_CHECKED_AT), usnews(601, 650, '601–650', WAVE_N_CHECKED_AT)],
+  'anhui-medical-university': [arwu(501, 600, '501–600', WAVE_N_CHECKED_AT), usnews(1001, 1050, '1001–1050', WAVE_N_CHECKED_AT)],
+  'qingdao-university-of-science-and-technology': [arwu(501, 600, '501–600', WAVE_N_CHECKED_AT), usnews(701, 750, '701–750', WAVE_N_CHECKED_AT)],
+  'shanxi-university': [arwu(501, 600, '501–600', WAVE_N_CHECKED_AT), usnews(901, 950, '901–950', WAVE_N_CHECKED_AT)],
+  'zhejiang-sci-tech-university': [arwu(501, 600, '501–600', WAVE_N_CHECKED_AT), usnews(1201, 1400, '1201–1400', WAVE_N_CHECKED_AT)],
+  'wenzhou-university': [the(801, 1000, '801–1000', WAVE_N_CHECKED_AT), arwu(601, 700, '601–700', WAVE_N_CHECKED_AT), usnews(601, 650, '601–650', WAVE_N_CHECKED_AT)],
+  'henan-normal-university': [arwu(601, 700, '601–700', WAVE_N_CHECKED_AT), usnews(1051, 1100, '1051–1100', WAVE_N_CHECKED_AT)],
+  'chengdu-university-of-technology': [arwu(601, 700, '601–700', WAVE_N_CHECKED_AT), usnews(1001, 1200, '1001–1200', WAVE_N_CHECKED_AT)],
+  'southwest-petroleum-university': [arwu(601, 700, '601–700', WAVE_N_CHECKED_AT), usnews(1201, 1400, '1201–1400', WAVE_N_CHECKED_AT)],
+  'taiyuan-university-of-technology': [arwu(601, 700, '601–700', WAVE_N_CHECKED_AT)],
+  'xinjiang-university': [arwu(601, 700, '601–700', WAVE_N_CHECKED_AT)],
+  'chongqing-university-of-posts-and-telecommunications': [arwu(701, 800, '701–800', WAVE_N_CHECKED_AT), usnews(951, 1000, '951–1000', WAVE_N_CHECKED_AT)],
+  'tiangong-university': [arwu(701, 800, '701–800', WAVE_N_CHECKED_AT), usnews(1001, 1200, '1001–1200', WAVE_N_CHECKED_AT)],
+  'shanghai-ocean-university': [arwu(701, 800, '701–800', WAVE_N_CHECKED_AT), usnews(1101, 1200, '1101–1200', WAVE_N_CHECKED_AT)],
+  'university-of-jinan': [arwu(701, 800, '701–800', WAVE_N_CHECKED_AT), usnews(1201, 1400, '1201–1400', WAVE_N_CHECKED_AT)],
+  'guangxi-normal-university': [arwu(701, 800, '701–800', WAVE_N_CHECKED_AT), usnews(1351, 1400, '1351–1400', WAVE_N_CHECKED_AT)],
+  'hubei-university': [arwu(701, 800, '701–800', WAVE_N_CHECKED_AT)],
+  'shanghai-normal-university': [qs(1401, 1504, '1401+', WAVE_N_CHECKED_AT), the(1001, 1200, '1001–1200', WAVE_N_CHECKED_AT), arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(951, 1100, '951–1100', WAVE_N_CHECKED_AT)],
+  'hangzhou-normal-university': [the(1001, 1200, '1001–1200', WAVE_N_CHECKED_AT), arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(601, 650, '601–650', WAVE_N_CHECKED_AT)],
+  'northeast-agricultural-university': [the(801, 1000, '801–1000', WAVE_N_CHECKED_AT), arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(851, 900, '851–900', WAVE_N_CHECKED_AT)],
+  'shandong-normal-university': [arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(901, 1000, '901–1000', WAVE_N_CHECKED_AT)],
+  'dongguan-university-of-technology': [arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(1251, 1300, '1251–1300', WAVE_N_CHECKED_AT)],
+  'jiangxi-normal-university': [arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(1251, 1300, '1251–1300', WAVE_N_CHECKED_AT)],
+  'yangtze-university': [arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(1551, 1650, '1551–1650', WAVE_N_CHECKED_AT)],
+  'shanghai-university-of-traditional-chinese-medicine': [arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(1401, 1500, '1401–1500', WAVE_N_CHECKED_AT)],
+  'heilongjiang-university': [arwu(801, 900, '801–900', WAVE_N_CHECKED_AT)],
+  'zhejiang-af-university': [arwu(901, 1000, '901–1000', WAVE_N_CHECKED_AT), usnews(951, 1000, '951–1000', WAVE_N_CHECKED_AT)],
+  'china-jiliang-university': [arwu(901, 1000, '901–1000', WAVE_N_CHECKED_AT), usnews(1551, 1600, '1551–1600', WAVE_N_CHECKED_AT)],
+  'dalian-medical-university': [arwu(901, 1000, '901–1000', WAVE_N_CHECKED_AT)],
+  'inner-mongolia-university': [arwu(901, 1000, '901–1000', WAVE_N_CHECKED_AT)],
+  'hebei-normal-university': [arwu(901, 1000, '901–1000', WAVE_N_CHECKED_AT)],
+  'zhejiang-gongshang-university': [the(801, 1000, '801–1000', WAVE_N_CHECKED_AT), usnews(701, 800, '701–800', WAVE_N_CHECKED_AT)],
+  'changsha-university-of-science-and-technology': [the(1001, 1200, '1001–1200', WAVE_N_CHECKED_AT), arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(501, 650, '501–650', WAVE_N_CHECKED_AT)],
+  'beijing-foreign-studies-university': [qs(1201, 1400, '1201–1400', WAVE_N_CHECKED_AT)],
+  'shanghai-international-studies-university': [qs(1201, 1400, '1201–1400', WAVE_N_CHECKED_AT)],
 }
