@@ -139,7 +139,7 @@ export async function runCatalogIntegrityAudit(
     .map((university) => university.slug)
 
   const scholarshipErrors: string[] = []
-  if (mergedScholarships.length !== 536) scholarshipErrors.push(`Expected 536 merged scholarships, got ${mergedScholarships.length}`)
+  if (mergedScholarships.length !== 600) scholarshipErrors.push(`Expected 600 merged scholarships, got ${mergedScholarships.length}`)
   if (unified.universities.length !== 296) scholarshipErrors.push(`Expected 296 unified universities, got ${unified.universities.length}`)
   if (uncoveredUniversities.length > 0) scholarshipErrors.push(`Uncovered universities: ${uncoveredUniversities.join(', ')}`)
   if (dupScholarshipIds.length > 0) scholarshipErrors.push(`Duplicate IDs: ${dupScholarshipIds.join(', ')}`)
@@ -163,7 +163,7 @@ export async function runCatalogIntegrityAudit(
     else cityErrors.push(`Missing/incomplete city summary: ${city.slug}`)
   }
 
-  // 3. Universities: 201+ reality checks, 0/305 missing summaries, 154+ tier tags, 68+ ranked schools
+  // 3. Universities: 241+ reality checks, 0/305 missing summaries, 154+ tier tags, 68+ ranked schools
   const universityErrors: string[] = []
   let universitiesWithRealityChecks = 0
   for (const [slug, rc] of Object.entries(UNIVERSITY_REALITY_CHECKS)) {
@@ -175,8 +175,8 @@ export async function runCatalogIntegrityAudit(
       universitiesWithRealityChecks += 1
     }
   }
-  if (universitiesWithRealityChecks < 201) {
-    universityErrors.push(`Expected >= 201 university reality checks, got ${universitiesWithRealityChecks}`)
+  if (universitiesWithRealityChecks < 241) {
+    universityErrors.push(`Expected >= 241 university reality checks, got ${universitiesWithRealityChecks}`)
   }
 
   const missingSummaries = universities
@@ -240,11 +240,11 @@ export async function runCatalogIntegrityAudit(
     if (!rawUniversitySlugs.has(row.universitySlug)) mbbsErrors.push(`Unknown MBBS universitySlug: ${row.id}->${row.universitySlug}`)
   }
 
-  // 6. Enriched Program Details: 520 slugs, all real in programs.json, bilingual non-empty
+  // 6. Enriched Program Details: 815 slugs, all real in programs.json, bilingual non-empty
   const programErrors: string[] = []
   const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-  if (enrichedEntries.length !== 520) {
-    programErrors.push(`Expected 520 enriched program details, got ${enrichedEntries.length}`)
+  if (enrichedEntries.length !== 815) {
+    programErrors.push(`Expected 815 enriched program details, got ${enrichedEntries.length}`)
   }
   for (const [slug, details] of enrichedEntries) {
     if (!rawProgramSlugs.has(slug)) programErrors.push(`Unknown enriched program slug: ${slug}`)
@@ -261,11 +261,11 @@ export async function runCatalogIntegrityAudit(
     }
   }
 
-  // 7. Source country guides: 20 countries, all resolving via getSeaCountryProfile
+  // 7. Source country guides: 24 countries, all resolving via getSeaCountryProfile
   const countryErrors: string[] = []
   const uniqueCountries = new Set(ALL_COUNTRY_SLUGS)
-  if (ALL_COUNTRY_SLUGS.length !== 20 || uniqueCountries.size !== 20) {
-    countryErrors.push(`Expected 20 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
+  if (ALL_COUNTRY_SLUGS.length !== 24 || uniqueCountries.size !== 24) {
+    countryErrors.push(`Expected 24 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
   }
   for (const slug of ALL_COUNTRY_SLUGS) {
     const profile = getSeaCountryProfile(slug)

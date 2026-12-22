@@ -57,7 +57,7 @@ describe('wave E verified content growth', () => {
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 520 unique keys with zero overlap across shards 1-7 and all real programs.json slugs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has 815 unique keys (shards 1-7 contribute 520 with zero overlap) and all real programs.json slugs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -80,16 +80,16 @@ describe('wave E verified content growth', () => {
     const enrichedKeys = Object.keys(ENRICHED_PROGRAM_DETAILS)
     expect(totalRaw).toBe(520)
     expect(seen.size).toBe(520)
-    expect(enrichedKeys).toHaveLength(520)
+    expect(enrichedKeys).toHaveLength(815)
     for (const slug of enrichedKeys) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
     }
   })
 
-  it('country list has 20 unique entries including myanmar, ethiopia, tanzania, nepal', () => {
+  it('country list has 24 unique entries including myanmar, ethiopia, tanzania, nepal', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(20)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(20)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(24)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(24)
     for (const slug of GLOBAL_SOUTH_SLUGS) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)
       expect(isSeaCountrySlug(slug)).toBe(true)

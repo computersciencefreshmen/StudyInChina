@@ -49,7 +49,7 @@ describe('Catalog architecture & referential integrity gates', () => {
     }
     expect(report.passed).toBe(true)
     expect(report.metrics).toMatchObject({
-      mergedScholarships: 536,
+      mergedScholarships: 600,
       unifiedUniversities: 296,
       uncoveredUniversities: 0,
       invalidScholarshipUniRefs: 0,
@@ -58,11 +58,11 @@ describe('Catalog architecture & referential integrity gates', () => {
       citiesWithSummaries: 65,
       rawUniversities: 305,
       universitiesMissingSummaries: 0,
-      enrichedProgramDetails: 520,
-      countryGuides: 20,
+      enrichedProgramDetails: 815,
+      countryGuides: 24,
       placeholderContactHits: 0,
     })
-    expect(report.metrics.universitiesWithRealityChecks).toBeGreaterThanOrEqual(201)
+    expect(report.metrics.universitiesWithRealityChecks).toBeGreaterThanOrEqual(241)
     expect(report.metrics.universityTierTags).toBeGreaterThanOrEqual(154)
     expect(report.metrics.universityRankingSupplements).toBeGreaterThanOrEqual(68)
     expect(report.metrics.csc2027Deadlines).toBeGreaterThanOrEqual(106)
@@ -83,10 +83,10 @@ describe('Catalog architecture & referential integrity gates', () => {
     })
 
     console.info(
-      `[perf] queryScholarshipCatalog (536 awards): default median=${defaultStats.medianMs}ms p95=${defaultStats.p95Ms}ms (min=${defaultStats.minMs}ms max=${defaultStats.maxMs}ms); filtered median=${filteredStats.medianMs}ms p95=${filteredStats.p95Ms}ms`,
+      `[perf] queryScholarshipCatalog (600 awards): default median=${defaultStats.medianMs}ms p95=${defaultStats.p95Ms}ms (min=${defaultStats.minMs}ms max=${defaultStats.maxMs}ms); filtered median=${filteredStats.medianMs}ms p95=${filteredStats.p95Ms}ms`,
     )
 
-    expect(lastTotal).toBe(536)
+    expect(lastTotal).toBe(600)
     expect(defaultStats.medianMs).toBeLessThan(WARM_MEDIAN_CEILING_MS)
     expect(filteredStats.medianMs).toBeLessThan(WARM_MEDIAN_CEILING_MS)
   })

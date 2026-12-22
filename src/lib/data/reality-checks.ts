@@ -9,6 +9,7 @@ import { UNI_SHARD_REALITY_CHECKS as UNI_SHARD_2_REALITY_CHECKS } from './univer
 import { UNI_SHARD_REALITY_CHECKS as UNI_SHARD_3_REALITY_CHECKS } from './university-shards/uni-shard-3'
 import { UNI_SHARD_REALITY_CHECKS as UNI_SHARD_4_REALITY_CHECKS } from './university-shards/uni-shard-4'
 import { UNI_SHARD_REALITY_CHECKS as UNI_SHARD_5_REALITY_CHECKS } from './university-shards/uni-shard-5'
+import { UNI_SHARD_REALITY_CHECKS as UNI_SHARD_6_REALITY_CHECKS } from './university-shards/uni-shard-6'
 
 /** Base entries take precedence over Wave B shard entries for the same slug. */
 export const CITY_REALITY_CHECKS: Record<string, RealityCheckSummary> = {
@@ -24,6 +25,7 @@ export const UNIVERSITY_REALITY_CHECKS: Record<string, RealityCheckSummary> = {
   ...UNI_SHARD_3_REALITY_CHECKS,
   ...UNI_SHARD_4_REALITY_CHECKS,
   ...UNI_SHARD_5_REALITY_CHECKS,
+  ...UNI_SHARD_6_REALITY_CHECKS,
   ...BASE_UNIVERSITY_REALITY_CHECKS,
 }
 
