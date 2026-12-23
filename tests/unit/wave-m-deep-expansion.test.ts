@@ -71,7 +71,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave M deep expansion integration', () => {
-  it('wires shard-21 (+36) & shard-22 (+36) into 644 expanded / 1000 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
+  it('wires shard-21 (+36) & shard-22 (+36) into 694 expanded / 1050 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
     expect(SHARD_21_ADDITIONS).toHaveLength(36)
     expect(SHARD_22_ADDITIONS).toHaveLength(36)
     expect(Object.keys(SHARD_21_ENRICHMENT)).toHaveLength(36)
@@ -81,13 +81,13 @@ describe('wave M deep expansion integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(644)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1000)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(694)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1050)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1000)
+    expect(merged).toHaveLength(1050)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -150,7 +150,7 @@ describe('wave M deep expansion integration', () => {
     expect(totalRanked).toBeGreaterThanOrEqual(129)
   })
 
-  it('resolves 80 English graduate language baselines via formatEnglishMasterLanguageThreshold', () => {
+  it('resolves 102 English graduate language baselines via formatEnglishMasterLanguageThreshold', () => {
     const resolved = typedUniversities
       .map((uni) => ({
         slug: uni.slug,
@@ -158,17 +158,17 @@ describe('wave M deep expansion integration', () => {
       }))
       .filter((entry) => entry.baseline !== null)
 
-    expect(resolved).toHaveLength(80)
+    expect(resolved).toHaveLength(102)
     for (const entry of resolved) {
       expect(entry.baseline!.trim().length).toBeGreaterThan(0)
       expect(entry.baseline!).not.toContain('`')
     }
   })
 
-  it('exposes 52 source countries including canada, australia, spain, italy and wires them into SEO & IndexNow routes', () => {
+  it('exposes 56 source countries including canada, australia, spain, italy and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(52)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(52)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(56)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(56)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')
