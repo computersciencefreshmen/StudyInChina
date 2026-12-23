@@ -88,6 +88,28 @@ const UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>> = {
   'ningxia-medical-university': 'IELTS 6.0 / TOEFL 70 or English-medium proof (verify school notice)',
   'shandong-university-of-traditional-chinese-medicine': 'IELTS 6.0 / TOEFL 80 / Duolingo 90 or English-medium proof',
   'beijing-technology-and-business-university': 'TOEFL 80 / IELTS 5.5 (university graduate baseline — verify school notice)',
+  'nanjing-university-of-posts-and-telecommunications': 'IELTS 5.5 / TOEFL 72 / Duolingo 100 or English-medium proof',
+  'northwest-a-and-f-university': 'IELTS 5.5 / TOEFL 79 or English-medium proof (native/official English countries exempt)',
+  'shaanxi-normal-university': 'IELTS 6.0 / TOEFL 60 or English-medium proof (native speakers exempt)',
+  'south-china-agricultural-university': 'IELTS 6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'xian-jiaotong-liverpool-university': 'IELTS 6.0–6.5 / TOEFL 79–90 (varies by program; pre-sessional English option)',
+  'yangtze-university': 'IELTS 6.0 / TOEFL 80 / Duolingo 100 or English-medium proof',
+  'east-china-university-of-science-and-technology': 'IELTS 6.0 / TOEFL 80 / Duolingo 105 or English-medium proof',
+  'hebei-medical-university': 'IELTS 6.5 / TOEFL 90 or university English test (MOI + interview option)',
+  'hefei-university-of-technology': 'IELTS 6.0 / TOEFL 85 / TOEFL Essentials 9 / Duolingo 100 or English-medium proof',
+  'nanjing-university-of-science-and-technology': 'IELTS 5.5 / TOEFL 80 / Duolingo 90 (university graduate baseline — verify school notice)',
+  'southern-medical-university': 'IELTS 6.5 (sub-score >=6.0) / TOEFL 90 (sub-score >=20) or English-medium proof',
+  'university-of-nottingham-ningbo-china': 'IELTS 6.5 (sub-score >=6.0) / TOEFL 90 / PTE 71 (select STEM/design: 6.0 / 80 / 65)',
+  'zhejiang-normal-university': 'IELTS 5.5–6.0 / TOEFL 80 (university graduate baseline — verify school notice)',
+  'china-academy-of-art': 'IELTS 6.5 / TOEFL 90 (IMFA Contemporary Art — verify school notice)',
+  'china-university-of-petroleum-east-china': 'IELTS 6.0 / TOEFL 80 or English-medium proof',
+  'hunan-university-of-technology-and-business': 'IELTS 5.5 / TOEFL 50 or equivalent English-medium proof',
+  'nanjing-medical-university': 'IELTS 6.0 (sub-score >=5.0) / TOEFL 85 (sub-score >=15) or English-medium proof',
+  'northwest-university-of-political-science-and-law': 'IELTS 6.5 / TOEFL 90 (university graduate baseline — verify school notice)',
+  'southern-university-of-science-and-technology': 'IELTS 6.5 / TOEFL 90 or English-medium proof',
+  'hong-kong-baptist-university': 'IELTS 6.5 / TOEFL 79 (4.5 from 2026-01-21) or English-medium degree (no online tests)',
+  'city-university-of-hong-kong': 'IELTS 6.0 / TOEFL 79 (4 from 2026-01-21) or CET-6 (MPhil/PhD: IELTS 6.5 / TOEFL 4.5)',
+  'hong-kong-polytechnic-university': 'IELTS 6.0 / TOEFL 80 (4.5 from 2026-01-21) (no online tests — verify school notice)',
 }
 
 function conciseRequirementToken(req: LanguageRequirement): string | null {
@@ -100,7 +122,7 @@ function conciseRequirementToken(req: LanguageRequirement): string | null {
     }
     return null
   }
-  return min.length <= 42 ? `${req.test} ${min}` : `${req.test} ${min.slice(0, 38)}…`
+  return min.length <= 42 ? req.test + ' ' + min : req.test + ' ' + min.slice(0, 38) + '…'
 }
 
 export function formatEnglishMasterLanguageThreshold(
@@ -209,7 +231,7 @@ const SPOTLIGHT_COPY: Record<LaunchLocale, Top50SpotlightCopy> = {
     badge: 'Curated English Master’s Spotlight (Up to Top 50)',
     title: 'Featured Verified English-Taught Master’s Programs (Tuition, Deadlines & Language Thresholds)',
     description: (itemCount, uniCount) =>
-      `Showing all ${itemCount} currently verified English-taught Master’s tracks (ranked up to Top 50 across ${uniCount} Chinese universities by completeness): CNY tuition, 2027 deadline status, IELTS/TOEFL threshold, and direct .edu.cn portals.`,
+      'Showing all ' + itemCount + ' currently verified English-taught Master’s tracks (ranked up to Top 50 across ' + uniCount + ' Chinese universities by completeness): CNY tuition, 2027 deadline status, IELTS/TOEFL threshold, and direct .edu.cn portals.',
     languageLabel: 'Language threshold',
     spotlightPill: 'Featured',
   },
@@ -217,7 +239,7 @@ const SPOTLIGHT_COPY: Record<LaunchLocale, Top50SpotlightCopy> = {
     badge: '英文授课硕士精选（最高 Top 50）',
     title: '英文授课硕士精选对照表（学费、截止日、语言门槛与官方来源）',
     description: (itemCount, uniCount) =>
-      `按信息完整度精选展示当前全部 ${itemCount} 个已核验英文授课硕士项目（上限 Top 50，覆盖 ${uniCount} 所高校），集中核对人民币学费、2027 截止日、IELTS/TOEFL 语言门槛与 .edu.cn 官方招生入口。`,
+      '按信息完整度精选展示当前全部 ' + itemCount + ' 个已核验英文授课硕士项目（上限 Top 50，覆盖 ' + uniCount + ' 所高校），集中核对人民币学费、2027 截止日、IELTS/TOEFL 语言门槛与 .edu.cn 官方招生入口。',
     languageLabel: '语言门槛',
     spotlightPill: '精选',
   },
@@ -225,7 +247,7 @@ const SPOTLIGHT_COPY: Record<LaunchLocale, Top50SpotlightCopy> = {
     badge: 'Подборка англоязычных магистратур (до Топ-50)',
     title: 'Избранные проверенные англоязычные магистратуры (стоимость, сроки и пороги языка)',
     description: (itemCount, uniCount) =>
-      `Показаны все ${itemCount} проверенных программ магистратуры на английском (до Топ-50 по полноте данных из ${uniCount} вузов КНР): стоимость в юанях, сроки приёма 2027, пороги IELTS/TOEFL и ссылки .edu.cn.`,
+      'Показаны все ' + itemCount + ' проверенных программ магистратуры на английском (до Топ-50 по полноте данных из ' + uniCount + ' вузов КНР): стоимость в юанях, сроки приёма 2027, пороги IELTS/TOEFL и ссылки .edu.cn.',
     languageLabel: 'Языковой порог',
     spotlightPill: 'Избранное',
   },
@@ -233,7 +255,7 @@ const SPOTLIGHT_COPY: Record<LaunchLocale, Top50SpotlightCopy> = {
     badge: 'Auswahl englischsprachiger Master (bis Top 50)',
     title: 'Ausgewählte geprüfte Masterstudiengänge auf Englisch (Gebühren, Fristen & Sprachnachweis)',
     description: (itemCount, uniCount) =>
-      `Alle ${itemCount} aktuell geprüften englischsprachigen Masterprogramme (Auswahl bis Top 50 an ${uniCount} Hochschulen) mit Gebühren in CNY, Fristen 2027, IELTS-/TOEFL-Schwellenwerten und direkten .edu.cn-Portalen.`,
+      'Alle ' + itemCount + ' aktuell geprüften englischsprachigen Masterprogramme (Auswahl bis Top 50 an ' + uniCount + ' Hochschulen) mit Gebühren in CNY, Fristen 2027, IELTS-/TOEFL-Schwellenwerten und direkten .edu.cn-Portalen.',
     languageLabel: 'Sprachnachweis',
     spotlightPill: 'Auswahl',
   },
@@ -241,7 +263,7 @@ const SPOTLIGHT_COPY: Record<LaunchLocale, Top50SpotlightCopy> = {
     badge: 'Sélection Masters en anglais (jusqu’au Top 50)',
     title: 'Sélection de Masters anglophones vérifiés (Frais, dates limites et seuils linguistiques)',
     description: (itemCount, uniCount) =>
-      `Présentation des ${itemCount} programmes de Master en anglais actuellement vérifiés (jusqu’au Top 50 dans ${uniCount} universités chinoises) avec frais en CNY, échéances 2027, scores IELTS/TOEFL et portails .edu.cn.`,
+      'Présentation des ' + itemCount + ' programmes de Master en anglais actuellement vérifiés (jusqu’au Top 50 dans ' + uniCount + ' universités chinoises) avec frais en CNY, échéances 2027, scores IELTS/TOEFL et portails .edu.cn.',
     languageLabel: 'Seuil linguistique',
     spotlightPill: 'Sélection',
   },
@@ -249,7 +271,7 @@ const SPOTLIGHT_COPY: Record<LaunchLocale, Top50SpotlightCopy> = {
     badge: 'Selección de Másteres en inglés (hasta Top 50)',
     title: 'Másteres verificados en inglés destacados (Matrícula, plazos y requisitos de idioma)',
     description: (itemCount, uniCount) =>
-      `Mostrando los ${itemCount} programas de Máster en inglés actualmente verificados (selección hasta Top 50 en ${uniCount} universidades chinas) con matrícula en CNY, plazos 2027, mínimos IELTS/TOEFL y portales .edu.cn.`,
+      'Mostrando los ' + itemCount + ' programas de Máster en inglés actualmente verificados (selección hasta Top 50 en ' + uniCount + ' universidades chinas) con matrícula en CNY, plazos 2027, mínimos IELTS/TOEFL y portales .edu.cn.',
     languageLabel: 'Nivel de idioma',
     spotlightPill: 'Destacado',
   },
