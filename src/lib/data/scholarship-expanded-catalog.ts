@@ -100,6 +100,10 @@ import {
   SHARD_ADDITIONS as SHARD_25_ADDITIONS,
   SHARD_ENRICHMENT as SHARD_25_ENRICHMENT,
 } from './scholarship-shards/shard-25-clec-talent-2027'
+import {
+  SHARD_ADDITIONS as SHARD_26_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_26_ENRICHMENT,
+} from './scholarship-shards/shard-26-excellence-2027'
 
 function dedupeScholarships(items: readonly Scholarship[]): Scholarship[] {
   const seenIds = new Set<string>()
@@ -117,7 +121,7 @@ function dedupeScholarships(items: readonly Scholarship[]): Scholarship[] {
 }
 
 /**
- * Aggregated 2027 enrichment records across all 25 verified scholarship shards.
+ * Aggregated 2027 enrichment records across all 26 verified scholarship shards.
  */
 export const SHARD_SCHOLARSHIP_ENRICHMENT: Record<string, ScholarshipEnrichment> = {
   ...SHARD_1_ENRICHMENT,
@@ -145,10 +149,11 @@ export const SHARD_SCHOLARSHIP_ENRICHMENT: Record<string, ScholarshipEnrichment>
   ...SHARD_23_ENRICHMENT,
   ...SHARD_24_ENRICHMENT,
   ...SHARD_25_ENRICHMENT,
+  ...SHARD_26_ENRICHMENT,
 }
 
 /**
- * Flagship official scholarships added across all 25 shards, strictly deduplicated
+ * Flagship official scholarships added across all 26 shards, strictly deduplicated
  * by both `id` and `slug`.
  */
 export const EXPANDED_SCHOLARSHIPS: Scholarship[] = dedupeScholarships([
@@ -177,6 +182,7 @@ export const EXPANDED_SCHOLARSHIPS: Scholarship[] = dedupeScholarships([
   ...SHARD_23_ADDITIONS,
   ...SHARD_24_ADDITIONS,
   ...SHARD_25_ADDITIONS,
+  ...SHARD_26_ADDITIONS,
 ])
 
 const EXPANDED_SCHOLARSHIPS_BY_SLUG = new Map<string, Scholarship>(

@@ -202,10 +202,10 @@ describe('wave H 100% coverage & live verification', () => {
     expect(datedCount).toBeGreaterThanOrEqual(91)
   })
 
-  it('merges 1050 scholarships and shard-11 has exactly 2 dated 2027 rows (2027-06-15, 2027-04-30)', async () => {
+  it('merges 1100 scholarships and shard-11 has exactly 2 dated 2027 rows (2027-06-15, 2027-04-30)', async () => {
     const unified = await getUnifiedCatalogData(TODAY)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1050)
+    expect(merged).toHaveLength(1100)
 
     expect(SHARD_11_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)
@@ -222,10 +222,10 @@ describe('wave H 100% coverage & live verification', () => {
     expect(datedEnrichments).toEqual(['2027-04-30', '2027-06-15'])
   }, 20_000)
 
-  it('exposes 56 unique country tracks including south-africa, kyrgyzstan, algeria, cameroon', () => {
+  it('exposes 60 unique country tracks including south-africa, kyrgyzstan, algeria, cameroon', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(56)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(56)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
 
     for (const slug of WAVE_H_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

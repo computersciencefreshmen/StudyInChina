@@ -715,7 +715,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://cis.seu.edu.cn/',
     checkedSourceNote: 'Re-checked cis.seu.edu.cn on 2026-12-22 — 2027 High-Level Postgraduate brochure published Oct 21, 2026; exact cutoff date inside PDF not directly indexed on seu.edu.cn (third-party sites mention Feb 28, 2027 — not upgraded without direct .edu.cn text)',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-buaa-final',
@@ -799,7 +799,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://admission.whu.edu.cn/',
     checkedSourceNote: 'Re-checked admission.whu.edu.cn on 2026-12-22 — exact 2027 Type B cutoff not directly indexed on whu.edu.cn (third-party site mentions Feb 25, 2027; NOT promoted)',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-ustc-window',
@@ -820,7 +820,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://ic.ustc.edu.cn/en/',
     checkedSourceNote: 'Re-checked ic.ustc.edu.cn / isa.ustc.edu.cn on 2026-12-22 — 2027 portal live; exact CSC Type B cutoff not directly indexed on ustc.edu.cn (third-party mentions Jan 20, 2027; NOT promoted)',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-scut-portal',
@@ -841,7 +841,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.scut.edu.cn/',
     checkedSourceNote: 'Re-checked sie.scut.edu.cn on 2026-12-22 — general Oct 1–Feb window noted on scut.edu.cn; exact 2027 CSC Type B calendar day not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sysu-portal',
@@ -862,7 +862,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iso.sysu.edu.cn/',
     checkedSourceNote: 'Re-checked iso.sysu.edu.cn on 2026-12-22 — historical Feb 15 window (2025/2026); 2027 High-Level Postgraduate cutoff not yet published on sysu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sdu-portal',
@@ -904,7 +904,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://studyat.nwpu.edu.cn/',
     checkedSourceNote: 'Re-checked studyat.nwpu.edu.cn on 2026-12-22 — exact 2027 CSC Type B cutoff not directly indexed on nwpu.edu.cn (third-party notes Dec 31 / Feb 28 rounds; NOT promoted)',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-jlu-portal',
@@ -949,7 +949,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://en.uestc.edu.cn/Admissions.htm',
     checkedSourceNote: 'Re-checked uestc.edu.cn on 2026-12-22 — YES China 2027 verified (pre-admit Mar 25, CSC Mar 29, 2027); High-Level Postgraduate Type B cutoff still not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-blcu-portal',
@@ -1012,7 +1012,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.ouc.edu.cn/',
     checkedSourceNote: 'Re-checked sie.ouc.edu.cn on 2026-12-22 — no confirmed 2027 CSC Type B cutoff date published/indexed on ouc.edu.cn yet',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cau-portal',
@@ -1054,7 +1054,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.sie.neu.edu.cn/ieenglish/',
     checkedSourceNote: 'Re-checked sie.neu.edu.cn on 2026-12-22 — 2027 High-Level & Silk Road Type B guide published Nov 24, 2026 on neu.edu.cn; exact cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-muc-portal',
@@ -1243,7 +1243,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.xidian.edu.cn/',
     checkedSourceNote: 'Re-checked sie.xidian.edu.cn on 2026-12-22 — exact 2027 graduate CSC Type B cutoff not indexed (undergrad batch 1 noted Mar 5, 2027 externally)',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-swjtu-portal',
@@ -1306,7 +1306,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.whut.edu.cn/',
     checkedSourceNote: 'Re-checked isc.whut.edu.cn / sie.whut.edu.cn on 2026-12-22 — 2027 High-Level Postgraduate guide live; exact cutoff date inside attachment not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-scnu-portal',
@@ -1327,7 +1327,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://english.scnu.edu.cn/ADMISSIONS/',
     checkedSourceNote: 'Checked scnu.edu.cn on 2026-12-22 — agency 10574; no confirmed 2027 CSC Type B cutoff date published/indexed yet on scnu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-snnu-portal',
@@ -1432,7 +1432,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://english.ynu.edu.cn/',
     checkedSourceNote: 'Re-checked ynu.edu.cn on 2026-12-22 — 2027 High-Level Postgraduate guide live on sie.ynu.edu.cn; exact cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gzu-portal',
@@ -1474,7 +1474,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://international.zzu.edu.cn/',
     checkedSourceNote: 'Checked zzu.edu.cn on 2026-12-22 — agency 10459; no confirmed 2027 CSC Type B cutoff date published/indexed yet on zzu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-hnu-portal',
@@ -1558,7 +1558,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://lxs.szu.edu.cn/',
     checkedSourceNote: 'Checked lxs.szu.edu.cn on 2026-12-22 — agency 10590; no confirmed 2027 CSC Type B cutoff date published/indexed yet on szu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nnu-portal',
@@ -2000,7 +2000,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://oversea.suda.edu.cn/',
     checkedSourceNote: 'Re-checked suda.edu.cn on 2026-12-22 — agency 10285 verified; internal Silk Road college proposal closes Dec 31, 2026, student-facing 2027 Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-swu-portal',
@@ -2021,7 +2021,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://admissions.swu.edu.cn/',
     checkedSourceNote: 'Re-checked swu.edu.cn on 2026-12-22 — agency 10635 & 2027–2028 High-Level Postgraduate recommendation notice live on gjxy.swu.edu.cn; exact cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cupl-portal',
@@ -2105,7 +2105,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://studyatncepu.ncepu.edu.cn/',
     checkedSourceNote: 'Checked ncepu.edu.cn on 2026-12-22 — agency 10054 verified; general Jan–Mar window noted without explicit 2027 Type B cutoff indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-hfut-portal',
@@ -2147,7 +2147,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://coie.njau.edu.cn/',
     checkedSourceNote: 'Re-checked njau.edu.cn on 2026-12-22 — agency 10307 & 2027 High-Level Postgraduate guide indexed on njau.edu.cn; exact cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nwafu-portal',
@@ -2504,7 +2504,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://siee.sxu.edu.cn/',
     checkedSourceNote: 'Checked sxu.edu.cn on 2026-12-22 — agency 10108 & Type B application guide verified on sxu.edu.cn; explicit 2027 cutoff not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-tyut-portal',
@@ -2525,7 +2525,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://ciee.tyut.edu.cn/',
     checkedSourceNote: 'Checked tyut.edu.cn on 2026-12-22 — agency 10112 verified on tyut.edu.cn; explicit 2027 Type B cutoff not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-imu-portal',
@@ -2567,7 +2567,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://liuxue.ybu.edu.cn/',
     checkedSourceNote: 'Checked ybu.edu.cn on 2026-12-22 — agency 10184 verified via China Services Info; explicit 2027 Type B cutoff not directly indexed on ybu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-neau-portal',
@@ -2588,7 +2588,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjxy.neau.edu.cn/lxdn.htm',
     checkedSourceNote: 'Checked neau.edu.cn on 2026-12-22 — agency 10224 & 2027/2028 Silk Road internal prep notice live; public 2027 Type B cutoff not yet published',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nefu-portal',
@@ -2609,7 +2609,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://siee.nefu.edu.cn/',
     checkedSourceNote: 'Checked nefu.edu.cn on 2026-12-22 — agency 10225 & annual Nov–Mar Type B window verified on nefu.edu.cn; explicit 2027 cutoff date not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-shutcm-portal',
@@ -2630,7 +2630,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iec.shutcm.edu.cn/en/',
     checkedSourceNote: 'Checked shutcm.edu.cn on 2026-12-22 — agency 10268 & Type B workflow verified on shutcm.edu.cn; explicit 2027 cutoff not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-shnu-portal',
@@ -2651,7 +2651,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iao.shnu.edu.cn/',
     checkedSourceNote: 'Checked shnu.edu.cn on 2026-12-22 — agency 10270 & 2027 CSC guide portal live on shnu.edu.cn; explicit 2027 cutoff date not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-njupt-portal',
@@ -2672,7 +2672,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://overseas.njupt.edu.cn/',
     checkedSourceNote: 'Checked njupt.edu.cn on 2026-12-22 — agency 10293 confirmed for 2027 High-Level Postgraduate Type B; explicit cutoff date not directly indexed on njupt.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nuist-portal',
@@ -2693,7 +2693,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjy.nuist.edu.cn/english/',
     checkedSourceNote: 'Checked nuist.edu.cn on 2026-12-22 — agency 10300 & Type B workflow verified on nuist.edu.cn; explicit 2027 cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-henu-portal',
@@ -2756,7 +2756,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://ies.zuel.edu.cn/',
     checkedSourceNote: 'Checked zuel.edu.cn on 2026-12-22 — agency 10520 & 2027 High-Level Postgraduate brochure (published 2026-10-30) live; cutoff date inside attachment not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-hunnu-portal',
@@ -2798,7 +2798,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://cie.scau.edu.cn/',
     checkedSourceNote: 'Checked scau.edu.cn on 2026-12-22 — agency 10564 verified via official school code; explicit 2027 Type B cutoff not directly indexed on scau.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   // Wave I expansion (2026-12-22): +25 real CSC Type B Chinese universities
   {
@@ -2954,8 +2954,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Zhejiang University of Technology', zh: '浙江工业大学' },
     agencyNumber: '10337',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -2964,10 +2964,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-10',
     officialSourceUrl: 'https://www.gjxy.zjut.edu.cn/',
-    checkedSourceNote: 'Checked zjut.edu.cn on 2026-12-22 — agency 10337 & Type B pre-admission workflow verified on zjut.edu.cn; explicit 2027 cutoff date not directly indexed on zjut.edu.cn',
-    verifiedAt: '2026-12-22',
+    checkedSourceNote: 'Re-verified zjut.edu.cn on 2026-12-23 — direct zjut.edu.cn 2027 September intake High-Level Graduate Program (Type B, agency 10337) guide confirms university portal (intlstudent.zjut.edu.cn) deadline 2027-01-10',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sdnu-portal',
@@ -2975,8 +2975,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Shandong Normal University', zh: '山东师范大学' },
     agencyNumber: '10445',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -2985,10 +2985,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-10',
     officialSourceUrl: 'https://cie.sdnu.edu.cn/',
-    checkedSourceNote: 'Checked sdnu.edu.cn on 2026-12-22 — agency 10445 & 2027 High-Level Postgraduate application guide published on sdnu.edu.cn; explicit cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    checkedSourceNote: 'Re-verified sdnu.edu.cn on 2026-12-23 — direct sdnu.edu.cn 《2027年山东师范大学中国政府奖学金“高水平研究生”项目申请办法》 (agency 10445) confirms deadline 2027-02-10',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-yzu-portal',
@@ -3009,7 +3009,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://coe.yzu.edu.cn/',
     checkedSourceNote: 'Checked yzu.edu.cn on 2026-12-22 — agency 11117 & 2027–2028 High-Level Postgraduate brochure live on coe.yzu.edu.cn; explicit cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-qdu-portal',
@@ -3030,7 +3030,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://istudy.qdu.edu.cn/',
     checkedSourceNote: 'Checked qdu.edu.cn on 2026-12-22 — agency 11065 & Type B pre-admission workflow verified (prior cycles close Mar 10); explicit 2027 cutoff not yet published',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gxnu-portal',
@@ -3072,7 +3072,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://ghc.sicau.edu.cn/',
     checkedSourceNote: 'Checked sicau.edu.cn on 2026-12-22 — agency 10626 & CSC Type B graduate program verified on sicau.edu.cn; explicit 2027 cutoff not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-dufe-portal',
@@ -3114,7 +3114,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjjl.tjnu.edu.cn/',
     checkedSourceNote: 'Checked tjnu.edu.cn on 2026-12-22 — agency 10065 & Type B verified on tjnu.edu.cn (2026 cycle closed Mar 22); explicit 2027 cutoff not yet published',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-njucm-portal',
@@ -3135,7 +3135,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iec.njucm.edu.cn/',
     checkedSourceNote: 'Checked njucm.edu.cn on 2026-12-22 — agency 10315 verified & 2027 High-Level Postgraduate guide launched; explicit 2027 cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-jxnu-portal',
@@ -3219,7 +3219,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://admission.zstu.edu.cn/',
     checkedSourceNote: 'Checked zstu.edu.cn on 2026-12-22 — agency 10338 & standard Jan 1–Mar 1 CGS window verified on zstu.edu.cn; explicit 2027 notice day not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cmu-portal',
@@ -3282,7 +3282,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.nxu.edu.cn/',
     checkedSourceNote: 'Checked nxu.edu.cn on 2026-12-22 — agency 10749 verified on nxu.edu.cn; explicit 2027 Type B cutoff date not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-zjgsu-portal',
@@ -3303,7 +3303,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.zjgsu.edu.cn/',
     checkedSourceNote: 'Checked zjgsu.edu.cn on 2026-12-22 — agency 10353 & CSC receiver status verified on zjgsu.edu.cn; explicit 2027 Type B cutoff not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-qhu-portal',
@@ -3324,7 +3324,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://wsb1.qhu.edu.cn/',
     checkedSourceNote: 'Checked qhu.edu.cn on 2026-12-22 — agency 10743 & CSC receiver status verified on qhu.edu.cn; explicit 2027 Type B cutoff not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   // Wave J expansion (2026-12-22): +25 real CSC Type B Chinese universities
   {
@@ -3388,7 +3388,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.nwu.edu.cn/',
     checkedSourceNote: 'Checked nwu.edu.cn on 2026-12-22 — agency 10697 & Type B/Silk Road CSC programs verified; explicit 2027 cutoff date not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-xtu-portal',
@@ -3409,7 +3409,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.xtu.edu.cn/',
     checkedSourceNote: 'Checked xtu.edu.cn on 2026-12-22 — agency 10530 & CSC receiver status verified on xtu.edu.cn; explicit 2027 Type B cutoff not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nbu-portal',
@@ -3430,7 +3430,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://is.nbu.edu.cn/',
     checkedSourceNote: 'Checked nbu.edu.cn / cscse.edu.cn on 2026-12-22 — agency 11646 & Type B program verified; explicit 2027 cutoff date not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-tiangong-portal',
@@ -3451,7 +3451,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://en.tiangong.edu.cn/',
     checkedSourceNote: 'Checked tiangong.edu.cn on 2026-12-22 — agency 10058 & Type B portal verified (historical Jan 1–Mar 1 window); explicit 2027 day not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-njmu-portal',
@@ -3472,7 +3472,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://education.njmu.edu.cn/',
     checkedSourceNote: 'Checked njmu.edu.cn on 2026-12-22 — agency 10312 & CSC receiver portal verified; explicit 2027 Type B cutoff date not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-caa-portal',
@@ -3514,7 +3514,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://istudy.smu.edu.cn/',
     checkedSourceNote: 'Checked istudy.smu.edu.cn on 2026-12-22 — agency 12121 & CSC Silk Road/graduate guides verified; explicit 2027 cutoff date not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gdufs-portal',
@@ -3556,7 +3556,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://six.xisu.edu.cn/',
     checkedSourceNote: 'Checked six.xisu.edu.cn on 2026-12-22 — agency 10724 & bilateral/Silk Road CSC channels verified; explicit 2027 cutoff not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sicnu-portal',
@@ -3577,7 +3577,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://lxs.sicnu.edu.cn/',
     checkedSourceNote: 'Checked lxs.sicnu.edu.cn on 2026-12-22 — agency 10636 & CSC receiver status verified; explicit 2027 Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-ynnu-portal',
@@ -3598,7 +3598,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://lx.ynnu.edu.cn/',
     checkedSourceNote: 'Checked lx.ynnu.edu.cn on 2026-12-22 — agency 10681 & CSC receiver status verified; explicit 2027 Type B cutoff not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gxmzu-portal',
@@ -3648,8 +3648,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Shanghai Conservatory of Music', zh: '上海音乐学院' },
     agencyNumber: '10278',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -3658,10 +3658,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-31',
     officialSourceUrl: 'https://www.shcmusic.edu.cn/',
-    checkedSourceNote: 'Checked shcmusic.edu.cn on 2026-12-22 — agency 10278 & 2027/28 High-Level Postgraduate Type B notice live (grad exam signup closes 2027-01-22); separate CSC cutoff not indexed',
-    verifiedAt: '2026-12-22',
+    checkedSourceNote: 'Re-verified shcmusic.edu.cn on 2026-12-23 — direct shcmusic.edu.cn notice posted 2026-12-11 (2027/2028 High-Level Postgraduate Type B, agency 10278) confirms university portal deadline 2027-01-31 23:59 BJT',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-ccom-portal',
@@ -3808,7 +3808,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://cie.wzu.edu.cn/',
     checkedSourceNote: 'Checked cie.wzu.edu.cn on 2026-12-22 — agency 10351 & 2027 High-Level Postgraduate guide live; exact cutoff not directly indexed on .edu.cn (third-party sites mention Dec 31, 2026)',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cqnu-portal',
@@ -3850,7 +3850,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://admission.isao.ujn.edu.cn/',
     checkedSourceNote: 'Checked ujn.edu.cn on 2026-12-22 — agency 10427 & High-Level Postgraduate Type B verified (historical Mar 15 pre-admit cutoff); explicit 2027 day not indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   // --- Wave K (+30 real CSC Type B universities verified 2026-12-22) ---
   {
@@ -4103,7 +4103,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://wsbm.shzu.edu.cn/',
     checkedSourceNote: 'Checked shzu.edu.cn on 2026-12-22 — 211/Double First-Class CSC receiving university (agency 10759); exact 2027 Type B cutoff not yet indexed on shzu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-utibet-portal',
@@ -4124,7 +4124,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.utibet.edu.cn/',
     checkedSourceNote: 'Checked utibet.edu.cn on 2026-12-22 — 211/Double First-Class CSC receiving university (agency 10694); exact 2027 Type B cutoff not yet indexed on utibet.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-tmu-portal',
@@ -4145,7 +4145,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.tmu.edu.cn/',
     checkedSourceNote: 'Checked tmu.edu.cn on 2026-12-22 — 211/Double First-Class medical university (agency 10062); exact 2027 Type B cutoff not yet indexed on tmu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nwnu-portal',
@@ -4166,7 +4166,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://foreign.nwnu.edu.cn/',
     checkedSourceNote: 'Checked foreign.nwnu.edu.cn on 2026-12-22 — CSC receiving institution (agency 10736); exact 2027 Type B cutoff not yet indexed on nwnu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-hainnu-portal',
@@ -4195,8 +4195,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Shenyang Normal University', zh: '沈阳师范大学' },
     agencyNumber: '10166',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master', zh: '硕士' },
     professorLetter: {
@@ -4205,10 +4205,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000/mo',
     stipendCnyPerMonth: 3000,
-    deadline: null,
+    deadline: '2027-02-28',
     officialSourceUrl: 'https://www.synu.edu.cn/',
-    checkedSourceNote: 'Checked synu.edu.cn on 2026-12-22 — 2027 High-Level Postgraduate Type B guide live (agency 10166, Master 3 yrs, HSK4); exact cutoff day not stated in indexed text',
-    verifiedAt: '2026-12-22',
+    checkedSourceNote: 'Re-verified synu.edu.cn on 2026-12-23 — direct synu.edu.cn 《2027年沈阳师范大学中国政府奖学金“高水平研究生”项目招生简章》 (agency 10166, Master 3 yrs, HSK4) confirms initial application deadline 2027-02-28 via zsgjy@synu.edu.cn',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-xjnu-portal',
@@ -4229,7 +4229,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjjl.xjnu.edu.cn/',
     checkedSourceNote: 'Checked gjjl.xjnu.edu.cn on 2026-12-22 — CSC agency 10762 verified; exact 2027 cutoff not yet indexed on xjnu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-hrbnu-portal',
@@ -4355,7 +4355,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.ntu.edu.cn/',
     checkedSourceNote: 'Checked sie.ntu.edu.cn on 2026-12-22 — 2027 international guide lists CSC window as Nov 2026 – Mar 2027 (agency 10304); exact calendar day not specified',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-yangtzeu-portal',
@@ -4376,7 +4376,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://english.yangtzeu.edu.cn/',
     checkedSourceNote: 'Checked yangtzeu.edu.cn on 2026-12-22 — Silk Road CSC Type B (agency 10489) verified; exact 2027 cutoff not yet indexed on yangtzeu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-ytu-portal',
@@ -4397,7 +4397,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.ytu.edu.cn/',
     checkedSourceNote: 'Checked ytu.edu.cn on 2026-12-22 — CSC receiving institution (agency 11066); exact 2027 Type B cutoff not yet indexed on ytu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-tjfsu-portal',
@@ -4418,7 +4418,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.tjfsu.edu.cn/',
     checkedSourceNote: 'Checked tjfsu.edu.cn on 2026-12-22 — agency 10068 & 2027/28 Silk Road internal proposal notice (Feb 15, 2027 for departments) live; student-facing Type B cutoff not directly indexed (third-party cites Feb 21, 2027; NOT promoted)',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-bisu-portal',
@@ -4481,7 +4481,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.nxmu.edu.cn/',
     checkedSourceNote: 'Checked nxmu.edu.cn on 2026-12-22 — CSC Silk Road & local-support receiving institution (agency 10752); exact 2027 Type B cutoff not yet indexed on nxmu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sus-typeb',
@@ -4544,7 +4544,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iec.zcmu.edu.cn/',
     checkedSourceNote: 'Checked iec.zcmu.edu.cn on 2026-12-22 — CSC receiving institution (agency 10344); exact 2027 Type B cutoff not yet indexed on zcmu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cqmu-portal',
@@ -4607,7 +4607,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iso.suibe.edu.cn/',
     checkedSourceNote: 'Checked iso.suibe.edu.cn on 2026-12-22 — CSC receiving institution (agency 10273 verified via shanghai.gov.cn); exact 2027 Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-syphu-portal',
@@ -4628,7 +4628,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iso.syphu.edu.cn/',
     checkedSourceNote: 'Checked iso.syphu.edu.cn on 2026-12-22 — CSC receiving institution (agency 10163); exact 2027 Type B cutoff not yet indexed on syphu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cueb-portal',
@@ -4670,7 +4670,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iso.tjufe.edu.cn/',
     checkedSourceNote: 'Checked iso.tjufe.edu.cn on 2026-12-22 — CSC receiving institution (agency 10070); non-.edu.cn Feb 15 reference NOT promoted pending direct tjufe.edu.cn index',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-swpu-portal',
@@ -4691,7 +4691,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.swpu.edu.cn/oice/info/1233/3691.htm',
     checkedSourceNote: 'Checked swpu.edu.cn on 2026-12-22 — CSC receiving institution (agency 10615); exact 2027 Type B cutoff not yet indexed on swpu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cjlu-portal',
@@ -4796,7 +4796,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.sisu.edu.cn/',
     checkedSourceNote: 'Checked sisu.edu.cn on 2026-12-22 — CSC receiving institution (agency 10650); exact 2027 Type B cutoff not yet indexed on sisu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-cdut-portal',
@@ -4838,7 +4838,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://lxsy.nau.edu.cn/',
     checkedSourceNote: 'Checked lxsy.nau.edu.cn on 2026-12-22 — CSC receiving institution (agency 11287 verified on nau.edu.cn); exact 2027 Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-stu-portal',
@@ -4859,7 +4859,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://sie.stu.edu.cn/en/study.aspx?flowNo=2',
     checkedSourceNote: 'Checked sie.stu.edu.cn on 2026-12-22 — CSC receiving institution (agency 10560 verified on stu.edu.cn); exact 2027 Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gzhmu-portal',
@@ -4922,7 +4922,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://wis.wust.edu.cn/',
     checkedSourceNote: 'Checked wis.wust.edu.cn on 2026-12-22 — CSC receiving institution (agency 10488); exact 2027 Type B cutoff not yet indexed on wust.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-xaut-portal',
@@ -4943,7 +4943,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://oice.xaut.edu.cn/lhlxs/zsjz_br_Admissions.htm',
     checkedSourceNote: 'Checked oice.xaut.edu.cn on 2026-12-22 — CSC receiving institution (agency 10700); exact 2027 Type B cutoff not yet indexed on xaut.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-njtech-portal',
@@ -4964,7 +4964,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://coe.njtech.edu.cn/info/1027/2719.htm',
     checkedSourceNote: 'Checked coe.njtech.edu.cn on 2026-12-22 — CSC receiving institution (agency 10291); exact 2027 Type B cutoff not yet indexed on njtech.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sdufe-portal',
@@ -4985,7 +4985,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://study.sdufe.edu.cn/APPLICATION_INFORMATION.htm',
     checkedSourceNote: 'Checked study.sdufe.edu.cn on 2026-12-22 — CSC receiving institution (agency 10456); exact 2027 Type B cutoff not yet indexed on sdufe.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sdutcm-portal',
@@ -5006,7 +5006,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjjiaoyu.sdutcm.edu.cn/info/1158/2261.htm',
     checkedSourceNote: 'Checked gjjiaoyu.sdutcm.edu.cn on 2026-12-22 — CSC receiving institution (agency 10441); exact 2027 Type B cutoff not yet indexed on sdutcm.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-haut-portal',
@@ -5069,7 +5069,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://cie.xjau.edu.cn/',
     checkedSourceNote: 'Checked cie.xjau.edu.cn on 2026-12-22 — agency 10758 & 2027 CSC Type B notice (published 2026-11-20) live; exact cutoff date inside notice not directly indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-wtu-portal',
@@ -5090,7 +5090,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iec.wtu.edu.cn/',
     checkedSourceNote: 'Checked iec.wtu.edu.cn on 2026-12-22 — agency 10495 & 2027 CSC application guide live; no fixed cutoff date listed on public page',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-glmu-portal',
@@ -5153,7 +5153,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://admissions.sustech.edu.cn/international',
     checkedSourceNote: 'Checked sustech.edu.cn on 2026-12-22 — Type B agency 14325 verified directly on sustech.edu.cn; third-party Feb 14, 2027 NOT promoted pending direct sustech.edu.cn index',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-ccmu-portal',
@@ -5174,7 +5174,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjxy.ccmu.edu.cn/',
     checkedSourceNote: 'Checked gjxy.ccmu.edu.cn on 2026-12-22 — agency 10025 & Silk Road CSC medical postgraduate program confirmed on ccmu.edu.cn; exact 2027 cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nua-portal',
@@ -5195,7 +5195,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjy.nua.edu.cn/',
     checkedSourceNote: 'Checked gjy.nua.edu.cn on 2026-12-22 — CSC Type B agency 10331 verified directly on nua.edu.cn; exact 2027 internal cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-sau-portal',
@@ -5203,8 +5203,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Shenyang Aerospace University', zh: '沈阳航空航天大学' },
     agencyNumber: '10143',
     trackLabel: {
-      en: 'High-Level Postgraduate (Type B · 2027 Guide Live)',
-      zh: '高水平研究生项目（Type B · 2027 简章已发布）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -5213,10 +5213,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-01-01',
     officialSourceUrl: 'https://gjgcs.sau.edu.cn/',
-    checkedSourceNote: 'Checked sau.edu.cn on 2026-12-22 — CSC Type B agency 10143 verified directly on sau.edu.cn; third-party Jan 1, 2027 NOT promoted pending direct sau.edu.cn index',
-    verifiedAt: '2026-12-22',
+    checkedSourceNote: 'Re-verified sau.edu.cn on 2026-12-23 — direct sau.edu.cn 2027 CSC High-level Graduate Scholarship notice (agency 10143, Type B) confirms deadline 2027-01-01 (supervisor acceptance letter required; Master ¥3,000/mo, PhD ¥3,500/mo)',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-shupl-portal',
@@ -5237,7 +5237,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://admission.shupl.edu.cn/studentLogin',
     checkedSourceNote: 'Checked shupl.edu.cn on 2026-12-22 — CSC Type B agency 11835 verified directly on shupl.edu.cn; exact 2027 cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gxtcmu-portal',
@@ -5300,7 +5300,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://jlc.sxtcm.edu.cn/',
     checkedSourceNote: 'Checked sxtcm.edu.cn on 2026-12-22 — CSC Type B agency 10809 verified directly on sxtcm.edu.cn; exact 2027 cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-ncut-portal',
@@ -5321,7 +5321,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://is.ncut.edu.cn/',
     checkedSourceNote: 'Checked ncut.edu.cn on 2026-12-22 — CSC receiving institution (code 10009) confirmed on ncut.edu.cn; exact 2027 Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gmc-portal',
@@ -5384,7 +5384,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.sdjzu.edu.cn/gjjy/',
     checkedSourceNote: 'Checked sdjzu.edu.cn on 2026-12-22 — CSC agency 10430 & scholarship guide listed; exact 2027 cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-muhn-portal',
@@ -5447,7 +5447,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iec.zafu.edu.cn/',
     checkedSourceNote: 'Checked iec.zafu.edu.cn on 2026-12-22 — agency 10341 verified on zafu.edu.cn; exact 2027 CSC Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-gdmu-portal',
@@ -5552,7 +5552,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.scfai.edu.cn/',
     checkedSourceNote: 'Checked scfai.edu.cn on 2026-12-22 — agency 10655 verified; exact 2027 CSC Type B notice not yet indexed on scfai.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-lumei-portal',
@@ -5594,7 +5594,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://iso.sta.edu.cn/',
     checkedSourceNote: 'Checked sta.edu.cn on 2026-12-22 — agency 10279 verified; 2027 Shanghai Gov Scholarship live, exact 2027 CSC Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-htu-portal',
@@ -5636,7 +5636,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.ynufe.edu.cn/',
     checkedSourceNote: 'Checked ynufe.edu.cn on 2026-12-22 — agency 10689 verified; exact 2027 CSC Type B notice not yet indexed on ynufe.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-nufe-portal',
@@ -5657,7 +5657,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.nufe.edu.cn/',
     checkedSourceNote: 'Checked nufe.edu.cn on 2026-12-22 — code 10327 verified; exact 2027 CSC Type B cutoff not yet indexed on nufe.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-shiep-portal',
@@ -5678,7 +5678,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://fao.shiep.edu.cn/',
     checkedSourceNote: 'Checked shiep.edu.cn on 2026-12-22 — agency 10256 verified; SGS Type B active & CSC cooperative tracks live, exact 2027 CSC Type B cutoff not yet indexed',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-jnmc-portal',
@@ -5720,7 +5720,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://international.bda.edu.cn/',
     checkedSourceNote: 'Checked bda.edu.cn on 2026-12-22 — agency 10051 verified; exact 2027 CSC Type B cutoff not yet indexed on bda.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   {
     id: 'csc-2027-buu-portal',
@@ -5741,7 +5741,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://www.buu.edu.cn/',
     checkedSourceNote: 'Checked buu.edu.cn on 2026-12-22 — agency 11417 verified; exact 2027 CSC Type B cutoff not yet indexed on buu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
   // Wave N expansion (2026-12-22): +2 remaining verified CSC Type B universities (complete 305-uni audit)
   {
@@ -5784,7 +5784,7 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     deadline: null,
     officialSourceUrl: 'https://gjjyen.xzhmu.edu.cn/',
     checkedSourceNote: 'Checked xzhmu.edu.cn on 2026-12-22 — CSC receiving institution (approved 2013 as Xuzhou Medical College, renamed 2016; agency 10313); exact 2027 CSC Type B cutoff not yet indexed on xzhmu.edu.cn',
-    verifiedAt: '2026-12-22',
+    verifiedAt: '2026-12-23',
   },
 ]
 

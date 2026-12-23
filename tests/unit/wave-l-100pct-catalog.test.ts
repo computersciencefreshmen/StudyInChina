@@ -207,7 +207,7 @@ describe('wave L 100% official program catalog integration', () => {
     expect(datedCount).toBeGreaterThanOrEqual(91)
   })
 
-  it('wires shard-19 (+32) & shard-20 (+32) into 1050 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
+  it('wires shard-19 (+32) & shard-20 (+32) into 1100 merged scholarships with 0 dupes covering 296/296 unified universities', async () => {
     expect(SHARD_19_ADDITIONS).toHaveLength(32)
     expect(SHARD_20_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_19_ENRICHMENT)).toHaveLength(32)
@@ -217,13 +217,13 @@ describe('wave L 100% official program catalog integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(694)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1050)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(744)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1100)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1050)
+    expect(merged).toHaveLength(1100)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -248,10 +248,10 @@ describe('wave L 100% official program catalog integration', () => {
     expect(nonIndexable).toContain('schol-prov2027-tibet-university')
   }, 20_000)
 
-  it('exposes 56 source countries including united-states, united-kingdom, germany, france and wires them into SEO & IndexNow routes', () => {
+  it('exposes 60 source countries including united-states, united-kingdom, germany, france and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(56)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(56)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')
