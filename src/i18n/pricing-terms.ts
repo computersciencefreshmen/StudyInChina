@@ -21,11 +21,19 @@ export interface PricingPageCopy {
   policyLinksLabel: string
   termsLabel: string
   privacyLabel: string
+  refundLabel: string
   disclaimerLabel: string
   contactLabel: string
 }
 
 export interface TermsPageCopy {
+  eyebrow: string
+  title: string
+  intro: string
+  sections: PolicySection[]
+}
+
+export interface RefundPageCopy {
   eyebrow: string
   title: string
   intro: string
@@ -74,7 +82,8 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
     policyLinksLabel: 'Billing & legal policies',
     termsLabel: 'Terms of Service',
     privacyLabel: 'Privacy Policy',
-    disclaimerLabel: 'Disclaimer & Refund Policy',
+    refundLabel: 'Refund Policy',
+    disclaimerLabel: 'Disclaimer',
     contactLabel: 'Contact Support',
   },
   zh: {
@@ -118,7 +127,8 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
     policyLinksLabel: '支付条款与相关声明',
     termsLabel: '服务条款',
     privacyLabel: '隐私政策',
-    disclaimerLabel: '免责声明与退款政策',
+    refundLabel: '退款政策',
+    disclaimerLabel: '免责声明',
     contactLabel: '联系支持',
   },
   ru: {
@@ -162,7 +172,8 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
     policyLinksLabel: 'Условия и правовая информация',
     termsLabel: 'Условия использования',
     privacyLabel: 'Политика конфиденциальности',
-    disclaimerLabel: 'Отказ от ответственности и возврат',
+    refundLabel: 'Политика возврата',
+    disclaimerLabel: 'Отказ от ответственности',
     contactLabel: 'Поддержка',
   },
   de: {
@@ -206,7 +217,8 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
     policyLinksLabel: 'Richtlinien & Bedingungen',
     termsLabel: 'Nutzungsbedingungen',
     privacyLabel: 'Datenschutz',
-    disclaimerLabel: 'Haftungsausschluss & Erstattung',
+    refundLabel: 'Rückerstattungsrichtlinie',
+    disclaimerLabel: 'Haftungsausschluss',
     contactLabel: 'Kontakt & Support',
   },
   fr: {
@@ -250,7 +262,8 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
     policyLinksLabel: 'Conditions et politiques',
     termsLabel: 'Conditions d’utilisation',
     privacyLabel: 'Confidentialité',
-    disclaimerLabel: 'Avertissement et remboursement',
+    refundLabel: 'Politique de remboursement',
+    disclaimerLabel: 'Avertissement',
     contactLabel: 'Contacter le support',
   },
   es: {
@@ -294,14 +307,15 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
     policyLinksLabel: 'Políticas y condiciones',
     termsLabel: 'Términos de servicio',
     privacyLabel: 'Privacidad',
-    disclaimerLabel: 'Aviso legal y reembolsos',
+    refundLabel: 'Política de reembolso',
+    disclaimerLabel: 'Aviso legal',
     contactLabel: 'Soporte',
   },
 }
 
 const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   en: {
-    eyebrow: 'Last updated: 7 December 2026',
+    eyebrow: 'Last updated: 24 December 2026',
     title: 'Terms of Service',
     intro: 'These Terms govern your access to Study in China Atlas (studyinchinaatlas.com), including the free directory, optional AI application tools, and one-time paid digital passes operated by Hanyu Yang (Henry Yang), sole proprietor of Study in China Atlas.',
     sections: [
@@ -348,7 +362,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   zh: {
-    eyebrow: '最后更新：2026-12-07',
+    eyebrow: '最后更新：2026-12-24',
     title: '服务条款',
     intro: '本服务条款适用于由 Hanyu Yang（Henry Yang）个人独立运营的「中国留学指南 / Study in China Atlas」(studyinchinaatlas.com)，涵盖免费目录查询、可选 AI 匹配工具及一次性付费数字方案。',
     sections: [
@@ -395,7 +409,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   ru: {
-    eyebrow: 'Обновлено: 07.12.2026',
+    eyebrow: 'Обновлено: 24.12.2026',
     title: 'Условия использования',
     intro: 'Настоящие Условия регулируют использование независимого сервиса Study in China Atlas (studyinchinaatlas.com), принадлежащего индивидуальному предпринимателю Hanyu Yang (Henry Yang), включая бесплатный каталог и платные цифровые пакеты.',
     sections: [
@@ -442,7 +456,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   de: {
-    eyebrow: 'Stand: 7. Dezember 2026',
+    eyebrow: 'Stand: 24. Dezember 2026',
     title: 'Nutzungsbedingungen',
     intro: 'Diese Bedingungen regeln die Nutzung von Study in China Atlas (studyinchinaatlas.com), betrieben von Hanyu Yang (Henry Yang) als Einzelunternehmer, einschließlich des kostenlosen Verzeichnisses und optionaler kostenpflichtiger Einmalpakete.',
     sections: [
@@ -489,7 +503,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   fr: {
-    eyebrow: 'Mise à jour : 7 décembre 2026',
+    eyebrow: 'Mise à jour : 24 décembre 2026',
     title: 'Conditions d’utilisation',
     intro: 'Les présentes Conditions régissent l’accès à Study in China Atlas (studyinchinaatlas.com), exploité à titre individuel par Hanyu Yang (Henry Yang), y compris l’annuaire gratuit et les packs numériques payants à paiement unique.',
     sections: [
@@ -536,7 +550,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   es: {
-    eyebrow: 'Última actualización: 7 de diciembre de 2026',
+    eyebrow: 'Última actualización: 24 de diciembre de 2026',
     title: 'Términos de servicio',
     intro: 'Estos Términos regulan el uso de Study in China Atlas (studyinchinaatlas.com), operado a título individual por Hanyu Yang (Henry Yang), incluyendo el directorio gratuito y los pases digitales opcionales de pago único.',
     sections: [
@@ -584,6 +598,249 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   },
 }
 
+const refundBase: Record<LaunchLocale, RefundPageCopy> = {
+  en: {
+    eyebrow: 'Last updated: 24 December 2026',
+    title: 'Refund Policy',
+    intro: 'This Refund Policy applies to all one-time digital passes sold on Study in China Atlas (studyinchinaatlas.com), operated by Hanyu Yang (Henry Yang) as sole proprietor.',
+    sections: [
+      {
+        title: '1. 14-day refund window',
+        paragraphs: [
+          'You may request a full refund within 14 calendar days of purchase for any one-time digital pass, including the Single-School Pack ($9.90 USD) and the 180-Day Season Pass ($29.00 USD, or the applicable localized regional price shown at checkout).',
+          'All purchases are one-time 180-day software passes with zero automatic renewals and zero recurring subscriptions.',
+        ],
+      },
+      {
+        title: '2. Authorized Merchant of Record',
+        paragraphs: [
+          'All online payments, applicable taxes/VAT, buyer receipts, and refunds are processed by Paddle.com Market Limited (Paddle.com), our authorized Merchant of Record.',
+        ],
+      },
+      {
+        title: '3. How to request a refund',
+        paragraphs: [
+          'To request a refund within 14 days, email support@studyinchinaatlas.com with your Paddle receipt or transaction ID, submit a request via /en/contact, or use the buyer support link on your Paddle receipt (paddle.net).',
+          'Approved refunds are returned to your original payment method according to Paddle.com and your card issuer or bank processing timelines.',
+        ],
+      },
+      {
+        title: '4. Upgrade credit & entitlement revocation',
+        paragraphs: [
+          'When a refund or chargeback is processed by Paddle.com, all paid pass entitlements linked to that order are automatically revoked.',
+          'If you purchased a Single-School Pack and later applied its 100% credit toward a Season Pass upgrade, refunding the original pack also revokes the upgrade entitlement that depended on that credit.',
+        ],
+      },
+      {
+        title: '5. Self-serve software scope',
+        paragraphs: [
+          'Study in China Atlas provides strictly self-serve admissions directory data, automated eligibility checklists, deadline alerts, and export tools. We do not offer admissions brokerage, manual writing services, or admission guarantees.',
+        ],
+      },
+    ],
+  },
+  zh: {
+    eyebrow: '最后更新：2026-12-24',
+    title: '退款政策',
+    intro: '本退款政策适用于由 Hanyu Yang（Henry Yang）个人独立运营的「中国留学指南 / Study in China Atlas」(studyinchinaatlas.com) 上的全部一次性付费数字通行证。',
+    sections: [
+      {
+        title: '一、14 天全额退款期限',
+        paragraphs: [
+          '自购买之日起 14 个自然日内，你可就任意一次性数字方案申请全额退款，包括「单校深度解锁包」（$9.90 USD）与「180 天申请季通行证」（$29.00 USD，或结账时展示的对应地区购买力优惠价）。',
+          '本站所有付费方案均为 180 天一次性买断数字工具，不包含自动续费或周期性订阅扣款。',
+        ],
+      },
+      {
+        title: '二、授权交易主体（Merchant of Record）',
+        paragraphs: [
+          '全部线上付款、适用税费/VAT 计算、正式电子收据及退款处理均由授权交易主体 Paddle.com Market Limited（Paddle.com）统一负责。',
+        ],
+      },
+      {
+        title: '三、如何申请退款',
+        paragraphs: [
+          '请在购买后 14 天内发送邮件至 support@studyinchinaatlas.com（附 Paddle 付款收据或交易编号）、通过 /zh/contact 提交请求，或直接通过 Paddle 付款收据上的买家支持入口（paddle.net）申请退款。',
+          '退款审核通过后，款项将由 Paddle.com 按原支付渠道退回，具体到账时间取决于银行或发卡机构处理进度。',
+        ],
+      },
+      {
+        title: '四、抵扣升级与权益自动回收',
+        paragraphs: [
+          '经 Paddle.com 处理完成退款或发生拒付后，对应订单解锁的全部付费权益将自动回收。',
+          '若你曾购买单校解锁包并将实付净额 100% 抵扣升级为申请季通行证，原单校订单退款后，依赖该笔抵扣生成的升级权益也将同步回收。',
+        ],
+      },
+      {
+        title: '五、自助软件服务定位',
+        paragraphs: [
+          'Study in China Atlas 仅提供 100% 自助式官源目录、自动化申请条件核查清单、截止提醒与导出工具，不提供留学中介撮合、人工代写服务或任何录取保证。',
+        ],
+      },
+    ],
+  },
+  ru: {
+    eyebrow: 'Обновлено: 24.12.2026',
+    title: 'Политика возврата средств',
+    intro: 'Настоящая Политика возврата распространяется на все разовые цифровые пакеты Study in China Atlas (studyinchinaatlas.com), принадлежащего Hanyu Yang (Henry Yang).',
+    sections: [
+      {
+        title: '1. Срок возврата 14 дней',
+        paragraphs: [
+          'Вы можете запросить полный возврат в течение 14 календарных дней с даты покупки любого разового пакета: Single-School Pack ($9.90 USD) или 180-Day Season Pass ($29.00 USD либо региональная цена, указанная при оплате).',
+          'Все покупки являются разовым доступом на 180 дней без автопродления и регулярных подписок.',
+        ],
+      },
+      {
+        title: '2. Авторизованный оператор расчётов (Merchant of Record)',
+        paragraphs: [
+          'Все онлайн-платежи, налоги/НДС, квитанции и возвраты обрабатываются Paddle.com Market Limited (Paddle.com) в качестве авторизованного Merchant of Record.',
+        ],
+      },
+      {
+        title: '3. Как запросить возврат',
+        paragraphs: [
+          'Напишите на support@studyinchinaatlas.com с номером квитанции или транзакции Paddle, воспользуйтесь страницей /ru/contact или ссылкой поддержки покупателей в квитанции Paddle (paddle.net).',
+          'Одобренные возвраты поступают на исходный способ оплаты в сроки, установленные Paddle.com и вашим банком.',
+        ],
+      },
+      {
+        title: '4. Зачёт апгрейда и отзыв доступа',
+        paragraphs: [
+          'При обработке возврата или чарджбэка через Paddle.com все платные права доступа по соответствующему заказу автоматически отзываются.',
+          'Если стоимость Single-School Pack была зачтена на 100% при переходе на Season Pass, возврат исходного заказа также отзывает апгрейд.',
+        ],
+      },
+      {
+        title: '5. Формат self-serve программного обеспечения',
+        paragraphs: [
+          'Study in China Atlas — исключительно самостоятельный SaaS-каталог и инструмент автоматической проверки требований без агентских услуг, написания текстов на заказ и гарантий зачисления.',
+        ],
+      },
+    ],
+  },
+  de: {
+    eyebrow: 'Stand: 24. Dezember 2026',
+    title: 'Rückerstattungsrichtlinie',
+    intro: 'Diese Rückerstattungsrichtlinie gilt für alle einmaligen digitalen Pakete von Study in China Atlas (studyinchinaatlas.com), betrieben von Hanyu Yang (Henry Yang).',
+    sections: [
+      {
+        title: '1. 14-Tage-Erstattungsfrist',
+        paragraphs: [
+          'Sie können innerhalb von 14 Kalendertagen nach dem Kauf eine volle Erstattung für jedes Einmalpaket beantragen, einschließlich des Single-School Pack ($9.90 USD) und des 180-Day Season Pass ($29.00 USD oder des im Checkout angezeigten regionalen Preises).',
+          'Alle Käufe sind einmalige 180-Tage-Zugänge ohne automatische Verlängerung oder Abonnement.',
+        ],
+      },
+      {
+        title: '2. Autorisierter Merchant of Record',
+        paragraphs: [
+          'Alle Online-Zahlungen, anfallenden Steuern/MwSt., Belege und Erstattungen werden von Paddle.com Market Limited (Paddle.com) als autorisiertem Merchant of Record abgewickelt.',
+        ],
+      },
+      {
+        title: '3. So beantragen Sie eine Erstattung',
+        paragraphs: [
+          'Senden Sie innerhalb von 14 Tagen eine E-Mail an support@studyinchinaatlas.com mit Ihrer Paddle-Beleg- oder Transaktionsnummer, nutzen Sie /de/contact oder den Support-Link auf Ihrem Paddle-Beleg (paddle.net).',
+          'Genehmigte Erstattungen werden über Paddle.com gemäß den Bearbeitungszeiten Ihrer Bank auf die ursprüngliche Zahlungsmethode zurückgebucht.',
+        ],
+      },
+      {
+        title: '4. Anrechnung beim Upgrade & Widerruf von Rechten',
+        paragraphs: [
+          'Sobald Paddle.com eine Erstattung oder Rückbuchung verarbeitet, werden alle zugehörigen kostenpflichtigen Zugriffsrechte automatisch widerrufen.',
+          'Wurde ein Single-School Pack zu 100 % auf ein Season-Pass-Upgrade angerechnet, widerruft die Erstattung des ursprünglichen Pakets auch das darauf basierende Upgrade.',
+        ],
+      },
+      {
+        title: '5. Reiner Self-Service-Softwareumfang',
+        paragraphs: [
+          'Study in China Atlas bietet ausschließlich Self-Service-Verzeichnisdaten, automatisierte Checklisten, Frist-Erinnerungen und Exporte – keine Vermittlungsagentur, keinen Schreibservice und keine Zulassungsgarantien.',
+        ],
+      },
+    ],
+  },
+  fr: {
+    eyebrow: 'Mise à jour : 24 décembre 2026',
+    title: 'Politique de remboursement',
+    intro: 'La présente Politique de remboursement s’applique à tous les pass numériques à paiement unique proposés sur Study in China Atlas (studyinchinaatlas.com), exploité par Hanyu Yang (Henry Yang).',
+    sections: [
+      {
+        title: '1. Délai de remboursement de 14 jours',
+        paragraphs: [
+          'Vous pouvez demander un remboursement intégral dans les 14 jours calendaires suivant l’achat de tout pass unique, y compris le Single-School Pack ($9.90 USD) et le 180-Day Season Pass ($29.00 USD ou le tarif régional affiché au paiement).',
+          'Tous les achats sont des accès logiciels uniques de 180 jours sans renouvellement automatique ni abonnement récurrent.',
+        ],
+      },
+      {
+        title: '2. Merchant of Record autorisé',
+        paragraphs: [
+          'Tous les paiements en ligne, taxes/TVA applicables, reçus acheteurs et remboursements sont traités par Paddle.com Market Limited (Paddle.com) en tant que Merchant of Record autorisé.',
+        ],
+      },
+      {
+        title: '3. Comment demander un remboursement',
+        paragraphs: [
+          'Envoyez un e-mail à support@studyinchinaatlas.com avec votre reçu ou identifiant de transaction Paddle, passez par /fr/contact ou utilisez le lien d’assistance figurant sur votre reçu Paddle (paddle.net).',
+          'Les remboursements approuvés sont reversés sur le moyen de paiement initial selon les délais de traitement de Paddle.com et de votre banque.',
+        ],
+      },
+      {
+        title: '4. Crédit de mise à niveau et révocation des droits',
+        paragraphs: [
+          'Lorsqu’un remboursement ou une rétrofacturation est traité par Paddle.com, tous les droits liés à la commande sont automatiquement révoqués.',
+          'Si un Single-School Pack a été crédité à 100 % vers un Season Pass, le remboursement du pack initial révoque également la mise à niveau associée.',
+        ],
+      },
+      {
+        title: '5. Périmètre logiciel en libre-service',
+        paragraphs: [
+          'Study in China Atlas fournit uniquement un annuaire en libre-service, des listes de contrôle automatisées, des alertes d’échéances et des exports : aucune agence d’admission, aucun service de rédaction et aucune garantie d’admission.',
+        ],
+      },
+    ],
+  },
+  es: {
+    eyebrow: 'Última actualización: 24 de diciembre de 2026',
+    title: 'Política de reembolso',
+    intro: 'Esta Política de reembolso se aplica a todos los pases digitales de pago único vendidos en Study in China Atlas (studyinchinaatlas.com), operado por Hanyu Yang (Henry Yang).',
+    sections: [
+      {
+        title: '1. Plazo de reembolso de 14 días',
+        paragraphs: [
+          'Puedes solicitar un reembolso completo dentro de los 14 días naturales posteriores a la compra de cualquier pase único, incluidos Single-School Pack ($9.90 USD) y 180-Day Season Pass ($29.00 USD o el precio regional mostrado al pagar).',
+          'Todas las compras son accesos únicos de 180 días sin renovaciones automáticas ni suscripciones recurrentes.',
+        ],
+      },
+      {
+        title: '2. Merchant of Record autorizado',
+        paragraphs: [
+          'Todos los pagos en línea, impuestos/IVA aplicables, recibos y reembolsos son procesados por Paddle.com Market Limited (Paddle.com) como Merchant of Record autorizado.',
+        ],
+      },
+      {
+        title: '3. Cómo solicitar un reembolso',
+        paragraphs: [
+          'Escribe a support@studyinchinaatlas.com indicando tu recibo o ID de transacción de Paddle, envía tu solicitud en /es/contact o usa el enlace de soporte al comprador en tu recibo de Paddle (paddle.net).',
+          'Los reembolsos aprobados se devuelven al método de pago original según los plazos de procesamiento de Paddle.com y tu banco.',
+        ],
+      },
+      {
+        title: '4. Crédito de mejora y revocación de accesos',
+        paragraphs: [
+          'Cuando Paddle.com procesa un reembolso o contracargo, los derechos del pase asociados a esa orden se revocan automáticamente.',
+          'Si compraste un Single-School Pack y aplicaste su crédito del 100 % para mejorar al Season Pass, el reembolso del paquete original también revoca la mejora dependiente de ese crédito.',
+        ],
+      },
+      {
+        title: '5. Alcance de software autogestionado',
+        paragraphs: [
+          'Study in China Atlas ofrece exclusivamente un directorio autogestionado, listas automatizadas de requisitos, alertas de plazos y exportaciones; sin servicios de agencia, redacción de ensayos ni garantías de admisión.',
+        ],
+      },
+    ],
+  },
+}
+
 /** Return localized public Pricing page copy merged with canonical paywall prices/features. */
 export function getPricingPageCopy(locale: LaunchLocale) {
   return {
@@ -595,4 +852,9 @@ export function getPricingPageCopy(locale: LaunchLocale) {
 /** Return localized public Terms of Service page copy. */
 export function getTermsPageCopy(locale: LaunchLocale): TermsPageCopy {
   return termsBase[locale]
+}
+
+/** Return localized public Refund Policy page copy. */
+export function getRefundPageCopy(locale: LaunchLocale): RefundPageCopy {
+  return refundBase[locale]
 }

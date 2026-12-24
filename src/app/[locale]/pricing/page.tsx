@@ -34,7 +34,7 @@ const certaintyRowsByLocale: Record<LaunchLocale, {
       ['CSCA 本科新考 & HSK 门槛', '临近截止才发现缺少 CSCA 必考科目或语言门槛不符。', '基于本机简历解析预先核验专业匹配度、HSK 与 CSCA 要求缺口。'],
       ['学费与“奖学金抽成税”', '常见 $500–$2,585 服务费或所谓“全奖成功费”。', '0% 院校返佣、0% 奖学金抽成；目录免费，深评工具仅 $9.90 / ¥69 起。'],
       ['申请条件与时间线核查', '流程不透明，常跨届沿用通用清单而遗漏院系前置要求。', '自动化对照官网条件核对材料完整性、差距诊断与分阶段申请时间线导出。'],
-      ['官方网申安全与截止防漏', '材料与汇款经中间人转手，状态黑箱。', '100% 直达大学官方申请端口 + 免费截止提醒邮件 + 日历 `.ics` 导出。'],
+      ['官方网申安全与截止防漏', '材料与汇款经中间人转手，状态黑箱。', '100% 直达大学官方申请端口 + 免费截止提醒邮件 + 日历 .ics 导出。'],
     ],
   },
   ru: {
@@ -46,7 +46,7 @@ const certaintyRowsByLocale: Record<LaunchLocale, {
       ['Пороги CSCA и HSK', 'Риск поздно узнать об обязательных предметах.', 'Локальная проверка резюме и требований до подачи.'],
       ['Комиссии со стипендий', 'Сборы до $2,585 за «гарантию гранта».', '0 % комиссии: каталог бесплатный, AI-пакеты от $9.90 (PPP $14.90–$19).'],
       ['Готовность требований и этапы', 'Непрозрачные шаги и общие списки.', 'Структурный чек-лист официальных требований и календарь этапов подачи.'],
-      ['Контроль сроков и безопасность', 'Посредник управляет аккаунтом.', 'Ваши документы, официальные порталы, бесплатные напоминания и `.ics`.'],
+      ['Контроль сроков и безопасность', 'Посредник управляет аккаунтом.', 'Ваши документы, официальные порталы, бесплатные напоминания и .ics.'],
     ],
   },
   de: {
@@ -58,7 +58,7 @@ const certaintyRowsByLocale: Record<LaunchLocale, {
       ['CSCA- & HSK-Anforderungen', 'Späte Entdeckung fehlender Nachweise.', 'Privater Browser-CV-Abgleich zeigt Lücken vor Fristablauf.'],
       ['Stipendien-Gebühren', 'Hohe Erfolgs- und Servicegebühren.', '0 % Provision, 0 % Stipendiensteuer; $0 Katalog oder $9.90 / $29 Paket.'],
       ['Anforderungs- & Zeitplan-Check', 'Standardlisten ohne Fachbereichsprüfung.', 'Strukturierte Voraussetzungs-Checkliste und Meilenstein-Zeitplan.'],
-      ['Portalsicherheit & Fristen', 'Abhängigkeit von Dritten.', 'Direktes Portal-Login + kostenlose Frist-Alerts + `.ics`-Export.'],
+      ['Portalsicherheit & Fristen', 'Abhängigkeit von Dritten.', 'Direktes Portal-Login + kostenlose Frist-Alerts + .ics-Export.'],
     ],
   },
   fr: {
@@ -70,7 +70,7 @@ const certaintyRowsByLocale: Record<LaunchLocale, {
       ['Prérequis CSCA & HSK', 'Découverte tardive d’épreuves obligatoires.', 'Vérification locale de votre CV face aux critères officiels.'],
       ['Taxes sur bourses', 'Frais de dossier ou de succès jusqu’à $2,585.', '0 % commission, 0 % prélevé sur les bourses ; packs dès $9.90.'],
       ['Vérification des prérequis et calendrier', 'Listes génériques sans contrôle officiel.', 'Liste structurée des pièces officielles et planificateur d’échéances.'],
-      ['Contrôle et sécurité', 'Dossier géré par un tiers.', 'Candidature directe sur le portail officiel + alertes gratuites + `.ics`.'],
+      ['Contrôle et sécurité', 'Dossier géré par un tiers.', 'Candidature directe sur le portail officiel + alertes gratuites + .ics.'],
     ],
   },
   es: {
@@ -82,7 +82,7 @@ const certaintyRowsByLocale: Record<LaunchLocale, {
       ['Requisitos CSCA y HSK', 'Riesgo de detectar tarde materias obligatorias.', 'Revisión privada de CV en tu navegador antes de aplicar.'],
       ['Tasas sobre becas', 'Cargos elevados por «beca garantizada».', '0 % comisión; directorio gratis o packs opcionales desde $9.90.'],
       ['Control de requisitos y calendario', 'Listas genéricas sin validar la facultad.', 'Lista automatizada de requisitos oficiales y cronograma de hitos.'],
-      ['Control y seguridad', 'Intermediarios externos.', 'Portales oficiales directos + alertas gratuitas + exportación `.ics`.'],
+      ['Control y seguridad', 'Intermediarios externos.', 'Portales oficiales directos + alertas gratuitas + exportación .ics.'],
     ],
   },
 }
@@ -230,6 +230,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
             <a className="text-link" href="mailto:support@studyinchinaatlas.com">support@studyinchinaatlas.com</a>
             <Link className="text-link" href={`/${locale}/terms`}>{copy.termsLabel}</Link>
             <Link className="text-link" href={`/${locale}/privacy`}>{copy.privacyLabel}</Link>
+            <Link className="text-link" href={`/${locale}/refund`}>{copy.refundLabel}</Link>
             <Link className="text-link" href={`/${locale}/disclaimer`}>{copy.disclaimerLabel}</Link>
             <Link className="text-link" href={`/${locale}/contact`}>{copy.contactLabel}</Link>
           </div>
