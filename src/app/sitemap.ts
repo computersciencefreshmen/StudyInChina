@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { indexedLocales } from '@/i18n/config'
+import { caseSitemapPaths } from '@/lib/cases/discovery'
 import { getTodayDate } from '@/lib/data/freshness'
 import * as dataLoad from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
@@ -49,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
   const releaseDate = getDataReleaseDate(data)
   const entries = [
+    ...caseSitemapPaths(today),
     ...staticPaths.map((path) => ({ path, lastModified: releaseDate })),
     ...data.universities.map((item) => ({ path: `universities/${item.slug}`, lastModified: item.verifiedAt })),
     ...data.programs

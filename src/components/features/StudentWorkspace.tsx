@@ -2,6 +2,7 @@
 
 import Script from 'next/script'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
 import { studentWorkspaceCopy } from '@/i18n/student-workspace'
 import { FAVORITES_EVENT, FAVORITES_KEY, parseFavorites } from '@/lib/favorites'
@@ -121,6 +122,7 @@ export function StudentWorkspace({
       setSent(true)
       return
     }
+    trackGrowth('sign_in')
     setEmail('')
     setCode('')
     setSent(false)

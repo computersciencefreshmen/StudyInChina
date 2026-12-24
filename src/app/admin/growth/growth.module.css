@@ -1,0 +1,24 @@
+.dashboard { max-width: 83rem; margin: 0 auto; padding: clamp(1.2rem, 4vw, 3rem); line-height: 1.7; }
+.dashboard h1 { font-size: clamp(1.6rem, 4vw, 2.25rem); margin: 0; }
+.dashboard h2 { font-size: 1.18rem; }
+.dashboard a { text-underline-offset: .2em; }
+.dashboard p { color: var(--atlas-ink-soft); font-size: .94rem; }
+.dashboard header, .controls { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.dashboard header { justify-content: space-between; margin-top: 1.2rem; }
+.controls { margin-block: 1rem; }
+.controls :is(button,select) { border: 1px solid var(--atlas-line-strong); padding: .55rem 1rem; max-width: 100%; color: inherit; background: var(--atlas-paper-bright); border-radius: .6rem; cursor: pointer; }
+.controls button[aria-pressed="true"] { background: var(--atlas-ink); color: var(--atlas-paper); }
+.controls button:disabled { cursor: wait; opacity: .6; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: .66rem; }
+.summary div { padding: 1.1rem; border-radius: .9rem; background: var(--atlas-paper-bright); border: 1px solid var(--atlas-line); }
+.summary div:nth-child(3), .summary div:nth-child(4) { background: var(--atlas-jade-pale); }
+.summary dt { font-size: .96rem; }
+.summary dd { font: 550 2rem/1.4 var(--atlas-font-display); margin: .5rem 0 0; }
+.table { overflow: auto; max-height: 62vh; border-radius: .8rem; border: 1px solid var(--atlas-line); }
+.table table { border-collapse: separate; border-spacing: 0; width: 100%; background: var(--atlas-paper-bright); text-align: right; font-variant-numeric: tabular-nums; }
+.table th, .table td { white-space: nowrap; padding: .8rem 1rem; border-bottom: 1px solid var(--atlas-line); }
+.table th:first-child { position: sticky; left: 0; text-align: left; z-index: 1; max-width: min(43vw,20rem); white-space: normal; overflow-wrap: anywhere; background: var(--atlas-paper-bright); }
+.table thead th, .table thead th:first-child { background: var(--atlas-paper-deep); position: sticky; top: 0; z-index: 2; }
+.table thead th:first-child { z-index: 3; }
+.table small { display: block; font-weight: 400; color: var(--atlas-ink-soft); }
+.dashboard section { max-width: 64rem; padding-block: 1.3rem; }

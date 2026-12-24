@@ -688,13 +688,14 @@ interface SqlDriver {
   batch(statements: Array<{ sql: string; params?: SqlValue[] }>): Promise<void>
 }
 
-class TursoSqlDriver implements SqlDriver {
+export class TursoSqlDriver implements SqlDriver {
   readonly kind = 'turso' as const
   private schemaPromise: Promise<void> | null = null
 
   constructor(
     private readonly baseUrl: string,
     private readonly authToken: string,
+    private readonly schemaSql = DURABLE_LEDGER_SCHEMA_SQL,
   ) {}
 
   private endpoint(): string {
@@ -704,7 +705,7 @@ class TursoSqlDriver implements SqlDriver {
 
   private async ensureSchema(): Promise<void> {
     if (!this.schemaPromise) {
-      const statements = DURABLE_LEDGER_SCHEMA_SQL
+      const statements = this.schemaSql
         .split(';')
         .map(s => s.trim())
         .filter(Boolean)

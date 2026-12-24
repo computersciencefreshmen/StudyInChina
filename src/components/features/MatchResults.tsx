@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type Ref } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
 import { applicationChecklistCopy } from '@/i18n/application-checklist'
 import type { MatchSortMode } from '@/i18n/match-results'
@@ -88,7 +89,13 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
   const activeSelectedIds = selectedIds.filter(id => allShownRows.has(id))
   const selectedCycles = activeSelectedIds.map(id => allShownRows.get(id)!).filter(Boolean)
 
+  function openResult(match: Match, initialSection: 'overview' | 'advisor') {
+    trackGrowth('program_view')
+    setOpen({ match, initialSection })
+  }
+
   function toggleSelect(cycleId: string) {
+    if (activeSelectedIds.length < 4 && !activeSelectedIds.includes(cycleId)) trackGrowth('save')
     updateChecklist(prev => {
       const valid = prev.selectedIds.filter(id => allShownRows.has(id))
       const nextIds = valid.includes(cycleId)
@@ -115,8 +122,8 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
     cachedVerdict={advisorCache[advisorKey(match.row.cycleId)]?.evaluation?.fitVerdict}
     isEvaluating={Boolean(loadingMap[advisorKey(match.row.cycleId)]?.evaluating)}
     onToggleSelect={() => toggleSelect(match.row.cycleId)}
-    onOpen={() => setOpen({ match, initialSection: 'overview' })}
-    onOpenAdvisor={() => setOpen({ match, initialSection: 'advisor' })} />
+    onOpen={() => openResult(match, 'overview')}
+    onOpenAdvisor={() => openResult(match, 'advisor')} />
 
   return <section className={styles.results} aria-labelledby="match-results">
     <div className={styles.resultHeading}>
@@ -159,7 +166,10 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
         <p>{selectedCycles.length === 1 ? c.barHintOne : selectedCycles.map(row => `${row.university} · ${row.name}`).join(' / ')}</p>
       </div>
       <div className={styles.checklistBarActions}>
-        <Button size="small" onClick={() => setChecklistOpen(true)}>
+        <Button size="small" onClick={() => {
+          if (selectedCycles.length >= 2) trackGrowth('compare')
+          setChecklistOpen(true)
+        }}>
           {selectedCycles.length >= 2 ? c.openDiff : c.openSample}
         </Button>
         <Button variant="secondary" size="small" onClick={() => updateChecklist(prev => ({ ...prev, selectedIds: [] }))}>{c.clearSelection}</Button>

@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import sitemap from '@/app/sitemap'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import { getUnifiedCatalogData } from '@/lib/data/load'
+import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
+import { applicationCases } from '@/lib/cases/catalog'
 import {
   isIndexableCity,
   isIndexableProgram,
@@ -26,6 +28,10 @@ describe('localized sitemap', () => {
       expect(paths).toContain(`/${locale}/match`)
       expect(paths).toContain(`/${locale}/pricing`)
       expect(paths).toContain(`/${locale}/terms`)
+      expect(paths).toContain(`/${locale}/cases`)
+      for (const item of applicationCases) {
+        expect(paths).toContain(`/${locale}/cases/${item.slug}`)
+      }
     }
     expect(paths.some((path) => ['de', 'fr', 'es'].some((locale) => path === `/${locale}` || path.startsWith(`/${locale}/`)))).toBe(false)
     expect(paths.some((path) => path === '/pt' || path.startsWith('/pt/'))).toBe(false)
@@ -37,8 +43,8 @@ describe('localized sitemap', () => {
   }, 15_000)
 
   it('keeps thin records accessible but excludes them from discovery feeds', async () => {
-    const data = await getCatalogData()
     const today = getTodayDate()
+    const data = await getUnifiedCatalogData(today)
     const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname)
     const detailCount = (segment: string) => paths.filter((path) => (
       new RegExp(`^/(en|zh|ru)/${segment}/[^/]+$`).test(path)
@@ -47,7 +53,7 @@ describe('localized sitemap', () => {
     const indexablePrograms = data.programs.filter((program) => (
       isIndexableProgram(program, data.admissionCycles, today)
     )).length
-    const indexableScholarships = data.scholarships.filter(isIndexableScholarship).length
+    const indexableScholarships = getMergedCatalogScholarships(data.scholarships).filter(isIndexableScholarship).length
     const indexableCities = data.cities.filter((city) => (
       isIndexableCity(city, data.universities)
     )).length

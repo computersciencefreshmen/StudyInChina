@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { cvFeatureCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
@@ -413,6 +414,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     const hasCore = Boolean(choices.education || choices.language || choices.budget || choices.intake || choices.degree || choices.field)
     if (reading || !hasCore || matchRequest.current) return
     setSearchError(false)
+    trackGrowth('match_start')
     setLastAttempted(choices)
     const request = new AbortController()
     matchRequest.current = request
@@ -427,6 +429,9 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       if (request.signal.aborted) return
       setConfirmed(choices)
       setResult(matches)
+      trackGrowth('match_complete')
+      // Near misses and soft fallback suggestions alone don't count as matches.
+      if (matches.totals.matching > 0) trackGrowth('match_with_results')
     } catch {
       if (!request.signal.aborted) {
         setResult(null)

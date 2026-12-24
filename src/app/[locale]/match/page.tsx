@@ -82,7 +82,7 @@ export default async function MatchPage({
 
   const matchJsonLd = buildMatchToolJsonLd(locale)
 
-  return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch locale={locale} intakeOptions={intakeOptions}
+  return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch key={JSON.stringify(initialFilters)} locale={locale} intakeOptions={intakeOptions}
       initialFilters={initialFilters}
       poolStats={poolStats}
       cvSiteKey={process.env.CV_MINIMAX_API_KEY ? feedbackChallengeSiteKey() : undefined}

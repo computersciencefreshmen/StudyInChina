@@ -1,0 +1,70 @@
+import { caseCopy } from '@/i18n/application-cases'
+import type { IndexedLocale } from '@/i18n/config'
+import { siteUrl } from '@/lib/site'
+import { applicationCases, type ApplicationCase } from './catalog'
+
+export function currentCases(today: string) {
+  return applicationCases.filter(item => item.validThrough >= today)
+}
+
+export function caseMatchHref(item: ApplicationCase, locale: IndexedLocale) {
+  const { degree, field, language } = item.filters
+  const params = new URLSearchParams({ degree })
+  if (language) params.set('language', language)
+  if (field) params.set('field', field)
+  return `/${locale}/match?${params.toString()}#match-filters`
+}
+
+export function caseSitemapPaths(today: string) {
+  const latest = applicationCases.map(item => item.reviewed).sort().at(-1) ?? today
+  return [
+    { path: 'cases', lastModified: latest },
+    ...currentCases(today).map(item => ({ path: `cases/${item.slug}`, lastModified: item.reviewed })),
+  ]
+}
+
+export function caseLibraryJsonLd(locale: IndexedLocale, items: readonly ApplicationCase[]) {
+  const url = new URL(`/${locale}/cases`, siteUrl).href
+  return {
+    '@context': 'https://schema.org', '@type': 'CollectionPage',
+    name: caseCopy[locale].heading, description: caseCopy[locale].subtitle, url, inLanguage: locale,
+    mainEntity: {
+      '@type': 'ItemList', numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        '@type': 'ListItem', position: index + 1, name: item.title[locale], url: `${url}/${item.slug}`,
+      })),
+    },
+  }
+}
+
+export function caseArticleJsonLd(locale: IndexedLocale, item: ApplicationCase) {
+  const url = new URL(`/${locale}/cases/${item.slug}`, siteUrl).href
+  return {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: item.title[locale], description: item.answer[locale],
+    inLanguage: locale, url, mainEntityOfPage: url, dateModified: item.reviewed,
+    articleSection: caseCopy[locale].topics[item.topic],
+    author: { '@type': 'Organization', name: 'Study in China Atlas', url: siteUrl.href },
+    citation: item.sources.map(source => ({
+      '@type': 'CreativeWork', name: source.title[locale], url: source.url,
+    })),
+  }
+}
+
+export function caseDigest(today: string, full = false) {
+  return [
+    '## Application cases',
+    '',
+    `- [Application cases](${new URL('/en/cases', siteUrl)}) · [中文](${new URL('/zh/cases', siteUrl)}) · [Русский](${new URL('/ru/cases', siteUrl)})`,
+    'Illustrative applicant profiles. Verify each application track with the university before applying.',
+    ...currentCases(today).flatMap(item => [
+      `- [${item.title.en}](${new URL('/en/cases/' + item.slug, siteUrl)})`,
+      ...(full ? [
+        `  - ${item.answer.en} ${item.caution.en}`,
+        `  - Reviewed ${item.reviewed}`,
+        ...item.sources.map(source => `  - [${source.title.en}](${source.url})`),
+      ] : []),
+    ]),
+    '',
+  ]
+}

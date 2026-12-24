@@ -20,6 +20,7 @@ import { getApplicationState, type ApplicationState } from '@/lib/data/admission
 import { isCurrentAdmissionYear, trackMatchesProgram } from '@/lib/data/cycle-scope'
 import { degreeLabels, disciplineLabels, languageLabel } from '@/lib/data/labels'
 import { getTodayDate, isCurrentVerifiedRecord } from '@/lib/data/freshness'
+import { trackGrowth } from '@/lib/growth/client'
 import { MAX_COMPARE } from '@/lib/favorites'
 import { useFavorites } from './useFavorites'
 import { FavoriteButton } from './FavoriteButton'
@@ -263,6 +264,11 @@ export function FavoritesView({
     void load()
     return () => controller.abort()
   }, [favorites, ready, retryKey, locale])
+
+  const compareCount = compared.length + comparedCollected.length
+  useEffect(() => {
+    if (compareCount >= 2) trackGrowth('compare')
+  }, [compareCount])
 
   const toggleCompare = (id: string) => setSelected((current) => {
     const available = current.filter((item) => favorites.includes(item))

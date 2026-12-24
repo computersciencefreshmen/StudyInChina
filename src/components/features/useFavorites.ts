@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import { FAVORITES_EVENT, FAVORITES_KEY, parseFavorites } from '@/lib/favorites'
 
 const EMPTY_SNAPSHOT = '[]'
@@ -28,6 +29,7 @@ export function useFavorites() {
     const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
     window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(next))
     window.dispatchEvent(new Event(FAVORITES_EVENT))
+    if (next.length > current.length) trackGrowth('save')
   }, [])
 
   return { favorites, ready, toggle }
