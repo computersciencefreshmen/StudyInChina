@@ -155,10 +155,10 @@ describe('wave F data expansion', () => {
     expect(datedCount).toBeGreaterThanOrEqual(91)
   })
 
-  it('country tracks have 56 unique entries including india, morocco, cambodia, mongolia and zero non-comment backticks in country-shard-emea-south-asia.ts', () => {
+  it('country tracks have 60 unique entries including india, morocco, cambodia, mongolia and zero non-comment backticks in country-shard-emea-south-asia.ts', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(56)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(56)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
 
     for (const slug of WAVE_F_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

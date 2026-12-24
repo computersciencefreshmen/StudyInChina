@@ -62,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...guides.map((item) => ({ path: `guides/${item.slug}`, lastModified: item.updatedAt })),
   ]
   const enOnlyCountryEntries: MetadataRoute.Sitemap = (
-    ['thailand', 'vietnam', 'indonesia', 'bangladesh', 'nigeria', 'kazakhstan', 'malaysia', 'uzbekistan', 'kenya', 'ghana', 'egypt', 'myanmar', 'ethiopia', 'tanzania', 'nepal', 'india', 'morocco', 'cambodia', 'mongolia', 'laos', 'sri-lanka', 'zimbabwe', 'saudi-arabia', 'south-africa', 'kyrgyzstan', 'algeria', 'cameroon', 'turkmenistan', 'tajikistan', 'iraq', 'jordan', 'philippines', 'turkey', 'brazil', 'peru', 'pakistan', 'south-korea', 'japan', 'singapore', 'united-states', 'united-kingdom', 'germany', 'france', 'canada', 'australia', 'spain', 'italy', 'united-arab-emirates', 'mexico', 'colombia', 'poland', 'netherlands', 'sweden', 'argentina', 'chile'] as const
+    ['thailand', 'vietnam', 'indonesia', 'bangladesh', 'nigeria', 'kazakhstan', 'malaysia', 'uzbekistan', 'kenya', 'ghana', 'egypt', 'myanmar', 'ethiopia', 'tanzania', 'nepal', 'india', 'morocco', 'cambodia', 'mongolia', 'laos', 'sri-lanka', 'zimbabwe', 'saudi-arabia', 'south-africa', 'kyrgyzstan', 'algeria', 'cameroon', 'turkmenistan', 'tajikistan', 'iraq', 'jordan', 'philippines', 'turkey', 'brazil', 'peru', 'pakistan', 'south-korea', 'japan', 'singapore', 'united-states', 'united-kingdom', 'germany', 'france', 'canada', 'australia', 'spain', 'italy', 'united-arab-emirates', 'mexico', 'colombia', 'poland', 'netherlands', 'sweden', 'argentina', 'chile', 'azerbaijan', 'belarus', 'uganda', 'oman'] as const
   ).map((slug) => {
     const enUrl = new URL(`/en/countries/${slug}`, siteUrl).toString()
     return {

@@ -174,18 +174,18 @@ describe('wave G 100% coverage expansion', () => {
     }
   })
 
-  it('merges 25 scholarship shards into 1,050 unique scholarships covering all 296/296 unified universities', async () => {
+  it('merges 26 scholarship shards into 1,100 unique scholarships covering all 296/296 unified universities', async () => {
     expect(SHARD_11_ADDITIONS).toHaveLength(32)
     expect(SHARD_12_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)
     expect(Object.keys(SHARD_12_ENRICHMENT)).toHaveLength(32)
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(694)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1050)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(744)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1100)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1050)
+    expect(merged).toHaveLength(1100)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -207,10 +207,10 @@ describe('wave G 100% coverage expansion', () => {
     expect(uncovered).toEqual([])
   }, 20_000)
 
-  it('exposes 56 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
+  it('exposes 60 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(56)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(56)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
 
     for (const slug of WAVE_G_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)
