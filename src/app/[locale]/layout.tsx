@@ -165,6 +165,21 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
           {
             label:
               locale === 'zh'
+                ? '退款政策'
+                : locale === 'ru'
+                  ? 'Политика возврата'
+                  : locale === 'de'
+                    ? 'Rückerstattungsrichtlinie'
+                    : locale === 'fr'
+                      ? 'Politique de remboursement'
+                      : locale === 'es'
+                        ? 'Política de reembolso'
+                        : 'Refund Policy',
+            href: `/${locale}/refund`,
+          },
+          {
+            label:
+              locale === 'zh'
                 ? '账号与数据删除'
                 : locale === 'ru'
                   ? 'Удаление аккаунта'
