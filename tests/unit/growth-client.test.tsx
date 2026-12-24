@@ -31,7 +31,7 @@ const request = vi.fn(async (url: string, init?: RequestInit) => {
       reasons: [],
     }] : []
     return Response.json({
-      matches, nearMatches: [], totals: { matching: matches.length, conflicts: 0 }, evaluatedOn: '2026-12-24',
+      matches, nearMatches: [], totals: { matching: matches.length, confirmed: matches.length, conflicts: 0 }, evaluatedOn: '2026-12-24',
     })
   }
   if (url === '/api/student/session' && init?.method === 'POST') {
@@ -182,6 +182,7 @@ describe('conversion signals', () => {
       fireEvent.submit(container.querySelector('form')!)
       const title = await screen.findByRole('button', { name: 'Test program' })
       expect(names()).toContain('match_with_results')
+      expect(names()).toContain('match_verified')
       fireEvent.click(screen.getByRole('button', { name: /☆/ }))
       fireEvent.click(title)
       await waitFor(() => expect(names()).toContain('program_view'))

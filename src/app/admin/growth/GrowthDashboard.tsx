@@ -12,7 +12,8 @@ const metrics = [
   ['visit', '访问'], ['cases_view', '案例库'], ['case_view', '查看案例'],
   ['source_open', '核对来源'], ['case_match_click', '进入匹配'], ['case_activated', '案例激活'],
   ['activation_rate', '激活率'], ['match_start', '提交匹配'], ['match_complete', '匹配完成'],
-  ['match_with_results', '获得结果'], ['program_view', '项目详情'], ['save', '收藏'], ['compare', '比较'],
+  ['match_with_results', '获得结果'], ['match_verified', '有已核验匹配'],
+  ['program_view', '项目详情'], ['save', '收藏'], ['compare', '比较'],
   ['sign_in', '登录'], ['pricing_view', '看价格'], ['checkout_start', '发起结账'],
   ['purchase', '正式付款'], ['purchase_test', '测试付款'],
 ] as const
@@ -54,7 +55,7 @@ export function GrowthDashboard({ titles }: { titles: Record<string, string> }) 
   }
 
   const report = typeof state === 'object' ? state : null
-  const rows = report && (detail
+  const rows: Array<Report['rows'][number] | Report['bySource'][number]> | null = report && (detail
     ? report.rows.filter(row => !caseSlug || caseSlug === row.caseSlug)
     : report.bySource).slice().sort((a, b) => detail
     ? b.counts.case_view - a.counts.case_view : b.counts.visit - a.counts.visit)
@@ -93,7 +94,7 @@ export function GrowthDashboard({ titles }: { titles: Record<string, string> }) 
           <thead><tr><th scope="col">{detail ? '来源 / 媒介 / 活动 / 案例' : '首次来源'}</th>
             {metrics.map(([key, label]) => <th key={key} scope="col">{label}</th>)}</tr></thead>
           <tbody>{rows.map(row => {
-            const group = 'caseSlug' in row ? row as Report['rows'][number] : null
+            const group = 'caseSlug' in row ? row : null
             return <tr key={JSON.stringify([row.source, group?.medium, group?.campaign, group?.caseSlug])}>
               <th scope="row">{row.source}
                 {group && <> / {group.medium || '—'} / {group.campaign || '—'}
@@ -107,6 +108,7 @@ export function GrowthDashboard({ titles }: { titles: Record<string, string> }) 
       </div> : <p role="status">当前区间或所选案例暂无记录。</p>}
       <section>
         <h2>如何读这张表</h2>
+        <p>“获得结果”包含条件无冲突但仍需核实的项目。“有已核验匹配”要求至少一个项目来源已核验，且所选条件没有未知项。两者都不代表获得录取。</p>
         <p>数字是各阶段去重后的会话数。来源按首次访问保留，后续操作归到最近浏览的案例。一个会话可能涉及多篇案例，请勿将各行相加。全站指标不随案例筛选变化。</p>
         <p>正式付款和测试付款分开统计。只计入 24 小时内能关联到结账、通过支付方验签并已入账的正金额付款会话，不能用来计算订单量或退款后的净收入。停用追踪或网络中断可能导致漏记。</p>
       </section>

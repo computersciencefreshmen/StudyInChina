@@ -11,13 +11,13 @@ export function casesHref(locale: LaunchLocale) {
 
 export const caseCopy = {
   en: {
-    heading: 'Application cases', meta: 'Study in China: application cases by university',
+    heading: 'Application cases', meta: 'Study in China application cases by university',
     subtitle: 'Find a question like yours. Compare the university notices, then use the same criteria to find programs in AI Match.',
     category: 'Browse by topic', all: 'All cases',
     topics: { deadlines: 'Deadlines', funding: 'Scholarships', tuition: 'Costs', language: 'Language' },
     degrees: { bachelor: 'Bachelor’s', master: 'Master’s', doctorate: 'Doctorate' },
     languages: { English: 'Taught in English', Chinese: 'Taught in Chinese' },
-    note: 'These examples use fictional applicant profiles and published university requirements. They describe decisions, not admission outcomes.',
+    note: 'These examples use fictional applicant profiles and published university requirements. They illustrate how to make a decision and do not predict admission.',
     sample: 'Example applicant', checked: 'Sources checked', facts: 'What the notices say',
     plan: 'What to do next', sources: 'University sources', explore: 'Explore further',
     verify: 'Before you apply', match: 'Open AI Match', custom: 'Try these criteria',

@@ -432,6 +432,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       trackGrowth('match_complete')
       // Near misses and soft fallback suggestions alone don't count as matches.
       if (matches.totals.matching > 0) trackGrowth('match_with_results')
+      if ((matches.totals.confirmed ?? 0) > 0) trackGrowth('match_verified')
     } catch {
       if (!request.signal.aborted) {
         setResult(null)

@@ -13,6 +13,9 @@ import {
 } from '@/lib/seo/indexability'
 import { siteUrl } from '@/lib/site'
 
+// Time-sensitive cases and admission cycles must age out between deployments.
+export const revalidate = 3600
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const today = getTodayDate()
   const data = typeof dataLoad.getUnifiedCatalogData === 'function'

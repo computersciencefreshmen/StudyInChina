@@ -18,7 +18,7 @@ export const growthCampaigns = [
 // Payment events are reserved for verified server-side webhooks.
 export const growthEventNames = [
   'visit', 'cases_view', 'case_view', 'source_open', 'case_match_click', 'match_start',
-  'match_complete', 'match_with_results', 'program_view', 'save', 'compare', 'sign_in',
+  'match_complete', 'match_with_results', 'match_verified', 'program_view', 'save', 'compare', 'sign_in',
   'pricing_view', 'checkout_start',
 ] as const
 

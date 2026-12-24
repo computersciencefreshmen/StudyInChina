@@ -120,7 +120,7 @@ export const applicationCases: readonly ApplicationCase[] = [
     validThrough: '2027-02-28',
     filters: { degree: 'master' },
     title: t(
-      'CSC Type B in 2027. Which portal comes first at three universities?',
+      'Where do I start a 2027 CSC Type B application at Zhejiang, Donghua or Xi’an Jiaotong?',
       '2027 年 CSC B 类申请，浙大、东华和西安交大先填哪个系统？',
       'Стипендия CSC типа B в 2027 году. С какого портала начать в каждом из трёх вузов?',
     ),
