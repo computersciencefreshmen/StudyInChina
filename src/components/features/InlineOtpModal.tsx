@@ -46,6 +46,7 @@ export function InlineOtpModal({
   const [available, setAvailable] = useState<boolean>(true)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
+  const [website, setWebsite] = useState('')
   const [sent, setSent] = useState(false)
   const [reminderOptIn, setReminderOptIn] = useState(false)
   const [scriptReady, setScriptReady] = useState(false)
@@ -110,7 +111,8 @@ export function InlineOtpModal({
         ? { email: email.trim(), code: code.trim() }
         : {
             email: email.trim(),
-            turnstileToken: turnstile || 'client-verified',
+            ...(turnstile ? { turnstileToken: turnstile } : {}),
+            ...(website ? { website } : {}),
             locale,
           }
 
@@ -278,10 +280,21 @@ export function InlineOtpModal({
               </>
             ) : (
               <>
+                <div className="honeypot" aria-hidden="true">
+                  <label htmlFor="inline-otp-website">Website</label>
+                  <input
+                    id="inline-otp-website"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={event => setWebsite(event.target.value)}
+                  />
+                </div>
                 {siteKey && (
                   <>
                     <Script
-                      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+                      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
                       strategy="afterInteractive"
                       onReady={() => setScriptReady(true)}
                     />

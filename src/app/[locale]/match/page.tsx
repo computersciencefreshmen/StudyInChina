@@ -6,7 +6,7 @@ import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getUnifiedCatalogData } from '@/lib/data/load'
-import { feedbackChallengeSiteKey } from '@/lib/feedback/security'
+import { interactiveChallengeSiteKey } from '@/lib/feedback/security'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { buildMatchToolJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
@@ -85,7 +85,8 @@ export default async function MatchPage({
   return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch locale={locale} intakeOptions={intakeOptions}
       initialFilters={initialFilters}
       poolStats={poolStats}
-      cvSiteKey={process.env.CV_MINIMAX_API_KEY ? feedbackChallengeSiteKey() : undefined}
+      cvAnalysisEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}
+      cvSiteKey={process.env.CV_MINIMAX_API_KEY?.trim() ? interactiveChallengeSiteKey() : undefined}
       m4FitEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}
       syncEnabled={studentWorkspaceConfigured()}
       serviceRequestsEnabled={true} /></div>

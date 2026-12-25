@@ -2,7 +2,7 @@ import 'server-only'
 import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import type { LaunchLocale } from '@/i18n/config'
-import { feedbackChallengeSiteKey, isAllowedFeedbackOrigin } from './feedback/security'
+import { feedbackChallengeSiteKey, isAllowedFeedbackOrigin, isInteractiveTurnstileRequired } from './feedback/security'
 import { studentWorkspaceSchema, type StudentWorkspaceData } from './student-account-schema'
 import { anonCookieName } from './student-crypto'
 import { renderOtpEmail } from './student-emails'
@@ -57,8 +57,11 @@ function hasUpstashRedis(): boolean {
 
 export function studentWorkspaceConfigured() {
   const env = process.env
+  const challengeOk = !isInteractiveTurnstileRequired(env) || Boolean(feedbackChallengeSiteKey(env))
   return env.STUDENT_WORKSPACE_ENABLED === 'true'
-    && Boolean(feedbackChallengeSiteKey() && env.RESEND_API_KEY && env.RESEND_FROM
+    && challengeOk
+    && (env.RATE_LIMIT_SALT?.length ?? 0) >= 32
+    && Boolean(env.RESEND_API_KEY && env.RESEND_FROM
       && env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
       && (env.STUDENT_WORKSPACE_SECRET?.length ?? 0) >= 32)
 }
