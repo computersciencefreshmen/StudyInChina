@@ -143,32 +143,42 @@ window.stories = [
         "选择最低列示房费后，65,000 − 8,000 = 57,000。跨校搜索仅比较学费，其他学校的住宿仍需另查。"
       ],
       [
-        "结果",
-        "只看临床医学相关名称",
-        "本次有 40 个待核项目，已核验匹配为 0。首屏前五个均为临床医学相关项目。缺少费用的项目也可能进入待核组。"
+        "筛选结果",
+        "把预算内的三所学校排在前面",
+        "华科 40,000 元、厦大 38,000 元、江大 34,000 元，均为每学年学费。其余 36 项待核。江大尚未开放申请。"
       ],
       [
-        "来源",
-        "检查一项第三方记录",
-        "打开华中科技大学条目。匹配理由的来源是 CUCAS，页面逐行保留平台名称，须向学校核对。"
+        "核对来源",
+        "确认华科第一轮截止日期",
+        "查看学费及申请批次，点开对应的学校来源。第一轮截至 2027 年 4 月 15 日，错过这轮仍可查第二轮。"
       ],
       [
-        "勾选",
-        "选两所学校并单独收藏",
-        "先收藏华中科技大学，再勾选它和武汉大学。清单用于本次对比，星标用于保留项目。"
+        "收藏与勾选",
+        "同一所学校，两种操作",
+        "给华科点星，另将华科和厦大加入本次比较。星标保存在当前设备，清单用于对照具体批次。"
       ],
       [
-        "对比",
-        "对照两校并列出待问事项",
-        "这两条记录均来自第三方。申请费缺失显示待核实，清单给出向招生办核对材料和费用的问题。"
+        "两校对比",
+        "报名费和截止时间也要比较",
+        "华科第一轮申请费 800 元、4 月 15 日截止。厦大自费申请费 400 元、5 月 31 日截止。两校收取的学费均不含房费。"
       ],
       [
-        "收藏",
-        "刷新后找回已保存的项目",
-        "清空比较选择，进入收藏页并刷新。华中科技大学仍在此设备的收藏列表中。"
+        "刷新收藏",
+        "从收藏页重新找到华科",
+        "清空比较选择，进入 Saved 并刷新。收藏按项目保存，学校有多轮时从详情页核对每一轮。"
+      ],
+      [
+        "第一轮",
+        "在项目详情查第一轮",
+        "华科英语授课临床医学本科第一轮从 2026 年 10 月 26 日至 2027 年 4 月 15 日。备好 CSCA 数学和化学成绩。"
+      ],
+      [
+        "第二轮",
+        "同一项目还要往下看",
+        "华科第二轮截止到 2027 年 6 月 30 日。校方没有单列第二轮开始日，提交前再确认开放状态。"
       ]
     ],
-    "replay": "英文案例库 → Costs → MBBS → 切换房型并恢复最低价 → Open AI Match → More filters，手填 57000，保留其余默认值。查看详情、收藏第一项并将前两项加入清单。清空清单，去 Saved 刷新。",
+    "replay": "英文案例库 → Costs → MBBS → 切换房费并恢复最低值 → Open AI Match → More filters 中输入 57000，保留其他默认值。打开华科详情，收藏华科并勾选华科与厦大，从所选卡片进入 Compare。清空选择，去 Saved 刷新，打开华科 View details 比较两轮。",
     "sources": [
       [
         "西安交大 · 收费标准",
@@ -181,14 +191,30 @@ window.stories = [
       [
         "浙江大学 · 英文本科目录 PDF",
         "https://iczu.zju.edu.cn/_upload/article/files/c9/7e/7814085c40f2a430addf18fd4553/291c6d13-dfab-41be-9d98-116e62a17387.pdf#page=1"
+      ],
+      [
+        "华中科技大学 · 2027 本科简章",
+        "https://iso.hust.edu.cn/info/1194/5144.htm"
+      ],
+      [
+        "华中科技大学 · 专业目录 PDF",
+        "https://iso.hust.edu.cn/2027UndergraduatePrograms.pdf"
+      ],
+      [
+        "厦门大学 · 2027 本科简章",
+        "https://admissions.xmu.edu.cn/info/1061/4620.htm"
+      ],
+      [
+        "江苏大学 · 英文临床医学",
+        "https://oec.ujs.edu.cn/en/PROGRAMS/Bachelor/Clinical_Medicine_MBBS_.htm"
       ]
     ],
     "path": "cases/mbbs-tuition-xian-zhejiang-2027",
     "campaign": "cases_2027",
     "channel": "reddit",
-    "zh": "一年 65,000 元，够不够读英文临床医学？\n\n这次模拟只算学费和住宿。西交学费 60,000 元，看起来还余 5,000 元。但把最低列示房费 8,000 元放进去，已经差 3,000 元。\n\n我用 57,000 元做学费上限，再逐所查房费。匹配页标为待核的费用只当线索，确认前先找学校要书面报价。",
-    "en": "A CNY 65,000 budget and CNY 60,000 tuition. Is that enough for an MBBS?\n\nIn this simulated 2027 search, even the lowest listed room at Xi’an Jiaotong takes tuition and housing to CNY 68,000, before food and other fees. I tried CNY 57,000 as a tuition ceiling and compared two leads.\n\nCheck room availability and fees with each university. Third-party listings are leads only.",
-    "caution": "推荐用第 2、3、4、8 张。避免把第三方费用或待核数量写成可直接申请的项目数。"
+    "zh": "一年 65,000 元，够不够付英文临床医学的学费和住宿？\n\n在这个模拟案例里，西交学费 60,000 元，算上最低列示房费就要 68,000 元。浙大光学费就要 68,000 元。\n\n先预留 8,000 元住宿，再用 57,000 元筛学费，找到了华科、厦大和江大。下一步，逐校核对房价和床位，再留出餐费、保险和报名费。",
+    "en": "Can CNY 65,000 cover MBBS tuition and housing in China?\n\nIn this simulated 2027 search, Xi’an Jiaotong reaches CNY 68,000 with the lowest listed room. Zhejiang costs that much in tuition alone.\n\nReserving CNY 8,000 for rent left CNY 57,000 for tuition. Three official listings fit that limit. HUST charges CNY 40,000, Xiamen 38,000 and Jiangsu 34,000 a year. Check each campus for available rooms and add food, insurance and fees.",
+    "caution": "建议用第 2、4、5、8 张。第 10、11 张适合讲申请轮次。三所学校只通过已填筛选条件，住宿、成绩和申请资格须另核。"
   },
   {
     "id": "p",
@@ -218,22 +244,37 @@ window.stories = [
         "案例里的 185 分只用于示例讲解。这次匹配没有自动填入语言考试分数或拟接收函状态。"
       ],
       [
-        "候选",
-        "补充硕士学历和秋季入学",
-        "使用计算机与网络安全名称筛选。本次 7 项仍需核对，0 项为已核验匹配。跨校结果不代表西交的录取判断。"
+        "初筛",
+        "先按学位和入学季筛选",
+        "硕士毕业、中文授课、2027 秋、计算机类博士，预算留空。8 个项目符合已填条件，另 2 个待核。这一步还没有输入 HSK 分数。"
       ],
       [
         "选择",
-        "手机上添加两项",
-        "勾选天津大学与厦门大学项目。在已选卡片上点「对比 (2)」，无需回到结果顶部。"
+        "识别同名项目所在学院",
+        "先选天大，再选西安交大电子与信息学部软件学院。选好两项后可从卡片直接打开对比。"
       ],
       [
-        "清单",
-        "逐校确认缺失材料",
-        "打开手机比较清单，逐校展示截止日期、费用和官方链接。无法核实的费用保留待核标记。"
+        "费用",
+        "区分校方参考价与固定年费",
+        "西交自费学费每年 40,000 元，5 月 15 日截止。天大列出的 38,000 元是参考价，最终以录取通知书为准。"
+      ],
+      [
+        "软件学院",
+        "081200 要提前联系导师",
+        "西交软件学院中文计算机科学与技术博士要求导师拟接收函。HSK 四级 185 分达到通用语言线，导师函和两封推荐信仍须核对。"
+      ],
+      [
+        "网络空间安全",
+        "083900 不要求导师拟接收函",
+        "同一所学校的另一个中文博士方向，院系要求不同。还要准备两封学术推荐信。"
+      ],
+      [
+        "分年收费",
+        "看清第四年是否交学费",
+        "厦门大学中文计算机类博士前三年每年 34,000 元，第四年免学费。这个收费安排不会作为统一年费参与预算筛选。"
       ]
     ],
-    "replay": "手机宽度 412 CSS 像素。读博士案例，核对两个代码，进入 AI 匹配，在更多条件选择硕士、2027 秋季，保留预算为空。将前两项加入清单。",
+    "replay": "412 像素宽手机视口。读完博士案例进入 AI 匹配，选择硕士毕业、2027 秋，预算留空。勾选天大和西交软件学院并比较。返回结果，分别进入西交软件学院和更多已确认项目里的网络空间安全方向，滚到申请条件。最后查看厦大分年学费。",
     "sources": [
       [
         "西安交通大学 · 2027 研究生简章",
@@ -242,14 +283,26 @@ window.stories = [
       [
         "西安交通大学 · 第九节博士目录",
         "https://sie.xjtu.edu.cn/info/1225/5683.htm"
+      ],
+      [
+        "天津大学 · 2027 博士简章",
+        "https://sie.tju.edu.cn/lxtd/bs/202609/t20260930_324732.html"
+      ],
+      [
+        "厦门大学 · 2027 博士简章",
+        "https://admissions.xmu.edu.cn/cn/info/1063/10753.htm"
+      ],
+      [
+        "厦门大学 · 中文博士专业目录",
+        "https://admissions.xmu.edu.cn/cn/Majors/CN_DR.htm"
       ]
     ],
     "path": "cases/xjtu-chinese-doctorate-requirements-2027",
     "campaign": "cases_2027",
     "channel": "wechat",
-    "zh": "HSK 四级 185 分，申请中文授课博士还差什么？\n\n用一个模拟背景查了西安交大 2027 目录。软件学院 081200 要导师拟接收函，083900 对应行不要求，但通用推荐信仍要准备。\n\n查博士材料时，建议把学院、专业代码、拟接收函三项写在同一行，再对照当年总简章。",
-    "en": "HSK 4 with 185 points clears the general language threshold in this simulated 2027 Xi’an Jiaotong PhD case. What about the supervisor letter?\n\nThe School of Software’s 081200 entry requires one. The 083900 entry does not. General recommendation requirements still apply. Check the school, program code and current catalog together.",
-    "caution": "推荐用第 1、2、3、7 张。第 7 张是跨校比较，不能当作西交的材料要求。"
+    "zh": "HSK 四级 185 分，申请中文授课计算机博士还差什么？\n\n这个模拟申请人查了西交 2027 年目录。软件学院 081200 要提前拿到导师拟接收函，网络空间安全学院 083900 不要求这封信。两个方向都要准备两封学术推荐信。\n\n查博士材料时，把学院、专业代码、授课语言和导师要求写在同一行，再对照当年简章。",
+    "en": "HSK 4 with 185 points meets Xi’an Jiaotong’s general language threshold in this simulated 2027 PhD case. What about a supervisor letter?\n\nThe School of Software requires provisional acceptance for its Chinese-taught 081200 track. The 083900 cybersecurity track does not. Both require two academic recommendations. Match the school, code and teaching language before preparing documents.",
+    "caution": "第 1、2、8、9 张可讲导师函。第 5 张未输入语言成绩。接口单独加上 HSK 四级 185 分后，已核验匹配为西交 2 项，拟接收函仍须人工确认。"
   },
   {
     "id": "r",
