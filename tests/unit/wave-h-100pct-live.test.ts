@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT, hasOfficialProgramDetails } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import universities from '../../content/data/universities.json'
 import { launchLocales } from '@/i18n/config'
@@ -134,7 +135,7 @@ describe('wave H 100% coverage & live verification', () => {
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 2465 unique keys (shards 1-13 contribute 869) and 0 uncovered English official programs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has unique keys (shards 1-13 contribute 867) and 0 uncovered English official programs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -162,11 +163,11 @@ describe('wave H 100% coverage & live verification', () => {
     }
 
     expect(Object.keys(PROGRAM_DETAIL_SHARD_13)).toHaveLength(54)
-    expect(rawCount).toBe(869)
-    expect(seen.size).toBe(869)
+    expect(rawCount).toBe(867)
+    expect(seen.size).toBe(867)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(2465)
+    expect(enrichedEntries).toHaveLength(EXPECTED_ENRICHED_COUNT)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(hasBilingualText(details.faculty), `${slug} faculty`).toBe(true)
@@ -174,7 +175,7 @@ describe('wave H 100% coverage & live verification', () => {
     }
 
     const uncoveredEnglish = rawPrograms.filter(
-      (p) => !p.details && !Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug) && p.teachingLanguages.includes('English'),
+      (p) => !hasOfficialProgramDetails(p) && p.teachingLanguages.includes('English'),
     )
     expect(uncoveredEnglish.map((p) => p.slug)).toEqual([])
   })

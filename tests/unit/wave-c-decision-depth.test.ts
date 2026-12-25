@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import universities from '../../content/data/universities.json'
 import { CSC_2027_UNIVERSITY_DEADLINES } from '@/lib/collections/csc-2027-university-deadlines'
@@ -50,9 +51,9 @@ describe('wave C decision depth', () => {
     }
   })
 
-  it('enriched program details cover all 2465 real programs with bilingual content', () => {
+  it('covers every enriched program with bilingual content', () => {
     const entries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(entries).toHaveLength(2465)
+    expect(entries).toHaveLength(EXPECTED_ENRICHED_COUNT)
     for (const [slug, details] of entries) {
       expect(programSlugs.has(slug), slug).toBe(true)
       expect(filled(details.faculty), `${slug} faculty`).toBe(true)

@@ -1,7 +1,7 @@
 import type { LocalizedText, ProgramDetails } from '../types'
 
 /**
- * Program detail shard 22 (134 programmes): all remaining uncovered official
+ * Program detail shard 22 (133 programmes): all remaining uncovered official
  * programmes at universities whose slug starts with a-f, sorted ascending by
  * programme slug.
  *
@@ -3212,30 +3212,6 @@ const FACTS: Fact[] = [
         9400,
         "semester",
         "reference"
-      ]
-    }
-  },
-  {
-    "s": "vm-bnbu-communication-master",
-    "u": "beijing-normal-hong-kong-baptist-university",
-    "ne": "Master of Arts in Communication",
-    "nz": "传播学文学硕士",
-    "d": "master",
-    "c": "art-design",
-    "l": "C",
-    "m": 12,
-    "v": "facts",
-    "ps": "verified",
-    "va": "2026-11-17",
-    "cy": {
-      "ay": "2027-2028",
-      "st": "verified",
-      "ds": "not-announced",
-      "it": "autumn",
-      "va": "2026-11-17",
-      "note": [
-        "Only explicitly reviewed dates and CNY fees are structured. Unknown fees and application charges remain null.",
-        "仅结构化经明确复核的日期及人民币学费；未知学费及申请费保持空值。"
       ]
     }
   },

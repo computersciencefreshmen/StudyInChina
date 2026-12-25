@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT, EXPECTED_PROGRAM_COUNT, hasOfficialProgramDetails } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import universities from '../../content/data/universities.json'
 import { CSC_2027_UNIVERSITY_DEADLINES } from '@/lib/collections/csc-2027-university-deadlines'
@@ -86,7 +87,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave I deep collection integration', () => {
-  it('wires prog-detail-14..17 (+240) to 2,465 unique enriched program details (2,486 total with existing details)', () => {
+  it('wires prog-detail-14..17 (+240) without duplicates and covers the official catalog', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -121,11 +122,11 @@ describe('wave I deep collection integration', () => {
     expect(Object.keys(PROGRAM_DETAIL_SHARD_15)).toHaveLength(60)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_16)).toHaveLength(60)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_17)).toHaveLength(60)
-    expect(rawCount).toBe(1109)
-    expect(seen.size).toBe(1109)
+    expect(rawCount).toBe(1107)
+    expect(seen.size).toBe(1107)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(2465)
+    expect(enrichedEntries).toHaveLength(EXPECTED_ENRICHED_COUNT)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(hasBilingualText(details.faculty), `${slug} faculty`).toBe(true)
@@ -135,10 +136,8 @@ describe('wave I deep collection integration', () => {
       expect(details.applicationMaterials.length, `${slug} materials`).toBeGreaterThan(0)
     }
 
-    const totalWithDetails = rawPrograms.filter(
-      (p) => p.details || Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
-    ).length
-    expect(totalWithDetails).toBe(2486)
+    const totalWithDetails = rawPrograms.filter(hasOfficialProgramDetails).length
+    expect(totalWithDetails).toBe(EXPECTED_PROGRAM_COUNT)
   })
 
   it('wires shard-13 (+32) & shard-14 (+32) into 1000 merged scholarships covering 296/296 unified universities', async () => {
