@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
 import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
 import { openPaddleOverlayCheckout } from '@/lib/billing/paddle-client'
@@ -96,6 +97,7 @@ export function PaywallPricingDrawer({
     const dialog = dialogRef.current
     if (!dialog) return
     if (open) {
+      trackGrowth('pricing_view')
       suppressDialogCloseRef.current = false
       if (!dialog.open && typeof dialog.showModal === 'function') {
         dialog.showModal()
@@ -149,6 +151,7 @@ export function PaywallPricingDrawer({
     setCheckoutMessage('')
     setCheckoutUrl(null)
     try {
+      const growth = trackGrowth('checkout_start')
       const response = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -156,6 +159,7 @@ export function PaywallPricingDrawer({
         body: JSON.stringify({
           sku,
           locale,
+          growth,
           ...(activeCycleId ? { targetCycleIds: [activeCycleId] } : {}),
         }),
       })

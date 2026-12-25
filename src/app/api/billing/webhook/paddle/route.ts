@@ -4,6 +4,7 @@ import { invalidateEntitlementCache } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
 import { verifyPaddleWebhookSignature } from '@/lib/billing/paddle-provider'
 import { getPaymentProvider, getPaymentProviderById, resolveActivePaymentProviderId } from '@/lib/billing/provider'
+import { trackPaidOrder } from '@/lib/growth/server-billing'
 import { encryptStudentEmail } from '@/lib/student-crypto'
 
 export const runtime = 'nodejs'
@@ -68,6 +69,7 @@ export async function POST(request: Request) {
       }, 200)
     }
 
+    trackPaidOrder(event, mutation.order)
     return reply({
       ok: true,
       orderId: mutation.order.id,

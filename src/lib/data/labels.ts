@@ -6,6 +6,23 @@ type TranslationTuple = readonly [string, string, string, string, string, string
 const localeIndex: Record<PublicLocale, number> = { en: 0, zh: 1, ru: 2, de: 3, fr: 4, es: 5 }
 const pick = (locale: Locale, values: TranslationTuple) => values[isPublicLocale(locale) ? localeIndex[locale] : 0]
 
+// No single cycle is selected when multiple rounds or teaching tracks coexist.
+export const checkDatesInDetails = (locale: Locale) => pick(locale, [
+  'Check dates in details', '查看详情核对各批次日期', 'Даты приёма в описании программы',
+  'Termine in den Details prüfen', 'Voir les dates dans la fiche', 'Ver fechas en los detalles',
+])
+
+export function humanRound(round: string, locale: Locale) {
+  if (!round) return ''
+  const funded = /^self-funded(?: program|-round-(\d+))?$/iu.exec(round)
+  if (!funded) return /^[a-z0-9-]+$/u.test(round) ? round.replace(/-/gu, ' ').replace(/^\w/u, c => c.toUpperCase()) : round
+  const label = pick(locale, ['Self-funded', '自费', 'За свой счёт', 'Selbstfinanziert', 'Sur fonds propres', 'Financiación propia'])
+  const n = funded[1]
+  return n ? label + ' · ' + pick(locale, [
+    'Round ' + n, '第 ' + n + ' 轮', 'Этап ' + n, 'Runde ' + n, 'Session ' + n, 'Ronda ' + n,
+  ]) : label
+}
+
 export const degreeLabels = (locale: Locale): Record<DegreeLevel, string> => ({
   bachelor: pick(locale, ['Bachelor', '本科', 'Бакалавриат', 'Bachelor', 'Licence', 'Grado']),
   master: pick(locale, ['Master', '硕士', 'Магистратура', 'Master', 'Master', 'Máster']),

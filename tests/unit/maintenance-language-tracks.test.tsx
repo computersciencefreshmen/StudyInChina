@@ -98,8 +98,18 @@ describe('annual teaching-language and application-round isolation', () => {
     expect(api.getProgramCycles(f.program.slug)?.data.filter(cycle => cycle.teachingLanguage === 'English')).toHaveLength(2)
     expect(api.getProgram(f.program.slug)?.data.languageRequirements).toBeNull()
     const html = renderToStaticMarkup(<AdmissionTrackCards program={f.program} cycles={cycles} sources={directory.sources} locale="en" today={day} />)
-    expect(html).toContain('Round 2'); expect(html).toContain('IELTS: 6.5'); expect(html).toContain('HSK: 5')
     const trackDocument = new DOMParser().parseFromString(html, 'text/html')
+    const cards = Array.from(trackDocument.querySelectorAll('[data-track-cycle]'))
+    expect(cards).toHaveLength(3)
+    for (const [heading, expected] of [
+      ['English · Round 1', 'IELTS 6.5'],
+      ['English · Round 2', 'IELTS 6.5'],
+      ['Chinese · Round 1', 'HSK 5'],
+    ]) {
+      const card = cards.find(item => item.querySelector('h2')?.textContent?.endsWith(heading))
+      const label = Array.from(card?.querySelectorAll('dt') ?? []).find(item => item.textContent === 'Language requirements')
+      expect(label?.nextElementSibling?.textContent, heading).toBe(expected)
+    }
     expect(trackDocument.querySelectorAll('time[datetime="2027-11-01"]')).toHaveLength(3)
     expect(trackDocument.querySelectorAll('time[datetime="2028-04-30"]')).toHaveLength(3)
     const withUnreviewedSibling = cycles.map(cycle => ({ ...cycle, eligibility: [{ en: 'Unreviewed sibling MUST stay private' }] }))

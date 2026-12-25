@@ -1,12 +1,13 @@
 import 'server-only'
 import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
-import { getApplicationState, selectAdmissionCycle } from './data/admission'
+import { getApplicationState, isCurrentOfficialReferenceTuition, selectAdmissionCycle } from './data/admission'
+import { officialReferenceTuitionCopy } from '@/i18n/tuition-reference'
 import { admissionIntakeYear } from './data/cycle-scope'
 import type { DiscoveryMeta } from './data/discovery'
 import { formatProgramDuration } from './data/duration'
 import { classifyProgramField } from './data/fields'
-import { findReviewedProgramTranslation, localize } from './data/format'
+import { findReviewedProgramTranslation, formatCny, localize } from './data/format'
 import { isCurrentVerifiedRecord, isNeedsRefreshRecord } from './data/freshness'
 import { getUnifiedCatalogData } from './data/load'
 import { resolveProgramLifecycle } from './data/publication'
@@ -16,7 +17,7 @@ import type { AdmissionCycle, AuditMeta, DataBundle, Program, University, Univer
 import { languageConditionText } from './match-requirements'
 import { getProgramFeedIndex } from './program-feed'
 import { programWithdrawalReason } from './program-publication-policy.mjs'
-import type { MatchOpportunity, MatchSignal } from './student-matching'
+import { parseEducationPrerequisite, type MatchOpportunity, type MatchSignal } from './student-matching'
 import type { ThirdPartyProgram } from './third-party-programs'
 import {
   combineProgramRecords,
@@ -178,6 +179,7 @@ function buildExpandedMatchCatalog(
         slug: p.slug,
         cycleId: cycle?.id ?? `official:${p.id}`,
         name: localize(p.name, locale),
+        subjectName: p.name.en || p.name.zh,
         university: localize(item.university.name, locale),
         ...(qsRank ? { qsRank } : {}),
         ...(bestRank ? { bestRank, ...(bestRankSystem ? { bestRankSystem } : {}) } : {}),
@@ -239,6 +241,7 @@ function buildExpandedMatchCatalog(
       slug: record.id,
       cycleId: `collected:${record.id}`,
       name: localizedName,
+      subjectName: record.name,
       university: universityName,
       ...(qsRank ? { qsRank } : {}),
       ...(bestRank ? { bestRank, ...(bestRankSystem ? { bestRankSystem } : {}) } : {}),
@@ -283,15 +286,33 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
       || !hasDetailedPublicProgram(p, [cycle], today)) return []
     const needsRefresh = Boolean(p.needsRefresh || isNeedsRefreshRecord(p, today))
     const scoped = !!(cycle.applicationRound || cycle.teachingLanguage || p.teachingLanguages.length > 1 || cycle.eligibility || cycle.languageRequirements)
-    const clauses = (cycle.eligibility || (!scoped && (p.details?.eligibility || p.supplementaryDetails?.eligibility)) || []).map(t => localize(t, locale))
+    const eligibility = cycle.eligibility || (!scoped && (p.details?.eligibility || p.supplementaryDetails?.eligibility)) || []
+    const clauses = eligibility.map(t => localize(t, locale))
+    const education = clauses.length ? cycle.eligibility ? evidence(cycle, 'eligibility', clauses)
+      : evidence(p, p.details?.eligibility ? 'details.eligibility' : 'supplementaryDetails.eligibility', clauses) : null
     const materials = (cycle.applicationMaterials || (!scoped && (p.details?.applicationMaterials || p.supplementaryDetails?.applicationMaterials)) || []).map(t => localize(t, locale))
     const languageConditions = (cycle.languageRequirements || (!scoped && p.languageRequirements) || [])
       .map(r => languageConditionText(r.test, r.minimum)).filter(Boolean)
     const year = admissionIntakeYear(cycle.academicYear, cycle.intake)
     const state = getApplicationState(cycle, today)
     const durationField = p.durationText ? 'durationText' : 'durationMonths'
+    const facultyName = p.details?.faculty ?? p.supplementaryDetails?.faculty
+    const faculty = facultyName && evidence(p, p.details?.faculty ? 'details.faculty' : 'supplementaryDetails.faculty', localize(facultyName, locale))?.value
+    const annual = evidence(cycle, 'tuitionPeriod', cycle.tuitionPeriod)?.value === 'academic-year'
+    const feeStatus = evidence(cycle, 'tuitionStatus', cycle.tuitionStatus)?.value
+    const reference = feeStatus === 'reference' && isCurrentOfficialReferenceTuition(cycle, today)
+    const schedule = cycle.tuitionSchedule && evidence(cycle, 'tuitionSchedule', localize(cycle.tuitionSchedule, locale))
+    const referenceRate = reference && annual && !cycle.tuitionSchedule && evidence(cycle, 'tuitionCny', cycle.tuitionCny)
+    const tuitionNote = !needsRefresh && schedule && (feeStatus === 'confirmed' || reference)
+      ? { ...schedule, value: reference ? officialReferenceTuitionCopy(locale).label + ' · ' + schedule.value : schedule.value }
+      : !needsRefresh && referenceRate
+        ? { url: referenceRate.url, value: officialReferenceTuitionCopy(locale).label + ' · ' + formatCny(referenceRate.value, locale, '') + ' / ' + getMessages(locale).programs.tuitionAcademicYear }
+        : null
     const { qsRank, bestRank, bestRankSystem } = extractUniversityMatchRankings(school, today)
     return [{ id: p.id, slug: p.slug, cycleId: cycle.id, name: localize(p.name, locale), university: localize(school.name, locale),
+      subjectName: p.name.en || p.name.zh,
+      ...(p.degreeLevel === 'doctorate' && faculty ? { faculty } : {}),
+      ...(tuitionNote ? { tuitionNote } : {}),
       ...(qsRank ? { qsRank } : {}),
       ...(bestRank ? { bestRank, ...(bestRankSystem ? { bestRankSystem } : {}) } : {}),
       year: cycle.academicYear, track: cycle.teachingLanguage || '', round: cycle.applicationRound || '',
@@ -306,11 +327,10 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
       applicationState: state,
       ...(needsRefresh ? { verificationTier: 'partial_official' as const, needsRefresh: true } : { verificationTier: 'verified' as const }),
       languageConditions: languageConditions.length ? evidence(cycle.languageRequirements ? cycle : p, 'languageRequirements', languageConditions) : null,
-      education: clauses.length ? cycle.eligibility ? evidence(cycle, 'eligibility', clauses)
-        : evidence(p, p.details?.eligibility ? 'details.eligibility' : 'supplementaryDetails.eligibility', clauses) : null,
+      education,
+      ...(education ? { educationRule: parseEducationPrerequisite(eligibility.map(t => t.en || t.zh || '')) } : {}),
       language: cycle.teachingLanguage ? evidence(cycle, 'teachingLanguage', [cycle.teachingLanguage]) : evidence(p, 'teachingLanguages', p.teachingLanguages),
-      budget: !cycle.tuitionSchedule && evidence(cycle, 'tuitionPeriod', cycle.tuitionPeriod)?.value === 'academic-year'
-        && evidence(cycle, 'tuitionStatus', cycle.tuitionStatus)?.value === 'confirmed' ? evidence(cycle, 'tuitionCny', cycle.tuitionCny) : null,
+      budget: !cycle.tuitionSchedule && annual && feeStatus === 'confirmed' ? evidence(cycle, 'tuitionCny', cycle.tuitionCny) : null,
       tuitionPeriod: cycle.tuitionPeriod ?? undefined,
       applicationFee: evidence(cycle, 'applicationFeeCny', cycle.applicationFeeCny) ?? undefined,
       materials: materials.length ? (cycle.applicationMaterials ? evidence(cycle, 'applicationMaterials', materials)

@@ -3,6 +3,7 @@ import { connection } from 'next/server'
 import { StudentMatch } from '@/components/features/StudentMatch'
 import type { PoolBannerCounts } from '@/i18n/match-results'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
+import { caseMatchContext } from '@/lib/cases/discovery'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getUnifiedCatalogData } from '@/lib/data/load'
@@ -54,7 +55,9 @@ export default async function MatchPage({
   const today = getTodayDate()
   const currentYear = Number(today.slice(0, 4))
   const intakeOptions = [currentYear, currentYear + 1, currentYear + 2].flatMap(year => [`${year}-spring`, `${year}-autumn`])
-  const initialFilters = parseInitialFilters(searchParams ? await searchParams : undefined)
+  const query = await searchParams
+  const initialFilters = parseInitialFilters(query)
+  const caseContext = caseMatchContext(query, locale, today)
 
   let poolStats: PoolBannerCounts | undefined
   try {
@@ -82,8 +85,9 @@ export default async function MatchPage({
 
   const matchJsonLd = buildMatchToolJsonLd(locale)
 
-  return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch locale={locale} intakeOptions={intakeOptions}
+  return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch key={JSON.stringify([initialFilters, caseContext?.href])} locale={locale} intakeOptions={intakeOptions}
       initialFilters={initialFilters}
+      caseContext={caseContext}
       poolStats={poolStats}
       cvSiteKey={process.env.CV_MINIMAX_API_KEY ? feedbackChallengeSiteKey() : undefined}
       m4FitEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}

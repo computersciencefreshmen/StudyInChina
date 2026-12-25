@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>申请现场 · Study in China Atlas 素材库</title>
+<style>
+:root{--paper:#f8f7f1;--ink:#123c35;--leaf:#12584c;--red:#994429;--rule:#ced6cc;--white:#fffefa;--dim:#50655e}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}button,select,a{color:inherit;font:inherit}button,select{background:transparent;cursor:pointer;border:0}a{text-underline-offset:.22em}button:hover,a:hover{color:var(--red)}:focus-visible{outline:3px solid #ae5a3b;outline-offset:3px}
+header,main,footer{max-width:1600px;margin:auto;padding:0 clamp(16px,3.5vw,72px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:16px}
+.brand{font:600 24px/1.1 Georgia,serif;letter-spacing:-1px}.brand em{color:var(--red);font-weight:400}.stamp,.mono{font:600 12px/1.45 Consolas,monospace;letter-spacing:.07em}.stamp{color:var(--red)}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:Georgia,'Songti SC',SimSun,serif;line-height:1.35}h1{font-size:clamp(30px,3.4vw,50px);letter-spacing:-.04em}.head{border-block:1px solid var(--ink);display:flex;align-items:end;justify-content:space-between;gap:12px;padding:18px 0}.head p,footer{color:var(--dim);font-size:14px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:24px;border-bottom:1px solid var(--rule)}
+nav button{display:grid;grid-template-columns:auto 1fr;gap:0 .85rem;align-items:center;text-align:left;padding:15px 12px;border-bottom:3px solid transparent}
+nav button b{grid-row:span 2;font:italic 31px Georgia,serif;opacity:.8}nav button span{font-weight:650}nav small{color:var(--dim);font-size:12px}
+nav [aria-pressed=true]{background:var(--ink);color:var(--white);border-color:#cb8a61}nav [aria-pressed=true] small{color:#d8eae5}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,29%);gap:clamp(20px,2.4vw,46px);align-items:start}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;background:#e5ebe3;border:1px solid var(--rule);overflow:hidden}
+.stage a{display:flex;justify-content:center;align-items:center;cursor:zoom-in;width:100%}.stage img{max-width:100%;width:auto;height:auto;max-height:72vh;display:block;box-shadow:0 3px 20px #08271c17}.stage.portrait {padding:16px 0;background:repeating-linear-gradient(-45deg,#e4ece5,#e4ece5 12px,#dbe6de 12px,#dbe6de 13px)}
+.stage.portrait img{max-height:76vh}
+.strip{display:flex;gap:9px;overflow:auto;padding:7px 3px 14px;margin:7px -3px 0}
+.strip button{flex:1;min-width:76px;text-align:left;border:1px solid var(--rule);padding:5px;font-size:12px;white-space:nowrap}
+.strip button[aria-pressed=true]{border-color:var(--leaf);box-shadow:0 0 0 1px var(--leaf);background:#eef4ec}.strip img{width:100%;height:60px;display:block;object-fit:cover;object-position:top;margin-bottom:4px}
+aside{display:grid;gap:15px;min-width:0}.kicker{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--red);font-weight:600}
+h2{font-size:clamp(24px,2vw,34px);letter-spacing:-.025em}h3{font-size:20px}.summary{color:var(--dim)}.chapter{padding:15px 0;border-block:1px solid var(--rule);display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row .grow{margin-left:auto}.btn,.action,select{border:1px solid #afc0b5;border-radius:5px;padding:7px 12px;font-size:14px;font-weight:600;text-decoration:none;background:var(--white)}
+.action{background:var(--leaf);color:white;border-color:var(--leaf)}.action:hover{background:var(--ink);color:white}button:disabled{opacity:.38;cursor:default}
+details{border-bottom:1px solid var(--rule);padding-bottom:12px}summary{font-weight:650;cursor:pointer}details p,details ul{margin:.5rem 0;font-size:14px}ul{padding-left:18px}.text,textarea{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;background:var(--white);font-size:14px;border:1px solid var(--rule);margin:10px 0;border-radius:4px}.notice{color:var(--red);font-size:13px}.small{color:var(--dim);font-size:13px}#url{margin:6px 0;overflow-wrap:anywhere;font-size:12px}footer{margin-top:30px;padding-bottom:32px}#status{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:9px 18px;border-radius:6px;z-index:2}#status:empty,[hidden]{display:none!important}textarea{width:100%;min-height:92px;color:var(--ink)}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.head{align-items:start;flex-direction:column}nav{grid-template-columns:1fr 1fr}nav button{padding:9px;gap:0 .55rem}nav button b{font-size:21px}.stage img{max-height:none}.strip img{height:44px}.stamp{font-size:10px}.brand{font-size:19px}.stage.portrait img{max-height:63vh}.strip{margin-bottom:0}nav{margin-bottom:14px}}
+@media(max-width:520px){header{gap:4px}.stamp{max-width:108px}nav button{font-size:13px;padding:9px 3px}nav small{font-size:10px}nav button b{font-size:17px}aside{gap:12px}.grid{gap:8px}.head{gap:5px}.head p{font-size:13px}}
+figure { min-width:0 }
+@media(min-width:961px){nav { grid-template-columns:repeat(5,minmax(0,1fr)) }}
+@media(max-width:960px){nav button:last-child {grid-column:span 2}}
+.strip button { min-width:86px }
+.strip img { object-fit:contain; background:#e8eee7 }
+@media(max-width:960px) {
+  .grid { grid-template-columns:minmax(0,1fr) }
+  .strip { scrollbar-width:thin }
+  .stage.portrait img { max-height:71vh }
+}
+</style>
+<header><div class="brand">Study in China <em>Atlas</em></div><div class="stamp">FIELD NOTES &nbsp; / &nbsp; 2026.12.25</div></header>
+<main>
+<div class="head"><h1>申请现场 <span style="font-weight:400;color:var(--red)">/</span> 素材库</h1><p>模拟申请人 · 本地网站实拍 · <span id="count"></span> 张原图<br>用于演示产品流程，不能作为录取、奖学金或付费证明。</p></div>
+<nav aria-label="模拟申请场景"></nav>
+<div class="grid">
+<figure>
+<div class="stage"><a id="full" target="_blank" rel="noreferrer" title="打开原尺寸截图"><img id="hero" alt=""></a></div>
+<div class="strip" aria-label="截图步骤"></div>
+<div class="row"><button class="btn" id="prev">← 上一张</button><button class="btn" id="next">下一张 →</button><a class="action grow" id="download" download>下载 PNG 原图 ↓</a></div>
+</figure>
+<aside>
+<div class="kicker"><span id="kind"></span><span class="mono" id="number"></span></div>
+<h2 id="title"></h2><p class="summary" id="summary"></p>
+<div class="chapter"><h3 id="step"></h3><p id="note"></p><p class="small" id="size"></p></div>
+<details open><summary>发布草稿</summary>
+<div class="row" style="margin-top:10px"><select id="language" aria-label="文案语言"><option value="zh">中文</option><option value="en">English</option></select><button class="btn grow" id="copy">复制文案</button></div><p class="text" id="caption"></p>
+<p class="notice" id="caution"></p></details>
+<details><summary>复测步骤与证据来源</summary><p id="replay"></p><div id="cvBox" hidden><p id="cv" class="text" lang="en"></p><button class="btn" id="copyCV">复制模拟简历</button></div><ul id="sources"></ul></details>
+<details><summary>渠道链接草稿</summary><p class="small">确认正式网站已发布对应页面后再分发。渠道标签仅用于站外推广。</p>
+<div class="row"><select id="channel" aria-label="渠道"><option value="xiaohongshu">小红书</option><option value="wechat">微信</option><option value="reddit">Reddit</option><option value="linkedin">LinkedIn</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="x">X</option></select><button class="btn grow" id="copyUrl">复制链接</button></div><p id="url"></p></details>
+<textarea hidden id="fallback" readonly aria-label="请手动复制"></textarea>
+</aside></div></main>
+<footer>用键盘 ← → 切换截图，点击大图打开原图。演示数据截至截图当天，费用、材料和申请窗口以院校当期通知为准。离线浏览无需联网，外部来源链接需联网。</footer>
+<div role="status" id="status"></div><script src="./stories.js"></script>
+<script>
+const stories=window.stories
+const $=id=>document.getElementById(id)
+const pad=n=>String(n).padStart(2,'0')
+const nav=document.querySelector('nav'),strip=document.querySelector('.strip')
+let current,step=0,timer
+const text=(id,s)=>{$(id).textContent=s}
+const file=i=>'screens/'+current.id+(i+1)+'.png'
+const set=(parent,index)=>Array.from(parent.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+text('count',stories.reduce((n,s)=>n+s.shots.length,0))
+stories.forEach((s,i)=>{
+  const btn=document.createElement('button')
+  btn.innerHTML='<b>'+pad(i+1)+'</b><span>'+s.name+'</span><small>'+s.kind+' · '+s.shots.length+' 张</small>'
+  btn.onclick=()=>choose(i)
+  nav.append(btn)
+})
+function frame(i) {
+  if(i<0 || i>=current.shots.length)return
+  step=i
+  const [,heading,note]=current.shots[i]
+  $('hero').src=$('full').href=$('download').href=file(i)
+  $('hero').alt=heading+' · '+current.kind+'产品截图'
+  $('download').download='atlas-'+current.id+'-'+pad(i+1)+'.png'
+  text('number',pad(i+1)+' / '+pad(current.shots.length))
+  text('step',heading)
+  text('note',note)
+  $('prev').disabled=!i
+  $('next').disabled=i===current.shots.length-1
+  set(strip,i)
+  const thumb=strip.children[i]
+  strip.scrollLeft=thumb.offsetLeft-strip.firstElementChild.offsetLeft-(strip.clientWidth-thumb.clientWidth)/2
+  if(location.hash!=='#'+current.id+'-'+(i+1)) {
+    try { history.replaceState(null,'','#'+current.id+'-'+(i+1)) } catch {}
+  }
+}
+$('hero').onload=()=>text('size',$('hero').naturalWidth+' × '+$('hero').naturalHeight+' px · PNG')
+$('hero').onerror=()=>text('size','无法读取原图，请解压完整素材包。')
+function draft(){
+  const lang=$('language').value
+  text('caption',current[lang])
+  $('caption').lang=lang
+  const url=new URL('/'+lang+'/'+current.path,'https://studyinchinaatlas.com')
+  url.search=new URLSearchParams({utm_source:$('channel').value,utm_medium:'organic_social',utm_campaign:current.campaign})
+  text('url',url.href)
+  $('fallback').hidden=true
+}
+function choose(i,n=0){
+  current=stories[i]
+  set(nav,i)
+  for(const id of ['kind','title','summary','replay','caution'])text(id,current[id])
+  $('channel').value=current.channel
+  $('language').value=current.kind.includes('英文')?'en':'zh'
+  $('cvBox').hidden=!current.cv
+  text('cv',current.cv||'')
+  document.querySelector('.stage').classList.toggle('portrait',current.id==='p')
+  $('sources').replaceChildren(...current.sources.map(([name,url])=>{
+    const li=document.createElement('li'),a=document.createElement('a')
+    a.href=url;a.rel='noreferrer';a.target='_blank';a.textContent=name+' ↗'
+    li.append(a)
+    return li
+  }))
+  strip.replaceChildren(...current.shots.map(([name],j)=>{
+    const b=document.createElement('button'),img=document.createElement('img')
+    img.src=file(j);img.alt=''
+    b.append(img,pad(j+1)+' '+name)
+    b.onclick=()=>frame(j)
+    return b
+  }))
+  draft()
+  frame(n>=0 && n<current.shots.length?n:0)
+}
+$('prev').onclick=()=>frame(step-1)
+$('next').onclick=()=>frame(step+1)
+$('language').onchange=$('channel').onchange=draft
+document.addEventListener('keydown',event=>{
+  if(event.altKey||event.metaKey||event.ctrlKey||event.target.matches('select,input,textarea'))return
+  if(event.key==='ArrowLeft')frame(step-1)
+  if(event.key==='ArrowRight')frame(step+1)
+})
+async function copy(id){
+  const content=$(id).textContent
+  clearTimeout(timer)
+  try{
+    await navigator.clipboard.writeText(content)
+    text('status','已复制')
+    $('fallback').hidden=true
+  }catch{
+    const field=$('fallback')
+    field.hidden=false;field.value=content;field.select()
+    text('status','内容已选中，请手动复制')
+  }
+  timer=setTimeout(()=>text('status',''),2400)
+}
+$('copy').onclick=()=>copy('caption')
+$('copyUrl').onclick=()=>copy('url')
+$('copyCV').onclick=()=>copy('cv')
+const [key,at]=location.hash.slice(1).split('-')
+choose(Math.max(0,stories.findIndex(s=>s.id===key)),Number(at)-1)
+</script>
+</html>

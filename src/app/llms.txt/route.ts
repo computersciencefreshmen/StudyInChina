@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { caseDigest } from '@/lib/cases/discovery'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
@@ -44,6 +45,7 @@ export async function GET() {
     `- [中文简历匹配工具](${absolute('/zh/match')}) · [留学决策工具箱 (ZH)](${absolute('/zh/tools')}) · [中文定价与套餐](${absolute('/zh/pricing')})`,
     `- [Подбор программ по резюме (RU)](${absolute('/ru/match')}) · [Инструменты поступления (RU)](${absolute('/ru/tools')}) · [Тарифы (RU)](${absolute('/ru/pricing')})`,
     '',
+    ...caseDigest(today),
     '## Verified Directories',
     '',
     `- [Universities Directory](${absolute('/en/universities')}): ${data.universities.length} Chinese universities with official admissions links and global ranking filters.`,

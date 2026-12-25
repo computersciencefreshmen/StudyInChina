@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT, EXPECTED_PROGRAM_COUNT, REVIEWED_SUPPLEMENTARY_SLUGS, hasOfficialProgramDetails } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import universities from '../../content/data/universities.json'
 import { CSC_2027_UNIVERSITY_DEADLINES } from '@/lib/collections/csc-2027-university-deadlines'
@@ -104,7 +105,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave L 100% official program catalog integration', () => {
-  it('wires prog-detail-26..29 (+556) to 2,465 enriched + 21 built-in = 2,486/2,486 (100.0%, uncoveredOfficialPrograms === 0) with 0 dupes, 0 overlap, and 0 backticks', () => {
+  it('wires prog-detail-26..29 (+556) with full official coverage, no duplicate or overlapping details and no backticks', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -151,11 +152,11 @@ describe('wave L 100% official program catalog integration', () => {
     expect(Object.keys(PROGRAM_DETAIL_SHARD_27)).toHaveLength(139)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_28)).toHaveLength(139)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_29)).toHaveLength(139)
-    expect(rawCount).toBe(2465)
-    expect(seen.size).toBe(2465)
+    expect(rawCount).toBe(EXPECTED_ENRICHED_COUNT)
+    expect(seen.size).toBe(EXPECTED_ENRICHED_COUNT)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(2465)
+    expect(enrichedEntries).toHaveLength(EXPECTED_ENRICHED_COUNT)
     expect(JSON.stringify(ENRICHED_PROGRAM_DETAILS)).not.toContain('`')
 
     for (const [slug, details] of enrichedEntries) {
@@ -168,18 +169,31 @@ describe('wave L 100% official program catalog integration', () => {
       expect(details.applicationMaterials.length, `${slug} materials`).toBeGreaterThan(0)
     }
 
-    expect(rawPrograms).toHaveLength(2486)
-    expect(programsWithDetailsSlugs.size).toBe(21)
+    expect(rawPrograms).toHaveLength(EXPECTED_PROGRAM_COUNT)
+    expect(programsWithDetailsSlugs.size).toBe(24)
+    const intakeDetails = rawPrograms.filter(p => !p.details && !Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug))
+    expect(intakeDetails.map(p => p.slug).sort()).toEqual([...REVIEWED_SUPPLEMENTARY_SLUGS])
 
-    const uncoveredOfficialPrograms = rawPrograms.filter(
-      (p) => !p.details && !Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
-    ).length
-    expect(uncoveredOfficialPrograms).toBe(0)
+    const uncoveredOfficialPrograms = rawPrograms.filter(p => !hasOfficialProgramDetails(p))
+    expect(uncoveredOfficialPrograms.map(p => p.slug)).toEqual([])
 
-    const totalWithDetails = rawPrograms.filter(
-      (p) => p.details || Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
-    ).length
-    expect(totalWithDetails).toBe(2486)
+    const totalWithDetails = rawPrograms.filter(hasOfficialProgramDetails).length
+    expect(totalWithDetails).toBe(EXPECTED_PROGRAM_COUNT)
+  })
+
+  it.each([
+    'vm-xjtlu-cultural-creative-industries-master',
+    'vm-xjtlu-digital-media-global-communication-master',
+    'vm-bnbu-communication-master',
+  ])('keeps the bilingual official details that replaced the static entry for %s', slug => {
+    const details = rawPrograms.find(program => program.slug === slug)?.details
+    expect(ENRICHED_PROGRAM_DETAILS).not.toHaveProperty(slug)
+    expect(hasBilingualText(details?.faculty)).toBe(true)
+    expect(hasBilingualText(details?.overview)).toBe(true)
+    for (const field of ['curriculumHighlights', 'eligibility', 'applicationMaterials'] as const) {
+      expect(details?.[field].length, field).toBeGreaterThan(0)
+      expect(details?.[field].every(hasBilingualText), field).toBe(true)
+    }
   })
 
   it('CSC_2027_UNIVERSITY_DEADLINES has 274 tracks, 261 unique unis, >= 91 valid dated official academic deadlines, and 0 malformed dates', () => {

@@ -11,7 +11,7 @@ import { MBBS_2027_OFFICIAL_RECORDS } from '../../src/lib/collections/mbbs-2027-
 import { ALL_COUNTRY_SLUGS, getSeaCountryProfile } from '../../src/lib/countries/sea-tracks'
 import { CITY_SUMMARIES, getCitySummary } from '../../src/lib/data/city-enrichment'
 import { getUnifiedCatalogData } from '../../src/lib/data/load'
-import { ENRICHED_PROGRAM_DETAILS } from '../../src/lib/data/program-detail-enrichment'
+import { ENRICHED_PROGRAM_DETAILS, EXPECTED_ENRICHED_COUNT } from '../../src/lib/data/program-detail-enrichment'
 import { effectiveUniversityRankings } from '../../src/lib/data/rankings'
 import { CITY_REALITY_CHECKS, UNIVERSITY_REALITY_CHECKS } from '../../src/lib/data/reality-checks'
 import { EXPANDED_SCHOLARSHIPS, getMergedCatalogScholarships } from '../../src/lib/data/scholarship-expanded-catalog'
@@ -240,11 +240,11 @@ export async function runCatalogIntegrityAudit(
     if (!rawUniversitySlugs.has(row.universitySlug)) mbbsErrors.push(`Unknown MBBS universitySlug: ${row.id}->${row.universitySlug}`)
   }
 
-  // 6. Enriched Program Details: 2,465 slugs, all real in programs.json, bilingual non-empty
+  // 6. Enriched Program Details: all slugs in programs.json, bilingual non-empty
   const programErrors: string[] = []
   const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-  if (enrichedEntries.length !== 2465) {
-    programErrors.push(`Expected 2465 enriched program details, got ${enrichedEntries.length}`)
+  if (enrichedEntries.length !== EXPECTED_ENRICHED_COUNT) {
+    programErrors.push(`Expected ${EXPECTED_ENRICHED_COUNT} enriched program details, got ${enrichedEntries.length}`)
   }
   for (const [slug, details] of enrichedEntries) {
     if (!rawProgramSlugs.has(slug)) programErrors.push(`Unknown enriched program slug: ${slug}`)

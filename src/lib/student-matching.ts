@@ -46,6 +46,12 @@ export type MatchSignal<T> = { value: T; url: string } | null
 export type MatchOpportunity = {
   id: string; slug: string; cycleId: string; name: string; university: string; year: string; track: string; round: string
   education: MatchSignal<string[]>; language: MatchSignal<string[]>; budget: MatchSignal<number>; intake: MatchSignal<string>
+  // Derived once from the same evidence in a supported source language, independent of display locale.
+  educationRule?: EducationPrerequisite | null
+  subjectName?: string
+  faculty?: string
+  // Context only. Reference prices and stepped fees never count as a flat annual budget.
+  tuitionNote?: MatchSignal<string>
   languageConditions: MatchSignal<string[]>
   degree?: MatchSignal<string>
   field?: MatchSignal<string>
@@ -82,9 +88,9 @@ type EducationPrerequisite = {
   acceptsExpectedGraduation: boolean
 }
 
-const substituteExperience = /\bor equivalent\b|equivalent\s+(?:academic|work|professional|working|relevant)?\s*(?:qualification|degree|diploma|experience)|work experience|同等学[历力]|同等工作经[验历]|相关工作经[验历]/iu
+const substituteExperience = /\bor equivalent\b(?!\s+(?:Chinese|English|language)\s+proficiency)|equivalent\s+(?:academic|work|professional|working|relevant)?\s*(?:qualification|degree|diploma|experience)|work experience|同等学[历力]|同等工作经[验历]|相关工作经[验历]/iu
 const languageExemptionClause = /\bno\s+(?:toefl|ielts|hsk)\b|exempt|waiv|native speaker|first language|taught in (?:english|chinese)|免交|免试|免考|母语/iu
-const expectedGradCue = /应届毕业生.{0,30}(?:预毕业证明|预计毕业证明)|(?:预毕业证明|预计毕业证明).{0,25}入学前|final-year students?.{0,35}expected graduation|certificate of expected graduation|prospective graduate|pending certificate.{0,30}expected graduation/iu
+const expectedGradCue = /应届(?:硕士|高中)?毕业生.{0,30}(?:预毕业证明|预计毕业证明|可申请)|(?:预毕业证明|预计毕业证明).{0,25}入学前|final-year students?.{0,35}expected graduation|certificate of expected graduation|prospective graduate|pending certificate.{0,30}expected graduation|graduating master['’]?s students? may apply|students in their final year of high school may apply|or be in their final year of high school/iu
 
 const prereqPatterns: Array<{
   level: 'secondary' | 'bachelor' | 'master'
@@ -157,14 +163,16 @@ export function evaluateLanguageProof(studentScores: readonly string[], conditio
   const hasSubscore = subscoreCue.test(joined)
   const hasExemption = languageExemptionClause.test(joined)
 
-  const reqs: Array<{ test: ParsedScore['test']; min: number; hskLevel?: number }> = []
+  const reqs: Array<{ test: ParsedScore['test']; min: number; hskLevel?: number; exclusive?: boolean }> = []
+  // "Above 6" and ">6" exclude 6. "6 or above", "≥6" and ">=6" include it.
+  const exclusive = (match: RegExpMatchArray) => /(?:>|above\b|greater than\b|more than\b|高于|超过)\s*$/iu.test(match[0].slice(0, -match[1].length))
   for (const m of joined.matchAll(/\bIELTS(?:\s+Academic)?[^\d\n]{0,24}(\d(?:\.\d)?)\b/giu)) {
     const min = Number(m[1])
-    if (min >= 4 && min <= 9) reqs.push({ test: 'IELTS', min })
+    if (min >= 4 && min <= 9) reqs.push({ test: 'IELTS', min, exclusive: exclusive(m) })
   }
   for (const m of joined.matchAll(/\bTOEFL(?:\s+iBT)?[^\d\n]{0,24}(\d{2,3})\b/giu)) {
     const min = Number(m[1])
-    if (min >= 50 && min <= 120) reqs.push({ test: 'TOEFL', min })
+    if (min >= 50 && min <= 120) reqs.push({ test: 'TOEFL', min, exclusive: exclusive(m) })
   }
   for (const m of joined.matchAll(/\bHSK\s*(?:Level\s*)?([1-9一二三四五六])(?:\s*级)?(?:[^\d\n]{0,22}(\d{2,3})\s*(?:分|or above|及以上)?)?/giu)) {
     const hskLevel = chineseDigit[m[1]] ?? Number(m[1])
@@ -173,7 +181,7 @@ export function evaluateLanguageProof(studentScores: readonly string[], conditio
   }
   for (const m of joined.matchAll(/\b(?:Duolingo(?:\s+English\s+Test)?|DET)[^\d\n]{0,24}(\d{2,3})\b/giu)) {
     const min = Number(m[1])
-    if (min >= 60 && min <= 160) reqs.push({ test: 'Duolingo', min })
+    if (min >= 60 && min <= 160) reqs.push({ test: 'Duolingo', min, exclusive: exclusive(m) })
   }
   if (!reqs.length) return 'unknown'
 
@@ -190,7 +198,7 @@ export function evaluateLanguageProof(studentScores: readonly string[], conditio
         if ((score.hskLevel ?? 0) < (req.hskLevel ?? 0)) return false
         return req.min === 0 || (score.value > 0 && score.value >= req.min)
       }
-      return score.value >= req.min
+      return req.exclusive ? score.value > req.min : score.value >= req.min
     })
     if (meetsAny) anyMet = true
     else {
@@ -199,7 +207,7 @@ export function evaluateLanguageProof(studentScores: readonly string[], conditio
           if ((score.hskLevel ?? 0) < (req.hskLevel ?? 0)) return true
           return (score.hskLevel ?? 0) === (req.hskLevel ?? 0) && req.min > 0 && score.value > 0 && score.value < req.min
         }
-        return score.value < req.min
+        return req.exclusive ? score.value <= req.min : score.value < req.min
       })
       if (strictlyBelow) anyBelow = true
     }
@@ -219,8 +227,8 @@ export function matchOpportunity(profile: StudentProfile, row: MatchOpportunity)
   const add = (key: MatchReasonKey, matched: boolean | null, url?: string, detail?: string) => {
     reasons.push({ key, state: matched === null ? 'unknown' : matched ? 'met' : 'conflict', ...(url ? { url } : {}), ...(detail ? { detail } : {}) })
   }
-  const prerequisite = row.education && parseEducationPrerequisite(row.education.value)
-  const acceptsExpected = Boolean(row.education?.value.some(clause => expectedGradCue.test(clause)))
+  const prerequisite = row.education && (row.educationRule === undefined ? parseEducationPrerequisite(row.education.value) : row.educationRule)
+  const acceptsExpected = prerequisite?.acceptsExpectedGraduation ?? Boolean(row.education?.value.some(clause => expectedGradCue.test(clause)))
   if (profile.education) {
     const studentIdx = ['secondary', 'bachelor', 'master', 'doctorate'].indexOf(profile.education)
     const reqIdx = prerequisite ? ['secondary', 'bachelor', 'master'].indexOf(prerequisite.level) : -1
@@ -399,7 +407,7 @@ export function selectDiversePreview<T extends { row: MatchOpportunity }>(
   return picked
 }
 
-export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[]) {
+export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportunity[], options: { prioritizeEvidence?: boolean } = {}) {
   const isVerified = (row: MatchOpportunity) => (!row.verificationTier || row.verificationTier === 'verified') && !row.needsRefresh
   const tierOrder = (row: MatchOpportunity) => isVerified(row) ? 0 : row.verificationTier === 'partial_official' ? 1 : 2
   const readiness = (row: MatchOpportunity) => row.applicationState === 'open' || row.applicationState === 'rolling' ? 0
@@ -419,9 +427,11 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
       const readinessBonus = readiness(row) === 0 ? 4 : readiness(row) === 1 ? 2 : 0
       const completenessBonus = opportunityCompleteness(row) * 0.8
       const compositeScore = alignment + focus * 14 + prestige + tierBonus + readinessBonus + completenessBonus - unknown * 2.5
-      return { row, reasons, met, unknown, conflicts, focus, compositeScore }
+      return { row, reasons, met, unknown, conflicts, focus, compositeScore, supported: !unknown && isVerified(row) }
     })
     .sort((a, b) => a.conflicts - b.conflicts
+      // Case searches start with the programs that support all selected filters.
+      || (options.prioritizeEvidence && !a.conflicts ? Number(b.supported) - Number(a.supported) : 0)
       || b.compositeScore - a.compositeScore
       || (a.row.bestRank ?? a.row.qsRank ?? 999_999) - (b.row.bestRank ?? b.row.qsRank ?? 999_999)
       || tierOrder(a.row) - tierOrder(b.row)
@@ -446,7 +456,7 @@ export function buildStudentMatches(profile: StudentProfile, rows: MatchOpportun
     const entry: StudentMatchEntry = { row, reasons, ...tags }
     if (result.conflicts === 0) {
       nonConflictingScored.push(entry)
-      if (result.unknown === 0 && isVerified(row)) {
+      if (result.supported) {
         confirmed++
         if (rawConfirmed.length < MAX_GROUP_RESULTS) rawConfirmed.push(entry)
       } else {
@@ -723,6 +733,11 @@ export function cvAcademicSummary(text: string, asOf: Date | number = new Date()
     ? inspectEducationInCV(lines, asOf)
     : inspectEducationInCV(lines, asOf.getUTCFullYear(), asOf.getUTCMonth() + 1)
   const languages = new Set<'English' | 'Chinese'>(lines.flatMap(line => {
+    // An explicitly requested course differs from a past degree or a test score.
+    const goal = /^(?:seeking|applying for|looking for)\s+(?:an?\s+)?(English|Chinese)[ -]taught\s+(?:master|bachelor|ph\.?d|doctorate|program|degree)\b/iu.exec(line)
+    if (goal && !/\b(?:or|either|not|preferably)\b|(?:English.+Chinese|Chinese.+English)/iu.test(line)) {
+      return [goal[1].toLowerCase() === 'english' ? 'English' : 'Chinese']
+    }
     const value = /^(?:preferred (?:teaching language|language of instruction)|意向授课语言)\s*:\s*(english|chinese|英语|中文|汉语)[.!。]?$/iu.exec(line)?.[1].toLowerCase()
     return value ? [value === 'english' || value === '英语' ? 'English' : 'Chinese'] : []
   }))
@@ -805,11 +820,20 @@ export function extractApplicantProfileSignals(text: string): ApplicantProfileSi
     addIndicator('Provincial / First-Class Honor', 2)
   }
 
-  // 4. Research / publications
-  if (/\b(?:SCI|SSCI|CCF[-\s]?[AB]|CVPR|NeurIPS|ICML|ICLR|ACL|EMNLP|AAAI|KDD|Nature|Science)\b|第一作者|一作|共同一作|\bfirst\s+author\b/iu.test(normalized)) {
-    addIndicator('Top-venue / First-author Research', 3)
-  } else if (/\b(?:EI|IEEE|ACM|CCF[-\s]?C)\b|发表论文|学术论文|发明专利|\bpatent\b/iu.test(normalized)) {
-    addIndicator('Indexed Paper / Patent', 2)
+  // 4. Require a publication signal on the same line. "Computer Science",
+  // a society membership and a target venue are not publication evidence.
+  const publications = lines.filter(line =>
+    !/\b(?:no|not|without|submitted|submission|rejected|targeting|under review|planned|draft)\b|未发表|未录用|无论文|非一作|在投|拟投稿|审稿中/iu.test(line))
+  const author = /第一作者|共同一作|一作论文|\b(?:co[- ]?)?first[- ]author\b/iu
+  const venue = /\b(?:SCI|SSCI|CCF[-\s]?[AB]|CVPR|NeurIPS|ICML|ICLR|ACL|EMNLP|AAAI|KDD)\b/iu
+  const published = /\b(?:published|accepted|proceedings|publication|publications)\b|发表|录用|收录/iu
+  if (publications.some(line => author.test(line)
+    || (published.test(line) && venue.test(line))
+    || /\b(?:published in|accepted by|accepted at)\s+(?:Nature|Science)(?:$|[,. ])/iu.test(line))) {
+    addIndicator('Publication / first authorship', 3)
+  } else if (publications.some(line => /发表论文|发明专利|\b(?:granted patent|patent number)\b/iu.test(line)
+    || (published.test(line) && /\b(?:EI|IEEE|ACM|CCF[-\s]?C)\b/iu.test(line)))) {
+    addIndicator('Publication / patent', 2)
   }
 
   // 5. High language scores

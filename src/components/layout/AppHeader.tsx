@@ -107,7 +107,7 @@ function HeaderContent({
         href: segment ? `/${locale}/${segment}` : `/${locale}`,
         active: segment ? pathname.startsWith(`/${locale}/${segment}`) : pathname === `/${locale}`,
       }))}
-      languages={publicLocales.map((code) => ({
+      languages={publicLocales.filter(code => routeSegment !== 'cases' || !isBetaLocale(code)).map((code) => ({
         code,
         label: localeNames[code],
         href: localizeNavigationHref(pathname, searchParams, code),

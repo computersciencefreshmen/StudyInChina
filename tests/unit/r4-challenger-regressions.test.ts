@@ -796,13 +796,20 @@ describe('Gate 2 Probe 3: Decision Tools & SEA English-Only Probes', () => {
     }
   })
 
-  it('rejects non-English locales (zh/ru/de/fr/es/th/vi/id) and invalid slugs (pakistan, ../etc) on /[locale]/countries/[slug] via notFound()', async () => {
+  it('publishes canonical English country pages and rejects unsupported locales and invalid slugs', async () => {
     for (const locale of ['zh', 'ru', 'de', 'fr', 'es', 'th', 'vi', 'id']) {
       await expect(seaMetadata({ params: Promise.resolve({ locale, slug: 'thailand' }) })).resolves.toEqual({})
       await expect(SeaCountryTrackPage({ params: Promise.resolve({ locale, slug: 'thailand' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     }
 
-    for (const invalidSlug of ['pakistan', '../etc', 'malaysia', '']) {
+    for (const slug of ['pakistan', 'malaysia']) {
+      const metadata = await seaMetadata({ params: Promise.resolve({ locale: 'en', slug }) })
+      expect(metadata.alternates?.canonical).toBe(`/en/countries/${slug}`)
+      await expect(seaMetadata({ params: Promise.resolve({ locale: 'ru', slug }) })).resolves.toEqual({})
+      await expect(SeaCountryTrackPage({ params: Promise.resolve({ locale: 'ru', slug }) })).rejects.toThrow('NEXT_NOT_FOUND')
+    }
+
+    for (const invalidSlug of ['not-a-country', '../etc', 'malaysia/extra', '']) {
       await expect(seaMetadata({ params: Promise.resolve({ locale: 'en', slug: invalidSlug }) })).resolves.toEqual({})
       await expect(SeaCountryTrackPage({ params: Promise.resolve({ locale: 'en', slug: invalidSlug }) })).rejects.toThrow('NEXT_NOT_FOUND')
     }

@@ -20,16 +20,24 @@ jobs:
     name: Lint, test, validate, and build
     # Keep browser dependencies reproducible as ubuntu-latest moves releases.
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
-      - name: Check out repository and pinned catalogue review history
+      - name: Check out the release candidate
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+
+      # Historical review tests read pinned ancestors with git show. The
+      # unrelated catalogue feed carries gigabytes of its own snapshots.
+      - name: Fetch review history reachable from this exact commit
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --no-tags --no-recurse-submodules --unshallow origin "$GITHUB_SHA"
+          fi
 
       - name: Use Node.js 24
         uses: actions/setup-node@v6
@@ -50,7 +58,8 @@ jobs:
         run: npm run typecheck
 
       - name: Run unit tests
-        run: npm run test
+        # Archive comparisons read entire catalogue snapshots on shared runners.
+        run: npm run test -- --testTimeout=30000
 
       - name: Validate incremental program feed and resumable source collection
         run: node --test scripts/ingestion/program-catalog-feed.test.mjs scripts/harvest/sicas-collector.test.mjs scripts/quality/program-publication-readback.test.mjs

@@ -9,6 +9,7 @@ import { BillingUnavailableError, getPublicPaddleConfig, PaddlePaymentProvider }
 import { getPaymentProvider } from '@/lib/billing/provider'
 import { TIER2_LIST_PRICE_CENTS, type NormalizedPaymentEvent } from '@/lib/billing/types'
 import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
+import { trackCheckout } from '@/lib/growth/server-billing'
 import { loadStudentSession } from '@/lib/student-account'
 
 export const runtime = 'nodejs'
@@ -24,6 +25,8 @@ function reply(body: object, status = 200) {
 }
 
 const checkoutRequestSchema = z.object({
+  // Attribution is optional and validated separately from checkout inputs.
+  growth: z.unknown().optional(),
   sku: z.enum([
     'tier1_single_eval',
     'tier2_season_pass',
@@ -147,6 +150,7 @@ export async function POST(request: Request) {
         cancelUrl,
       })
 
+      trackCheckout(request.headers, parsed.data.growth, provider.id, checkout.providerSessionId)
       const paddleConfig = provider.id === 'paddle' ? getPublicPaddleConfig() : null
       const creemConfig = provider.id === 'creem' ? getPublicCreemConfig() : null
       return reply({
@@ -178,6 +182,7 @@ export async function POST(request: Request) {
       cancelUrl,
     })
 
+    trackCheckout(request.headers, parsed.data.growth, provider.id, checkout.providerSessionId)
     const paddleConfig = provider.id === 'paddle' ? getPublicPaddleConfig() : null
     const creemConfig = provider.id === 'creem' ? getPublicCreemConfig() : null
     return reply({

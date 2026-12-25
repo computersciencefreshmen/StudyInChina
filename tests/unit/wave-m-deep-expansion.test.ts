@@ -34,6 +34,7 @@ import {
 } from '@/lib/data/scholarship-shards/shard-22-joint-institutes-2027'
 import { UNIVERSITY_RANKINGS_SUPPLEMENT } from '@/lib/data/university-rankings-supplement'
 import type { Program, University } from '@/lib/data/types'
+import { EXPECTED_ENRICHED_COUNT, EXPECTED_PROGRAM_COUNT, hasOfficialProgramDetails } from './official-program-detail-coverage'
 import { isIndexableScholarship } from '@/lib/seo/indexability'
 
 const TODAY = '2026-12-22'
@@ -193,14 +194,10 @@ describe('wave M deep expansion integration', () => {
     }
   })
 
-  it('keeps 2,486/2,486 official program details intact (uncoveredOfficialPrograms === 0) and preserves mbbs-sjtu verify flag', () => {
-    expect(rawPrograms).toHaveLength(2486)
-    expect(Object.keys(ENRICHED_PROGRAM_DETAILS)).toHaveLength(2465)
-
-    const uncoveredOfficialPrograms = rawPrograms.filter(
-      (p) => !p.details && !Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
-    ).length
-    expect(uncoveredOfficialPrograms).toBe(0)
+  it('keeps every official program covered and preserves the mbbs-sjtu verification flag', () => {
+    expect(rawPrograms).toHaveLength(EXPECTED_PROGRAM_COUNT)
+    expect(Object.keys(ENRICHED_PROGRAM_DETAILS)).toHaveLength(EXPECTED_ENRICHED_COUNT)
+    expect(rawPrograms.filter(p => !hasOfficialProgramDetails(p)).map(p => p.slug)).toEqual([])
 
     expect(MBBS_2027_OFFICIAL_RECORDS).toHaveLength(43)
     const sjtu = MBBS_2027_OFFICIAL_RECORDS.find((entry) => entry.id === 'mbbs-sjtu')

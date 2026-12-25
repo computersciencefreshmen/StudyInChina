@@ -1,0 +1,132 @@
+.planner {
+  container-type: inline-size;
+  display: grid;
+  gap: .9rem;
+  min-width: 0;
+  padding: clamp(1rem, 2.1vw, 1.6rem);
+  border: 1px solid var(--atlas-line);
+  border-radius: 1.1rem;
+  background: var(--atlas-paper-bright);
+  font-variant-numeric: tabular-nums;
+  font-size: .96rem;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.heading h2 {
+  font-size: clamp(1.35rem, 3.7cqi, 1.8rem);
+}
+
+.heading button {
+  flex: none;
+  min-height: 2.75rem;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: .3rem;
+  font: inherit;
+  color: var(--atlas-jade-dark);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.controls {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+}
+
+.controls label {
+  display: grid;
+  min-width: 0;
+  gap: .3rem;
+  font-weight: 550;
+}
+
+.controls input:not([type='checkbox']), .controls select {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: .5rem .75rem;
+  background: var(--atlas-paper);
+  color: var(--atlas-ink);
+  border: 1px solid var(--atlas-line-strong);
+  border-radius: .65rem;
+}
+
+.controls .award {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: .65rem;
+  cursor: pointer;
+}
+
+.award input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--atlas-jade);
+}
+
+.calculation, .compare, .help {
+  color: var(--atlas-ink-soft);
+  line-height: 1.65;
+  font-size: .9rem;
+}
+
+.planner a {
+  color: var(--atlas-jade-dark);
+  display: inline-block;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.planner a:hover { text-decoration-style: solid; }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: .8rem;
+  border-block: 1px solid var(--atlas-line);
+}
+
+.figures > div {
+  display: grid;
+  align-content: space-between;
+  gap: .3rem;
+}
+
+.figures > div + div {
+  border-inline-start: 1px solid var(--atlas-line);
+  padding-inline-start: 2.6cqi;
+}
+
+.figures dt { font-size: .9rem; }
+.figures dd { font: 550 clamp(1.3rem, 4.6cqi, 2rem)/1.2 var(--atlas-font-display); }
+.short { color: var(--atlas-danger); }
+.available { color: var(--atlas-jade-dark); }
+
+@container (max-width: 29rem) {
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .6rem;
+  }
+  .figures > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .figures > div + div {
+    border: 0;
+    padding: 0;
+  }
+}

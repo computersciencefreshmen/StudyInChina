@@ -29,7 +29,9 @@ import { PROGRAM_DETAIL_SHARD_27 } from './program-detail-shards/prog-detail-27'
 import { PROGRAM_DETAIL_SHARD_28 } from './program-detail-shards/prog-detail-28'
 import { PROGRAM_DETAIL_SHARD_29 } from './program-detail-shards/prog-detail-29'
 
-/** Bilingual (EN/ZH) program detail enrichment for 2,465 programs (shards 1-29; 100% coverage of all 2,486 official programs). */
+/** Audited size of the bilingual fallback inventory, excluding built-in details. */
+export const EXPECTED_ENRICHED_COUNT = 2462
+
 export const ENRICHED_PROGRAM_DETAILS: Record<string, ProgramDetails> = {
   ...PROGRAM_DETAIL_SHARD_1,
   ...PROGRAM_DETAIL_SHARD_2,

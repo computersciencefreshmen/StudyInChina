@@ -37,7 +37,7 @@ import { selectUnifiedProgramForDetail, type UnifiedProgramDetailResult } from '
 import type { DataBundle } from '@/lib/data/types'
 import { getProgramReplacementSlug, isWithdrawnProgramRouteSlug } from '@/lib/program-lifecycle-redirects'
 import { getProgramDetails } from '@/lib/data/program-detail-enrichment'
-import { getProgramCycleDisplayDetails } from '@/lib/data/program-details'
+import { getProgramCycleDisplayDetails, getProgramDisplayDetails } from '@/lib/data/program-details'
 import { localizeProgramSource, programSourceHref } from '@/lib/data/program-source-labels'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
@@ -106,9 +106,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
   const { program, university, bundle } = detail
   const displayName = await officialDisplayName(program, university, locale)
-  const title = university
+  const faculty = program.degreeLevel === 'doctorate' && getProgramDisplayDetails(program, today)?.faculty
+  const baseTitle = university
     ? `${displayName} — ${localize(university.name, locale)}`
     : displayName
+  const title = faculty ? `${baseTitle} · ${localize(faculty, locale)}` : baseTitle
 
   const uniName = university ? localize(university.name, locale) : ''
   const degreeText = degreeLabels(locale)[program.degreeLevel]
@@ -195,9 +197,11 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const cycle = selectAdmissionCycle(data.admissionCycles, program.id, today)
   const hasScopedCycles = data.admissionCycles.some(item => item.programId === program.id && (item.teachingLanguage || item.applicationRound))
-  const enrichedDetails = getProgramDetails(program.slug, program.details)
+  // Keep the reviewed catalogue intact. Filling a partial record from the static
+  // copy would give older requirements the catalogue's newer verification date.
+  const fallback = !program.details && !program.supplementaryDetails ? getProgramDetails(program.slug) : undefined
   const details = getProgramCycleDisplayDetails(
-    enrichedDetails && enrichedDetails !== program.details ? { ...program, details: enrichedDetails } : program,
+    fallback ? { ...program, details: fallback } : program,
     cycle,
     today,
     hasScopedCycles,

@@ -7,11 +7,13 @@ import { FavoriteButton } from '../FavoriteButton'
 import styles from '../StudentMatch.module.css'
 import { stateIcon, statusTone, useFormatters, useStatusLabels, type Match } from './match-results-utils'
 
-export function MatchCard({ locale, match, rankPosition, selected, disableSelect, cachedVerdict, isEvaluating, onToggleSelect, onOpen, onOpenAdvisor }: {
+export function MatchCard({ locale, match, rankPosition, selected, selectedCount, onOpenChecklist, disableSelect, cachedVerdict, isEvaluating, onToggleSelect, onOpen, onOpenAdvisor }: {
   locale: LaunchLocale
   match: Match
   rankPosition?: number
   selected: boolean
+  selectedCount: number
+  onOpenChecklist: () => void
   disableSelect: boolean
   cachedVerdict?: ProgramFitEvaluation['fitVerdict']
   isEvaluating?: boolean
@@ -43,12 +45,13 @@ export function MatchCard({ locale, match, rankPosition, selected, disableSelect
         {isEvaluating
           ? <span className={styles.cardEvalBadge}>{r.m4FitEvaluatingBadge}</span>
           : cachedVerdict ? <span className={styles.m4Verdict} data-verdict={cachedVerdict}>{r.m4Verdicts[cachedVerdict]}</span> : null}
-        {row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
+        {isVerifiedRow && !row.needsRefresh && row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
       </div>
     </div>
     <h3 className={styles.programName}>
       <button type="button" className={styles.cardOpen} onClick={onOpen} aria-haspopup="dialog">{row.name}</button>
     </h3>
+    {row.faculty && <div className={styles.cellSub}>{row.faculty}</div>}
     {tags(row).length > 0 && <ul className={styles.tags}>
       {tags(row).map(tag => <li key={tag.text} data-rank={tag.rank ? 'true' : undefined}>{tag.text}</li>)}
     </ul>}
@@ -62,7 +65,8 @@ export function MatchCard({ locale, match, rankPosition, selected, disableSelect
         ))}
       </ul>
     )}
-    {(row.budget || row.duration || row.deadline) && <dl className={styles.miniFacts}>
+    {(row.budget || row.tuitionNote || row.duration || row.deadline) && <dl className={styles.miniFacts}>
+      {row.tuitionNote && <div><dt>{c.colTuition}</dt><dd>{row.tuitionNote.value}</dd></div>}
       {row.budget && <div><dt>{mobileMatchCopy(locale).annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
       {row.duration && <div><dt>{m.common.duration}</dt><dd>{row.duration.value}</dd></div>}
       {row.deadline && <div><dt>{m.common.deadline}</dt><dd><time dateTime={row.deadline.value}>{row.deadline.value}</time></dd></div>}
@@ -78,6 +82,10 @@ export function MatchCard({ locale, match, rankPosition, selected, disableSelect
         <Button variant={selected ? 'primary' : 'secondary'} size="small" aria-pressed={selected}
           disabled={!selected && disableSelect} title={!selected && disableSelect ? c.maxSelected : undefined}
           onClick={onToggleSelect}>{selected ? c.added : c.add}</Button>
+        {selected && <Button variant="secondary" size="small" aria-haspopup="dialog"
+          data-testid="card-open-checklist" onClick={onOpenChecklist}>
+          {selectedCount >= 2 ? `${m.common.compare} (${selectedCount})` : c.openSample}
+        </Button>}
       </div>
       <div className={styles.cardFootCtas}>
         {isVerifiedRow ? (

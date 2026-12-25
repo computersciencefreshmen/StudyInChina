@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from 'next'
+import { Suspense } from 'react'
+import { GrowthTracker } from '@/components/features/GrowthTracker'
+import { caseNav, casesHref } from '@/i18n/application-cases'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { Analytics } from '@vercel/analytics/next'
@@ -141,6 +144,7 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
           { title: messages.shell.footerExplore, links: [
             { label: matchNavCopy(locale).navLabel, href: `/${locale}/match` },
             { label: toolsFooterLabel, href: `/${locale}/tools` },
+            { label: caseNav[locale], href: casesHref(locale) },
             { label: messages.nav.universities, href: `/${locale}/universities` },
             { label: messages.nav.programs, href: `/${locale}/programs` },
             { label: messages.nav.scholarships, href: `/${locale}/scholarships` },
@@ -201,6 +205,7 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
       />
       <MobileBottomNav locale={locale} />
       <MobileAppShellBridge />
+      <Suspense fallback={null}><GrowthTracker locale={locale} /></Suspense>
       <Analytics />
       <SpeedInsights />
     </body>

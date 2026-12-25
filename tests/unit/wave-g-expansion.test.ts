@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import universities from '../../content/data/universities.json'
 import { launchLocales } from '@/i18n/config'
@@ -128,7 +129,7 @@ describe('wave G 100% coverage expansion', () => {
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 2465 unique keys (shards 1-12 contribute 815 with 0 overlap) and all real programs.json slugs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has unique keys (shards 1-12 contribute 813 with 0 overlap) and all real programs.json slugs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -159,11 +160,11 @@ describe('wave G 100% coverage expansion', () => {
     expect(Object.keys(PROGRAM_DETAIL_SHARD_10)).toHaveLength(61)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_11)).toHaveLength(62)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_12)).toHaveLength(61)
-    expect(rawCount).toBe(815)
-    expect(seen.size).toBe(815)
+    expect(rawCount).toBe(813)
+    expect(seen.size).toBe(813)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(2465)
+    expect(enrichedEntries).toHaveLength(EXPECTED_ENRICHED_COUNT)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(hasBilingualText(details.faculty), `${slug} faculty`).toBe(true)

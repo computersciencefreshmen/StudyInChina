@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, type Ref } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
+import type { CaseMatchContext } from '@/lib/cases/discovery'
 import { applicationChecklistCopy } from '@/i18n/application-checklist'
 import type { MatchSortMode } from '@/i18n/match-results'
 import { cvFeatureCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
@@ -12,7 +14,7 @@ import type {
   ProgramFitFactCategory,
   ProgramFitSupplementaryFact,
 } from '@/lib/cv-insights-types'
-import type { PersistedChecklistState } from '@/lib/student-match-storage'
+import { MAX_CHECKLIST_SELECTED, toggleChecklistCycle, type PersistedChecklistState } from '@/lib/student-match-storage'
 import type { MatchOpportunity, MatchReasonKey, StudentProfile } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
 import { ApplicationChecklistSheet } from './ApplicationChecklistSheet'
@@ -32,10 +34,11 @@ import styles from './StudentMatch.module.css'
 
 export type { Match, MatchResult }
 
-export function MatchResults({ locale, result, confirmed, headingRef, serviceRequestsEnabled = true, m4FitEnabled = false,
+export function MatchResults({ locale, result, confirmed, headingRef, subject, onBroaden, serviceRequestsEnabled = true, m4FitEnabled = false,
   consentedExcerpt, sharedFacts, persistedChecklist, onChecklistChange, persistedAdvisorCache, onAdvisorCacheChange,
   onAddFacts, onRemoveFact, onReviewFilters, onPickDegree }: {
   locale: LaunchLocale; result: MatchResult; confirmed: StudentProfile | null
+  subject?: CaseMatchContext['subject']; onBroaden?: () => void
   headingRef: Ref<HTMLHeadingElement>; serviceRequestsEnabled: boolean
   m4FitEnabled?: boolean; consentedExcerpt?: string
   sharedFacts: ProgramFitSupplementaryFact[]
@@ -86,18 +89,18 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
     allShownRows.set(item.row.cycleId, item.row)
   }
   const activeSelectedIds = selectedIds.filter(id => allShownRows.has(id))
+  const hiddenCount = selectedIds.length - activeSelectedIds.length
+  const atCapacity = selectedIds.length >= MAX_CHECKLIST_SELECTED
   const selectedCycles = activeSelectedIds.map(id => allShownRows.get(id)!).filter(Boolean)
 
+  function openResult(match: Match, initialSection: 'overview' | 'advisor') {
+    trackGrowth('program_view')
+    setOpen({ match, initialSection })
+  }
+
   function toggleSelect(cycleId: string) {
-    updateChecklist(prev => {
-      const valid = prev.selectedIds.filter(id => allShownRows.has(id))
-      const nextIds = valid.includes(cycleId)
-        ? valid.filter(id => id !== cycleId)
-        : valid.length >= 4
-          ? valid
-          : [...valid, cycleId]
-      return { ...prev, selectedIds: nextIds }
-    })
+    if (!atCapacity && !selectedIds.includes(cycleId)) trackGrowth('save')
+    updateChecklist(prev => toggleChecklistCycle(prev, cycleId))
   }
 
   const labels: Record<MatchReasonKey, string> = {
@@ -109,14 +112,20 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
   const levels = new Set([...curatedTop5, ...confirmedList, ...verifyList].map(({ row }) => row.degree?.value).filter(Boolean))
   const askDegree = Boolean(confirmed && !confirmed.degree && levels.size > 1)
 
+  function openChecklist() {
+    if (selectedCycles.length >= 2) trackGrowth('compare')
+    setChecklistOpen(true)
+  }
+
   const renderCard = (match: Match, rankPosition?: number) => <MatchCard key={match.row.cycleId} locale={locale} match={match}
     rankPosition={rankPosition}
-    selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+    selected={activeSelectedIds.includes(match.row.cycleId)} disableSelect={atCapacity}
+    selectedCount={selectedCycles.length} onOpenChecklist={openChecklist}
     cachedVerdict={advisorCache[advisorKey(match.row.cycleId)]?.evaluation?.fitVerdict}
     isEvaluating={Boolean(loadingMap[advisorKey(match.row.cycleId)]?.evaluating)}
     onToggleSelect={() => toggleSelect(match.row.cycleId)}
-    onOpen={() => setOpen({ match, initialSection: 'overview' })}
-    onOpenAdvisor={() => setOpen({ match, initialSection: 'advisor' })} />
+    onOpen={() => openResult(match, 'overview')}
+    onOpenAdvisor={() => openResult(match, 'advisor')} />
 
   return <section className={styles.results} aria-labelledby="match-results">
     <div className={styles.resultHeading}>
@@ -124,6 +133,15 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       <time dateTime={result.evaluatedOn}>{result.evaluatedOn}</time>
     </div>
     {result.evaluatedOn !== getTodayDate() && <p role="status">{m.common.stale}</p>}
+    {subject && <div className={styles.scopeResult} data-testid="subject-results">
+      <div role="status">
+        <strong>{subject.label}</strong>
+        <p>{result.totals.matching
+          ? `${subject.copy.counts} · ${confirmedTotal} / ${verifyTotal}`
+          : subject.copy.missing}</p>
+      </div>
+      <Button size="small" variant="secondary" onClick={onBroaden}>{subject.copy.broaden}</Button>
+    </div>}
     {(totalNonConflicting > 1 || curatedTop5.length > 1) && <div className={styles.sortBar} role="group" aria-label={r.sortLabel}>
       <span className={styles.sortLabel}>{r.sortLabel}</span>
       <div className={styles.sortPills}>
@@ -131,7 +149,7 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
           aria-pressed={sortMode === mode} onClick={() => setSortMode(mode)}>{r.sortModes[mode]}</Button>)}
       </div>
     </div>}
-    {hasPrimaryResults && selectedCycles.length === 0 && (
+    {hasPrimaryResults && selectedIds.length === 0 && (
       <p className={styles.checklistHint}>{r.checklistHint}</p>
     )}
     {askDegree && <div className={styles.degreePrompt} role="group" aria-labelledby="degree-prompt">
@@ -143,28 +161,28 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
     </div>}
 
     {!hasPrimaryResults && <div className={styles.empty}>
-      <p role="status">{t.empty}</p>
-      {conflictingFields.length > 0 && <ul>{conflictingFields.map(key => <li key={key}>{labels[key]}</li>)}</ul>}
+      {!subject && <p role="status">{t.empty}</p>}
+      {conflictingFields.length > 0 && <p>{t.conflict} · {conflictingFields.map(key => labels[key]).join(' / ')}</p>}
       <Button variant="secondary" onClick={onReviewFilters}>{ui.reviewFilters}</Button>
+    </div>}
+
+    {selectedIds.length > 0 && <div className={styles.checklistDock} data-testid="checklist-bar" role="region" aria-label={c.sheetTitle}>
+      <div className={styles.checklistBarCopy} aria-live="polite">
+        <strong>{c.barTitle(selectedIds.length)}</strong>
+        {hiddenCount > 0 && <p>{c.hiddenSelection(hiddenCount)}</p>}
+      </div>
+      <div className={styles.checklistBarActions}>
+        {selectedCycles.length > 0 && <Button size="small" onClick={openChecklist}>
+          {selectedCycles.length >= 2 ? c.openDiff : c.openSample}
+        </Button>}
+        <Button variant="secondary" size="small" onClick={() => updateChecklist(() => ({ selectedIds: [], checkedItems: {} }))}>{c.clearSelection}</Button>
+      </div>
     </div>}
 
     <MatchShortlistGroups locale={locale} curatedTop5={curatedTop5} remainingConfirmed={remainingConfirmed}
       remainingVerify={remainingVerify} confirmedTotal={confirmedTotal} verifyTotal={verifyTotal} renderCard={renderCard} />
 
     <MatchNearMatches locale={locale} matches={result.nearMatches} defaultOpen={totalNonConflicting === 0} renderCard={renderCard} />
-
-    {selectedCycles.length > 0 && <div className={styles.checklistDock} data-testid="checklist-bar" role="region" aria-label={c.sheetTitle}>
-      <div className={styles.checklistBarCopy}>
-        <strong>{c.barTitle(selectedCycles.length)}</strong>
-        <p>{selectedCycles.length === 1 ? c.barHintOne : selectedCycles.map(row => `${row.university} · ${row.name}`).join(' / ')}</p>
-      </div>
-      <div className={styles.checklistBarActions}>
-        <Button size="small" onClick={() => setChecklistOpen(true)}>
-          {selectedCycles.length >= 2 ? c.openDiff : c.openSample}
-        </Button>
-        <Button variant="secondary" size="small" onClick={() => updateChecklist(prev => ({ ...prev, selectedIds: [] }))}>{c.clearSelection}</Button>
-      </div>
-    </div>}
 
     {open && <MatchDetail key={open.match.row.cycleId} locale={locale} match={open.match} initialSection={open.initialSection}
       evaluatedOn={result.evaluatedOn} serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} confirmed={confirmed}
@@ -186,13 +204,13 @@ export function MatchResults({ locale, result, confirmed, headingRef, serviceReq
       onOpenPaywall={reason => advisor.setPaywallState({ open: true, reason })}
       onClosePaywall={() => advisor.setPaywallState(prev => ({ ...prev, open: false }))}
       onConsumePendingAction={advisor.consumePendingAction}
-      selected={activeSelectedIds.includes(open.match.row.cycleId)} disableSelect={activeSelectedIds.length >= 4}
+      selected={activeSelectedIds.includes(open.match.row.cycleId)} disableSelect={atCapacity}
       onToggleSelect={() => toggleSelect(open.match.row.cycleId)} onClose={() => { advisor.closeOverlays(); setOpen(null) }} />}
 
     {checklistOpen && selectedCycles.length > 0 && <ApplicationChecklistSheet locale={locale} selectedCycles={selectedCycles}
       evaluatedOn={result.evaluatedOn} catalogVersion={result.catalogVersion}
-      checkedItems={checkedItems}
-      onToggleItem={key => updateChecklist(prev => ({
+      checkedItems={hiddenCount ? undefined : checkedItems}
+      onToggleItem={hiddenCount ? undefined : key => updateChecklist(prev => ({
         ...prev,
         checkedItems: { ...prev.checkedItems, [key]: !prev.checkedItems[key] },
       }))}

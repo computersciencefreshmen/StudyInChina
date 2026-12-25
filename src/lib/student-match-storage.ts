@@ -23,6 +23,16 @@ export type PersistedChecklistState = {
   checkedItems: Record<string, boolean>
 }
 
+// Selections survive filter changes. A shared task applies only to the set of
+// cycles it was checked against, not to a new combination of universities.
+export function toggleChecklistCycle(prev: PersistedChecklistState, id: string): PersistedChecklistState {
+  if (prev.selectedIds.includes(id)) {
+    return { selectedIds: prev.selectedIds.filter(value => value !== id), checkedItems: {} }
+  }
+  if (prev.selectedIds.length >= MAX_CHECKLIST_SELECTED) return prev
+  return { selectedIds: [...prev.selectedIds, id], checkedItems: {} }
+}
+
 export type PersistedMatchWorkspaceState = {
   checklist: PersistedChecklistState
   sharedFacts: ProgramFitSupplementaryFact[]

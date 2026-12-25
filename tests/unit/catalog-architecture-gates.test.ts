@@ -1,3 +1,4 @@
+import { EXPECTED_ENRICHED_COUNT } from './official-program-detail-coverage'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
@@ -58,7 +59,7 @@ describe('Catalog architecture & referential integrity gates', () => {
       citiesWithSummaries: 65,
       rawUniversities: 305,
       universitiesMissingSummaries: 0,
-      enrichedProgramDetails: 2465,
+      enrichedProgramDetails: EXPECTED_ENRICHED_COUNT,
       countryGuides: 60,
       placeholderContactHits: 0,
     })

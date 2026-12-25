@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { caseDigest } from '@/lib/cases/discovery'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
@@ -51,6 +52,7 @@ export async function GET() {
     '- Every university, scholarship, and admission cycle links directly to official university admissions pages or government portals.',
     '- CV parsing and image/scan OCR run locally in the student browser; original CV files stay on the user device.',
     '',
+    ...caseDigest(today, true),
     '## Transparent Pricing & Plans (No Auto-Renewal)',
     '',
     '| Plan | Price | Access & Scope | Refund Policy | Link |',

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { indexedLocales } from '@/i18n/config'
+import { caseSitemapPaths } from '@/lib/cases/discovery'
 import { getTodayDate } from '@/lib/data/freshness'
 import * as dataLoad from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
@@ -11,6 +12,9 @@ import {
   isIndexableScholarship,
 } from '@/lib/seo/indexability'
 import { siteUrl } from '@/lib/site'
+
+// Time-sensitive cases and admission cycles must age out between deployments.
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const today = getTodayDate()
@@ -49,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
   const releaseDate = getDataReleaseDate(data)
   const entries = [
+    ...caseSitemapPaths(today),
     ...staticPaths.map((path) => ({ path, lastModified: releaseDate })),
     ...data.universities.map((item) => ({ path: `universities/${item.slug}`, lastModified: item.verifiedAt })),
     ...data.programs
