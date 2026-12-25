@@ -1,14 +1,30 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import ProgramDetailPage from '@/app/[locale]/programs/[slug]/page'
+import { localize } from '@/lib/data/format'
 import { applicationCases } from '@/lib/cases/catalog'
 import { matchesProgramScope } from '@/lib/cases/program-scope'
 import { getApplicationState } from '@/lib/data/admission'
 import { admissionIntakeYear } from '@/lib/data/cycle-scope'
-import { selectUnifiedOfficialBundle } from '@/lib/data/publication'
+import { selectUnifiedOfficialBundle, selectUnifiedProgramForDetail } from '@/lib/data/publication'
 import type { DataBundle } from '@/lib/data/types'
 import { isIndexableProgram } from '@/lib/seo/indexability'
 import { buildStudentMatches, evaluateLanguageProof, matchOpportunity } from '@/lib/student-matching'
 import { studentMatchCatalog } from '@/lib/student-matching-data'
+
+vi.mock('next/server', async importOriginal => ({
+  ...await importOriginal<typeof import('next/server')>(), connection: async () => undefined,
+}))
+vi.mock('@/lib/data/load', () => ({
+  getUnifiedProgramForDetail: async (slug: string) => selectUnifiedProgramForDetail(data, slug, today, data),
+}))
+vi.mock('@/lib/unified-programs', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/unified-programs')>(), resolveUnifiedProgram: async () => undefined,
+}))
+vi.mock('@/lib/data/freshness', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/data/freshness')>(), getTodayDate: () => today,
+}))
 
 const today = '2026-12-25'
 const mbbs = {
@@ -62,6 +78,24 @@ describe('2027 application cases against the official admissions catalogue', () 
     const { rows } = catalogues[0]
     const results = buildStudentMatches(profile, rows.filter(r => doctorates.includes(r.id)))
     expect(new Set(results.confirmedMatches.map(m => m.row.id))).toEqual(new Set([software, cyberspace]))
+  })
+
+  it.each(locales)('renders every current eligibility and materials item in %s without an older enrichment replacing it', async locale => {
+    const root = document.createElement('div')
+    for (const program of data.programs) {
+      root.innerHTML = renderToStaticMarkup(await ProgramDetailPage({ params: Promise.resolve({ locale, slug: program.slug }) }))
+      for (const cycle of cycles(program.id)) {
+        const scoped = cycle.teachingLanguage || cycle.applicationRound
+        const selector = scoped ? '[data-track-cycle="' + cycle.id + '"]' : '[data-program-detail]'
+        const panel = root.querySelector(selector)
+        expect(panel, cycle.id).not.toBeNull()
+        const items = Array.from(panel!.querySelectorAll('li'), item => item.textContent?.trim())
+        const facts = scoped ? cycle : program.supplementaryDetails!
+        for (const clause of [...facts.eligibility!, ...facts.applicationMaterials!]) {
+          expect(items, cycle.id).toContain(localize(clause, locale))
+        }
+      }
+    }
   })
 
   it('makes the verified admissions pages indexable until their review window ends', () => {

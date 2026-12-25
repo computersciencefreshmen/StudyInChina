@@ -197,9 +197,11 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const cycle = selectAdmissionCycle(data.admissionCycles, program.id, today)
   const hasScopedCycles = data.admissionCycles.some(item => item.programId === program.id && (item.teachingLanguage || item.applicationRound))
-  const enrichedDetails = getProgramDetails(program.slug, program.details)
+  // Keep the reviewed catalogue intact. Filling a partial record from the static
+  // copy would give older requirements the catalogue's newer verification date.
+  const fallback = !program.details && !program.supplementaryDetails ? getProgramDetails(program.slug) : undefined
   const details = getProgramCycleDisplayDetails(
-    enrichedDetails && enrichedDetails !== program.details ? { ...program, details: enrichedDetails } : program,
+    fallback ? { ...program, details: fallback } : program,
     cycle,
     today,
     hasScopedCycles,
