@@ -69,6 +69,8 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
   const [sessionState, setSessionState] = useState<StudentSessionResponse | null>(null)
   const { row, reasons } = match
   const tier = row.verificationTier ?? 'verified'
+  const evidenceLinkLabel = tier === 'collected_third_party'
+    ? row.evidenceLabel || r.externalSourceLink : m.common.officialSource
   const isVerifiedRow = tier === 'verified'
   const tierBadgeLabel = tier === 'verified'
     ? r.verificationBadges.verified
@@ -194,7 +196,7 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
           <Badge tone={tier === 'verified' ? 'jade' : tier === 'partial_official' ? 'gold' : 'neutral'} data-verification-tier={tier}>
             {tierBadgeLabel}
           </Badge>
-          {row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
+          {isVerifiedRow && !row.needsRefresh && row.applicationState && <Badge tone={statusTone(row)}>{statusLabels[row.applicationState]}</Badge>}
           <ul className={styles.tags}>
             {tags(row).map(tag => <li key={tag.text} data-rank={tag.rank ? 'true' : undefined}>{tag.text}</li>)}
           </ul>
@@ -219,7 +221,7 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
                   ? <p>{r.expectedGradHint}</p>
                   : reason.key === 'education' && groups.some(group => group.key === 'education') && <p>{r.educationHint}</p>}
               </div>
-              {reason.url && <a href={reason.url} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
+              {reason.url && <a href={reason.url} target="_blank" rel="noreferrer">{evidenceLinkLabel} ↗</a>}
             </li>)}
           </ul>
         </section>}
@@ -299,7 +301,7 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
               <h4>{r.groups[group.key]}</h4>
               <ul>{group.clauses.map((clause, index) => <li key={index}>{clause}</li>)}</ul>
             </div>)}
-            {row.education?.url && <a className={styles.sourceLink} href={row.education.url} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
+            {row.education?.url && <a className={styles.sourceLink} href={row.education.url} target="_blank" rel="noreferrer">{evidenceLinkLabel} ↗</a>}
           </> : <p className={styles.sheetNote}>{r.noRequirements}</p>}
         </section>
 
@@ -307,7 +309,7 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
           <h3 id="match-detail-language">{r.languageProof}</h3>
           <ul className={styles.plainList}>{row.languageConditions.value.map((item, index) => <li key={index}>{item}</li>)}</ul>
           <p className={styles.sheetNote}>{evidence.languageNote}</p>
-          <a className={styles.sourceLink} href={row.languageConditions.url} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>
+          <a className={styles.sourceLink} href={row.languageConditions.url} target="_blank" rel="noreferrer">{evidenceLinkLabel} ↗</a>
         </section>}
 
         <section className={styles.sheetSection} aria-labelledby="match-detail-next">
@@ -319,7 +321,7 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
             {row.officialUrl && <a className="text-link" href={row.officialUrl} target="_blank" rel="noreferrer">{m.common.officialSource} ↗</a>}
             {row.applicationUrl && (row.applicationState === 'open' || row.applicationState === 'rolling') && live
               && <a className="text-link" href={row.applicationUrl} target="_blank" rel="noreferrer">{m.common.applyOfficial} ↗</a>}
-            <ProgramDeadlineCalendar locale={locale} row={row} evaluatedOn={evaluatedOn} />
+            {isVerifiedRow && !row.needsRefresh && <ProgramDeadlineCalendar locale={locale} row={row} evaluatedOn={evaluatedOn} />}
             {serviceRequestsEnabled && <Link className="text-link" href={programConsultationHref(locale, row.slug)}>{consultationLabels[locale]}</Link>}
           </div>
           <Link className={styles.fullPage} href={`/${locale}/programs/${row.slug}`}>{r.fullPage} →</Link>

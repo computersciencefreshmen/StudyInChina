@@ -32,6 +32,27 @@ afterEach(() => {
 })
 
 describe('mobile student match API', () => {
+  it('narrows the full pool by preset title before ranking, counting and suggesting alternatives', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin)
+    vi.mocked(studentMatchCatalog).mockReturnValue([
+      row,
+      { ...row, id: 'acct', cycleId: 'acct-27', name: 'Master of Accountancy' },
+      { ...row, id: 'undergrad', cycleId: 'ug', name: 'Accounting', degree: { value: 'bachelor', url: proof } },
+      { ...row, id: 'chinese', cycleId: 'zh', name: 'Accounting', language: { value: ['Chinese'], url: proof } },
+      { ...row, id: 'other', cycleId: 'other-27', name: 'Marketing', budget: { value: 32000, url: proof } },
+    ])
+    const query = { locale: 'en', profile, programScope: 'accounting' }
+    const result = await (await POST(request(query))).json()
+    expect(result.totals).toMatchObject({ matching: 1, confirmed: 1, conflicts: 0 })
+    expect(result.matches).toHaveLength(1)
+    expect(result.matches[0].row.id).toBe('acct')
+    expect(result.nearMatches).toEqual([])
+    const empty = await (await POST(request({ ...query, programScope: 'mbbs' }))).json()
+    expect(empty.matches).toEqual([])
+    expect(empty.totals.matching).toBe(0)
+    expect((await POST(request({ ...query, programScope: 'random input' }))).status).toBe(400)
+  })
+
   it('returns a private bounded shortlist with same-track evidence and counts by distinct program', async () => {
     vi.stubEnv('VERCEL_ENV', 'production')
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', '')

@@ -1,12 +1,22 @@
 import type { ProgramField } from '@/lib/data/fields'
+import type { ProgramScope } from './program-scope'
 
 export type LocalText = { en: string; zh: string; ru: string }
+
+// Cost amounts are CNY. Each fact index points to the evidence row below the calculator.
+type Cost = { amount: number; fact: number }
+export type CaseBudgetPlan = { initial: number; tuition: Cost; room: Cost } & (
+  | { kind: 'mbbs'; highRoom: Cost; zhejiangTuition: Cost }
+  | { kind: 'accounting'; booksAndFees: Cost; living: Cost; discount: Cost }
+)
 
 export type ApplicationCase = {
   slug: string
   topic: 'deadlines' | 'funding' | 'language' | 'tuition'
   reviewed: string
   validThrough: string
+  budget?: CaseBudgetPlan
+  programScope?: ProgramScope
   filters: {
     degree: 'master' | 'bachelor' | 'doctorate'
     language?: 'English' | 'Chinese'
@@ -204,6 +214,12 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'mbbs-tuition-xian-zhejiang-2027',
+    budget: {
+      kind: 'mbbs', initial: 65000,
+      tuition: { amount: 60000, fact: 0 }, room: { amount: 8000, fact: 1 },
+      highRoom: { amount: 19000, fact: 1 }, zhejiangTuition: { amount: 68000, fact: 2 },
+    },
+    programScope: 'mbbs',
     topic: 'tuition',
     reviewed: '2026-12-24',
     validThrough: '2027-06-30',
@@ -355,6 +371,13 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'jiangsu-accounting-first-year-cost',
+    budget: {
+      kind: 'accounting', initial: 30000,
+      tuition: { amount: 22000, fact: 0 }, room: { amount: 4900, fact: 0 },
+      booksAndFees: { amount: 2775, fact: 1 }, living: { amount: 12000, fact: 2 },
+      discount: { amount: 20000, fact: 3 },
+    },
+    programScope: 'accounting',
     topic: 'tuition',
     reviewed: '2026-12-24',
     validThrough: '2027-06-25',
@@ -443,6 +466,7 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'xjtu-chinese-doctorate-requirements-2027',
+    programScope: 'computing',
     topic: 'language',
     reviewed: '2026-12-24',
     validThrough: '2027-05-15',

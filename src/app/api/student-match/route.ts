@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { isPublicLocale } from '@/i18n/config'
+import { matchesProgramScope, programScopes } from '@/lib/cases/program-scope'
 import { PROGRAM_FIELD_KEYS } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import * as dataLoad from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
 import { getProgramFeedIndex } from '@/lib/program-feed'
-import { buildStudentMatches } from '@/lib/student-matching'
+import { buildStudentMatches, matchOpportunity } from '@/lib/student-matching'
 import * as matchingData from '@/lib/student-matching-data'
 
 const languageScoreSchema = z.string().regex(/^(?:IELTS \d(?:\.\d)?|TOEFL \d{2,3}|HSK [1-9](?: \(\d{2,3}\))?|Duolingo \d{2,3})$/)
@@ -31,6 +32,7 @@ const profileSchema = z.object({
 const matchRequest = z.object({
   locale: z.string().refine(isPublicLocale),
   profile: profileSchema,
+  programScope: z.enum(programScopes).optional(),
 }).strict()
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
@@ -56,7 +58,7 @@ export async function POST(request: Request) {
   if (!result.success || !isPublicLocale(result.data.locale)) {
     return Response.json({ error: 'invalid_request' }, { status: 400, headers })
   }
-  const { profile, locale } = result.data
+  const { profile, locale, programScope } = result.data
   const evaluatedOn = getTodayDate()
   try {
     const data = await loadMatchCatalogBundle(evaluatedOn)
@@ -80,7 +82,11 @@ export async function POST(request: Request) {
       rows = matchingData.studentMatchCatalog(data, locale, evaluatedOn)
     }
     const catalogVersion = Array.isArray(data?.sources) ? getDataReleaseDate(data) : evaluatedOn
-    return Response.json({ ...buildStudentMatches(profile, rows), evaluatedOn, catalogVersion }, { headers })
+    // Narrow the entire pool before ranking, including alternatives and totals.
+    const pool = programScope ? rows.filter(row => matchesProgramScope(row, programScope)
+      && !matchOpportunity(profile, row).some(reason =>
+        (reason.key === 'degree' || reason.key === 'language') && reason.state === 'conflict')) : rows
+    return Response.json({ ...buildStudentMatches(profile, pool), evaluatedOn, catalogVersion }, { headers })
   } catch {
     return Response.json({ error: 'unavailable' }, { status: 503, headers })
   }

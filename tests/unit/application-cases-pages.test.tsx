@@ -4,9 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import CasesPage, { generateMetadata as indexMeta } from '@/app/[locale]/cases/page'
 import CasePage, { generateMetadata as detailMeta } from '@/app/[locale]/cases/[slug]/page'
 import { caseCopy } from '@/i18n/application-cases'
+import { caseMatchCopy } from '@/i18n/case-match'
 import { indexedLocales } from '@/i18n/config'
 import { applicationCases } from '@/lib/cases/catalog'
-import { caseDigest, caseMatchHref, caseSitemapPaths } from '@/lib/cases/discovery'
+import { caseDigest, caseMatchContext, caseMatchHref, caseSitemapPaths } from '@/lib/cases/discovery'
 
 function props(locale: string, slug = applicationCases[0].slug, query = {}) {
   return { params: Promise.resolve({ locale, slug }), searchParams: Promise.resolve(query) }
@@ -39,11 +40,35 @@ describe('public application cases', () => {
       expect(article).toMatchObject({ '@type': 'Article', headline: item.title[locale], inLanguage: locale })
       expect(doc.querySelector('article')?.dataset.caseSlug).toBe(item.slug)
       expect(doc.querySelector('article')?.textContent).toContain(item.answer[locale])
-      expect(doc.querySelector('[data-growth-event="case_match_click"]')?.getAttribute('href')).toBe(caseMatchHref(item, locale))
+      const href = caseMatchHref(item, locale)
+      expect(doc.querySelector('[data-growth-event="case_match_click"]')?.getAttribute('href')).toBe(href)
+      const { searchParams, hash } = new URL(href, window.location.origin)
+      expect(hash).toBe('#match-filters')
+      const query = Object.fromEntries(searchParams)
+      expect(query).toEqual({ ...item.filters, case: item.slug })
+      const context = caseMatchContext(query, locale, item.validThrough)
+      expect(context?.subject?.key).toBe(item.programScope)
+      expect(context).toMatchObject({
+        href: path, title: item.title[locale], note: caseMatchCopy[locale][item.topic], back: caseMatchCopy[locale].back,
+      })
       expect(article.citation).toHaveLength(item.sources.length)
       for (const source of item.sources) {
         expect([...doc.querySelectorAll('[data-growth-event="source_open"]')].some(a => a.getAttribute('href') === source.url)).toBe(true)
       }
+    }
+  })
+
+  it('omits the case note on altered, ambiguous, expired or unsupported links', () => {
+    const item = applicationCases.find(entry => entry.slug === 'mbbs-tuition-xian-zhejiang-2027')!
+    const query = { ...item.filters, case: item.slug }
+    expect(caseMatchContext(query, 'fr', item.reviewed)).toBeUndefined()
+    expect(caseMatchContext(query, 'zh', '2027-07-01')).toBeUndefined()
+    expect(caseMatchContext(query, 'zh', '2026-01-01')).toBeUndefined()
+    for (const change of [
+      { case: undefined }, { case: [item.slug, item.slug] }, { case: 'unknown' },
+      { degree: 'master' }, { field: undefined }, { language: 'Chinese' }, { degree: ['bachelor', 'master'] },
+    ]) {
+      expect(caseMatchContext({ ...query, ...change }, 'en', item.reviewed)).toBeUndefined()
     }
   })
 

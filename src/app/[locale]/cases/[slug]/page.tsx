@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { caseCopy } from '@/i18n/application-cases'
+import { caseSubjectCopy } from '@/i18n/case-match'
 import { isBetaLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { applicationCases } from '@/lib/cases/catalog'
@@ -10,6 +11,7 @@ import { formatDate } from '@/lib/data/format'
 import { getTodayDate } from '@/lib/data/freshness'
 import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { hasSearchParameters, pageMetadata, requireLocale, type PageSearchParams } from '@/lib/site'
+import { CaseBudget } from './CaseBudget'
 import styles from '../cases.module.css'
 
 type Props = { params: Promise<{ locale: string, slug: string }>, searchParams: Promise<PageSearchParams> }
@@ -48,6 +50,7 @@ export default async function CasePage({ params }: Props) {
     copy.degrees[item.filters.degree],
     item.filters.language && copy.languages[item.filters.language],
     item.filters.field && programFieldLabel(item.filters.field, locale),
+    item.programScope && caseSubjectCopy[locale][item.programScope],
   ].filter(Boolean)
   return <article className={`atlas-container ${styles.library}`} data-case-slug={item.slug} data-topic={item.topic}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{
@@ -66,12 +69,13 @@ export default async function CasePage({ params }: Props) {
     <div className={styles.columns}>
       <div className={styles.body}>
         <p className={styles.example}><strong>{copy.sample}</strong>{item.profile[locale]}</p>
+        {current && item.budget && <CaseBudget key={item.slug} locale={locale} plan={item.budget} />}
         <section>
           <h2>{copy.facts}</h2>
           <dl className={styles.facts}>
             {item.facts.map((fact, index) => {
               const source = item.sources[fact.source]
-              return <div key={index}>
+              return <div key={index} id={item.budget ? `cost-fact-${index + 1}` : undefined}>
                 <dt>{fact.label[locale]}</dt>
                 <dd>
                   <strong>{fact.value[locale]}</strong>

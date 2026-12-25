@@ -39,7 +39,7 @@ export function studentMatchCopy(locale: LaunchLocale) {
     es: 'Nivel académico',
   }[locale]
   const applicantTiers = {
-    en: { standard: 'Standard', strong: 'Strong', distinguished: 'Distinguished · 高材生' },
+    en: { standard: 'Standard', strong: 'Strong', distinguished: 'Distinguished' },
     zh: { standard: '标准背景', strong: '优秀背景', distinguished: '拔尖 · 高材生' },
     ru: { standard: 'Стандартный', strong: 'Сильный', distinguished: 'Выдающийся (топ)' },
     de: { standard: 'Standard', strong: 'Stark', distinguished: 'Herausragend (Top)' },

@@ -723,6 +723,11 @@ export function cvAcademicSummary(text: string, asOf: Date | number = new Date()
     ? inspectEducationInCV(lines, asOf)
     : inspectEducationInCV(lines, asOf.getUTCFullYear(), asOf.getUTCMonth() + 1)
   const languages = new Set<'English' | 'Chinese'>(lines.flatMap(line => {
+    // An explicitly requested course differs from a past degree or a test score.
+    const goal = /^(?:seeking|applying for|looking for)\s+(?:an?\s+)?(English|Chinese)[ -]taught\s+(?:master|bachelor|ph\.?d|doctorate|program|degree)\b/iu.exec(line)
+    if (goal && !/\b(?:or|either|not|preferably)\b|(?:English.+Chinese|Chinese.+English)/iu.test(line)) {
+      return [goal[1].toLowerCase() === 'english' ? 'English' : 'Chinese']
+    }
     const value = /^(?:preferred (?:teaching language|language of instruction)|意向授课语言)\s*:\s*(english|chinese|英语|中文|汉语)[.!。]?$/iu.exec(line)?.[1].toLowerCase()
     return value ? [value === 'english' || value === '英语' ? 'English' : 'Chinese'] : []
   }))
@@ -805,11 +810,20 @@ export function extractApplicantProfileSignals(text: string): ApplicantProfileSi
     addIndicator('Provincial / First-Class Honor', 2)
   }
 
-  // 4. Research / publications
-  if (/\b(?:SCI|SSCI|CCF[-\s]?[AB]|CVPR|NeurIPS|ICML|ICLR|ACL|EMNLP|AAAI|KDD|Nature|Science)\b|第一作者|一作|共同一作|\bfirst\s+author\b/iu.test(normalized)) {
-    addIndicator('Top-venue / First-author Research', 3)
-  } else if (/\b(?:EI|IEEE|ACM|CCF[-\s]?C)\b|发表论文|学术论文|发明专利|\bpatent\b/iu.test(normalized)) {
-    addIndicator('Indexed Paper / Patent', 2)
+  // 4. Require a publication signal on the same line. "Computer Science",
+  // a society membership and a target venue are not publication evidence.
+  const publications = lines.filter(line =>
+    !/\b(?:no|not|without|submitted|submission|rejected|targeting|under review|planned|draft)\b|未发表|未录用|无论文|非一作|在投|拟投稿|审稿中/iu.test(line))
+  const author = /第一作者|共同一作|一作论文|\b(?:co[- ]?)?first[- ]author\b/iu
+  const venue = /\b(?:SCI|SSCI|CCF[-\s]?[AB]|CVPR|NeurIPS|ICML|ICLR|ACL|EMNLP|AAAI|KDD)\b/iu
+  const published = /\b(?:published|accepted|proceedings|publication|publications)\b|发表|录用|收录/iu
+  if (publications.some(line => author.test(line)
+    || (published.test(line) && venue.test(line))
+    || /\b(?:published in|accepted by|accepted at)\s+(?:Nature|Science)(?:$|[,. ])/iu.test(line))) {
+    addIndicator('Publication / first authorship', 3)
+  } else if (publications.some(line => /发表论文|发明专利|\b(?:granted patent|patent number)\b/iu.test(line)
+    || (published.test(line) && /\b(?:EI|IEEE|ACM|CCF[-\s]?C)\b/iu.test(line)))) {
+    addIndicator('Publication / patent', 2)
   }
 
   // 5. High language scores

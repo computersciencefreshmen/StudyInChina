@@ -9,6 +9,7 @@ import { cvFeatureCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student
 import { cvMatchAnalysis, cvMatchEntry, cvSummaryCopy } from '@/i18n/cv-match-entry'
 import { matchResultsCopy, type PoolBannerCounts } from '@/i18n/match-results'
 import { serviceConsultationHref } from '@/i18n/program-consultation'
+import type { CaseMatchContext } from '@/lib/cases/discovery'
 import { degreeLabels, languageLabel } from '@/lib/data/labels'
 import { isProgramField, programFieldLabel, programFieldTaxonomy } from '@/lib/data/fields'
 import type {
@@ -90,9 +91,9 @@ function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | nu
   return next
 }
 
-export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false, initialFilters, poolStats }: {
+export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false, initialFilters, caseContext, poolStats }: {
   locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; m4FitEnabled?: boolean; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
-  initialFilters?: Partial<StudentProfile>; poolStats?: PoolBannerCounts
+  initialFilters?: Partial<StudentProfile>; caseContext?: CaseMatchContext; poolStats?: PoolBannerCounts
 }) {
   const m = getMessages(locale), t = studentMatchCopy(locale), a = cvFeatureCopy(locale), ui = mobileMatchCopy(locale)
   const entry = cvMatchEntry(locale)
@@ -133,6 +134,9 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const [pasteOpen, setPasteOpen] = useState(false)
   const [pastedText, setPastedText] = useState('')
   const [manualOpen, setManualOpen] = useState(hasInitialFilters)
+  const [limitSubject, setLimitSubject] = useState(true)
+  const subject = !fileName && profile.field === initialFilters?.field && profile.degree === initialFilters?.degree
+    ? caseContext?.subject : undefined
   const [showQualification, setShowQualification] = useState(false)
   const [excerpt, setExcerpt] = useState<{ text: string; weakFallback: boolean; version: number } | null>(null)
   const readVersion = useRef(0)
@@ -410,7 +414,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     applyParsedCvText(clean, version)
   }
 
-  async function findPrograms(choices: StudentProfile) {
+  async function findPrograms(choices: StudentProfile, restrict = limitSubject) {
     const hasCore = Boolean(choices.education || choices.language || choices.budget || choices.intake || choices.degree || choices.field)
     if (reading || !hasCore || matchRequest.current) return
     setSearchError(false)
@@ -422,7 +426,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     try {
       const response = await fetch('/api/student-match', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: request.signal,
-        body: JSON.stringify({ locale, profile: choices }),
+        body: JSON.stringify({ locale, profile: choices, programScope: restrict ? subject?.key : undefined }),
       })
       if (!response.ok) throw new Error('student_match_unavailable')
       const matches = await response.json() as MatchResult
@@ -721,8 +725,19 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
 
     {showProfile && <Card as="section" className={styles.formCard} aria-labelledby="match-filters">
       <h2 id="match-filters" ref={filtersHeading} tabIndex={-1}>{fileName ? entry.review : ui.plans}</h2>
-      <form className={styles.form} onSubmit={submitProfile} autoComplete="off">
+      {caseContext && !fileName && <aside className={styles.caseContext} aria-label={caseContext.back}>
+        <Link href={caseContext.href} prefetch={false}>
+          <span aria-hidden="true">← </span>{caseContext.back} · {caseContext.title}
+        </Link>
+        <p>{caseContext.note}</p>
+      </aside>}
+      <form className={styles.form} onSubmit={submitProfile} autoComplete="off"
+        onChange={() => { if (result || waiting) resetMatch() }}>
         <fieldset className={styles.profileFields} disabled={Boolean(modelPhase)}>
+        {subject && <label className={styles.caseLimit}>
+          <input type="checkbox" checked={limitSubject} onChange={event => setLimitSubject(event.target.checked)} />
+          {subject.copy.limit} · {subject.label}
+        </label>}
         <div className={styles.fields}>
           {(['degree', 'field', 'language'] as const).map(selectField)}
           {showQualification && selectField('education')}
@@ -765,6 +780,13 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
     </Card>}
 
     {result && <MatchResults locale={locale} result={result} confirmed={confirmed} headingRef={resultHeading}
+      subject={limitSubject ? subject : undefined}
+      onBroaden={() => {
+        if (!confirmed || waiting) return
+        setLimitSubject(false)
+        setResult(null)
+        void findPrograms(confirmed, false)
+      }}
       serviceRequestsEnabled={serviceRequestsEnabled} m4FitEnabled={m4FitEnabled} consentedExcerpt={consentedExcerpt}
       sharedFacts={sharedFacts} onAddFacts={addSharedFacts} onRemoveFact={removeSharedFact}
       persistedChecklist={persistedState.checklist} onChecklistChange={handleChecklistChange}

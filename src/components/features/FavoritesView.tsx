@@ -306,7 +306,7 @@ export function FavoritesView({
                 ? messages.common.stale : applicationStateLabel(currentCycle, messages, today)}
             </Badge>
             <span>{degreeLabels(locale)[program.degreeLevel]}</span>
-            <span>{program.discipline ? disciplineLabels(locale)[program.discipline] : messages.common.unknown}</span>
+            {program.discipline && <span>{disciplineLabels(locale)[program.discipline]}</span>}
           </div>
           <div className="record-card__actions">
             <LinkButton href={`/${locale}/programs/${program.slug}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>

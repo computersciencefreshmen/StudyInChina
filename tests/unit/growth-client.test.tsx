@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MatchPage from '@/app/[locale]/match/page'
 import { applicationCases } from '@/lib/cases/catalog'
 import { caseMatchHref } from '@/lib/cases/discovery'
+import * as freshness from '@/lib/data/freshness'
 import { GrowthTracker } from '@/components/features/GrowthTracker'
 import { InlineOtpModal } from '@/components/features/InlineOtpModal'
 import { PaywallPricingDrawer } from '@/components/features/PaywallPricingDrawer'
@@ -151,14 +152,21 @@ describe('acquisition and case attribution', () => {
 
 describe('conversion signals', () => {
   it('applies every case URL to the real Match route and resets stale selections', async () => {
+    const today = vi.spyOn(freshness, 'getTodayDate')
     const view = render(<></>)
     for (const item of applicationCases) {
+      today.mockReturnValue(item.reviewed)
       const link = new URL(caseMatchHref(item, 'en'), window.location.origin)
       view.rerender(await MatchPage({
         params: Promise.resolve({ locale: 'en' }),
         searchParams: Promise.resolve(Object.fromEntries(link.searchParams)),
       }))
       expect(view.container.querySelector(link.hash)).toBeInTheDocument()
+      const note = view.container.querySelector('#match-filters + aside')
+      expect(note?.querySelector('a')).toHaveAttribute('href', '/en/cases/' + item.slug)
+      expect(note).toHaveTextContent(item.title.en)
+      if (item.topic === 'tuition') expect(note).toHaveTextContent('only your annual tuition limit')
+      expect(view.container.querySelector('input[inputmode="numeric"]')).toHaveValue('')
       const [degree, field, language] = view.container.querySelectorAll('select')
       expect([degree.value, field.value, language.value]).toEqual([
         item.filters.degree, item.filters.field ?? '', item.filters.language ?? '',

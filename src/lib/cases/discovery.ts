@@ -1,6 +1,7 @@
 import { caseCopy } from '@/i18n/application-cases'
-import type { IndexedLocale } from '@/i18n/config'
-import { siteUrl } from '@/lib/site'
+import { caseMatchCopy, caseSubjectCopy } from '@/i18n/case-match'
+import { isBetaLocale, type IndexedLocale, type LaunchLocale } from '@/i18n/config'
+import { siteUrl, type PageSearchParams } from '@/lib/site'
 import { applicationCases, type ApplicationCase } from './catalog'
 
 export function currentCases(today: string) {
@@ -12,8 +13,33 @@ export function caseMatchHref(item: ApplicationCase, locale: IndexedLocale) {
   const params = new URLSearchParams({ degree })
   if (language) params.set('language', language)
   if (field) params.set('field', field)
+  params.set('case', item.slug)
   return `/${locale}/match?${params.toString()}#match-filters`
 }
+
+// A case link supplies context only. Never copy raw URL text or an example's
+// total budget into the applicant's profile.
+export function caseMatchContext(params: PageSearchParams | undefined, locale: LaunchLocale, today: string) {
+  if (!params || typeof params.case !== 'string' || isBetaLocale(locale)) return
+  const item = currentCases(today).find(entry => entry.slug === params.case)
+  if (!item || item.reviewed > today) return
+  const { degree, field, language } = item.filters
+  if (params.degree !== degree || params.field !== field || params.language !== language) return
+  const copy = caseMatchCopy[locale]
+  return {
+    href: `/${locale}/cases/${item.slug}`,
+    back: copy.back,
+    title: item.title[locale],
+    note: copy[item.topic],
+    subject: item.programScope ? {
+      key: item.programScope,
+      label: caseSubjectCopy[locale][item.programScope],
+      copy: caseSubjectCopy[locale],
+    } : undefined,
+  }
+}
+
+export type CaseMatchContext = NonNullable<ReturnType<typeof caseMatchContext>>
 
 export function caseSitemapPaths(today: string) {
   const latest = applicationCases.map(item => item.reviewed).sort().at(-1) ?? today
