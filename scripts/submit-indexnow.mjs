@@ -104,10 +104,40 @@ const PATHS = [
   '/en/cities',
 ]
 
+// For an admissions release, use only the public sitemap. Draft, expired and
+// non-indexable records from the editing catalogue must not be submitted.
+async function admissionsUrls(day) {
+  const origin = `https://${HOST}`
+  const sitemap = await fetch(origin + '/sitemap.xml', { redirect: 'error', signal: AbortSignal.timeout(30000) })
+  if (!sitemap.ok) throw new Error('Sitemap HTTP ' + sitemap.status)
+  const urls = new Set()
+  for (const [block] of (await sitemap.text()).matchAll(/<url>[\s\S]*?<\/url>/gu)) {
+    const loc = /<loc>([^<]+)<\/loc>/u.exec(block)?.[1]
+    if (!loc?.startsWith(origin + '/')) continue
+    const path = loc.slice(origin.length)
+    const reviewed = /<lastmod>(\d{4}-\d{2}-\d{2})/u.exec(block)?.[1]
+    if (/^\/(en|zh|ru)\/cases(?:\/[a-z0-9-]+)?$/u.test(path)
+      || (reviewed === day && /^\/(en|zh|ru)\/programs\/[a-z0-9-]+$/u.test(path))) urls.add(loc)
+  }
+  if (!['en', 'zh', 'ru'].every(lang => urls.has(origin + '/' + lang + '/cases'))) {
+    throw new Error('The live sitemap does not yet contain all three case indexes')
+  }
+  return Array.from(urls)
+}
+
 async function main() {
-  const urlList = PATHS.map((p) => `https://${HOST}${p}`)
+  const args = process.argv.slice(2)
+  const release = args.find(a => /^--admissions=\d{4}-\d{2}-\d{2}$/u.test(a))
+  if (args.some(a => a !== release && a !== '--dry-run')) throw new Error('Use [--admissions=YYYY-MM-DD] [--dry-run]')
+  const urlList = release ? await admissionsUrls(release.split('=')[1]) : PATHS.map((p) => `https://${HOST}${p}`)
+  if (args.includes('--dry-run')) { console.log(JSON.stringify(urlList)); return }
+  const keyFile = await fetch(KEY_LOCATION, { redirect: 'error', signal: AbortSignal.timeout(15000) })
+  if (!keyFile.ok || (await keyFile.text()).trim() !== KEY) throw new Error('IndexNow ownership key is unavailable')
+  console.log('Submitting ' + urlList.length + ' canonical URLs to IndexNow')
   const res = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(30000),
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({
       host: HOST,

@@ -37,7 +37,7 @@ import { selectUnifiedProgramForDetail, type UnifiedProgramDetailResult } from '
 import type { DataBundle } from '@/lib/data/types'
 import { getProgramReplacementSlug, isWithdrawnProgramRouteSlug } from '@/lib/program-lifecycle-redirects'
 import { getProgramDetails } from '@/lib/data/program-detail-enrichment'
-import { getProgramCycleDisplayDetails } from '@/lib/data/program-details'
+import { getProgramCycleDisplayDetails, getProgramDisplayDetails } from '@/lib/data/program-details'
 import { localizeProgramSource, programSourceHref } from '@/lib/data/program-source-labels'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
@@ -106,9 +106,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
   const { program, university, bundle } = detail
   const displayName = await officialDisplayName(program, university, locale)
-  const title = university
+  const faculty = program.degreeLevel === 'doctorate' && getProgramDisplayDetails(program, today)?.faculty
+  const baseTitle = university
     ? `${displayName} — ${localize(university.name, locale)}`
     : displayName
+  const title = faculty ? `${baseTitle} · ${localize(faculty, locale)}` : baseTitle
 
   const uniName = university ? localize(university.name, locale) : ''
   const degreeText = degreeLabels(locale)[program.degreeLevel]

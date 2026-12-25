@@ -6,6 +6,7 @@ import { getApplicationState } from '@/lib/data/admission'
 import { admissionIntakeYear } from '@/lib/data/cycle-scope'
 import { selectUnifiedOfficialBundle } from '@/lib/data/publication'
 import type { DataBundle } from '@/lib/data/types'
+import { isIndexableProgram } from '@/lib/seo/indexability'
 import { buildStudentMatches, evaluateLanguageProof, matchOpportunity } from '@/lib/student-matching'
 import { studentMatchCatalog } from '@/lib/student-matching-data'
 
@@ -61,6 +62,30 @@ describe('2027 application cases against the official admissions catalogue', () 
     const { rows } = catalogues[0]
     const results = buildStudentMatches(profile, rows.filter(r => doctorates.includes(r.id)))
     expect(new Set(results.confirmedMatches.map(m => m.row.id))).toEqual(new Set([software, cyberspace]))
+  })
+
+  it('makes the verified admissions pages indexable until their review window ends', () => {
+    expect(new Set(data.programs.filter(p => isIndexableProgram(p, data.admissionCycles, today)).map(p => p.id))).toEqual(ids)
+    expect(data.programs.some(p => isIndexableProgram(p, data.admissionCycles, '2027-01-25'))).toBe(false)
+  })
+
+  it('rejects unverified or conflicting rounds without borrowing criteria from another intake', () => {
+    const program = data.programs.find(p => p.id === mbbs.hust)!
+    const [first, second] = cycles(program.id)
+    expect(isIndexableProgram({ ...program, verificationScope: 'identity' }, [first], today)).toBe(false)
+    expect(isIndexableProgram({ ...program, supplementaryDetails: {} }, [first], today)).toBe(false)
+    expect(isIndexableProgram({ ...program, programUrl: 'https://example.org/course' }, [first], today)).toBe(false)
+    expect(isIndexableProgram(program, [first, { ...second, applicationRound: first.applicationRound }], today)).toBe(false)
+    const conflict = { ...first, discovery: { currentFacts: true, currentFieldPaths: [], fieldStates: { tuitionCny: 'conflict' } } }
+    expect(isIndexableProgram(program, [conflict], today)).toBe(false)
+    for (const override of [
+      { sourceIds: [] }, { reviewAfter: '2026-12-24' }, { verifiedAt: '2026-12-26' },
+      { closesOn: null }, { applyUrl: null }, { tuitionCny: null }, { applicationFeeCny: null },
+      { eligibility: [] }, { languageRequirements: [] }, { applicationMaterials: [] },
+    ]) {
+      expect(isIndexableProgram(program, [first, { ...second, ...override }], today), JSON.stringify(override)).toBe(false)
+    }
+    expect(isIndexableProgram(program, [{ ...first, closesOn: '2026-12-24' }], today)).toBe(false)
   })
 
   it.each(catalogues)('$locale preserves the five MBBS schools and excludes tuition above CNY 57,000', ({ rows }) => {

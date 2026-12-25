@@ -84,7 +84,7 @@ export function caseDigest(today: string, full = false) {
     `- [Application cases](${new URL('/en/cases', siteUrl)}) · [中文](${new URL('/zh/cases', siteUrl)}) · [Русский](${new URL('/ru/cases', siteUrl)})`,
     'Illustrative applicant profiles. Verify each application track with the university before applying.',
     ...currentCases(today).flatMap(item => [
-      `- [${item.title.en}](${new URL('/en/cases/' + item.slug, siteUrl)})`,
+      `- [${item.title.en}](${new URL('/en/cases/' + item.slug, siteUrl)}) · [中文](${new URL('/zh/cases/' + item.slug, siteUrl)}) · [Русский](${new URL('/ru/cases/' + item.slug, siteUrl)})`,
       ...(full ? [
         `  - ${item.answer.en} ${item.caution.en}`,
         `  - Reviewed ${item.reviewed}`,

@@ -86,7 +86,9 @@ describe('public application cases', () => {
     const path = 'cases/' + item.slug
     const input = props('zh', item.slug)
     expect(caseSitemapPaths('2026-12-24')).toContainEqual({ path, lastModified: item.reviewed })
-    expect(caseDigest('2026-12-24').join('\n')).toContain(path)
+    for (const lang of ['en', 'zh', 'ru']) {
+      expect(caseDigest('2026-12-24').join('\n')).toContain('/' + lang + '/' + path)
+    }
     expect(caseDigest('2026-12-24', true).join('\n')).toContain(item.sources[0].url)
     vi.setSystemTime(new Date('2027-01-05T00:00:00Z'))
     expect(renderToStaticMarkup(await CasePage(input))).toContain(caseCopy.zh.passed)
