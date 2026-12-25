@@ -615,6 +615,7 @@
 
 .cardOpen {
   all: unset;
+  scroll-margin-block-start: 2rem;
   cursor: pointer;
   color: var(--atlas-ink);
   border-radius: 0 !important;
@@ -1189,6 +1190,11 @@
   border-radius: 1.35rem;
   background: var(--atlas-jade-pale);
   color: var(--atlas-ink);
+}
+
+.checklistBarActions button,
+.cardFootActions button {
+  scroll-margin-block-start: 2rem;
 }
 
 .checklistDock {

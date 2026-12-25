@@ -51,6 +51,7 @@ export function MatchCard({ locale, match, rankPosition, selected, selectedCount
     <h3 className={styles.programName}>
       <button type="button" className={styles.cardOpen} onClick={onOpen} aria-haspopup="dialog">{row.name}</button>
     </h3>
+    {row.faculty && <div className={styles.cellSub}>{row.faculty}</div>}
     {tags(row).length > 0 && <ul className={styles.tags}>
       {tags(row).map(tag => <li key={tag.text} data-rank={tag.rank ? 'true' : undefined}>{tag.text}</li>)}
     </ul>}
@@ -64,7 +65,8 @@ export function MatchCard({ locale, match, rankPosition, selected, selectedCount
         ))}
       </ul>
     )}
-    {(row.budget || row.duration || row.deadline) && <dl className={styles.miniFacts}>
+    {(row.budget || row.tuitionNote || row.duration || row.deadline) && <dl className={styles.miniFacts}>
+      {row.tuitionNote && <div><dt>{c.colTuition}</dt><dd>{row.tuitionNote.value}</dd></div>}
       {row.budget && <div><dt>{mobileMatchCopy(locale).annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
       {row.duration && <div><dt>{m.common.duration}</dt><dd>{row.duration.value}</dd></div>}
       {row.deadline && <div><dt>{m.common.deadline}</dt><dd><time dateTime={row.deadline.value}>{row.deadline.value}</time></dd></div>}

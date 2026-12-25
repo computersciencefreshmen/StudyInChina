@@ -7,6 +7,7 @@ import { getMessages } from '@/i18n/messages'
 import { applicationChecklistCopy } from '@/i18n/application-checklist'
 import { matchResultsCopy } from '@/i18n/match-results'
 import { buildApplicationChecklist } from '@/lib/application-checklist'
+import { humanRound } from '@/lib/data/labels'
 import { getTodayDate } from '@/lib/data/freshness'
 import { downloadPlaybookIcs, isValidIsoCalendarDate } from '@/lib/export/playbook-export'
 import type { MatchOpportunity } from '@/lib/student-matching'
@@ -125,7 +126,7 @@ export function ApplicationChecklistSheet({
                   return <tr key={row.cycleId}>
                     <td>
                       <strong>{row.university}</strong>
-                      <div className={styles.cellSub}>{[row.name, row.year, row.round].filter(Boolean).join(' · ')}</div>
+                      <div className={styles.cellSub}>{[row.name, row.faculty, row.year, humanRound(row.round, locale)].filter(Boolean).join(' · ')}</div>
                       <Badge className={sheet.tier} tone={tier === 'verified' && live ? 'jade' : 'gold'} data-verification-tier={tier}>
                         {!live && tier === 'verified' ? m.common.stale : r.verificationBadges[tier]}
                       </Badge>
@@ -133,7 +134,7 @@ export function ApplicationChecklistSheet({
                     <td data-label={c.colDeadline}>{row.deadline && isValidIsoCalendarDate(row.deadline.value)
                       ? <time dateTime={row.deadline.value}>{row.deadline.value}</time> : c.notAnnounced}</td>
                     <td data-label={c.colAppFee}>{row.applicationFee ? amount.format(row.applicationFee.value) : c.notAnnounced}</td>
-                    <td data-label={c.colTuition}>{row.budget ? `${amount.format(row.budget.value)} ${r.perYear}` : c.notAnnounced}</td>
+                    <td data-label={c.colTuition}>{row.budget ? `${amount.format(row.budget.value)} ${r.perYear}` : row.tuitionNote?.value || c.notAnnounced}</td>
                     <td data-label={c.colVerified}>{row.verifiedAt ? <time dateTime={row.verifiedAt}>{row.verifiedAt}</time> : '—'}</td>
                     <td data-label={c.colPortal}>
                       <div className={styles.cellLinks}>

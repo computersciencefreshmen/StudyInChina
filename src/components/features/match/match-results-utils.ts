@@ -158,11 +158,6 @@ export function useStatusLabels(locale: LaunchLocale) {
   }
 }
 
-export function humanRound(round: string) {
-  if (!round) return ''
-  return /^[a-z0-9-]+$/u.test(round) ? round.replace(/-/gu, ' ').replace(/^\w/u, c => c.toUpperCase()) : round
-}
-
 export function curateTopFive(
   result: MatchResult,
   sortMode: MatchSortMode,

@@ -5,6 +5,7 @@ import { applicationChecklistCopy } from '@/i18n/application-checklist'
 import { cvFeatureCopy, matchEvidenceCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 import { getTodayDate } from '@/lib/data/freshness'
+import { humanRound } from '@/lib/data/labels'
 import type {
   ProgramCycleAdvisorState,
   ProgramFitFactCategory,
@@ -23,7 +24,6 @@ import { ProgramFitAdvisor, type PaywallReasonCode } from '../ProgramFitAdvisor'
 import { RealityCheckCard } from '../RealityCheckCard'
 import styles from '../StudentMatch.module.css'
 import {
-  humanRound,
   stateIcon,
   statusTone,
   toPlaybookCycleExport,
@@ -188,6 +188,7 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
         <div>
           <p className={styles.school}>{row.university}</p>
           <h2 id="match-detail-title">{row.name}</h2>
+          {row.faculty && <div className={styles.cellSub}>{row.faculty}</div>}
         </div>
         <button type="button" className={styles.sheetClose} onClick={() => dialog.current?.close()} aria-label={r.close}>×</button>
       </header>
@@ -201,11 +202,12 @@ export function MatchDetail({ locale, match, initialSection = 'overview', evalua
             {tags(row).map(tag => <li key={tag.text} data-rank={tag.rank ? 'true' : undefined}>{tag.text}</li>)}
           </ul>
         </div>
-        {(row.budget || row.duration || row.deadline || row.round) && <dl className={styles.facts}>
+        {(row.budget || row.tuitionNote || row.duration || row.deadline || row.round) && <dl className={styles.facts}>
+          {row.tuitionNote && <div><dt>{c.colTuition}</dt><dd><a href={row.tuitionNote.url} target="_blank" rel="noreferrer">{row.tuitionNote.value} ↗</a></dd></div>}
           {row.budget && <div><dt>{ui.annualTuition}</dt><dd>{amount.format(row.budget.value)}</dd></div>}
           {row.duration && <div><dt>{m.common.duration}</dt><dd>{row.duration.value}</dd></div>}
           {row.deadline && <div><dt>{m.common.deadline}</dt><dd><time dateTime={row.deadline.value}>{row.deadline.value}</time></dd></div>}
-          {row.round && <div><dt>{r.round}</dt><dd>{humanRound(row.round)}</dd></div>}
+          {row.round && <div><dt>{r.round}</dt><dd>{humanRound(row.round, locale)}</dd></div>}
         </dl>}
 
         {reasons.length > 0 && <section className={styles.sheetSection} aria-labelledby="match-detail-fit">

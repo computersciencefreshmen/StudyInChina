@@ -37198,12 +37198,14 @@
   },
   {
     "sourceIds": [
-      "source-zju-2026-english-undergraduate-catalog",
-      "source-zju-2026-undergraduate-guide"
+      "source-zju-mbbs-2027-catalog-en-20261225",
+      "source-zju-mbbs-2027-guide-en-20261225",
+      "source-zju-mbbs-2027-catalog-zh-20261225",
+      "source-zju-mbbs-2027-guide-zh-20261225"
     ],
-    "verifiedAt": "2026-08-25",
-    "reviewAfter": "2026-09-24",
-    "status": "stale",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
+    "status": "verified",
     "id": "program-zhejiang-university-clinical-medicine-mbbs-bachelor",
     "slug": "zhejiang-university-clinical-medicine-mbbs-bachelor",
     "universityId": "uni-zhejiang-university",
@@ -37221,23 +37223,40 @@
       "English"
     ],
     "durationMonths": 72,
-    "programUrl": "https://iczu.zju.edu.cn/_upload/article/files/e7/8c/1be7b2df433fb9427df707571d84/f8f1cb33-05a5-4fec-a602-3eac6caf8e14.pdf",
+    "programUrl": "https://iczu.zju.edu.cn/_upload/article/files/c9/7e/7814085c40f2a430addf18fd4553/291c6d13-dfab-41be-9d98-116e62a17387.pdf",
     "applyUrl": "https://intlstudent.zju.edu.cn/",
     "languageRequirements": [
       {
         "test": "IELTS",
-        "minimum": "6.0 overall (academic), with at least 5.0 in each component"
+        "minimum": "Academic 6.0 overall with at least 5.0 in each component"
       },
       {
         "test": "TOEFL",
-        "minimum": "75 iBT, with at least 15 in each component"
+        "minimum": "iBT 75 overall with at least 15 in each section"
       },
       {
         "test": "other",
-        "minimum": "CAE 170 or Duolingo 100; IB/A-level or another accepted standardized score may support exemption. Math, Physics, Chemistry and Biology high-school results must each be at least 70%."
+        "minimum": "Cambridge CAE 170 or Duolingo 100. Native English speakers are exempt. Others may request a waiver with IB, A-level or other accepted test results, or evidence that their entire high school education was in English."
       }
     ],
-    "verificationScope": "facts"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "International School of Medicine",
+        "zh": "“一带一路”国际医学院",
+        "ru": "Международная школа медицины"
+      },
+      "campus": {
+        "en": "Yiwu, Zhejiang",
+        "zh": "浙江省义乌市",
+        "ru": "Иу, провинция Чжэцзян"
+      },
+      "languagePolicy": {
+        "en": "Non-native speakers need English proficiency evidence. IELTS and TOEFL have separate minimum scores for every section. ZJU reviews waiver requests.",
+        "zh": "非英语母语者须提供英语水平证明。雅思和托福均有单项最低分。凭高中全程英语授课证明或符合要求的国际考试成绩可申请豁免。",
+        "ru": "Если английский не родной, требуется подтверждение уровня. Для IELTS и TOEFL есть минимумы по каждому разделу. Университет рассматривает заявления об освобождении от требования."
+      }
+    }
   },
   {
     "sourceIds": [
@@ -37657,12 +37676,13 @@
   },
   {
     "sourceIds": [
-      "source-xjtu-2026-mbbs-guide",
-      "source-xjtu-official-application-system"
+      "src-xjtu-2027-mbbs-20261225",
+      "src-xjtu-2027-undergraduate-20261225",
+      "src-xjtu-doctorate-2027-portal-20261225"
     ],
-    "verifiedAt": "2026-08-25",
-    "reviewAfter": "2026-09-24",
-    "status": "stale",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
+    "status": "verified",
     "id": "program-xian-jiaotong-university-clinical-medicine-mbbs-bachelor",
     "slug": "xian-jiaotong-university-clinical-medicine-mbbs-bachelor",
     "universityId": "uni-xian-jiaotong-university",
@@ -37679,12 +37699,71 @@
     "teachingLanguages": [
       "English"
     ],
-    "durationMonths": null,
+    "durationMonths": 72,
     "durationMonthsMax": null,
-    "programUrl": "https://sie.xjtu.edu.cn/en/YXBK.pdf",
+    "programUrl": "https://sie.xjtu.edu.cn/en/info/1119/3322.htm",
     "applyUrl": "https://isso.xjtu.edu.cn/recruit/login",
-    "languageRequirements": [],
-    "verificationScope": "identity"
+    "languageRequirements": [
+      {
+        "test": "IELTS",
+        "minimum": "6.0"
+      },
+      {
+        "test": "TOEFL",
+        "minimum": "80"
+      },
+      {
+        "test": "other",
+        "minimum": "Duolingo 110 or other proof approved by XJTU. Native speakers of English may apply for an exemption."
+      }
+    ],
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "Health Science Center",
+        "zh": "医学部"
+      },
+      "overview": {
+        "en": "The six-year English MBBS includes one year of supervised hospital training in the final year.",
+        "zh": "英语授课临床医学本科为期六年，最后一年在医院进行临床实习。"
+      },
+      "eligibility": [
+        {
+          "en": "Applicants must hold a high school diploma, senior secondary diploma or advanced diploma. Final-year students may apply with a certificate of expected graduation and must provide the final diploma before 1 September 2027.",
+          "zh": "须持高中毕业证书、高级中等教育文凭或高级文凭。应届毕业生可交预毕业证明，须在 2027 年 9 月 1 日前补交正式文凭。"
+        },
+        {
+          "en": "Applicants must be under 25, in good health and hold a valid foreign ordinary passport. Students under 18 need a guardian authorization letter.",
+          "zh": "申请人须未满 25 周岁，身体健康，持有效外国普通护照。未满 18 周岁须交监护人授权书。"
+        },
+        {
+          "en": "The CSCA mathematics and chemistry tests are required. Selection also considers school marks, English proficiency and an interview.",
+          "zh": "须参加 CSCA 数学和化学考试。学校还将考查学业成绩、英语能力和综合面试表现。"
+        }
+      ],
+      "applicationMaterials": [
+        {
+          "en": "Complete the online application. Upload your passport valid beyond March 2028 and, if under 18, a guardian authorization letter.",
+          "zh": "填写网申表，上传有效期晚于 2028 年 3 月的护照。未满 18 周岁另交监护人授权书。"
+        },
+        {
+          "en": "Provide notarized high school credentials and transcripts with the grading scale, plus national or international examination results. Final-year applicants may use an official expected graduation letter.",
+          "zh": "提交经公证的高中毕业证书、附评分标准的成绩单和本国统考或国际标准化考试成绩。应届生可先交学校出具的预毕业证明。"
+        },
+        {
+          "en": "Upload CSCA scores for mathematics and chemistry and proof of English proficiency unless XJTU approves an exemption.",
+          "zh": "提交 CSCA 数学、化学成绩及英语水平证明。英语免交资格须经校方批准。"
+        },
+        {
+          "en": "Include a signed recommendation from your principal or teacher with phone and email, plus a study plan of at least 600 Chinese characters or 600 English words.",
+          "zh": "提交校长或教师签名的推荐信，附电话及邮箱，并提交不少于 600 个汉字或 600 个英文单词的学习计划。"
+        },
+        {
+          "en": "Submit a complete signed and stamped physical examination form valid for six months and a valid police clearance certificate. Documents in other languages require a notarized translation into Chinese or English.",
+          "zh": "提交签章齐全、六个月内有效的体检表和有效无犯罪记录证明。非中英文材料须附中英文翻译公证件。"
+        }
+      ]
+    }
   },
   {
     "sourceIds": [
@@ -60368,13 +60447,17 @@
   },
   {
     "sourceIds": [
+      "src-tju-doctorate-2027-catalogue-zh-20261225",
+      "src-tju-doctorate-2027-catalogue-en-20261225",
+      "src-tju-doctorate-2027-guide-en-20261225",
+      "src-tju-application-portal-reviewed-20261126",
       "src-tju-doctorate-catalogue-2027-row-118",
       "src-tju-doctorate-international-2027-zh",
       "src-tju-doctorate-2027-guide-program",
       "src-tju-master-2027-guide-program"
     ],
-    "verifiedAt": "2026-10-13",
-    "reviewAfter": "2026-11-12",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-tju-doctorate-108527",
     "slug": "tju-doctorate-108527",
@@ -60384,83 +60467,32 @@
       "zh": "网络空间安全"
     },
     "degreeLevel": "doctorate",
-    "discipline": "other",
+    "discipline": "engineering",
     "teachingLanguages": [
-      "English"
+      "Chinese"
     ],
     "durationMonths": 48,
     "programUrl": "https://sie.tju.edu.cn/lxtd/bs/202609/t20260930_324732.html",
-    "applyUrl": "https://tju.at0086.cn/StuApplication/NewIndex.aspx",
-    "languageRequirements": [
-      {
-        "test": "other",
-        "minimum": "②申请英文授课专业，英语水平须达到雅思6.0（含）或托福80分（含）以上；我校认定的英语母语国家申请者可申请豁免提供相关英语成绩；硕士阶段采用全英文授课的申请者，可提供有学校出具的《硕士阶段英语授课证明》代替雅思和托福成绩。"
-      }
-    ],
+    "applyUrl": null,
+    "languageRequirements": [],
     "verificationScope": "facts",
     "supplementaryDetails": {
       "faculty": {
         "en": "School of Cybersecurity",
         "zh": "网络安全学院"
       },
+      "overview": {
+        "en": "The School of Cybersecurity offers a four-year doctorate in Cyberspace Security, programme ID 108527. Both editions of Tianjin University’s 2027 catalogue list Chinese as the teaching language.",
+        "zh": "网络安全学院的网络空间安全博士项目学制四年，专业 ID 为 108527。天津大学 2027 年中英文招生目录均列明该项目采用中文授课。"
+      },
       "qualification": {
+        "en": "Doctoral degree",
         "zh": "博士研究生学位"
       },
       "languagePolicy": {
-        "zh": "②申请英文授课专业，英语水平须达到雅思6.0（含）或托福80分（含）以上；我校认定的英语母语国家申请者可申请豁免提供相关英语成绩；硕士阶段采用全英文授课的申请者，可提供有学校出具的《硕士阶段英语授课证明》代替雅思和托福成绩。\n\n毕业语言要求（入学语言要求见上文）：天津大学现有博士专业125个。学制为3或4年，其中52个专业可英文授课（药学专业仅提供英文授课）。完成规定的教学计划、考核合格并通过毕业论文答辩者，颁发博士研究生毕业证书，经学位审查合格者，授予博士研究生学位。此外，所有中文授课博士研究生须于毕业前达到《国际汉语能力标准》五级水平，所有英文授课博士研究生须于毕业前达到《国际汉语能力标准》三级水平。点击此处下载博士专业"
-      },
-      "eligibility": [
-        {
-          "zh": "1.非中国籍公民；对原为中国公民、后加入外国国籍者，我校执行教育部教外函〔2020〕12号文件；"
-        },
-        {
-          "zh": "2.具有硕士学位，年龄不超过40周岁；申请者应品行良好、身心健康，愿意遵守中国的法律法规及天津大学规章制度。"
-        }
-      ],
-      "applicationMaterials": [
-        {
-          "zh": "1.自本科阶段起的学历证书原件或公证原件扫描件（应届毕业生应由本人所在学校出具预毕业证明，被录取后需补交最高学历证书原件或最高学历证书公证件扫描件；CSC申请系统和天津大学申请系统均需上传）；"
-        },
-        {
-          "zh": "2.自本科阶段起的学历阶段全部课程成绩单原件或公证件扫描件（应届毕业生可提供现有成绩单，并于被录取后补交所有成绩单；CSC申请系统和天津大学申请系统均需上传）；"
-        },
-        {
-          "zh": "3.护照首页扫描件（护照有效期晚于2027年9月1日）；"
-        },
-        {
-          "zh": "4.中文或英文能力证明（具体要求详见申请资格）；"
-        },
-        {
-          "zh": "5.自高中起时间连续的学习经历简历（点击此处下载模板）。申请人须如实告知其既往在华学习经历。如经查实存在隐瞒或虚报情况，本校有权无条件取消其录取资格。"
-        },
-        {
-          "zh": "6.《天津大学教授接收国际学生意向表》，如获得此接收意向表，请务必上传系统（点击此处下载模板），点击此处下载专业学院导师联系方式;"
-        },
-        {
-          "zh": "7.《来华学习研究计划》，字数不少于1000字，用中文或英文书写，研究计划需导师签字（点击此处下载模板）；"
-        },
-        {
-          "zh": "8.两名副教授以上职称专业教师撰写的推荐信，推荐信需用中文或英文书写（点击此处下载模板）；"
-        },
-        {
-          "zh": "9.《外国人体格检查表》，须用中文或英文填写并严格按照表中所列项目进行检查，2026年9月30日后的体检结果视为有效（点击此处下载模板）；"
-        },
-        {
-          "zh": "10.无犯罪记录证明，应为提交申请之日前6个月以内的证明文件（应届毕业生可提交在校表现良好证明）；"
-        },
-        {
-          "zh": "11.在华申请者须提交护照签证页和目前所在学校开具的在校表现良好证明；"
-        },
-        {
-          "zh": "12.其他附件（如申请奖学金者需提交含签名的奖学金申请表、申请建筑学院专业的学生需提交电子作品集和视频介绍、自费及北洋未来学者奖学金申请人需提供银行开具的存款证明或其经济担保人的工作收入证明（点击此处下载模版）、申请CSC奖学金的学生需提供已发表的论文或相关科研经历证明等）。"
-        },
-        {
-          "zh": "1.申请者提交的各类证书、公证或认证件须为中文（或英文）原件；如为其他语言的文件，须同时上传该文件原件及中文（或英文）翻译公证件；"
-        },
-        {
-          "zh": "2.天津大学在审核材料的过程中，可能会要求部分申请者提供申请材料的纸质版原件/公证件或者要求申请者前往指定认证机构进行二次认证。提供不实或虚假材料的申请者，将被取消录取和入学资格。"
-        }
-      ]
+        "en": "Chinese is the language of instruction. Before graduating, students must reach Level 5 on the Chinese Language Proficiency Scales for Speakers of Other Languages.",
+        "zh": "本项目采用中文授课，毕业前须达到《国际汉语能力标准》五级水平。"
+      }
     }
   },
   {
@@ -60659,13 +60691,17 @@
   },
   {
     "sourceIds": [
+      "src-tju-doctorate-2027-catalogue-zh-20261225",
+      "src-tju-doctorate-2027-catalogue-en-20261225",
+      "src-tju-doctorate-2027-guide-en-20261225",
+      "src-tju-application-portal-reviewed-20261126",
       "src-tju-doctorate-catalogue-2027-row-121",
       "src-tju-doctorate-international-2027-zh",
       "src-tju-doctorate-2027-guide-program",
       "src-tju-master-2027-guide-program"
     ],
-    "verifiedAt": "2026-10-13",
-    "reviewAfter": "2026-11-12",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-tju-doctorate-108535",
     "slug": "tju-doctorate-108535",
@@ -60675,83 +60711,32 @@
       "zh": "计算机科学与技术"
     },
     "degreeLevel": "doctorate",
-    "discipline": "other",
+    "discipline": "engineering",
     "teachingLanguages": [
       "Chinese"
     ],
     "durationMonths": 48,
     "programUrl": "https://sie.tju.edu.cn/lxtd/bs/202609/t20260930_324732.html",
-    "applyUrl": "https://tju.at0086.cn/StuApplication/NewIndex.aspx",
-    "languageRequirements": [
-      {
-        "test": "other",
-        "minimum": "①申请中文授课专业，汉语水平须达到HSK五级180分（含）以上；母语为汉语者或硕士阶段使用汉语教学的申请者，经我校认定，可免除提供HSK成绩；"
-      }
-    ],
+    "applyUrl": null,
+    "languageRequirements": [],
     "verificationScope": "facts",
     "supplementaryDetails": {
       "faculty": {
         "en": "School of Computer Science and Technology",
         "zh": "计算机科学与技术学院"
       },
+      "overview": {
+        "en": "The School of Computer Science and Technology offers a four-year doctorate taught in Chinese. Select Computer Science and Technology, programme ID 108535, in Tianjin University’s 2027 catalogue.",
+        "zh": "计算机科学与技术学院开设四年制中文授课博士项目。申请时可在天津大学 2027 年专业目录中按专业 ID 108535 查找计算机科学与技术。"
+      },
       "qualification": {
+        "en": "Doctoral degree",
         "zh": "博士研究生学位"
       },
       "languagePolicy": {
-        "zh": "①申请中文授课专业，汉语水平须达到HSK五级180分（含）以上；母语为汉语者或硕士阶段使用汉语教学的申请者，经我校认定，可免除提供HSK成绩；\n\n毕业语言要求（入学语言要求见上文）：天津大学现有博士专业125个。学制为3或4年，其中52个专业可英文授课（药学专业仅提供英文授课）。完成规定的教学计划、考核合格并通过毕业论文答辩者，颁发博士研究生毕业证书，经学位审查合格者，授予博士研究生学位。此外，所有中文授课博士研究生须于毕业前达到《国际汉语能力标准》五级水平，所有英文授课博士研究生须于毕业前达到《国际汉语能力标准》三级水平。点击此处下载博士专业"
-      },
-      "eligibility": [
-        {
-          "zh": "1.非中国籍公民；对原为中国公民、后加入外国国籍者，我校执行教育部教外函〔2020〕12号文件；"
-        },
-        {
-          "zh": "2.具有硕士学位，年龄不超过40周岁；申请者应品行良好、身心健康，愿意遵守中国的法律法规及天津大学规章制度。"
-        }
-      ],
-      "applicationMaterials": [
-        {
-          "zh": "1.自本科阶段起的学历证书原件或公证原件扫描件（应届毕业生应由本人所在学校出具预毕业证明，被录取后需补交最高学历证书原件或最高学历证书公证件扫描件；CSC申请系统和天津大学申请系统均需上传）；"
-        },
-        {
-          "zh": "2.自本科阶段起的学历阶段全部课程成绩单原件或公证件扫描件（应届毕业生可提供现有成绩单，并于被录取后补交所有成绩单；CSC申请系统和天津大学申请系统均需上传）；"
-        },
-        {
-          "zh": "3.护照首页扫描件（护照有效期晚于2027年9月1日）；"
-        },
-        {
-          "zh": "4.中文或英文能力证明（具体要求详见申请资格）；"
-        },
-        {
-          "zh": "5.自高中起时间连续的学习经历简历（点击此处下载模板）。申请人须如实告知其既往在华学习经历。如经查实存在隐瞒或虚报情况，本校有权无条件取消其录取资格。"
-        },
-        {
-          "zh": "6.《天津大学教授接收国际学生意向表》，如获得此接收意向表，请务必上传系统（点击此处下载模板），点击此处下载专业学院导师联系方式;"
-        },
-        {
-          "zh": "7.《来华学习研究计划》，字数不少于1000字，用中文或英文书写，研究计划需导师签字（点击此处下载模板）；"
-        },
-        {
-          "zh": "8.两名副教授以上职称专业教师撰写的推荐信，推荐信需用中文或英文书写（点击此处下载模板）；"
-        },
-        {
-          "zh": "9.《外国人体格检查表》，须用中文或英文填写并严格按照表中所列项目进行检查，2026年9月30日后的体检结果视为有效（点击此处下载模板）；"
-        },
-        {
-          "zh": "10.无犯罪记录证明，应为提交申请之日前6个月以内的证明文件（应届毕业生可提交在校表现良好证明）；"
-        },
-        {
-          "zh": "11.在华申请者须提交护照签证页和目前所在学校开具的在校表现良好证明；"
-        },
-        {
-          "zh": "12.其他附件（如申请奖学金者需提交含签名的奖学金申请表、申请建筑学院专业的学生需提交电子作品集和视频介绍、自费及北洋未来学者奖学金申请人需提供银行开具的存款证明或其经济担保人的工作收入证明（点击此处下载模版）、申请CSC奖学金的学生需提供已发表的论文或相关科研经历证明等）。"
-        },
-        {
-          "zh": "1.申请者提交的各类证书、公证或认证件须为中文（或英文）原件；如为其他语言的文件，须同时上传该文件原件及中文（或英文）翻译公证件；"
-        },
-        {
-          "zh": "2.天津大学在审核材料的过程中，可能会要求部分申请者提供申请材料的纸质版原件/公证件或者要求申请者前往指定认证机构进行二次认证。提供不实或虚假材料的申请者，将被取消录取和入学资格。"
-        }
-      ]
+        "en": "Chinese is the language of instruction. Before graduating, students must reach Level 5 on the Chinese Language Proficiency Scales for Speakers of Other Languages.",
+        "zh": "本项目采用中文授课，毕业前须达到《国际汉语能力标准》五级水平。"
+      }
     }
   },
   {
@@ -64915,13 +64900,17 @@
   },
   {
     "sourceIds": [
+      "source-xmu-2027-ug-en-20261225",
+      "source-xmu-2027-ug-zh-20261225",
+      "source-xmu-2027-ug-mbbs-en-20261225",
+      "source-xmu-2027-ug-mbbs-zh-20261225",
       "source-xmu-bachelor-english-catalog-2027-oct13",
       "source-xmu-bachelor-english-catalog-cn-2027-oct13",
       "source-xmu-bachelor-guide-cn-2027-oct13",
       "source-xmu-application-portal-https-oct13"
     ],
-    "verifiedAt": "2026-10-13",
-    "reviewAfter": "2026-11-12",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-xiamen-university-clinical-medicine-mbbs-bachelor-english",
     "slug": "xiamen-university-clinical-medicine-mbbs-bachelor-english",
@@ -64941,11 +64930,15 @@
     "languageRequirements": [
       {
         "test": "TOEFL",
-        "minimum": "iBT 80 or above; XMU institution code C310."
+        "minimum": "iBT 80 or higher (XMU code C310)"
       },
       {
         "test": "IELTS",
-        "minimum": "Academic 6.0 or above, or prior English medium certificate / XMU-recognized equivalent; official-English-language-country applicants exempt."
+        "minimum": "Academic 6.0 or higher"
+      },
+      {
+        "test": "other",
+        "minimum": "XMU also accepts a high school certificate of English-medium instruction or equivalent evidence it recognises. Applicants from countries where English is official are exempt."
       }
     ],
     "verificationScope": "facts",
@@ -64955,20 +64948,28 @@
         "zh": "医学院"
       },
       "qualification": {
-        "zh": "本科（学士学位）"
+        "en": "Bachelor’s degree",
+        "zh": "学士学位",
+        "ru": "Степень бакалавра"
       },
       "languagePolicy": {
-        "zh": "英文授课：TOEFL iBT80分及以上（机构代码C310）或IELTS Academic6.0及以上；前置学历英文授课可提交学校授课语言证明，以英语作为官方语言国家的申请者免交英语证明，也接受学校认定的其他同等英语水平证明。 CSCA要求以官方2027本科指南为准；数学考试语言须与英文授课一致，专业中文及理工医物理/化学选考要求同时保留。"
+        "en": "Submit TOEFL iBT 80+, IELTS Academic 6.0+, confirmation of English-medium high school study or equivalent evidence accepted by XMU. Applicants from countries where English is an official language are exempt. CSCA is a separate requirement.",
+        "zh": "英语证明可选托福 iBT 80 分及以上、雅思学术类 6.0 及以上、高中英语授课证明或厦大认可的同等证明。来自英语为官方语言国家的申请人免交英语证明。另须参加 CSCA。",
+        "ru": "Подойдёт TOEFL iBT от 80, IELTS Academic от 6,0, справка о школьном обучении на английском или иной документ, признанный университетом. Гражданам стран с официальным английским языком подтверждение не требуется. Экзамен CSCA обязателен отдельно."
       },
       "eligibility": [
         {
-          "zh": "身心健康、持外国有效普通护照的非中国籍公民；外籍华人等须按申请系统要求提交国籍预审文件并在入学时携带纸件，未通过预审或认定者失去资格。"
+          "zh": "身心健康、持外国有效普通护照的非中国籍公民；外籍华人等须按申请系统要求提交国籍预审文件并在入学时携带纸件，未通过预审或认定者失去资格。",
+          "en": "Applicants must be non-Chinese citizens in good health with a valid ordinary passport. Follow the nationality screening instructions in the application system and bring any required originals to registration."
         },
         {
-          "zh": "截止2027年9月1日前，年龄18–30周岁；未满18周岁须提供监护担保书。高中毕业或应届高中毕业，具备大学申请资格，学业成绩良好。"
+          "en": "Applicants must hold a high school diploma or be in their final school year with a good academic record. Final-year students may submit a certificate of expected graduation and transcripts, then provide the diploma before registration. The stated age range is 18–30 on 1 September 2027. The guide also requests a guardian guarantee for applicants under 18.",
+          "zh": "申请人须高中毕业、成绩良好。应届毕业生可先提交预毕业证明和成绩单，入学前取得毕业证书。简章所列年龄为截至 2027 年 9 月 1 日 18 至 30 周岁，另列未满 18 周岁须提供监护担保书。",
+          "ru": "Требуется полное среднее образование и хорошая успеваемость. Выпускники текущего года могут представить справку об ожидаемом окончании школы и оценки, затем аттестат до регистрации. Указан возраст 18–30 лет на 1 сентября 2027 года. Для лиц младше 18 лет также указана гарантия опекуна."
         },
         {
-          "zh": "适用国籍法及教育部要求的华裔/移民转国籍申请者，须有外国护照或国籍证明4年以上且近4年实际境外居住2年以上，以2027入学年度4月30日前为截止。"
+          "zh": "适用国籍法及教育部要求的华裔/移民转国籍申请者，须有外国护照或国籍证明4年以上且近4年实际境外居住2年以上，以2027入学年度4月30日前为截止。",
+          "en": "For applicants covered by XMU’s nationality rules, the guide requires at least four years of foreign citizenship documentation and at least two years abroad in the four years up to 30 April 2027. Check the applicable category in the guide."
         }
       ],
       "applicationMaterials": [
@@ -65003,13 +65004,17 @@
           "zh": "材料提交后不可修改；无需常规邮寄纸件，但学校保留要求邮寄或指定认证的权利，材料不退还。"
         },
         {
-          "zh": "CSCA成绩单；数学必考，测试语言须与授课语言一致。理工医类须参加理科专业中文测试，并须选考物理和化学至少一门。"
+          "en": "CSCA results for medicine must include STEM Chinese, mathematics in English, and physics or chemistry or both in English.",
+          "zh": "医学本科须提交 CSCA 成绩。理科中文和数学必考，物理、化学至少选一门。数学及所选理科科目使用英语试卷。",
+          "ru": "Для медицины в отчёте CSCA нужны китайский язык для естественно-научных специальностей, математика и хотя бы один предмет из физики и химии. Математику и выбранные науки сдают на английском."
         },
         {
           "zh": "一封推荐信，包含推荐人姓名、单位、职务及联系方式，并亲笔签名或加盖单位章。"
         },
         {
-          "zh": "不少于800字的英文个人陈述，含自我介绍、学习经历、学习目标、学习计划和职业规划。"
+          "en": "Write a personal statement in English of at least 800 words, covering your background, study plans and career goals.",
+          "zh": "英文个人陈述须介绍个人背景、学习计划和职业目标。英文简章要求至少 800 词。",
+          "ru": "Личное заявление на английском языке объёмом не менее 800 слов об образовании, учебных планах и карьерных целях."
         },
         {
           "zh": "接收意向函为可选，取得学院盖章意向函者优先录取。"
@@ -117535,14 +117540,17 @@
   },
   {
     "sourceIds": [
+      "source-xmu-2027-phd-zh-20261225",
+      "source-xmu-2027-phd-en-20261225",
+      "source-xmu-2027-phd-cs-zh-20261225",
       "source-xmu-doctorate-chinese-catalog-cn-2027-oct13",
       "source-xmu-doctorate-chinese-catalog-2027-oct13",
       "source-xmu-doctorate-guide-cn-2027-oct13",
       "source-xmu-doctorate-guide-2027-oct13",
       "source-xmu-application-portal-https-oct13"
     ],
-    "verifiedAt": "2026-10-14",
-    "reviewAfter": "2026-11-13",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-xiamen-university-doctorate-chinese-085404-11c18372",
     "slug": "xiamen-university-doctorate-chinese-085404-11c18372",
@@ -117563,7 +117571,7 @@
     "languageRequirements": [
       {
         "test": "HSK",
-        "minimum": "Chinese-medium: HSK level4 with210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK."
+        "minimum": "Level 4 with at least 210 points. Applicants whose previous degree was taught in Chinese may submit a university certificate instead."
       }
     ],
     "verificationScope": "complete",
@@ -117577,8 +117585,9 @@
         "zh": "博士学位"
       },
       "languagePolicy": {
-        "en": "Chinese-medium: HSK level 4 with 210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK.",
-        "zh": "中文授课：HSK4级210分及以上；前置学历中文授课者可提供学校授课语言证明代替HSK。"
+        "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+        "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+        "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
       },
       "eligibility": [
         {
@@ -117586,8 +117595,9 @@
           "zh": "截至2027年9月1日前，年龄一般不超过50周岁；身心健康、持外国有效普通护照的非中国籍公民。"
         },
         {
-          "en": "Graduating master’s students or applicants with a master’s degree or above.",
-          "zh": "应届硕士毕业生或具有硕士以上学历。"
+          "en": "Applicants must hold a master’s degree or higher, or be completing a master’s degree this year. Final-year students may submit a certificate of expected graduation and current transcripts.",
+          "zh": "申请人须具有硕士学位或更高学历。应届毕业生可先提交硕士预毕业证明和在读期间成绩单，报到时查验学历学位证书原件。",
+          "ru": "Требуется степень магистра или выше. Выпускники магистратуры текущего года могут предварительно представить справку об ожидаемом окончании обучения и выписку оценок."
         },
         {
           "en": "Applicants of Chinese origin must submit nationality pre-screening information/documents required by the application system and bring the papers at enrollment; failure of pre-screening or nationality determination cancels application, admission or student-status eligibility.",
@@ -117628,20 +117638,18 @@
           "zh": "国（境）外学历学位证书须经公证；报到须提供学历学位证书原件及相关公证文件。"
         },
         {
-          "en": "Language proficiency evidence; the prior-degree medium-of-instruction alternative and official-English-language-country exemption apply as stated in the guide.",
-          "zh": "语言水平证明，适用的前置学历授课语言证明或英语国家豁免须按官方指南办理。"
+          "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+          "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+          "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
         },
         {
           "en": "Two recommendation letters from associate professors or above, written in Chinese or English, stating name, employer, position and contact details, with the recommender’s signature or institutional stamp.",
           "zh": "两封副教授及以上专家推荐信，用中文或英文书写，含姓名、单位、职务、联系方式，并由推荐人签名或加盖单位公章。"
         },
         {
-          "en": "A study/research plan of at least 1000 Chinese characters covering self-introduction, learning experience, study goals, research plan and career plans, written in Chinese.",
-          "zh": "不少于1000字的学习研究计划，含自我介绍、学习经历、学习目标、研究计划和职业规划；须用中文书写。"
-        },
-        {
-          "en": "Applicants to the School of Economics or Wang Yanan Institute must use the dedicated research-plan template.",
-          "zh": "经济学院和王亚南经济研究院申请者须使用研究计划专用模板。"
+          "en": "Write your study and research plan in Chinese. The Chinese guide sets a minimum of 1,000 Chinese characters. Cover your background, goals, project and career plans.",
+          "zh": "提交中文学习研究计划，不少于 1,000 字，说明个人背景、学习目标、拟开展的研究和职业规划。",
+          "ru": "План учёбы и исследования составляется на китайском языке. В китайском руководстве указан минимум в 1 000 иероглифов. Опишите свой опыт, цели, исследование и карьерные планы."
         },
         {
           "en": "Curriculum vitae.",
@@ -117664,8 +117672,9 @@
           "zh": "有效无犯罪记录证明，通常须在提交申请之日前6个月以内。"
         },
         {
-          "en": "Optional supplementary evidence includes publications, competition awards, research activities, conferences and skills certificates. Arts applicants must submit personal work such as audio/video or paintings in Other Supporting Materials.",
-          "zh": "可选补充材料包括论文发表、竞赛获奖、科研活动、学术会议及技能资格证明；艺术类申请者须提交个人作品（音像、绘画等），上传“其他辅助材料”。"
+          "en": "You may add evidence of publications, research activities, conferences, awards or technical qualifications.",
+          "zh": "可选交论文、科研活动、学术会议、获奖或技能资格证明。",
+          "ru": "Можно приложить подтверждения публикаций, научной деятельности, участия в конференциях, наград и квалификации."
         },
         {
           "en": "Application information and materials cannot be changed after submission. Documents in other languages require the originals and notarized Chinese or English translations.",
@@ -117684,14 +117693,17 @@
   },
   {
     "sourceIds": [
+      "source-xmu-2027-phd-zh-20261225",
+      "source-xmu-2027-phd-en-20261225",
+      "source-xmu-2027-phd-cs-zh-20261225",
       "source-xmu-doctorate-chinese-catalog-cn-2027-oct13",
       "source-xmu-doctorate-chinese-catalog-2027-oct13",
       "source-xmu-doctorate-guide-cn-2027-oct13",
       "source-xmu-doctorate-guide-2027-oct13",
       "source-xmu-application-portal-https-oct13"
     ],
-    "verifiedAt": "2026-10-14",
-    "reviewAfter": "2026-11-13",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-xiamen-university-doctorate-chinese-081200-11c18372",
     "slug": "xiamen-university-doctorate-chinese-081200-11c18372",
@@ -117712,7 +117724,7 @@
     "languageRequirements": [
       {
         "test": "HSK",
-        "minimum": "Chinese-medium: HSK level4 with210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK."
+        "minimum": "Level 4 with at least 210 points. Applicants whose previous degree was taught in Chinese may submit a university certificate instead."
       }
     ],
     "verificationScope": "complete",
@@ -117726,8 +117738,9 @@
         "zh": "博士学位"
       },
       "languagePolicy": {
-        "en": "Chinese-medium: HSK level 4 with 210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK.",
-        "zh": "中文授课：HSK4级210分及以上；前置学历中文授课者可提供学校授课语言证明代替HSK。"
+        "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+        "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+        "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
       },
       "eligibility": [
         {
@@ -117735,8 +117748,9 @@
           "zh": "截至2027年9月1日前，年龄一般不超过50周岁；身心健康、持外国有效普通护照的非中国籍公民。"
         },
         {
-          "en": "Graduating master’s students or applicants with a master’s degree or above.",
-          "zh": "应届硕士毕业生或具有硕士以上学历。"
+          "en": "Applicants must hold a master’s degree or higher, or be completing a master’s degree this year. Final-year students may submit a certificate of expected graduation and current transcripts.",
+          "zh": "申请人须具有硕士学位或更高学历。应届毕业生可先提交硕士预毕业证明和在读期间成绩单，报到时查验学历学位证书原件。",
+          "ru": "Требуется степень магистра или выше. Выпускники магистратуры текущего года могут предварительно представить справку об ожидаемом окончании обучения и выписку оценок."
         },
         {
           "en": "Applicants of Chinese origin must submit nationality pre-screening information/documents required by the application system and bring the papers at enrollment; failure of pre-screening or nationality determination cancels application, admission or student-status eligibility.",
@@ -117777,20 +117791,18 @@
           "zh": "国（境）外学历学位证书须经公证；报到须提供学历学位证书原件及相关公证文件。"
         },
         {
-          "en": "Language proficiency evidence; the prior-degree medium-of-instruction alternative and official-English-language-country exemption apply as stated in the guide.",
-          "zh": "语言水平证明，适用的前置学历授课语言证明或英语国家豁免须按官方指南办理。"
+          "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+          "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+          "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
         },
         {
           "en": "Two recommendation letters from associate professors or above, written in Chinese or English, stating name, employer, position and contact details, with the recommender’s signature or institutional stamp.",
           "zh": "两封副教授及以上专家推荐信，用中文或英文书写，含姓名、单位、职务、联系方式，并由推荐人签名或加盖单位公章。"
         },
         {
-          "en": "A study/research plan of at least 1000 Chinese characters covering self-introduction, learning experience, study goals, research plan and career plans, written in Chinese.",
-          "zh": "不少于1000字的学习研究计划，含自我介绍、学习经历、学习目标、研究计划和职业规划；须用中文书写。"
-        },
-        {
-          "en": "Applicants to the School of Economics or Wang Yanan Institute must use the dedicated research-plan template.",
-          "zh": "经济学院和王亚南经济研究院申请者须使用研究计划专用模板。"
+          "en": "Write your study and research plan in Chinese. The Chinese guide sets a minimum of 1,000 Chinese characters. Cover your background, goals, project and career plans.",
+          "zh": "提交中文学习研究计划，不少于 1,000 字，说明个人背景、学习目标、拟开展的研究和职业规划。",
+          "ru": "План учёбы и исследования составляется на китайском языке. В китайском руководстве указан минимум в 1 000 иероглифов. Опишите свой опыт, цели, исследование и карьерные планы."
         },
         {
           "en": "Curriculum vitae.",
@@ -117813,8 +117825,9 @@
           "zh": "有效无犯罪记录证明，通常须在提交申请之日前6个月以内。"
         },
         {
-          "en": "Optional supplementary evidence includes publications, competition awards, research activities, conferences and skills certificates. Arts applicants must submit personal work such as audio/video or paintings in Other Supporting Materials.",
-          "zh": "可选补充材料包括论文发表、竞赛获奖、科研活动、学术会议及技能资格证明；艺术类申请者须提交个人作品（音像、绘画等），上传“其他辅助材料”。"
+          "en": "You may add evidence of publications, research activities, conferences, awards or technical qualifications.",
+          "zh": "可选交论文、科研活动、学术会议、获奖或技能资格证明。",
+          "ru": "Можно приложить подтверждения публикаций, научной деятельности, участия в конференциях, наград и квалификации."
         },
         {
           "en": "Application information and materials cannot be changed after submission. Documents in other languages require the originals and notarized Chinese or English translations.",
@@ -118429,14 +118442,17 @@
   },
   {
     "sourceIds": [
+      "source-xmu-2027-phd-zh-20261225",
+      "source-xmu-2027-phd-en-20261225",
+      "source-xmu-2027-phd-cs-zh-20261225",
       "source-xmu-doctorate-chinese-catalog-cn-2027-oct13",
       "source-xmu-doctorate-chinese-catalog-2027-oct13",
       "source-xmu-doctorate-guide-cn-2027-oct13",
       "source-xmu-doctorate-guide-2027-oct13",
       "source-xmu-application-portal-https-oct13"
     ],
-    "verifiedAt": "2026-10-14",
-    "reviewAfter": "2026-11-13",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-xiamen-university-doctorate-chinese-081200-24f0c660",
     "slug": "xiamen-university-doctorate-chinese-081200-24f0c660",
@@ -118457,7 +118473,7 @@
     "languageRequirements": [
       {
         "test": "HSK",
-        "minimum": "Chinese-medium: HSK level4 with210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK."
+        "minimum": "Level 4 with at least 210 points. Applicants whose previous degree was taught in Chinese may submit a university certificate instead."
       }
     ],
     "verificationScope": "complete",
@@ -118471,8 +118487,9 @@
         "zh": "博士学位"
       },
       "languagePolicy": {
-        "en": "Chinese-medium: HSK level 4 with 210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK.",
-        "zh": "中文授课：HSK4级210分及以上；前置学历中文授课者可提供学校授课语言证明代替HSK。"
+        "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+        "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+        "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
       },
       "eligibility": [
         {
@@ -118480,8 +118497,9 @@
           "zh": "截至2027年9月1日前，年龄一般不超过50周岁；身心健康、持外国有效普通护照的非中国籍公民。"
         },
         {
-          "en": "Graduating master’s students or applicants with a master’s degree or above.",
-          "zh": "应届硕士毕业生或具有硕士以上学历。"
+          "en": "Applicants must hold a master’s degree or higher, or be completing a master’s degree this year. Final-year students may submit a certificate of expected graduation and current transcripts.",
+          "zh": "申请人须具有硕士学位或更高学历。应届毕业生可先提交硕士预毕业证明和在读期间成绩单，报到时查验学历学位证书原件。",
+          "ru": "Требуется степень магистра или выше. Выпускники магистратуры текущего года могут предварительно представить справку об ожидаемом окончании обучения и выписку оценок."
         },
         {
           "en": "Applicants of Chinese origin must submit nationality pre-screening information/documents required by the application system and bring the papers at enrollment; failure of pre-screening or nationality determination cancels application, admission or student-status eligibility.",
@@ -118522,20 +118540,18 @@
           "zh": "国（境）外学历学位证书须经公证；报到须提供学历学位证书原件及相关公证文件。"
         },
         {
-          "en": "Language proficiency evidence; the prior-degree medium-of-instruction alternative and official-English-language-country exemption apply as stated in the guide.",
-          "zh": "语言水平证明，适用的前置学历授课语言证明或英语国家豁免须按官方指南办理。"
+          "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+          "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+          "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
         },
         {
           "en": "Two recommendation letters from associate professors or above, written in Chinese or English, stating name, employer, position and contact details, with the recommender’s signature or institutional stamp.",
           "zh": "两封副教授及以上专家推荐信，用中文或英文书写，含姓名、单位、职务、联系方式，并由推荐人签名或加盖单位公章。"
         },
         {
-          "en": "A study/research plan of at least 1000 Chinese characters covering self-introduction, learning experience, study goals, research plan and career plans, written in Chinese.",
-          "zh": "不少于1000字的学习研究计划，含自我介绍、学习经历、学习目标、研究计划和职业规划；须用中文书写。"
-        },
-        {
-          "en": "Applicants to the School of Economics or Wang Yanan Institute must use the dedicated research-plan template.",
-          "zh": "经济学院和王亚南经济研究院申请者须使用研究计划专用模板。"
+          "en": "Write your study and research plan in Chinese. The Chinese guide sets a minimum of 1,000 Chinese characters. Cover your background, goals, project and career plans.",
+          "zh": "提交中文学习研究计划，不少于 1,000 字，说明个人背景、学习目标、拟开展的研究和职业规划。",
+          "ru": "План учёбы и исследования составляется на китайском языке. В китайском руководстве указан минимум в 1 000 иероглифов. Опишите свой опыт, цели, исследование и карьерные планы."
         },
         {
           "en": "Curriculum vitae.",
@@ -118558,8 +118574,9 @@
           "zh": "有效无犯罪记录证明，通常须在提交申请之日前6个月以内。"
         },
         {
-          "en": "Optional supplementary evidence includes publications, competition awards, research activities, conferences and skills certificates. Arts applicants must submit personal work such as audio/video or paintings in Other Supporting Materials.",
-          "zh": "可选补充材料包括论文发表、竞赛获奖、科研活动、学术会议及技能资格证明；艺术类申请者须提交个人作品（音像、绘画等），上传“其他辅助材料”。"
+          "en": "You may add evidence of publications, research activities, conferences, awards or technical qualifications.",
+          "zh": "可选交论文、科研活动、学术会议、获奖或技能资格证明。",
+          "ru": "Можно приложить подтверждения публикаций, научной деятельности, участия в конференциях, наград и квалификации."
         },
         {
           "en": "Application information and materials cannot be changed after submission. Documents in other languages require the originals and notarized Chinese or English translations.",
@@ -123048,14 +123065,17 @@
   },
   {
     "sourceIds": [
+      "source-xmu-2027-phd-zh-20261225",
+      "source-xmu-2027-phd-en-20261225",
+      "source-xmu-2027-phd-cs-zh-20261225",
       "source-xmu-doctorate-chinese-catalog-cn-2027-oct13",
       "source-xmu-doctorate-chinese-catalog-2027-oct13",
       "source-xmu-doctorate-guide-cn-2027-oct13",
       "source-xmu-doctorate-guide-2027-oct13",
       "source-xmu-application-portal-https-oct13"
     ],
-    "verifiedAt": "2026-10-14",
-    "reviewAfter": "2026-11-13",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-xiamen-university-doctorate-chinese-081200-3cae0adc",
     "slug": "xiamen-university-doctorate-chinese-081200-3cae0adc",
@@ -123076,7 +123096,7 @@
     "languageRequirements": [
       {
         "test": "HSK",
-        "minimum": "Chinese-medium: HSK level4 with210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK."
+        "minimum": "Level 4 with at least 210 points. Applicants whose previous degree was taught in Chinese may submit a university certificate instead."
       }
     ],
     "verificationScope": "complete",
@@ -123090,8 +123110,9 @@
         "zh": "博士学位"
       },
       "languagePolicy": {
-        "en": "Chinese-medium: HSK level 4 with 210 points or above; a university certificate showing Chinese as the prior-degree teaching medium may replace HSK.",
-        "zh": "中文授课：HSK4级210分及以上；前置学历中文授课者可提供学校授课语言证明代替HSK。"
+        "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+        "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+        "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
       },
       "eligibility": [
         {
@@ -123099,8 +123120,9 @@
           "zh": "截至2027年9月1日前，年龄一般不超过50周岁；身心健康、持外国有效普通护照的非中国籍公民。"
         },
         {
-          "en": "Graduating master’s students or applicants with a master’s degree or above.",
-          "zh": "应届硕士毕业生或具有硕士以上学历。"
+          "en": "Applicants must hold a master’s degree or higher, or be completing a master’s degree this year. Final-year students may submit a certificate of expected graduation and current transcripts.",
+          "zh": "申请人须具有硕士学位或更高学历。应届毕业生可先提交硕士预毕业证明和在读期间成绩单，报到时查验学历学位证书原件。",
+          "ru": "Требуется степень магистра или выше. Выпускники магистратуры текущего года могут предварительно представить справку об ожидаемом окончании обучения и выписку оценок."
         },
         {
           "en": "Applicants of Chinese origin must submit nationality pre-screening information/documents required by the application system and bring the papers at enrollment; failure of pre-screening or nationality determination cancels application, admission or student-status eligibility.",
@@ -123141,20 +123163,18 @@
           "zh": "国（境）外学历学位证书须经公证；报到须提供学历学位证书原件及相关公证文件。"
         },
         {
-          "en": "Language proficiency evidence; the prior-degree medium-of-instruction alternative and official-English-language-country exemption apply as stated in the guide.",
-          "zh": "语言水平证明，适用的前置学历授课语言证明或英语国家豁免须按官方指南办理。"
+          "en": "HSK Level 4 with at least 210 points for engineering. A university certificate confirming Chinese as the language of the previous degree may replace the HSK report.",
+          "zh": "理工类专业须达到 HSK 四级 210 分及以上。前置学历为中文授课的申请人可用学校出具的中文授课证明代替 HSK 成绩。",
+          "ru": "Для инженерных специальностей требуется HSK 4 от 210 баллов. Вместо HSK можно представить справку вуза о предыдущем обучении на китайском языке."
         },
         {
           "en": "Two recommendation letters from associate professors or above, written in Chinese or English, stating name, employer, position and contact details, with the recommender’s signature or institutional stamp.",
           "zh": "两封副教授及以上专家推荐信，用中文或英文书写，含姓名、单位、职务、联系方式，并由推荐人签名或加盖单位公章。"
         },
         {
-          "en": "A study/research plan of at least 1000 Chinese characters covering self-introduction, learning experience, study goals, research plan and career plans, written in Chinese.",
-          "zh": "不少于1000字的学习研究计划，含自我介绍、学习经历、学习目标、研究计划和职业规划；须用中文书写。"
-        },
-        {
-          "en": "Applicants to the School of Economics or Wang Yanan Institute must use the dedicated research-plan template.",
-          "zh": "经济学院和王亚南经济研究院申请者须使用研究计划专用模板。"
+          "en": "Write your study and research plan in Chinese. The Chinese guide sets a minimum of 1,000 Chinese characters. Cover your background, goals, project and career plans.",
+          "zh": "提交中文学习研究计划，不少于 1,000 字，说明个人背景、学习目标、拟开展的研究和职业规划。",
+          "ru": "План учёбы и исследования составляется на китайском языке. В китайском руководстве указан минимум в 1 000 иероглифов. Опишите свой опыт, цели, исследование и карьерные планы."
         },
         {
           "en": "Curriculum vitae.",
@@ -123177,8 +123197,9 @@
           "zh": "有效无犯罪记录证明，通常须在提交申请之日前6个月以内。"
         },
         {
-          "en": "Optional supplementary evidence includes publications, competition awards, research activities, conferences and skills certificates. Arts applicants must submit personal work such as audio/video or paintings in Other Supporting Materials.",
-          "zh": "可选补充材料包括论文发表、竞赛获奖、科研活动、学术会议及技能资格证明；艺术类申请者须提交个人作品（音像、绘画等），上传“其他辅助材料”。"
+          "en": "You may add evidence of publications, research activities, conferences, awards or technical qualifications.",
+          "zh": "可选交论文、科研活动、学术会议、获奖或技能资格证明。",
+          "ru": "Можно приложить подтверждения публикаций, научной деятельности, участия в конференциях, наград и квалификации."
         },
         {
           "en": "Application information and materials cannot be changed after submission. Documents in other languages require the originals and notarized Chinese or English translations.",
@@ -141580,14 +141601,8 @@
     }
   },
   {
-    "sourceIds": [
-      "src-vm-b3a306372d2975",
-      "src-vm-175d096ce0dc42",
-      "src-vm-a2838c8dafa774",
-      "src-vm-f31c6eb0a9b4cf"
-    ],
-    "verifiedAt": "2026-11-17",
-    "reviewAfter": "2026-12-16",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-vm-xjtlu-digital-media-global-communication-master",
     "slug": "vm-xjtlu-digital-media-global-communication-master",
@@ -141602,20 +141617,111 @@
       "English"
     ],
     "durationMonths": 18,
-    "programUrl": "https://www.xjtlu.edu.cn/en/study/masters/msc-media-and-communication",
+    "programUrl": "https://www.xjtlu.edu.cn/zh/study/masters/msc-media-and-communication",
     "applyUrl": "https://www.xjtlu.edu.cn/en/admissions/master/how-to-apply",
-    "languageRequirements": [],
-    "verificationScope": "facts",
-    "supplementaryDetails": {
+    "languageRequirements": [
+      {
+        "test": "IELTS",
+        "minimum": "Academic 7.0 (6.0 in every component)"
+      },
+      {
+        "test": "other",
+        "minimum": "Equivalent TOEFL iBT or PTE Academic scores per the university conversion table"
+      }
+    ],
+    "verificationScope": "complete",
+    "details": {
+      "faculty": {
+        "en": "School of Humanities and Social Sciences",
+        "zh": "人文社科学院"
+      },
+      "campus": {
+        "en": "Suzhou",
+        "zh": "苏州"
+      },
       "overview": {
-        "en": "Officially reviewed international master’s identity. See the linked source for current track availability and applicant-specific conditions.",
-        "zh": "经官方来源复核的国际硕士学位。具体方向是否开放及个人资格，以链接的官方要求为准。"
+        "en": "Students combine practical media production with research on digital and international communication, completing an individual project in the third semester.",
+        "zh": "学生可结合媒体制作与数字传播、国际传播研究，在第三学期完成个人毕业项目或论文。"
       },
       "qualification": {
-        "en": "MSc Digital Media and Global Communication",
-        "zh": "数字媒体与全球传播理学硕士"
-      }
-    }
+        "en": "MSc Digital Media and Global Communication awarded by the University of Liverpool",
+        "zh": "英国利物浦大学颁发的数字媒体与全球传播理学硕士学位"
+      },
+      "studyMode": "full-time",
+      "languagePolicy": {
+        "en": "Taught in English. IELTS Academic 7.0 overall and at least 6.0 per component, or an accepted TOEFL iBT or PTE Academic equivalent.",
+        "zh": "全英文授课。雅思学术类总分至少7.0，各项至少6.0，或提交等效托福 iBT、培生学术英语成绩。"
+      },
+      "curriculumHighlights": [
+        {
+          "en": "Digital video production and brand communication",
+          "zh": "数字视频制作与品牌传播"
+        },
+        {
+          "en": "Media research methods and an independent final project",
+          "zh": "媒体研究方法和个人毕业项目"
+        }
+      ],
+      "eligibility": [
+        {
+          "en": "A bachelor’s degree in communication, media, English, English with media or a related field. Media experience can strengthen an application but is optional.",
+          "zh": "须具备传播、媒体、英语、传媒英语或相关专业学士学位。有媒体实践经验者更具优势，学校未将其列为必需条件。"
+        },
+        {
+          "en": "Grade requirements depend on the country of study. UK applicants need at least a 2:1. For North American degrees, the minimum is a 3.0/4.0 overall GPA or 3.2 over the final two years. Other systems use comparable qualifications.",
+          "zh": "按学历取得地核对成绩。英国学位至少二等一，北美本科总 GPA 至少3.0/4.0或最后两年 GPA 至少3.2。其他学制按同等认定。"
+        },
+        {
+          "en": "For mainland Chinese qualifications, the listed institutions and disciplines have a 75% weighted-average threshold. Other universities require 80–85% depending on the institution. Check the current entry list for your university.",
+          "zh": "中国内地本科按学校及学科核对要求，校方指定院校和学科要求加权均分至少75%，其他院校要求80%至85%及以上，具体以入学条件所列名单为准。"
+        },
+        {
+          "en": "Submit an accepted on-site English test taken on or after 1 January 2025 unless XJTLU grants an exemption. Check the nationality, degree date, location and medium of instruction conditions in the entry guide.",
+          "zh": "除符合校方英语豁免条件者外，须提交2025年1月1日及以后参加的认可线下英语考试成绩。豁免须按入学条件核对国籍、学位授予日期、就读地点及授课和考核语言。"
+        }
+      ],
+      "applicationMaterials": [
+        {
+          "en": "A personal statement of up to 800 words in English.",
+          "zh": "不超过800词的英文个人陈述。"
+        },
+        {
+          "en": "Official stamped university transcripts with the grading scale. Final-year applicants should include all results available to date.",
+          "zh": "附评分标准的学校盖章成绩单。应届生提交截至当前学期的全部成绩。"
+        },
+        {
+          "en": "A degree certificate or an enrolment status letter for final-year students.",
+          "zh": "学位证书，应届生可提供在读证明。"
+        },
+        {
+          "en": "English proficiency evidence or documentation for an applicable exemption.",
+          "zh": "英语水平证明或符合条件的豁免材料。"
+        },
+        {
+          "en": "Contact details for two academic referees, who may be contacted directly.",
+          "zh": "两位学术推荐人的联系方式，学校可能直接联系推荐人。"
+        },
+        {
+          "en": "A CV in English.",
+          "zh": "英文简历。"
+        },
+        {
+          "en": "International applicants must upload the passport information page. Applicants from mainland China, Hong Kong, Macao and Taiwan should use the identity documents specified for their category.",
+          "zh": "国际生上传护照信息页。中国内地及港澳台申请人须按身份类别提交校方列明的证件。"
+        },
+        {
+          "en": "Include originals and certified English translations for documents issued in another language.",
+          "zh": "非英文材料须同时提交原件及认证英文译本。"
+        }
+      ]
+    },
+    "sourceIds": [
+      "src-xjtlu-dmgc-2027-20261225",
+      "src-xjtlu-masters-guide-2027-20261225",
+      "src-xjtlu-apply-2027-20261225",
+      "src-xjtlu-masters-entry-2027-20261225",
+      "src-xjtlu-fees-2027-20261225"
+    ]
   },
   {
     "sourceIds": [
@@ -141773,12 +141879,13 @@
   },
   {
     "sourceIds": [
-      "src-vm-2d1d9052d1305d",
-      "src-vm-46852bee692f21",
-      "src-vm-6cea04b9d6efe2"
+      "source-um-mdes-2027-programmes-20261225",
+      "source-um-mdes-2027-international-20261225",
+      "source-um-mdes-2027-fees-20261225",
+      "source-um-mdes-2027-procedure-20261225"
     ],
-    "verifiedAt": "2026-11-16",
-    "reviewAfter": "2026-12-16",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-vm-um-mdes-visual-communication-master",
     "slug": "vm-um-mdes-visual-communication-master",
@@ -141792,37 +141899,34 @@
     "teachingLanguages": [],
     "durationMonths": null,
     "programUrl": "https://grs.um.edu.mo/index.php/prospective-students/master-postgraduate-certificate-diploma-programmes/",
-    "applyUrl": "https://grs.um.edu.mo/index.php/prospective-students/master-postgraduate-certificate-diploma-programmes/",
+    "applyUrl": "https://isw.um.edu.mo/naweb_grs/faces/index.jspx",
     "languageRequirements": [],
     "verificationScope": "facts",
     "supplementaryDetails": {
       "overview": {
-        "en": "Officially reviewed international master’s identity. See the linked source for current track availability and applicant-specific conditions.",
-        "zh": "经官方来源复核的国际硕士学位。具体方向是否开放及个人资格，以链接的官方要求为准。"
+        "en": "The University of Macau lists this design master’s degree for 2027/28. Confirm the teaching language, study period and portfolio requirements for this intake with the Faculty of Design.",
+        "zh": "澳门大学将视觉传达设计硕士列入 2027/28 学年招生目录。请向设计学院确认本届授课语言、学制和作品集要求。"
       },
       "qualification": {
         "en": "Master of Design in Visual Communication Design",
         "zh": "视觉传达设计硕士"
+      },
+      "faculty": {
+        "en": "Faculty of Design",
+        "zh": "设计学院"
       }
     }
   },
   {
-    "sourceIds": [
-      "src-vm-7c47c9db191413",
-      "src-vm-54843f00643439",
-      "src-vm-df6a0fb03cb127",
-      "src-vm-cc423d18a4df41",
-      "src-vm-b34e2cc973fcbd"
-    ],
-    "verifiedAt": "2026-11-17",
-    "reviewAfter": "2026-12-16",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-vm-bnbu-communication-master",
     "slug": "vm-bnbu-communication-master",
     "universityId": "uni-beijing-normal-hong-kong-baptist-university",
     "name": {
-      "en": "Master of Arts in Communication",
-      "zh": "传播学文学硕士"
+      "en": "MA in Communication — Artificial Intelligence and Digital Media",
+      "zh": "传播学文学硕士（人工智能与数码媒体专修）"
     },
     "degreeLevel": "master",
     "discipline": "art-design",
@@ -141830,38 +141934,111 @@
       "Chinese"
     ],
     "durationMonths": 12,
-    "programUrl": "https://fst.bnbu.edu.cn/aidm/about_us/introduction.htm",
-    "applyUrl": null,
-    "languageRequirements": [],
-    "verificationScope": "facts",
-    "supplementaryDetails": {
+    "programUrl": "https://gs.bnbu.edu.cn/graduate1/Taught_Postgraduate_Programme/Artificial_Intelligence___Digital_Media_Concentrat.htm",
+    "applyUrl": "https://gsadmission.bnbu.edu.cn/",
+    "languageRequirements": [
+      {
+        "test": "IELTS",
+        "minimum": "Academic 5.5"
+      },
+      {
+        "test": "TOEFL",
+        "minimum": "iBT 65"
+      },
+      {
+        "test": "other",
+        "minimum": "CET-4 or CET-6 ≥430"
+      }
+    ],
+    "verificationScope": "complete",
+    "details": {
+      "faculty": {
+        "en": "Faculty of Science and Technology, BNBU, with the School of Communication, Hong Kong Baptist University",
+        "zh": "北师香港浸会大学理工科技学院与香港浸会大学传理学院"
+      },
       "overview": {
-        "en": "Officially reviewed international master’s identity. See the linked source for current track availability and applicant-specific conditions.",
-        "zh": "经官方来源复核的国际硕士学位。具体方向是否开放及个人资格，以链接的官方要求为准。"
+        "en": "The Artificial Intelligence and Digital Media concentration examines how data analytics and AI shape media and communication. Students complete 12 core and 18 elective credits.",
+        "zh": "人工智能与数码媒体专修探讨数据分析和人工智能在媒体传播中的应用，须完成12个核心学分及18个选修学分。"
       },
       "qualification": {
-        "en": "Master of Arts in Communication",
-        "zh": "传播学文学硕士"
+        "en": "Master of Arts in Communication awarded by Hong Kong Baptist University",
+        "zh": "香港浸会大学颁发传播学文学硕士学位"
       },
+      "campus": {
+        "en": "BNBU, Zhuhai, Guangdong",
+        "zh": "广东珠海北师香港浸会大学"
+      },
+      "studyMode": "full-time",
       "languagePolicy": {
-        "en": "The 2027/28 AI & Digital Media concentration is Mandarin-taught; other concentrations require their own language checks.",
-        "zh": "2027/28人工智能与数码媒体专修为普通话授课；其他专修须分别核实语言。"
+        "en": "AIDM is taught in Mandarin. Eligible English tests are IELTS Academic 5.5, TOEFL iBT 65 or CET-4/CET-6 430 or higher.",
+        "zh": "本专修用普通话授课。英语成绩可选雅思学术类5.5分、托福 iBT 65分或英语四级或六级430分及以上。"
       },
       "curriculumHighlights": [
         {
-          "en": "MA in Communication — Film, TV & New Media concentration",
-          "zh": "传播学文学硕士—影视与新媒体制片管理专修"
+          "en": "Data analytics for media and communication",
+          "zh": "媒体传播中的数据分析"
         },
         {
-          "en": "MA in Communication — Interactive Media Studies concentration",
-          "zh": "传播学文学硕士—互动媒体专修"
+          "en": "AI theory and applications in digital media",
+          "zh": "人工智能理论与数码媒体应用"
+        }
+      ],
+      "eligibility": [
+        {
+          "en": "A bachelor’s degree in any discipline from a recognised institution is accepted. The department also allows final-year candidates and equivalent qualifications.",
+          "zh": "接受认可院校任何学科的学士学位。学院同时列明应届生及同等学历者可申请。"
         },
         {
-          "en": "MA in Communication — AI & Digital Media concentration",
-          "zh": "传播学文学硕士—人工智能与数码媒体专修"
+          "en": "Relevant work experience may receive preference. Evidence of research achievement or potential can also support an application.",
+          "zh": "有相关工作经验者可获优先考虑，研究成果或研究潜力也可作为评估依据。"
+        },
+        {
+          "en": "Applicants whose first language is not English or who did not earn their previous degree entirely in English must show English proficiency despite the Mandarin teaching medium.",
+          "zh": "课程以普通话授课。非英语母语者或前一学位非全英文授课者仍须提交英语能力证明。"
+        },
+        {
+          "en": "IELTS Indicator, IELTS One Skill Retake, TOEFL iBT Home Edition and Duolingo results are excluded.",
+          "zh": "不接受雅思 Indicator、雅思单科重考、托福 iBT 家庭版或多邻国成绩。"
+        }
+      ],
+      "applicationMaterials": [
+        {
+          "en": "Submit official transcripts covering all tertiary courses, results and the grading scale. Follow the department’s certified English translation requirements for non-Chinese documents.",
+          "zh": "提交院校出具的完整成绩单，含所有课程、成绩和评分标准。非中文文件按学院要求附认证英文翻译。"
+        },
+        {
+          "en": "For mainland Chinese degrees, provide graduation and degree certificates plus the education registration and degree verification reports. For qualifications from elsewhere, include the degree certificate and CSCSE verification. Final-year students may provide proof of enrolment.",
+          "zh": "中国内地学历提交毕业证、学位证、学历证书电子注册备案表和学位在线验证报告。境外学历提交学位证及教育部留学服务中心认证书。应届生可交在读证明。"
+        },
+        {
+          "en": "Supply two recommendations through the portal’s referee invitation process, or upload two signed letters.",
+          "zh": "通过申请系统邀请两位推荐人，或自行上传两封签名推荐信。"
+        },
+        {
+          "en": "Provide documentary evidence of the required English proficiency.",
+          "zh": "提供符合要求的英语能力证明。"
+        },
+        {
+          "en": "Enter the personal statement directly in the system. Use at most 500 Chinese characters or 500 English words, and check the portal limit. Attachments are not accepted.",
+          "zh": "个人陈述直接填入系统，中文简章限500字，英文简章限500词，具体按系统限制填写。学校不接受附件。"
+        },
+        {
+          "en": "International applicants provide a passport copy. Mainland applicants provide both sides of their ID. Hong Kong, Macao and Taiwan applicants provide a Mainland Travel Permit.",
+          "zh": "国际生提交护照副本，中国内地学生提交身份证正反面，港澳台学生提交来往内地或大陆的通行证。"
+        },
+        {
+          "en": "Include a CV in Chinese or English. A portfolio, publications, project links, awards or professional certificates are optional.",
+          "zh": "提交中文或英文简历，可补充作品集、论文、项目链接、获奖或专业资格证明。"
         }
       ]
-    }
+    },
+    "sourceIds": [
+      "src-bnbu-aidm-2027-20261225",
+      "src-bnbu-aidm-cn-2027-20261225",
+      "src-bnbu-aidm-admission-2027-20261225",
+      "src-bnbu-taught-procedure-2027-20261225",
+      "src-bnbu-taught-faq-2027-20261225"
+    ]
   },
   {
     "sourceIds": [
@@ -142554,14 +142731,8 @@
     }
   },
   {
-    "sourceIds": [
-      "src-vm-1b7b00f8832f2f",
-      "src-vm-175d096ce0dc42",
-      "src-vm-a2838c8dafa774",
-      "src-vm-f31c6eb0a9b4cf"
-    ],
-    "verifiedAt": "2026-11-17",
-    "reviewAfter": "2026-12-16",
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
     "status": "verified",
     "id": "program-vm-xjtlu-cultural-creative-industries-master",
     "slug": "vm-xjtlu-cultural-creative-industries-master",
@@ -142575,21 +142746,116 @@
     "teachingLanguages": [
       "English"
     ],
-    "durationMonths": null,
+    "durationMonths": 24,
     "programUrl": "https://www.xjtlu.edu.cn/en/study/masters/cultural-and-creative-industries",
     "applyUrl": "https://www.xjtlu.edu.cn/en/admissions/master/how-to-apply",
-    "languageRequirements": [],
-    "verificationScope": "facts",
-    "supplementaryDetails": {
+    "languageRequirements": [
+      {
+        "test": "IELTS",
+        "minimum": "Academic 6.5 (5.5 in every component)"
+      },
+      {
+        "test": "other",
+        "minimum": "Equivalent TOEFL iBT or PTE Academic scores per the university conversion table"
+      }
+    ],
+    "verificationScope": "complete",
+    "details": {
+      "faculty": {
+        "en": "Academy of Film and Creative Technology",
+        "zh": "影视与创意科技学院"
+      },
+      "campus": {
+        "en": "Taicang, Suzhou",
+        "zh": "苏州太仓"
+      },
       "overview": {
-        "en": "Officially reviewed international master’s identity. See the linked source for current track availability and applicant-specific conditions.",
-        "zh": "经官方来源复核的国际硕士学位。具体方向是否开放及个人资格，以链接的官方要求为准。"
+        "en": "Students explore how to develop cultural projects through creative design, cultural industries and interactive media.",
+        "zh": "学生通过创意设计、文化产业和互动媒体等方向学习文化项目的策划与实践。"
       },
       "qualification": {
-        "en": "MSc Cultural and Creative Industries",
-        "zh": "文化与创意产业理学硕士"
-      }
-    }
+        "en": "MSc Cultural and Creative Industries awarded by the University of Liverpool",
+        "zh": "英国利物浦大学颁发的文化与创意产业理学硕士学位"
+      },
+      "studyMode": "full-time",
+      "languagePolicy": {
+        "en": "Taught in English. IELTS Academic 6.5 overall and at least 5.5 per component, or an accepted TOEFL iBT or PTE Academic equivalent.",
+        "zh": "全英文授课。雅思学术类总分至少6.5，各项至少5.5，或提交等效托福 iBT、培生学术英语成绩。"
+      },
+      "curriculumHighlights": [
+        {
+          "en": "Cultural heritage, tourism and exhibition planning",
+          "zh": "文化遗产、旅游与展览策划"
+        },
+        {
+          "en": "Interactive experiences, games and immersive media",
+          "zh": "交互体验、游戏与沉浸式媒体"
+        }
+      ],
+      "eligibility": [
+        {
+          "en": "Normally a UK upper second-class honours degree or equivalent in a field related to cultural or creative industries, such as media, design, arts, tourism or museology.",
+          "zh": "通常须取得英国二等一荣誉学士学位或同等学历，背景应与文化创意产业相关，如传媒、设计、艺术、旅游或博物馆学。"
+        },
+        {
+          "en": "The school may consider equivalent professional experience through its non-standard entry procedure. A portfolio or professional reference can support that assessment.",
+          "zh": "学校可按非标准录取程序评估同等行业经验。作品集或工作推荐信可作为补充证明。"
+        },
+        {
+          "en": "Grade requirements depend on the country of study. UK applicants need at least a 2:1. For North American degrees, the minimum is a 3.0/4.0 overall GPA or 3.2 over the final two years. Other systems use comparable qualifications.",
+          "zh": "按学历取得地核对成绩。英国学位至少二等一，北美本科总 GPA 至少3.0/4.0或最后两年 GPA 至少3.2。其他学制按同等认定。"
+        },
+        {
+          "en": "For mainland Chinese qualifications, the listed institutions and disciplines have a 75% weighted-average threshold. Other universities require 80–85% depending on the institution. Check the current entry list for your university.",
+          "zh": "中国内地本科按学校及学科核对要求，校方指定院校和学科要求加权均分至少75%，其他院校要求80%至85%及以上，具体以入学条件所列名单为准。"
+        },
+        {
+          "en": "Submit an accepted on-site English test taken on or after 1 January 2025 unless XJTLU grants an exemption. Check the nationality, degree date, location and medium of instruction conditions in the entry guide.",
+          "zh": "除符合校方英语豁免条件者外，须提交2025年1月1日及以后参加的认可线下英语考试成绩。豁免须按入学条件核对国籍、学位授予日期、就读地点及授课和考核语言。"
+        }
+      ],
+      "applicationMaterials": [
+        {
+          "en": "A personal statement of up to 800 words in English.",
+          "zh": "不超过800词的英文个人陈述。"
+        },
+        {
+          "en": "Official stamped university transcripts with the grading scale. Final-year applicants should include all results available to date.",
+          "zh": "附评分标准的学校盖章成绩单。应届生提交截至当前学期的全部成绩。"
+        },
+        {
+          "en": "A degree certificate or an enrolment status letter for final-year students.",
+          "zh": "学位证书，应届生可提供在读证明。"
+        },
+        {
+          "en": "English proficiency evidence or documentation for an applicable exemption.",
+          "zh": "英语水平证明或符合条件的豁免材料。"
+        },
+        {
+          "en": "Contact details for two academic referees, who may be contacted directly.",
+          "zh": "两位学术推荐人的联系方式，学校可能直接联系推荐人。"
+        },
+        {
+          "en": "A CV in English.",
+          "zh": "英文简历。"
+        },
+        {
+          "en": "International applicants must upload the passport information page. Applicants from mainland China, Hong Kong, Macao and Taiwan should use the identity documents specified for their category.",
+          "zh": "国际生上传护照信息页。中国内地及港澳台申请人须按身份类别提交校方列明的证件。"
+        },
+        {
+          "en": "Include originals and certified English translations for documents issued in another language.",
+          "zh": "非英文材料须同时提交原件及认证英文译本。"
+        }
+      ]
+    },
+    "sourceIds": [
+      "src-xjtlu-cci-2027-20261225",
+      "src-xjtlu-masters-guide-2027-20261225",
+      "src-xjtlu-apply-2027-20261225",
+      "src-xjtlu-masters-entry-2027-20261225",
+      "src-xjtlu-fees-2027-20261225"
+    ]
   },
   {
     "sourceIds": [
@@ -147299,5 +147565,364 @@
         "zh": "工学学士（须达到学校毕业与学位授予条件）；本专业标准学制4年。"
       }
     }
+  },
+  {
+    "sourceIds": [
+      "src-xjtu-doctorate-2027-guide-cn-20261225",
+      "src-xjtu-doctorate-2027-guide-en-20261225",
+      "src-xjtu-doctorate-2027-portal-20261225"
+    ],
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
+    "status": "verified",
+    "id": "program-xjtu-computer-science-and-technology-doctorate-school-of-software-chinese",
+    "slug": "xjtu-computer-science-and-technology-doctorate-school-of-software-chinese",
+    "universityId": "uni-xian-jiaotong-university",
+    "name": {
+      "en": "Computer Science and Technology",
+      "zh": "计算机科学与技术"
+    },
+    "degreeLevel": "doctorate",
+    "discipline": "engineering",
+    "teachingLanguages": [
+      "Chinese"
+    ],
+    "durationMonths": 48,
+    "programUrl": "https://sie.xjtu.edu.cn/info/1225/5683.htm",
+    "applyUrl": null,
+    "languageRequirements": [],
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "Faculty of Electronic and Information Engineering, School of Software",
+        "zh": "电子与信息学部软件学院"
+      },
+      "overview": {
+        "en": "The School of Software offers a four-year, Chinese-taught doctorate in Computer Science and Technology (081200). Applicants need provisional acceptance from an XJTU supervisor before applying.",
+        "zh": "软件学院的计算机科学与技术博士项目（081200）采用中文授课，学制四年。申请前须取得西安交通大学导师拟接收函。"
+      },
+      "qualification": {
+        "en": "Doctor of Philosophy (academic)",
+        "zh": "学术型工学博士"
+      }
+    }
+  },
+  {
+    "sourceIds": [
+      "src-xjtu-doctorate-2027-guide-cn-20261225",
+      "src-xjtu-doctorate-2027-guide-en-20261225",
+      "src-xjtu-doctorate-2027-portal-20261225"
+    ],
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
+    "status": "verified",
+    "id": "program-xjtu-cyberspace-security-doctorate-chinese",
+    "slug": "xjtu-cyberspace-security-doctorate-chinese",
+    "universityId": "uni-xian-jiaotong-university",
+    "name": {
+      "en": "Cyberspace Security",
+      "zh": "网络空间安全"
+    },
+    "degreeLevel": "doctorate",
+    "discipline": "engineering",
+    "teachingLanguages": [
+      "Chinese"
+    ],
+    "durationMonths": 36,
+    "programUrl": "https://sie.xjtu.edu.cn/info/1225/5683.htm",
+    "applyUrl": null,
+    "languageRequirements": [],
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "Faculty of Electronic and Information Engineering, School of Cyber Security",
+        "zh": "电子与信息学部网络空间安全学院"
+      },
+      "overview": {
+        "en": "The School of Cyber Security offers a three-year, Chinese-taught doctorate in Cyberspace Security (083900). The programme does not require provisional acceptance from an XJTU supervisor.",
+        "zh": "网络空间安全学院的网络空间安全博士项目（083900）采用中文授课，学制三年。申请时不要求导师拟接收函。"
+      },
+      "qualification": {
+        "en": "Doctor of Philosophy (academic)",
+        "zh": "学术型工学博士"
+      }
+    }
+  },
+  {
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
+    "status": "verified",
+    "id": "program-huazhong-university-of-science-and-technology-clinical-medicine-mbbs-bachelor",
+    "slug": "huazhong-university-of-science-and-technology-clinical-medicine-mbbs-bachelor",
+    "universityId": "uni-huazhong-university-of-science-and-technology",
+    "programUrl": "https://iso.hust.edu.cn/2027UndergraduatePrograms.pdf",
+    "applyUrl": "https://iso.hust.edu.cn/info/1194/5144.htm",
+    "sourceIds": [
+      "src-hust-mbbs-catalogue-2027",
+      "src-hust-mbbs-guide-2027"
+    ],
+    "languageRequirements": [
+      {
+        "test": "IELTS",
+        "minimum": "5.5"
+      },
+      {
+        "test": "TOEFL",
+        "minimum": "80"
+      },
+      {
+        "test": "other",
+        "minimum": "Duolingo 110"
+      },
+      {
+        "test": "other",
+        "minimum": "HUST accepts equivalent certificates and waives the certificate for prior study in Chinese or English."
+      }
+    ],
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "First Clinical College (Union Hospital)",
+        "zh": "第一临床学院（协和医院）"
+      },
+      "overview": {
+        "en": "The English MBBS takes six years at the First Clinical College. Choose the six-year English track when selecting Clinical Medicine in the catalogue.",
+        "zh": "第一临床学院开设六年制英文临床医学本科。选专业时请核对目录中的英文授课栏和六年学制。"
+      },
+      "languagePolicy": {
+        "en": "For English entry, submit IELTS 5.5, TOEFL 80, Duolingo 110 or higher, or another certificate accepted by HUST. Prior education in Chinese or English qualifies for a certificate waiver under the guide.",
+        "zh": "英文项目接受雅思至少5.5分、托福至少80分、多邻国至少110分或学校认可的同等证明。按简章，前一阶段以中文或英文授课者可免交语言证明。"
+      },
+      "eligibility": [
+        {
+          "en": "International applicants must be non-Chinese citizens in good physical and mental health.",
+          "zh": "申请人须为身心健康的非中国籍公民。"
+        },
+        {
+          "en": "High school graduates and students in their final year of high school may apply.",
+          "zh": "高中毕业生及应届高中毕业生均可申请。"
+        },
+        {
+          "en": "The English MBBS requires CSCA Mathematics and Chemistry.",
+          "zh": "英文临床医学本科的 CSCA 必考科目为数学、化学。"
+        },
+        {
+          "en": "The nationality review covers applicants born abroad to a Chinese parent settled overseas and applicants who acquired foreign nationality after emigrating from mainland China, Hong Kong, Macao or Taiwan. HUST specifies acquisition of foreign citizenship before 30 April 2023 and at least two years abroad from 1 May 2023 through 30 April 2027. Nine months abroad in a year may count as a year based on travel records.",
+          "zh": "出生时父母一方或双方为定居外国的中国公民且本人出生即有外国国籍者，以及从中国内地、港澳台移民取得外国国籍者，须符合国籍审查要求。学校英文简章要求在2023年4月30日前取得外国国籍，2023年5月1日至2027年4月30日在外国实际居住至少两年。按出入境记录，每年在国外满九个月可计为一年。"
+        },
+        {
+          "en": "Applicants under 18 on 1 September 2027 must provide documents from a legal guardian in China.",
+          "zh": "截至2027年9月1日未满18周岁者须提供在华法定监护材料。"
+        }
+      ],
+      "applicationMaterials": [
+        {
+          "en": "Submit a CSCA report covering Mathematics and Chemistry with the academic documents.",
+          "zh": "提交学术材料时附 CSCA 数学和化学成绩单。"
+        },
+        {
+          "en": "Upload the high school diploma or a certificate of expected graduation for final-year applicants.",
+          "zh": "上传高中毕业证，应届生可提交预毕业证明。"
+        },
+        {
+          "en": "Provide high school transcripts.",
+          "zh": "提供高中成绩单。"
+        },
+        {
+          "en": "Explain your background, understanding of China, motivation and study plan at HUST in a personal statement.",
+          "zh": "个人陈述需介绍个人背景、对中国的了解、来华学习动机及在华中科技大学的学习计划。"
+        },
+        {
+          "en": "Record a self-introduction in English or Chinese lasting no more than 60 seconds.",
+          "zh": "提交不超过60秒的中文或英文自我介绍视频。"
+        },
+        {
+          "en": "Include an English test result or an accepted equivalent unless the certificate waiver applies.",
+          "zh": "提交英语成绩或学校认可的同等证明，符合豁免条件者可免交。"
+        },
+        {
+          "en": "You may add supporting evidence of academic ability, awards, research or activities.",
+          "zh": "可补充获奖证书、科研成果或活动经历等学习能力与综合素质证明。"
+        },
+        {
+          "en": "After academic approval, provide an ordinary passport scan. The English guide asks for expiry after 15 October 2028. Check with HUST if it expires on that exact date, which the Chinese guide allows. Residents of mainland China must also include the valid visa or residence permit page.",
+          "zh": "通过学术审核后提交普通护照扫描件。英文简章要求有效期晚于2028年10月15日，中文版含当日，恰在当日到期请向校方核实。中国内地现居者另附有效签证或居留许可页。"
+        },
+        {
+          "en": "For additional nationality review, supply previous passport details, relevant visas, residence permits and entry and exit stamps. Former Chinese citizens also need proof of renunciation of nationality and household registration cancellation.",
+          "zh": "需额外国籍审查者提供历次护照信息页及相关签证、居留许可和出入境签章页。原中国籍申请人另交退籍证书和户籍注销证明。"
+        },
+        {
+          "en": "After academic approval, upload the physical examination form.",
+          "zh": "通过学术审核后上传体检表。"
+        },
+        {
+          "en": "Provide a certificate of no criminal record at the non-academic review stage.",
+          "zh": "非学术审核阶段提交无犯罪记录证明。"
+        },
+        {
+          "en": "Document at least USD 5,000 with a financial certificate or bank statement.",
+          "zh": "提供至少5,000美元的经济证明或银行对账单。"
+        },
+        {
+          "en": "If under 18 on 1 September 2027, submit a guardian authorization and a guarantee letter from the legal guardian in China.",
+          "zh": "截至2027年9月1日未满18周岁者须提交监护人委托书及在华法定监护人保证书。"
+        },
+        {
+          "en": "Attach notarized English or Chinese translations for documents in other languages.",
+          "zh": "非中文、英文的材料须附经公证的中文或英文译本。"
+        }
+      ]
+    },
+    "name": {
+      "en": "Clinical Medicine (MBBS)",
+      "zh": "临床医学（英文授课 MBBS）"
+    },
+    "degreeLevel": "bachelor",
+    "discipline": "medicine",
+    "teachingLanguages": [
+      "English"
+    ],
+    "durationMonths": 72,
+    "verificationScope": "facts",
+    "lifecycleState": "active"
+  },
+  {
+    "verifiedAt": "2026-12-25",
+    "reviewAfter": "2027-01-24",
+    "status": "verified",
+    "id": "program-jiangsu-university-clinical-medicine-mbbs-bachelor",
+    "slug": "jiangsu-university-clinical-medicine-mbbs-bachelor",
+    "universityId": "uni-jiangsu-university",
+    "programUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Bachelor/Clinical_Medicine_MBBS_.htm",
+    "applyUrl": "https://ju.17gz.org/",
+    "sourceIds": [
+      "src-ujs-mbbs-program-2027",
+      "src-ujs-mbbs-dates-2027",
+      "src-ujs-mbbs-requirements-2027",
+      "src-ujs-mbbs-procedure-2027",
+      "src-ujs-mbbs-csca-2027"
+    ],
+    "languageRequirements": [
+      {
+        "test": "IELTS",
+        "minimum": ">6.0"
+      },
+      {
+        "test": "TOEFL",
+        "minimum": ">80"
+      },
+      {
+        "test": "other",
+        "minimum": "Duolingo >100"
+      }
+    ],
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Medicine",
+        "zh": "医学院"
+      },
+      "overview": {
+        "en": "This six-year programme connects basic and preventive medicine with clinical assessment, diagnosis and treatment. Students also study medical ethics and approaches to research.",
+        "zh": "六年制课程涵盖基础医学和预防医学，并训练临床评估、诊断及治疗技能，同时重视医学伦理与研究能力。"
+      },
+      "qualification": {
+        "en": "Clinical Medicine (MBBS) undergraduate programme. The university lists a GPA above 1.80 for degree award after meeting graduation requirements.",
+        "zh": "临床医学本科（MBBS）。校方列明，满足毕业要求后，授予学士学位还需 GPA 高于1.80。"
+      },
+      "languagePolicy": {
+        "en": "For entry, Jiangsu University specifies IELTS above 6.0, TOEFL above 80 or Duolingo above 100. Graduation requires at least 180 on HSK 4.",
+        "zh": "入学英语成绩须达到雅思高于6.0分、托福高于80分或多邻国高于100分中的一项。毕业时须达到 HSK 四级至少180分。"
+      },
+      "curriculumHighlights": [
+        {
+          "en": "Basic medicine, disease mechanisms and prevention",
+          "zh": "基础医学、疾病机制及预防"
+        },
+        {
+          "en": "Patient assessment, diagnosis and treatment",
+          "zh": "患者评估、诊断和治疗"
+        },
+        {
+          "en": "Clinical ethics and patient care",
+          "zh": "临床伦理与患者关怀"
+        }
+      ],
+      "eligibility": [
+        {
+          "en": "Non-Chinese citizens must have a valid passport, good physical and mental health and a strong academic record. Applicants must follow Chinese law and university rules and respect local customs.",
+          "zh": "非中国籍申请人须持有效护照，身心健康，学业表现良好，遵守中国法律和校规，尊重当地习俗。"
+        },
+        {
+          "en": "The general undergraduate policy lists ages 18–25 and requires a guardian guarantee for applicants under 18. Confirm eligibility with the university if applying as a minor.",
+          "zh": "本科通则列明年龄为18至25周岁，同时要求未满18周岁者出具监护担保。未成年申请人应先向学校确认资格。"
+        },
+        {
+          "en": "Former Chinese citizens who acquired another nationality must also meet the applicable Ministry of Education rules.",
+          "zh": "原中国籍后取得外国国籍者还须满足教育部相关规定。"
+        },
+        {
+          "en": "The MBBS page requires high school completion and marks above 70%, a B grade or equivalent.",
+          "zh": "临床医学项目要求高中毕业，成绩高于70%、达到 B 等或同等水平。"
+        },
+        {
+          "en": "Take CSCA Mathematics and Chemistry for English-taught MBBS. Confirm the autumn score submission date with the admissions office.",
+          "zh": "英文临床医学本科须参加 CSCA 数学和化学考试。请向招生办公室确认秋季成绩提交日期。"
+        }
+      ],
+      "applicationMaterials": [
+        {
+          "en": "Scan your passport cover and identity page. The general policy requires at least six months of validity at enrolment. Include previous Chinese visas and residence permits if applicable.",
+          "zh": "提交护照封面和信息页扫描件。按本科通则，入学时有效期至少还需六个月。有来华经历者另附历次中国签证及居留许可。"
+        },
+        {
+          "en": "Provide the original high school diploma or a notarized copy.",
+          "zh": "提交高中毕业证原件或公证件。"
+        },
+        {
+          "en": "Provide transcripts for all high school courses as originals or notarized copies.",
+          "zh": "提交高中全部课程成绩单原件或公证件。"
+        },
+        {
+          "en": "Submit the CSCA report for Mathematics and Chemistry.",
+          "zh": "提交 CSCA 数学和化学成绩单。"
+        },
+        {
+          "en": "Upload a copy of the IELTS, TOEFL or Duolingo English Test result.",
+          "zh": "上传雅思、托福或多邻国英语成绩证明。"
+        },
+        {
+          "en": "Write a personal statement of at least 800 words in English or Chinese on your education, work experience, motivation, choice of medicine and plans after graduation.",
+          "zh": "用中文或英文撰写个人陈述，英文简章要求至少800词，内容包括教育和工作经历、来华动机、选择临床医学的原因及毕业规划。"
+        },
+        {
+          "en": "Provide the foreigner physical examination form. Examination results remain valid for six months.",
+          "zh": "提交外国人体格检查表，体检结果有效期为六个月。"
+        },
+        {
+          "en": "Supply family deposit or property evidence, or a parent or guardian income statement. The university recommends at least USD 5,000 or equivalent.",
+          "zh": "提交家庭存款、财产证明或父母、监护人的收入证明，校方建议金额至少为5,000美元或等值货币。"
+        },
+        {
+          "en": "Submit a valid certificate of no criminal record.",
+          "zh": "提交有效的无犯罪记录证明。"
+        },
+        {
+          "en": "If applying under age 18, include a guardian guarantee.",
+          "zh": "未满18周岁申请者须附监护担保。"
+        }
+      ]
+    },
+    "name": {
+      "en": "Clinical Medicine (MBBS)",
+      "zh": "临床医学（英文授课 MBBS）"
+    },
+    "degreeLevel": "bachelor",
+    "discipline": "medicine",
+    "teachingLanguages": [
+      "English"
+    ],
+    "durationMonths": 72,
+    "verificationScope": "facts",
+    "lifecycleState": "active"
   }
 ]

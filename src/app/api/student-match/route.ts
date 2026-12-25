@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     const pool = programScope ? rows.filter(row => matchesProgramScope(row, programScope)
       && !matchOpportunity(profile, row).some(reason =>
         (reason.key === 'degree' || reason.key === 'language') && reason.state === 'conflict')) : rows
-    return Response.json({ ...buildStudentMatches(profile, pool), evaluatedOn, catalogVersion }, { headers })
+    return Response.json({ ...buildStudentMatches(profile, pool, { prioritizeEvidence: Boolean(programScope) }), evaluatedOn, catalogVersion }, { headers })
   } catch {
     return Response.json({ error: 'unavailable' }, { status: 503, headers })
   }
