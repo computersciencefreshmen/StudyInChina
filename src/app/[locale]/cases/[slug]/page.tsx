@@ -27,7 +27,7 @@ async function lookup(params: Props['params']) {
 
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, item } = await lookup(params)
-  return pageMetadata(locale, item.title[locale], item.answer[locale], `cases/${item.slug}`, {
+  return pageMetadata(locale, item.searchTitle[locale], item.searchDescription[locale], `cases/${item.slug}`, {
     indexable: item.validThrough >= getTodayDate() && !hasSearchParameters(await searchParams),
   })
 }

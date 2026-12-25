@@ -20,6 +20,19 @@ describe('public application cases', () => {
   })
   afterEach(() => { vi.useRealTimers() })
 
+  it.each(indexedLocales)('keeps distinct %s search snippets within Bing’s limits including the brand', async locale => {
+    const pages = [await indexMeta(props(locale)), ...await Promise.all(
+      applicationCases.map(item => detailMeta(props(locale, item.slug))),
+    )]
+    expect(new Set(pages.map(page => page.title)).size).toBe(pages.length)
+    for (const { title, description } of pages) {
+      expect(typeof title).toBe('string')
+      expect(String(title).length, String(title)).toBeLessThan(70)
+      expect(description?.length).toBeGreaterThanOrEqual(25)
+      expect(description?.length, String(title)).toBeLessThanOrEqual(160)
+    }
+  })
+
   it.each(indexedLocales)('makes every %s case readable before hydration, with evidence and an editable match link', async locale => {
     const markup = renderToStaticMarkup(await CasesPage(props(locale)))
     const parser = new DOMParser()

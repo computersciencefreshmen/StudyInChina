@@ -23,6 +23,8 @@ export type ApplicationCase = {
     field?: ProgramField
   }
   title: LocalText
+  searchTitle: LocalText
+  searchDescription: LocalText
   profile: LocalText
   answer: LocalText
   facts: { label: LocalText; value: LocalText; detail: LocalText; source: number; cutoff?: string }[]
@@ -57,6 +59,12 @@ const cscCalendar = { title: t('CSC deadlines by university', '逐校查看 CSC 
 export const applicationCases: readonly ApplicationCase[] = [
   {
     slug: 'donghua-masters-deadlines-2027',
+    searchTitle: t('Donghua University master’s deadlines 2027', '东华大学 2027 硕士申请时间与三类截止日期', 'Магистратура Дунхуа в 2027 году — сроки подачи'),
+    searchDescription: t(
+      'Compare Donghua’s 31 January deadline for the High-Level Postgraduate scholarship with the April and May deadlines in its 2027 guide.',
+      '东华大学 2027 年高水平研究生奖学金申请要看 1 月 31 日。对照学校简章，区分 4 月 15 日和 5 月 31 日分别适用的申请类别。',
+      'В Дунхуа срок подачи на стипендию High-Level Postgraduate — 31 января. Узнайте, кому подходят даты 15 апреля и 31 мая 2027 года.',
+    ),
     topic: 'deadlines',
     reviewed: '2026-12-24',
     validThrough: '2027-05-31',
@@ -125,6 +133,12 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'csc-type-b-university-steps-2027',
+    searchTitle: t('CSC Type B 2027 at Zhejiang, Donghua and XJTU', '2027 年 CSC B 类申请顺序对比 · 浙大、东华与西安交大', 'CSC типа B в 2027 году — подача в три вуза'),
+    searchDescription: t(
+      'Zhejiang and Xi’an Jiaotong start with the CSC portal. For Donghua’s High-Level Postgraduate scholarship, apply to the university first.',
+      '浙大和西安交大先走 CSC 系统，东华大学高水平研究生项目则先向学校申请。对照三校 2027 年官方通知，核对申请顺序。',
+      'В Чжэцзянском университете и Сианьском Цзяотун начинают с портала CSC. В Дунхуа по программе High-Level Postgraduate сначала подают заявку в вуз.',
+    ),
     topic: 'funding',
     reviewed: '2026-12-24',
     validThrough: '2027-02-28',
@@ -214,6 +228,12 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'mbbs-tuition-xian-zhejiang-2027',
+    searchTitle: t('MBBS fees 2027 at Xi’an Jiaotong and Zhejiang', '西安交大与浙大 2027 年英语临床医学本科学费和住宿预算', 'MBBS в Сиане и Чжэцзяне — расходы в 2027 году'),
+    searchDescription: t(
+      'Will CNY 65,000 cover an MBBS year? At Xi’an Jiaotong, tuition and the cheapest listed room total CNY 68,000. Zhejiang charges that for tuition alone.',
+      '每年 6.5 万元够读 MBBS 吗？西安交大学费加最低档校内住宿费为 6.8 万元，浙大仅学费就要 6.8 万元。可按住宿档次重新计算。',
+      'Хватит ли 65 000 юаней на год MBBS? В Сианьском Цзяотун обучение с самым дешёвым общежитием стоит 68 000 юаней. В Чжэцзяне столько стоит только учёба.',
+    ),
     budget: {
       kind: 'mbbs', initial: 65000,
       tuition: { amount: 60000, fact: 0 }, room: { amount: 8000, fact: 1 },
@@ -303,6 +323,12 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'donghua-english-medium-proof-2027',
+    searchTitle: t('Donghua IELTS waiver for 2027 admissions', '东华大学 2027 年申请 · 英语授课证明与雅思豁免', 'Дунхуа в 2027 году — освобождение от IELTS'),
+    searchDescription: t(
+      'A June 2026 graduate taught entirely in English can request an IELTS exemption at Donghua. Check the required letter and how the university assesses it.',
+      '2026 年 6 月毕业、全程英语授课的申请人可向东华大学申请雅思豁免。核对学校要求的证明信和后续语言能力评估。',
+      'Выпускник июня 2026 года может запросить освобождение от IELTS в Дунхуа, если весь курс был на английском. Нужна официальная справка.',
+    ),
     topic: 'language',
     reviewed: '2026-12-24',
     validThrough: '2027-05-31',
@@ -371,6 +397,12 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'jiangsu-accounting-first-year-cost',
+    searchTitle: t('Jiangsu University accounting first-year costs', '江苏大学会计专业第一年费用与学费减免测算', 'Бухучёт в Цзянсу — бюджет на первый год'),
+    searchDescription: t(
+      'Compare a CNY 30,000 budget with estimated first-year accounting costs of CNY 41,675 at Jiangsu University, or CNY 21,675 with a confirmed tuition discount.',
+      '江苏大学会计专业第一年预算 3 万元够吗？本例按 41,675 元测算。若学校确认减免 2 万元学费，费用降至 21,675 元。',
+      'Первый год обучения бухучёту в Университете Цзянсу по этому расчёту стоит 41 675 юаней. При подтверждённой скидке расходы снизятся до 21 675 юаней.',
+    ),
     budget: {
       kind: 'accounting', initial: 30000,
       tuition: { amount: 22000, fact: 0 }, room: { amount: 4900, fact: 0 },
@@ -466,6 +498,12 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'xjtu-chinese-doctorate-requirements-2027',
+    searchTitle: t('Xi’an Jiaotong computing PhD 2027 and HSK 4', '西安交大 2027 计算机博士 · HSK 四级与导师拟接收函要求', 'Аспирантура по ИТ в Сиане — HSK 4 и письмо'),
+    searchDescription: t(
+      'HSK 4 with 185 meets the general cutoff at Xi’an Jiaotong. Compare supervisor letter requirements for Computer Science and Cyberspace Security.',
+      'HSK 四级 185 分达到西安交大通用语言门槛。对比软件学院计算机科学与技术和网络空间安全两个中文授课博士项目的导师拟接收函要求。',
+      'В Сианьском Цзяотун 185 баллов HSK 4 достаточно по общим правилам. Сравните требования к письму научного руководителя для двух направлений ИТ.',
+    ),
     programScope: 'computing',
     topic: 'language',
     reviewed: '2026-12-24',
