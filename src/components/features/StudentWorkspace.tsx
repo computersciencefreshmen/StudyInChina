@@ -14,7 +14,7 @@ import { sanitizePersistedMatchState, type PersistedMatchWorkspaceState } from '
 import { Button } from '@/components/ui'
 import { useFavorites } from './useFavorites'
 
-type Availability = { available: false } | { available: true; siteKey: string; workspace: StudentWorkspaceData | null }
+type Availability = { available: false } | { available: true; siteKey?: string; workspace: StudentWorkspaceData | null }
 type Turnstile = {
   render(element: HTMLElement, options: { sitekey: string; callback(token: string): void; 'expired-callback'(): void }): string
   remove(id: string): void
@@ -41,7 +41,8 @@ export function StudentWorkspace({
   const { favorites } = useFavorites()
   const [current, setCurrent] = useState<Availability | null>(null)
   const [email, setEmail] = useState(''), [code, setCode] = useState('')
-  const [sent, setSent] = useState(false), [ready, setReady] = useState(false)
+  const [website, setWebsite] = useState('')
+  const [sent, setSent] = useState(false), [scriptReady, setScriptReady] = useState(false)
   const [turnstile, setTurnstile] = useState(''), [widgetVersion, setWidgetVersion] = useState(0)
   const [busy, setBusy] = useState(false), [notice, setNotice] = useState('')
   const [confirmation, setConfirmation] = useState<'clear' | 'delete' | null>(null)
@@ -50,6 +51,8 @@ export function StudentWorkspace({
   const ignoreSessionEvent = useRef(false)
   const challengeContainer = useRef<HTMLDivElement>(null)
   const siteKey = current?.available && !current.workspace && !sent ? current.siteKey : undefined
+  const needsChallenge = Boolean(siteKey?.trim())
+  const ready = scriptReady || (typeof window !== 'undefined' && Boolean(widgetApi()))
 
   useEffect(() => {
     const api = widgetApi()
@@ -108,7 +111,15 @@ export function StudentWorkspace({
   async function signIn() {
     const response = await fetch('/api/student/session', {
       method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(sent ? { email, code } : { email, turnstileToken: turnstile }),
+      body: JSON.stringify(
+        sent
+          ? { email, code }
+          : {
+              email,
+              ...(turnstile ? { turnstileToken: turnstile } : {}),
+              ...(website ? { website } : {}),
+            },
+      ),
     })
     if (!sent) {
       setTurnstile('')
@@ -208,10 +219,17 @@ export function StudentWorkspace({
             maxLength={8} value={code} onChange={event => setCode(event.target.value)} /></label>
           <Button type="button" variant="secondary" disabled={busy} onClick={() => { setSent(false); setCode(''); setNotice('') }}>{t.changeEmail}</Button>
         </> : <>
-          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" onReady={() => setReady(true)} />
-          <div ref={challengeContainer} />
+          <div className="honeypot" aria-hidden="true">
+            <label htmlFor="student-workspace-website">Website</label>
+            <input id="student-workspace-website" name="website" tabIndex={-1} autoComplete="off" value={website}
+              onChange={event => setWebsite(event.target.value)} />
+          </div>
+          {needsChallenge && <>
+            <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={() => setScriptReady(true)} />
+            <div ref={challengeContainer} />
+          </>}
         </>}
-        <Button type="submit" disabled={sent ? !/^\d{8}$/.test(code) : !turnstile} isLoading={busy}>{sent ? t.signIn : t.send}</Button>
+        <Button type="submit" disabled={sent ? !/^\d{8}$/.test(code) : (!email.trim() || (needsChallenge && !turnstile))} isLoading={busy}>{sent ? t.signIn : t.send}</Button>
       </form>}
       {workspace && <>
         <div className="record-card__actions">

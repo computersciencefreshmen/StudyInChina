@@ -4,7 +4,8 @@ import { getEntitlements, computeUpgradeQuote, mergeAnonUnlockedCycleIntoSubject
 import { getDurableLedger } from '@/lib/billing/ledger'
 import { OTP_FREE_EVAL_LIMIT } from '@/lib/billing/types'
 import {
-  consumeFeedbackRateLimit, feedbackChallengeSiteKey, getClientIp, hashClientIp, readFeedbackJson, verifyTurnstileToken,
+  consumeFeedbackRateLimit, getClientIp, hashClientIp, interactiveChallengeSiteKey, isInteractiveTurnstileRequired,
+  readFeedbackJson, verifyTurnstileToken,
 } from '@/lib/feedback'
 import {
   clearAnonCookie, clearAnonQuotaState, endStudentSession, getAnonQuotaState, loadStudentSession,
@@ -19,13 +20,18 @@ export const maxDuration = 30
 const email = z.string().trim().max(254).email().transform(value => value.toLowerCase())
 const localeSchema = z.enum(['en', 'zh', 'ru', 'de', 'fr', 'es'])
 const sessionRequest = z.union([
-  z.object({ email, turnstileToken: z.string().min(1).max(2_048), locale: localeSchema.optional() }).strict(),
+  z.object({
+    email,
+    turnstileToken: z.string().max(2_048).optional(),
+    website: z.string().max(200).optional(),
+    locale: localeSchema.optional(),
+  }).strict(),
   z.object({ email, code: z.string().regex(/^\d{8}$/) }).strict(),
 ])
 
 export async function GET(request: Request) {
   const available = studentWorkspaceConfigured()
-  const siteKey = feedbackChallengeSiteKey()
+  const siteKey = interactiveChallengeSiteKey()
 
   try {
     const session = available ? await loadStudentSession(request) : null
@@ -132,8 +138,14 @@ export async function POST(request: Request) {
       }
       return response
     }
-    if (!await verifyTurnstileToken(input.turnstileToken, process.env.TURNSTILE_SECRET_KEY ?? '')) {
+    if (input.website?.trim()) {
       return studentReply({ error: 'forbidden' }, 403)
+    }
+    if (isInteractiveTurnstileRequired()) {
+      const token = input.turnstileToken?.trim() ?? ''
+      if (!token || !await verifyTurnstileToken(token, process.env.TURNSTILE_SECRET_KEY ?? '')) {
+        return studentReply({ error: 'forbidden' }, 403)
+      }
     }
     const total = await consumeFeedbackRateLimit('student:send:global', { limit: 60 })
     if (!total.allowed) return studentReply({ error: 'rate_limited' }, 429, { 'Retry-After': String(total.retryAfterSeconds) })

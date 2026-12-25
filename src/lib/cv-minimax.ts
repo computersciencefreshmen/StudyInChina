@@ -46,7 +46,8 @@ export type {
 export const cvAnalysisRequest = z.object({
   excerpt: z.string().trim().min(1).max(CV_EXCERPT_MAX),
   consent: z.literal(true),
-  turnstileToken: z.string().trim().min(1).max(2_048),
+  turnstileToken: z.string().trim().max(2_048).optional(),
+  website: z.string().max(200).optional(),
   mode: z.enum(['basic', 'deep']).optional(),
   locale: z.string().refine(isPublicLocale).optional(),
 }).strict()

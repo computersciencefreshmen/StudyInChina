@@ -89,10 +89,11 @@ function enrichWithCvSignals(choices: StudentProfile, summary: RecognizedCv | nu
   return next
 }
 
-export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false, initialFilters, poolStats }: {
-  locale: LaunchLocale; intakeOptions: readonly string[]; cvSiteKey?: string; m4FitEnabled?: boolean; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
+export function StudentMatch({ locale, intakeOptions, cvAnalysisEnabled, cvSiteKey, m4FitEnabled = false, serviceRequestsEnabled = false, syncEnabled = false, initialFilters, poolStats }: {
+  locale: LaunchLocale; intakeOptions: readonly string[]; cvAnalysisEnabled?: boolean; cvSiteKey?: string; m4FitEnabled?: boolean; serviceRequestsEnabled?: boolean; syncEnabled?: boolean
   initialFilters?: Partial<StudentProfile>; poolStats?: PoolBannerCounts
 }) {
+  const cvEnabled = Boolean(cvAnalysisEnabled ?? cvSiteKey)
   const m = getMessages(locale), t = studentMatchCopy(locale), a = cvFeatureCopy(locale), ui = mobileMatchCopy(locale)
   const entry = cvMatchEntry(locale)
   const ai = cvMatchAnalysis(locale)
@@ -329,7 +330,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
       ...(ocrPages > 0 ? { ocrPages } : {}),
     })
     setShowQualification(Boolean(suggested.education || summary.ambiguousEducation || summary.inProgressEducation))
-    const shareable = cvSiteKey ? cvAnalysisExcerptWithMeta(text) : { text: '', weakFallback: false }
+    const shareable = cvEnabled ? cvAnalysisExcerptWithMeta(text) : { text: '', weakFallback: false }
     if (shareable.text) setExcerpt({ text: shareable.text, weakFallback: shareable.weakFallback, version })
     setNotice(shareable.text ? ai.sourceReady : Object.keys(suggested).length ? entry.identified : entry.unclear)
   }
@@ -568,7 +569,8 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
   const stageOrder: Array<{ key: ProgressStage | 'ready'; label: string }> = [
     ...(fileName || reading ? [{ key: 'reading' as const, label: ai.stages.reading }] : []),
     ...(ocrState || (cvSummary?.ocrPages ?? 0) > 0 ? [{ key: 'ocr' as const, label: ai.stages.ocr }] : []),
-    ...(cvSiteKey && excerpt ? [{ key: 'verifying' as const, label: ai.stages.verifying }, { key: 'analyzing' as const, label: ai.stages.analyzing }] : []),
+    ...(cvSiteKey && excerpt ? [{ key: 'verifying' as const, label: ai.stages.verifying }] : []),
+    ...(cvEnabled && excerpt ? [{ key: 'analyzing' as const, label: ai.stages.analyzing }] : []),
     { key: 'matching', label: ai.stages.matching },
     { key: 'ready', label: ai.stages.ready },
   ]
@@ -677,7 +679,7 @@ export function StudentMatch({ locale, intakeOptions, cvSiteKey, m4FitEnabled = 
         {activeStage === 'matching' && <p>{ai.matchingDetail}</p>}
         {(reading || activeStage === 'matching') && <Button variant="secondary" size="small" onClick={cancelActiveWork}>{ai.cancel}</Button>}
       </div>}
-      {cvSiteKey && excerpt && <div className={styles.cvAnalysis}>
+      {cvEnabled && excerpt && <div className={styles.cvAnalysis}>
         <CvAnalysis key={excerpt.version} locale={locale} siteKey={cvSiteKey}
           initialExcerpt={excerpt.text} weakFallback={excerpt.weakFallback} matching={modelPhase === 'matching'}
           onStart={() => {
