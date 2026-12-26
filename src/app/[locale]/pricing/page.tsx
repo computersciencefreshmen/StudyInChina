@@ -1,11 +1,22 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { NativeCheckoutHide, NativeCompanionPricingNotice } from '@/components/features/NativeComplianceGuards'
+import { NativeCheckoutHide } from '@/components/features/NativeComplianceGuards'
+import {
+  PricingCheckoutClient,
+  type PricingUniversityOption,
+  type PricingVerifiedCycleOption,
+} from '@/components/features/PricingCheckoutClient'
 import { Card, PageHero, SectionHeading } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
 import { getPricingPageCopy } from '@/i18n/pricing-terms'
+import { localize } from '@/lib/data/format'
+import { getTodayDate } from '@/lib/data/freshness'
+import { degreeLabels, languageLabel } from '@/lib/data/labels'
+import { getAllData, getCatalogData } from '@/lib/data/load'
+import type { DegreeLevel } from '@/lib/data/types'
 import { buildPricingJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
+import { studentMatchCatalog } from '@/lib/student-matching-data'
 
 const certaintyRowsByLocale: Record<LaunchLocale, {
   title: string
@@ -97,8 +108,70 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
   const copy = getPricingPageCopy(locale)
-  const { freeTier, paywall } = copy
+  const { freeTier } = copy
   const pricingJsonLd = buildPricingJsonLd(locale)
+
+  const [strictData, allData] = [await getCatalogData(), getAllData()]
+  const today = getTodayDate()
+  const matchRows = studentMatchCatalog(strictData, locale, today)
+  const strictProgramsById = new Map(strictData.programs.map((program) => [program.id, program]))
+  const cityNameById = new Map(allData.cities.map((city) => [city.id, localize(city.name, locale)]))
+  const degreeMap = degreeLabels(locale)
+
+  const cyclesByUniversityId = new Map<string, PricingVerifiedCycleOption[]>()
+  const seenCycleIdsByUni = new Map<string, Set<string>>()
+
+  for (const row of matchRows) {
+    const program = strictProgramsById.get(row.id)
+    if (!program) continue
+    let seen = seenCycleIdsByUni.get(program.universityId)
+    if (!seen) {
+      seen = new Set<string>()
+      seenCycleIdsByUni.set(program.universityId, seen)
+    }
+    if (seen.has(row.cycleId)) continue
+    seen.add(row.cycleId)
+
+    const rawDegree = (row.degree?.value ?? program.degreeLevel) as DegreeLevel
+    const localizedDegree = degreeMap[rawDegree] ?? rawDegree
+    const rawLanguages = row.track
+      ? [row.track]
+      : row.language?.value?.length
+        ? row.language.value
+        : program.teachingLanguages
+    const localizedLanguage = rawLanguages
+      .map((lang) => languageLabel(lang, locale))
+      .filter(Boolean)
+      .join(', ')
+
+    const list = cyclesByUniversityId.get(program.universityId) ?? []
+    list.push({
+      cycleId: row.cycleId,
+      programName: row.name,
+      degree: localizedDegree,
+      language: localizedLanguage,
+      deadline: row.deadline?.value ?? null,
+    })
+    cyclesByUniversityId.set(program.universityId, list)
+  }
+
+  const universities: PricingUniversityOption[] = allData.universities
+    .map((uni) => ({
+      id: uni.id,
+      slug: uni.slug,
+      name: localize(uni.name, locale),
+      cityName: cityNameById.get(uni.cityId) ?? '',
+      verifiedCycles: cyclesByUniversityId.get(uni.id) ?? [],
+    }))
+    .sort((a, b) => {
+      const aHas = a.verifiedCycles.length > 0 ? 1 : 0
+      const bHas = b.verifiedCycles.length > 0 ? 1 : 0
+      if (aHas !== bHas) return bHas - aHas
+      if (b.verifiedCycles.length !== a.verifiedCycles.length) {
+        return b.verifiedCycles.length - a.verifiedCycles.length
+      }
+      return a.name.localeCompare(b.name, locale)
+    })
 
   return (
     <>
@@ -116,67 +189,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
       />
 
       <section className="atlas-container atlas-section">
-        <NativeCompanionPricingNotice locale={locale} />
-        <NativeCheckoutHide>
-          <div className="notice" style={{ marginBottom: '1.25rem' }} data-testid="pricing-anti-agency-banner">
-            <strong>{paywall.antiAgencyBanner}</strong>
-          </div>
-        </NativeCheckoutHide>
-        <div className="content-grid">
-          <Card>
-            <p className="atlas-eyebrow">{freeTier.badge}</p>
-            <h2 className="atlas-card__title">{freeTier.title}</h2>
-            <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{freeTier.price}</p>
-            <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{freeTier.period}</p>
-            <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
-              {freeTier.features.map((feat, idx) => (
-                <li key={idx}>{feat}</li>
-              ))}
-            </ul>
-            <div className="atlas-card__footer">
-              <Link className="atlas-button atlas-button--secondary atlas-button--small" href={`/${locale}/match`}>
-                {freeTier.cta} →
-              </Link>
-            </div>
-          </Card>
-
-          <NativeCheckoutHide contents>
-            <Card accent="vermilion">
-              <p className="atlas-eyebrow">{paywall.tier1Period}</p>
-              <h2 className="atlas-card__title">{paywall.tier1Title}</h2>
-              <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{paywall.tier1Price}</p>
-              <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{paywall.tier1Period}</p>
-              <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
-                {paywall.tier1Features.map((feat, idx) => (
-                  <li key={idx}>{feat}</li>
-                ))}
-              </ul>
-              <div className="atlas-card__footer">
-                <Link className="atlas-button atlas-button--secondary atlas-button--small" href={`/${locale}/match`}>
-                  {paywall.tier1Cta} →
-                </Link>
-              </div>
-            </Card>
-
-            <Card accent="jade">
-              <p className="atlas-eyebrow">{copy.featuredBadge}</p>
-              <h2 className="atlas-card__title">{paywall.tier2Title}</h2>
-              <p style={{ fontSize: '1.75rem', fontWeight: 700, marginBlock: '0.35rem 0.2rem' }}>{paywall.tier2Price}</p>
-              <p style={{ opacity: 0.85, marginBottom: '0.25rem' }}>{paywall.tier2Period}</p>
-              <p style={{ opacity: 0.8, marginBottom: '0.85rem' }}>{paywall.tier2PppNote}</p>
-              <ul className="legal-list" style={{ paddingInlineStart: '1.1rem' }}>
-                {paywall.tier2Features.map((feat, idx) => (
-                  <li key={idx}>{feat}</li>
-                ))}
-              </ul>
-              <div className="atlas-card__footer">
-                <Link className="atlas-button atlas-button--primary atlas-button--small" href={`/${locale}/match`}>
-                  {paywall.tier2Cta} →
-                </Link>
-              </div>
-            </Card>
-          </NativeCheckoutHide>
-        </div>
+        <PricingCheckoutClient locale={locale} universities={universities} />
       </section>
 
       <NativeCheckoutHide>

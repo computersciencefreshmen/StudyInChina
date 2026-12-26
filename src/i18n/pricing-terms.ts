@@ -51,9 +51,9 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'No card required',
       features: [
-        'Full access to 285+ Chinese universities, official links, deadlines, and scholarships',
+        'Full access to 305 Chinese universities, official links, deadlines, and scholarships',
         'Local browser CV reading (on-device OCR) and baseline program matching',
-        '1 anonymous AI Agent evaluation + 2 additional free evaluations after email code sign-in',
+        '1 anonymous AI Agent evaluation + 2 additional free evaluations after email sign-in',
         'No ads, no university commission kickbacks, and 1-click account export or deletion',
       ],
       cta: 'Start free matching',
@@ -96,7 +96,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0 / ¥0',
       period: '无需绑定银行卡',
       features: [
-        '免费查询 285+ 所中国高校、官方招生入口、截止窗口与奖学金目录',
+        '免费查询 305 所中国高校、官方招生入口、截止窗口与奖学金目录',
         '本机浏览器简历解析（内置本地 OCR，原始简历文件不上传第三方）',
         '免登录体验 1 次 + 邮箱验证码登录后再免费解锁 2 次 Atlas AI 深度评估',
         '零广告、零院校返佣，支持一键导出或彻底注销同步账户',
@@ -141,7 +141,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Без карты',
       features: [
-        'Полный доступ к 285+ вузам Китая, официальным ссылкам, срокам и стипендиям',
+        'Полный доступ к 305 вузам Китая, официальным ссылкам, срокам и стипендиям',
         'Локальное чтение резюме и OCR прямо в браузере без загрузки исходного файла',
         '1 оценка AI-агента без входа + ещё 2 бесплатные оценки после входа по коду email',
         'Без рекламы и комиссий вузов; удаление аккаунта и данных в один клик',
@@ -186,7 +186,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Keine Karte nötig',
       features: [
-        'Voller Zugriff auf 285+ chinesische Hochschulen, offizielle Links, Fristen und Stipendien',
+        'Voller Zugriff auf 305 chinesische Hochschulen, offizielle Links, Fristen und Stipendien',
         'Lokale Lebenslauf-Erkennung (OCR im Browser), Ihre Originaldatei bleibt auf Ihrem Gerät',
         '1 anonyme AI-Auswertung + 2 weitere kostenlose Auswertungen nach E-Mail-Code',
         'Keine Werbung, keine Hochschulprovisionen, jederzeit löschbares Konto',
@@ -231,7 +231,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Sans carte bancaire',
       features: [
-        'Accès complet à 285+ universités chinoises, liens officiels, dates et bourses',
+        'Accès complet à 305 universités chinoises, liens officiels, dates et bourses',
         'Lecture locale du CV (OCR sur appareil) : votre fichier reste sur votre navigateur',
         '1 évaluation IA sans compte + 2 évaluations gratuites après vérification par e-mail',
         'Zéro publicité, zéro commission universitaire, suppression du compte en un clic',
@@ -276,7 +276,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Sin tarjeta',
       features: [
-        'Acceso total a 285+ universidades chinas, enlaces oficiales, plazos y becas',
+        'Acceso total a 305 universidades chinas, enlaces oficiales, plazos y becas',
         'Lectura local de CV (OCR en tu dispositivo) sin subir tu archivo original',
         '1 evaluación con Agente IA sin registro + 2 evaluaciones gratis tras verificar tu correo',
         'Sin anuncios ni comisiones universitarias; elimina tu cuenta con un clic',
@@ -841,12 +841,287 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
   },
 }
 
+export interface PricingCheckoutCopy {
+  tier1IncludedInSeason: string
+  tier2ActiveBadge: string
+  tier2ActiveUntilTemplate: string
+  tier2ActiveCta: string
+  selectorEyebrow: string
+  selectorTitle: string
+  selectorSubtitle: string
+  selectorClose: string
+  searchLabel: string
+  searchPlaceholder: string
+  verifiedOnlyLabel: string
+  universityCountTemplate: string
+  verifiedCyclesTemplate: string
+  verifiedCycleSingularTemplate: string
+  directoryOnlyBadge: string
+  cycleSelectLabel: string
+  deadlineOpenLabel: string
+  deadlinePrefix: string
+  noCyclesTitle: string
+  noCyclesNotice: string
+  filterToActiveAction: string
+  switchToSeasonPassAction: string
+  openDirectoryAction: string
+  confirmCheckoutCta: string
+  processingCheckout: string
+  cancelLabel: string
+  noMatchingUniversities: string
+  checkoutSuccessTitle: string
+  checkoutSuccessBody: string
+  checkoutSuccessInstantBody: string
+  checkoutSuccessMatchCta: string
+  checkoutSuccessUniversitiesCta: string
+  checkoutFallbackLinkLabel: string
+  checkoutErrorGeneric: string
+  otpCheckoutTitle: string
+  otpCheckoutSubtitle: string
+}
+
+const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
+  en: {
+    tier1IncludedInSeason: 'Included with your active 180-Day Season Pass',
+    tier2ActiveBadge: 'Active Season Pass',
+    tier2ActiveUntilTemplate: 'Active until {date}',
+    tier2ActiveCta: 'Open AI Match & Playbooks',
+    selectorEyebrow: 'Single-School Pack',
+    selectorTitle: 'Choose your target university & program cycle',
+    selectorSubtitle: 'Select one verified admissions cycle to unlock unlimited Atlas AI evaluations, prerequisite gap checks, and timeline exports for 180 days.',
+    selectorClose: 'Close',
+    searchLabel: 'Search 305 Chinese universities',
+    searchPlaceholder: 'Search by university or city (e.g. Tsinghua, Beijing)...',
+    verifiedOnlyLabel: 'Only show universities with active verified cycles',
+    universityCountTemplate: '{count} universities',
+    verifiedCyclesTemplate: '{count} verified cycles',
+    verifiedCycleSingularTemplate: '{count} verified cycle',
+    directoryOnlyBadge: 'Directory only',
+    cycleSelectLabel: 'Program & admission cycle',
+    deadlineOpenLabel: 'Open / rolling',
+    deadlinePrefix: 'Deadline',
+    noCyclesTitle: 'Free directory coverage only',
+    noCyclesNotice: 'This university currently has free directory coverage only, with no active verified cycle available for the Single-School Pack.',
+    filterToActiveAction: 'Show schools with active cycles',
+    switchToSeasonPassAction: 'Get 180-Day Season Pass ($29)',
+    openDirectoryAction: 'Open free university profile',
+    confirmCheckoutCta: 'Continue to checkout',
+    processingCheckout: 'Opening secure checkout…',
+    cancelLabel: 'Cancel',
+    noMatchingUniversities: 'No universities match your search. Try another name or clear the active-cycles filter.',
+    checkoutSuccessTitle: 'Your pass is active',
+    checkoutSuccessBody: 'Your payment is confirmed and your account access has been updated. You can launch deep evaluations and readiness checklists immediately.',
+    checkoutSuccessInstantBody: 'Your Season Pass upgrade is active immediately using your 100% Single-School Pack credit.',
+    checkoutSuccessMatchCta: 'Open AI Match',
+    checkoutSuccessUniversitiesCta: 'Browse 305 universities',
+    checkoutFallbackLinkLabel: 'Open Paddle checkout',
+    checkoutErrorGeneric: 'Could not start checkout right now. Please try again in a moment.',
+    otpCheckoutTitle: 'Sign in to complete checkout',
+    otpCheckoutSubtitle: 'Verify your email with an 8-digit code so we can link your pass to your account and open checkout automatically.',
+  },
+  zh: {
+    tier1IncludedInSeason: '当前已激活 180 天申请季通行证，无需单独购买',
+    tier2ActiveBadge: '通行证已激活',
+    tier2ActiveUntilTemplate: '有效期至 {date}',
+    tier2ActiveCta: '前往 AI 匹配与核查手册',
+    selectorEyebrow: '单校直申精装包',
+    selectorTitle: '选择目标大学与招生批次',
+    selectorSubtitle: '选定 1 个已核验招生批次，即可解锁 180 天内不限次 Atlas AI 深度评估、门槛差距诊断与申请时间线导出。',
+    selectorClose: '关闭',
+    searchLabel: '搜索 305 所中国高校',
+    searchPlaceholder: '输入学校或城市名称（如：清华、北京）…',
+    verifiedOnlyLabel: '仅显示当前有已核验招生批次的高校',
+    universityCountTemplate: '共 {count} 所高校',
+    verifiedCyclesTemplate: '{count} 个已核验批次',
+    verifiedCycleSingularTemplate: '{count} 个已核验批次',
+    directoryOnlyBadge: '仅公开目录',
+    cycleSelectLabel: '选择具体项目与招生批次',
+    deadlineOpenLabel: '滚动申请 / 开放中',
+    deadlinePrefix: '截止',
+    noCyclesTitle: '当前仅提供免费目录信息',
+    noCyclesNotice: '该高校当前仅有免费公开目录数据，暂无可用于单校精装包解锁的已核验活跃招生批次。',
+    filterToActiveAction: '筛选有活跃批次的高校',
+    switchToSeasonPassAction: '改为开通 180 天通行证（¥199）',
+    openDirectoryAction: '查看免费高校详情页',
+    confirmCheckoutCta: '确认并前往支付',
+    processingCheckout: '正在打开安全支付…',
+    cancelLabel: '取消',
+    noMatchingUniversities: '没有找到匹配的高校，请更换关键词或取消“仅显示有活跃批次”筛选。',
+    checkoutSuccessTitle: '付费权益已生效',
+    checkoutSuccessBody: '你的订单已确认，账户权益已同步刷新。现在即可前往进行深度项目评估与申请准备核查。',
+    checkoutSuccessInstantBody: '已使用单校包 100% 余额抵扣并立即升级为 180 天申请季通行证。',
+    checkoutSuccessMatchCta: '开始 AI 匹配评估',
+    checkoutSuccessUniversitiesCta: '浏览 305 所高校',
+    checkoutFallbackLinkLabel: '前往 Paddle 安全结账页',
+    checkoutErrorGeneric: '暂时无法拉起结账，请稍后重试。',
+    otpCheckoutTitle: '验证邮箱以完成购买',
+    otpCheckoutSubtitle: '输入你的邮箱获取 8 位一次性验证码，验证成功后将自动为你关联账户并打开支付页面。',
+  },
+  ru: {
+    tier1IncludedInSeason: 'Уже включено в ваш активный Сезонный абонемент на 180 дней',
+    tier2ActiveBadge: 'Абонемент активен',
+    tier2ActiveUntilTemplate: 'Активен до {date}',
+    tier2ActiveCta: 'Перейти к AI-подбору и плейбукам',
+    selectorEyebrow: 'Пакет на 1 вуз',
+    selectorTitle: 'Выберите целевой вуз и набор программы',
+    selectorSubtitle: 'Выберите 1 проверенный цикл поступления, чтобы открыть безлимитные оценки Atlas AI, проверку требований и экспорт сроков на 180 дней.',
+    selectorClose: 'Закрыть',
+    searchLabel: 'Поиск среди 305 вузов Китая',
+    searchPlaceholder: 'Название вуза или город (напр. Цинхуа, Пекин)…',
+    verifiedOnlyLabel: 'Показывать только вузы с активными проверенными наборами',
+    universityCountTemplate: 'Вузов: {count}',
+    verifiedCyclesTemplate: 'Проверено наборов: {count}',
+    verifiedCycleSingularTemplate: 'Проверен набор: {count}',
+    directoryOnlyBadge: 'Только каталог',
+    cycleSelectLabel: 'Программа и цикл приёма',
+    deadlineOpenLabel: 'Открытый / непрерывный набор',
+    deadlinePrefix: 'Дедлайн',
+    noCyclesTitle: 'Только бесплатный каталог',
+    noCyclesNotice: 'Для этого вуза сейчас доступна только бесплатная информация каталога без активных проверенных наборов для Пакета на 1 вуз.',
+    filterToActiveAction: 'Показать вузы с активными наборами',
+    switchToSeasonPassAction: 'Взять Сезонный абонемент ($29)',
+    openDirectoryAction: 'Открыть бесплатный профиль вуза',
+    confirmCheckoutCta: 'Перейти к оплате',
+    processingCheckout: 'Открытие безопасной оплаты…',
+    cancelLabel: 'Отмена',
+    noMatchingUniversities: 'Ничего не найдено. Измените запрос или снимите фильтр активных наборов.',
+    checkoutSuccessTitle: 'Доступ активирован',
+    checkoutSuccessBody: 'Оплата подтверждена, а права доступа обновлены. Вы можете сразу переходить к глубокому AI-разбору и чек-листам.',
+    checkoutSuccessInstantBody: 'Переход на Сезонный абонемент выполнен мгновенно с полным зачётом Пакета на 1 вуз.',
+    checkoutSuccessMatchCta: 'Открыть AI-подбор',
+    checkoutSuccessUniversitiesCta: 'Смотреть 305 вузов',
+    checkoutFallbackLinkLabel: 'Открыть оплату Paddle',
+    checkoutErrorGeneric: 'Не удалось открыть оплату. Попробуйте ещё раз через несколько секунд.',
+    otpCheckoutTitle: 'Войдите для завершения оплаты',
+    otpCheckoutSubtitle: 'Подтвердите email 8-значным кодом, чтобы привязать покупку к вашему профилю и сразу перейти к оплате.',
+  },
+  de: {
+    tier1IncludedInSeason: 'Bereits in Ihrem aktiven 180-Tage Season Pass enthalten',
+    tier2ActiveBadge: 'Season Pass aktiv',
+    tier2ActiveUntilTemplate: 'Aktiv bis {date}',
+    tier2ActiveCta: 'Zu AI-Match & Playbooks',
+    selectorEyebrow: 'Einzelhochschul-Paket',
+    selectorTitle: 'Zielhochschule & Bewerbungsrunde wählen',
+    selectorSubtitle: 'Wählen Sie eine geprüfte Bewerbungsrunde aus, um 180 Tage lang unbegrenzte Atlas-AI-Prüfungen, Anforderungs-Checks und Zeitplan-Exporte freizuschalten.',
+    selectorClose: 'Schließen',
+    searchLabel: '305 chinesische Hochschulen durchsuchen',
+    searchPlaceholder: 'Nach Hochschule oder Stadt suchen (z. B. Tsinghua, Peking)…',
+    verifiedOnlyLabel: 'Nur Hochschulen mit aktiven geprüften Runden anzeigen',
+    universityCountTemplate: '{count} Hochschulen',
+    verifiedCyclesTemplate: '{count} geprüfte Runden',
+    verifiedCycleSingularTemplate: '{count} geprüfte Runde',
+    directoryOnlyBadge: 'Nur Verzeichnis',
+    cycleSelectLabel: 'Studiengang & Bewerbungsrunde',
+    deadlineOpenLabel: 'Offen / laufend',
+    deadlinePrefix: 'Frist',
+    noCyclesTitle: 'Nur kostenloses Verzeichnis',
+    noCyclesNotice: 'Für diese Hochschule liegt aktuell nur ein kostenloser Verzeichniseintrag vor und keine aktive geprüfte Runde für das Einzelpaket.',
+    filterToActiveAction: 'Hochschulen mit aktiven Runden zeigen',
+    switchToSeasonPassAction: '180-Tage Season Pass wählen ($29)',
+    openDirectoryAction: 'Kostenloses Hochschulprofil öffnen',
+    confirmCheckoutCta: 'Weiter zur Kasse',
+    processingCheckout: 'Sicherer Checkout wird geöffnet…',
+    cancelLabel: 'Abbrechen',
+    noMatchingUniversities: 'Keine passenden Hochschulen gefunden. Ändern Sie die Suche oder deaktivieren Sie den Filter.',
+    checkoutSuccessTitle: 'Ihr Pass ist aktiv',
+    checkoutSuccessBody: 'Ihre Zahlung wurde bestätigt und Ihr Konto aktualisiert. Sie können sofort mit den AI-Auswertungen und Checklisten starten.',
+    checkoutSuccessInstantBody: 'Ihr Season-Pass-Upgrade wurde mit 100 % Anrechnung Ihres Einzelpakets sofort aktiviert.',
+    checkoutSuccessMatchCta: 'AI-Match öffnen',
+    checkoutSuccessUniversitiesCta: '305 Hochschulen ansehen',
+    checkoutFallbackLinkLabel: 'Paddle-Checkout öffnen',
+    checkoutErrorGeneric: 'Der Checkout konnte gerade nicht gestartet werden. Bitte versuchen Sie es gleich noch einmal.',
+    otpCheckoutTitle: 'Anmelden, um den Kauf abzuschließen',
+    otpCheckoutSubtitle: 'Bestätigen Sie Ihre E-Mail mit einem 8-stelligen Code, damit wir den Pass Ihrem Konto zuordnen und den Checkout direkt öffnen können.',
+  },
+  fr: {
+    tier1IncludedInSeason: 'Déjà inclus dans votre Pass Saison 180 jours actif',
+    tier2ActiveBadge: 'Pass Saison actif',
+    tier2ActiveUntilTemplate: 'Actif jusqu’au {date}',
+    tier2ActiveCta: 'Ouvrir AI Match et Playbooks',
+    selectorEyebrow: 'Pack 1 Université',
+    selectorTitle: 'Choisissez votre université et session cible',
+    selectorSubtitle: 'Sélectionnez une session d’admission vérifiée pour débloquer pendant 180 jours les évaluations Atlas AI illimitées, les contrôles de prérequis et les exports.',
+    selectorClose: 'Fermer',
+    searchLabel: 'Rechercher parmi 305 universités chinoises',
+    searchPlaceholder: 'Filtrer par université ou ville (ex. Tsinghua, Pékin)…',
+    verifiedOnlyLabel: 'Afficher uniquement les universités avec sessions vérifiées actives',
+    universityCountTemplate: '{count} universités',
+    verifiedCyclesTemplate: '{count} sessions vérifiées',
+    verifiedCycleSingularTemplate: '{count} session vérifiée',
+    directoryOnlyBadge: 'Annuaire seul',
+    cycleSelectLabel: 'Programme et session d’admission',
+    deadlineOpenLabel: 'Ouvert / continu',
+    deadlinePrefix: 'Échéance',
+    noCyclesTitle: 'Couverture annuaire gratuite uniquement',
+    noCyclesNotice: 'Cette université dispose actuellement uniquement d’une fiche annuaire gratuite, sans session vérifiée active pour le Pack 1 Université.',
+    filterToActiveAction: 'Afficher les écoles avec sessions actives',
+    switchToSeasonPassAction: 'Choisir le Pass Saison 180 jours ($29)',
+    openDirectoryAction: 'Ouvrir la fiche université gratuite',
+    confirmCheckoutCta: 'Continuer vers le paiement',
+    processingCheckout: 'Ouverture du paiement sécurisé…',
+    cancelLabel: 'Annuler',
+    noMatchingUniversities: 'Aucune université ne correspond à votre recherche. Modifiez le filtre ou essayez un autre nom.',
+    checkoutSuccessTitle: 'Votre pass est activé',
+    checkoutSuccessBody: 'Votre paiement est confirmé et vos accès ont été mis à jour. Vous pouvez démarrer vos évaluations et listes de contrôle dès maintenant.',
+    checkoutSuccessInstantBody: 'Votre passage au Pass Saison est actif immédiatement grâce au crédit à 100 % de votre Pack 1 Université.',
+    checkoutSuccessMatchCta: 'Ouvrir AI Match',
+    checkoutSuccessUniversitiesCta: 'Parcourir les 305 universités',
+    checkoutFallbackLinkLabel: 'Ouvrir le paiement Paddle',
+    checkoutErrorGeneric: 'Impossible de lancer le paiement pour le moment. Veuillez réessayer.',
+    otpCheckoutTitle: 'Connectez-vous pour finaliser le paiement',
+    otpCheckoutSubtitle: 'Vérifiez votre e-mail avec un code à 8 chiffres afin d’associer votre pass à votre compte et d’ouvrir le paiement automatiquement.',
+  },
+  es: {
+    tier1IncludedInSeason: 'Incluido en tu Pase de Temporada de 180 días activo',
+    tier2ActiveBadge: 'Pase de Temporada activo',
+    tier2ActiveUntilTemplate: 'Activo hasta {date}',
+    tier2ActiveCta: 'Ir a AI Match y Playbooks',
+    selectorEyebrow: 'Pack 1 Universidad',
+    selectorTitle: 'Elige tu universidad y convocatoria objetivo',
+    selectorSubtitle: 'Selecciona una convocatoria verificada para desbloquear durante 180 días evaluaciones ilimitadas con Atlas AI, análisis de requisitos y exportación de plazos.',
+    selectorClose: 'Cerrar',
+    searchLabel: 'Buscar entre 305 universidades chinas',
+    searchPlaceholder: 'Filtrar por universidad o ciudad (ej. Tsinghua, Pekín)…',
+    verifiedOnlyLabel: 'Mostrar solo universidades con convocatorias verificadas activas',
+    universityCountTemplate: '{count} universidades',
+    verifiedCyclesTemplate: '{count} convocatorias verificadas',
+    verifiedCycleSingularTemplate: '{count} convocatoria verificada',
+    directoryOnlyBadge: 'Solo directorio',
+    cycleSelectLabel: 'Programa y convocatoria de admisión',
+    deadlineOpenLabel: 'Abierta / continua',
+    deadlinePrefix: 'Fecha límite',
+    noCyclesTitle: 'Solo cobertura gratuita de directorio',
+    noCyclesNotice: 'Esta universidad solo tiene cobertura gratuita de directorio en este momento y no cuenta con una convocatoria verificada activa para el Pack 1 Universidad.',
+    filterToActiveAction: 'Ver universidades con convocatorias activas',
+    switchToSeasonPassAction: 'Elegir Pase de Temporada 180 días ($29)',
+    openDirectoryAction: 'Abrir perfil gratuito de la universidad',
+    confirmCheckoutCta: 'Continuar al pago',
+    processingCheckout: 'Abriendo pago seguro…',
+    cancelLabel: 'Cancelar',
+    noMatchingUniversities: 'Ninguna universidad coincide con tu búsqueda. Prueba otro nombre o desactiva el filtro.',
+    checkoutSuccessTitle: 'Tu pase está activo',
+    checkoutSuccessBody: 'Tu pago se ha confirmado y tus accesos ya están actualizados. Puedes comenzar tus evaluaciones y listas de verificación ahora mismo.',
+    checkoutSuccessInstantBody: 'Tu mejora al Pase de Temporada ya está activa de inmediato usando el crédito del 100 % de tu Pack 1 Universidad.',
+    checkoutSuccessMatchCta: 'Abrir AI Match',
+    checkoutSuccessUniversitiesCta: 'Explorar 305 universidades',
+    checkoutFallbackLinkLabel: 'Abrir pago de Paddle',
+    checkoutErrorGeneric: 'No se pudo iniciar el pago en este momento. Inténtalo de nuevo en unos segundos.',
+    otpCheckoutTitle: 'Inicia sesión para completar el pago',
+    otpCheckoutSubtitle: 'Verifica tu correo con un código de 8 dígitos para vincular el pase a tu cuenta y abrir el pago automáticamente.',
+  },
+}
+
 /** Return localized public Pricing page copy merged with canonical paywall prices/features. */
 export function getPricingPageCopy(locale: LaunchLocale) {
   return {
     ...pricingBase[locale],
     paywall: getBillingPlaybookCopy(locale).paywall,
   }
+}
+
+/** Return localized direct-checkout and school-selector UI copy for /{locale}/pricing. */
+export function getPricingCheckoutCopy(locale: LaunchLocale): PricingCheckoutCopy {
+  return pricingCheckoutByLocale[locale]
 }
 
 /** Return localized public Terms of Service page copy. */

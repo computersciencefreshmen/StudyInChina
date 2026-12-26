@@ -1933,35 +1933,288 @@
   font-size: .78rem;
 }
 
-/* Inline OTP Modal & Paywall Pricing Drawer */
+/* Inline OTP Modal, Header Account Modal & Paywall Pricing Drawer */
 .inlineOtpDialog {
+  width: min(31rem, calc(100vw - 2rem));
+}
+
+.headerAccountDialog {
   width: min(32rem, calc(100vw - 2rem));
+}
+
+.inlineOtpHeader {
+  padding: 1.35rem 1.5rem 1.05rem;
+}
+
+.inlineOtpHeaderCopy {
+  display: grid;
+  gap: .38rem;
+  min-width: 0;
+}
+
+.inlineOtpEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  justify-self: start;
+  padding: .2rem .65rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-jade) 32%, transparent);
+  border-radius: 999px;
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-jade-dark);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.inlineOtpBody {
+  gap: 1.15rem;
+  padding: 1.25rem 1.5rem 1.55rem;
 }
 
 .inlineOtpForm {
   display: grid;
-  gap: .9rem;
+  gap: 1rem;
+}
+
+.inlineOtpField {
+  display: grid;
+  gap: .42rem;
+}
+
+.inlineOtpFieldLabel {
+  color: var(--atlas-ink-soft);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
 }
 
 .inlineOtpForm input[type='email'],
 .inlineOtpForm input[type='text'] {
   box-sizing: border-box;
   width: 100%;
-  min-height: 2.65rem;
-  padding: .45rem .75rem;
+  min-height: 2.9rem;
+  padding: .55rem .9rem;
   border: 1px solid var(--atlas-line-strong);
-  border-radius: .95rem;
+  border-radius: var(--atlas-radius-md);
   background: var(--atlas-paper-bright);
+  color: var(--atlas-ink);
   font-size: 1rem;
+  transition: border-color .16s var(--atlas-ease), box-shadow .16s var(--atlas-ease);
+}
+
+.inlineOtpForm input[type='email']:focus,
+.inlineOtpForm input[type='text']:focus {
+  outline: none;
+  border-color: var(--atlas-jade);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--atlas-jade) 22%, transparent);
+}
+
+.inlineOtpForm input[readonly] {
+  background: var(--atlas-paper);
+  color: var(--atlas-ink-soft);
+}
+
+.inlineOtpForm input[type='text'].inlineOtpCodeInput {
+  font-family: var(--atlas-font-mono);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.inlineOtpSentBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .75rem;
+  padding: .7rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-jade) 32%, transparent);
+  border-radius: var(--atlas-radius-md);
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-jade-dark);
+  font-size: .84rem;
+  line-height: 1.45;
 }
 
 .inlineOtpReminderBox {
   display: grid;
-  gap: .35rem;
-  padding: .75rem .9rem;
+  gap: .42rem;
+  padding: .9rem 1rem;
   border: 1px solid var(--atlas-line);
-  border-radius: 1rem;
+  border-radius: var(--atlas-radius-lg);
   background: var(--atlas-paper);
+}
+
+.inlineOtpCheckLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  cursor: pointer;
+  color: var(--atlas-ink);
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.inlineOtpCheckLabel input {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: .14rem;
+  accent-color: var(--atlas-jade);
+}
+
+.inlineOtpReminderHint {
+  margin: 0;
+  padding-inline-start: 1.8rem;
+  color: var(--atlas-muted);
+  font-size: .81rem;
+  line-height: 1.5;
+}
+
+.inlineOtpActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  padding-top: .2rem;
+}
+
+.inlineOtpError {
+  margin: 0;
+  padding: .68rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--atlas-danger) 36%, transparent);
+  border-radius: var(--atlas-radius-md);
+  background: var(--atlas-danger-pale);
+  color: var(--atlas-danger);
+  font-size: .86rem;
+  line-height: 1.45;
+}
+
+.headerAccountStatusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+
+.headerAccountSummary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0;
+}
+
+.headerAccountSummaryCard {
+  display: grid;
+  gap: .3rem;
+  align-content: start;
+  padding: .9rem 1rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-lg);
+  background: var(--atlas-paper);
+}
+
+.headerAccountSummaryCard dt {
+  color: var(--atlas-muted);
+  font-size: .76rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.headerAccountSummaryCard dd {
+  margin: 0;
+  color: var(--atlas-ink);
+  font-family: var(--atlas-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.headerAccountLinksSection {
+  display: grid;
+  gap: .55rem;
+}
+
+.headerAccountLinksTitle {
+  margin: 0;
+  color: var(--atlas-muted);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.headerAccountLinksGrid {
+  display: grid;
+  gap: .5rem;
+}
+
+.headerAccountLinkCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 2.75rem;
+  padding: .72rem .95rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-md);
+  background: var(--atlas-paper-bright);
+  color: var(--atlas-ink);
+  font-size: .92rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color .16s var(--atlas-ease), background-color .16s var(--atlas-ease), transform .16s var(--atlas-ease);
+}
+
+.headerAccountLinkCard:hover {
+  border-color: var(--atlas-jade);
+  background: var(--atlas-jade-pale);
+  color: var(--atlas-jade-dark);
+  transform: translateY(-1px);
+}
+
+.headerAccountLinkArrow {
+  color: var(--atlas-muted);
+  font-size: 1rem;
+  transition: transform .16s var(--atlas-ease);
+}
+
+.headerAccountLinkCard:hover .headerAccountLinkArrow {
+  color: var(--atlas-jade-dark);
+  transform: translateX(2px);
+}
+
+.headerAccountLocalCard {
+  display: grid;
+  gap: .55rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-lg);
+  background: var(--atlas-paper);
+  color: var(--atlas-ink-soft);
+  font-size: .92rem;
+  line-height: 1.55;
+}
+
+.headerAccountLocalCard p {
+  margin: 0;
+}
+
+.headerAccountFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--atlas-line);
 }
 
 .paywallDrawer {
@@ -2274,12 +2527,19 @@
 }
 
 @media (max-width: 40rem) {
-  .paywallGrid {
+  .paywallGrid,
+  .headerAccountSummary {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .paywallDrawer,
-  .inlineOtpDialog {
+  .inlineOtpDialog,
+  .headerAccountDialog {
     width: 100vw;
+  }
+
+  .inlineOtpHeader,
+  .inlineOtpBody {
+    padding-inline: 1.15rem;
   }
 }

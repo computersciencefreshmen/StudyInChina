@@ -118,8 +118,11 @@ describe('sprint 2 6-locale commercialization i18n & branding purge', () => {
       }
 
       expect(copy.reminderOptInLabel.trim().length).toBeGreaterThan(0)
-      expect(copy.reminderUnsubscribeNotice).toContain('AES-256-GCM')
+      expect(copy.reminderOptInLabel).not.toMatch(/T-30d|T-7d|T-48h|J-30|J-7|H-48/)
+      expect(copy.reminderUnsubscribeNotice).not.toContain('AES-256-GCM')
+      expect(copy.reminderUnsubscribeNotice).toMatch(/1-click|一键退订|1 клик|1-Klick|1 clic/i)
       expect(copy.tierBadges.otpFree.trim().length).toBeGreaterThan(0)
+      expect(copy.tierBadges.otpFree).not.toMatch(/\bOTP\b|邮箱验证版/)
       expect(copy.tierBadges.tier1Single.trim().length).toBeGreaterThan(0)
       expect(copy.tierBadges.tier2Season.trim().length).toBeGreaterThan(0)
       expect(copy.privacySyncNote).toMatch(/Atlas[- ]AI/)
