@@ -27,28 +27,28 @@ export function studentWorkspaceCopy(locale: LaunchLocale) {
     es: 'Restaura tu selección de la nube antes de guardar los cambios.',
   }[locale]
   const reminderOptInLabel = {
-    en: 'Optional: Email me deadline reminders (T-30d / T-7d / T-48h) for my shortlisted cycles',
-    zh: '可选：向我发送已选招生批次的截止提醒邮件（T-30天 / T-7天 / T-48小时）',
-    ru: 'Необязательно: присылать напоминания о дедлайнах (T-30д / T-7д / T-48ч) по выбранным программам',
-    de: 'Optional: Frist-Erinnerungen (T-30d / T-7d / T-48h) für gemerkte Runden per E-Mail erhalten',
-    fr: 'Facultatif : m’envoyer des rappels d’échéance (J-30 / J-7 / H-48) pour mes sessions sélectionnées',
-    es: 'Opcional: enviarme recordatorios de plazo (T-30d / T-7d / T-48h) para mis convocatorias guardadas',
+    en: 'Optional: Email me deadline reminders before my saved programs close',
+    zh: '可选：在收藏项目申请截止前，通过邮件提醒我',
+    ru: 'Необязательно: напоминать по почте о приближении дедлайнов по выбранным программам',
+    de: 'Optional: Per E-Mail an bevorstehende Fristen meiner gemerkten Programme erinnern',
+    fr: 'Facultatif : m’envoyer des rappels par e-mail avant la clôture de mes programmes suivis',
+    es: 'Opcional: enviarme recordatorios por correo antes del cierre de mis programas guardados',
   }[locale]
   const reminderUnsubscribeNotice = {
-    en: 'Reminders are off by default. Your email is stored encrypted (AES-256-GCM) only if you opt in or complete a paid order, with 1-click unsubscribe in every email.',
-    zh: '截止提醒默认关闭。仅在你主动勾选或完成付费订单时以 AES-256-GCM 加密保存邮箱，每封邮件均支持一键退订。',
-    ru: 'Напоминания отключены по умолчанию. Почта хранится в зашифрованном виде (AES-256-GCM) только при согласии или оплате заказа, с отпиской в 1 клик в каждом письме.',
-    de: 'Erinnerungen sind standardmäßig deaktiviert. Ihre E-Mail wird nur bei aktiver Einwilligung oder bezahlter Bestellung verschlüsselt (AES-256-GCM) gespeichert – mit 1-Klick-Abmeldung in jeder Mail.',
-    fr: 'Les rappels sont désactivés par défaut. Votre e-mail est stocké chiffré (AES-256-GCM) uniquement sur inscription volontaire ou commande payée, avec désinscription en 1 clic.',
-    es: 'Los recordatorios están desactivados por defecto. Tu correo se guarda cifrado (AES-256-GCM) solo si aceptas o completas un pago, con baja en 1 clic en cada mensaje.',
+    en: 'Reminders are off by default. Your email is stored securely and encrypted only if you opt in or complete a paid order, with 1-click unsubscribe in every email.',
+    zh: '截止提醒默认关闭。仅在你主动勾选或完成付费订单时才会加密保存邮箱，每封邮件均支持一键退订。',
+    ru: 'Напоминания отключены по умолчанию. Почта надёжно хранится в зашифрованном виде только при вашем согласии или оплате заказа, с отпиской в 1 клик в каждом письме.',
+    de: 'Erinnerungen sind standardmäßig deaktiviert. Ihre E-Mail wird nur bei aktiver Einwilligung oder bezahlter Bestellung sicher verschlüsselt gespeichert – mit 1-Klick-Abmeldung in jeder Mail.',
+    fr: 'Les rappels sont désactivés par défaut. Votre e-mail est stocké de manière sécurisée et chiffrée uniquement sur inscription volontaire ou commande payée, avec désinscription en 1 clic.',
+    es: 'Los recordatorios están desactivados por defecto. Tu correo se guarda cifrado de forma segura solo si aceptas o completas un pago, con baja en 1 clic en cada mensaje.',
   }[locale]
   const tierBadges = {
-    en: { otpFree: 'Free OTP', tier1Single: 'Single-School Pack', tier2Season: '180-Day Season Pass' },
-    zh: { otpFree: '免费邮箱验证版', tier1Single: '单校精装包', tier2Season: '180 天申请季通行证' },
-    ru: { otpFree: 'Бесплатный OTP', tier1Single: 'Пакет на 1 вуз', tier2Season: 'Сезонный абонемент (180 дн.)' },
-    de: { otpFree: 'Kostenlos (OTP)', tier1Single: 'Einzelhochschul-Paket', tier2Season: '180-Tage Season Pass' },
-    fr: { otpFree: 'Gratuit (OTP)', tier1Single: 'Pack 1 Université', tier2Season: 'Pass Saison 180 jours' },
-    es: { otpFree: 'Gratis (OTP)', tier1Single: 'Pack 1 Universidad', tier2Season: 'Pase de Temporada 180 días' },
+    en: { otpFree: 'Free Account', tier1Single: 'Single-School Pack', tier2Season: '180-Day Season Pass' },
+    zh: { otpFree: '免费账户', tier1Single: '单校精装包', tier2Season: '180 天申请季通行证' },
+    ru: { otpFree: 'Базовый доступ', tier1Single: 'Пакет на 1 вуз', tier2Season: 'Сезонный абонемент (180 дн.)' },
+    de: { otpFree: 'Basiskonto', tier1Single: 'Einzelhochschul-Paket', tier2Season: '180-Tage Season Pass' },
+    fr: { otpFree: 'Compte gratuit', tier1Single: 'Pack 1 Université', tier2Season: 'Pass Saison 180 jours' },
+    es: { otpFree: 'Cuenta gratuita', tier1Single: 'Pack 1 Universidad', tier2Season: 'Pase de Temporada 180 días' },
   }[locale]
   const privacySyncNote = {
     en: 'Sync covers your favorites, confirmed study preferences, application checklist, added profile notes (sharedFacts), and Atlas AI advisor cache. Deleting your account purges all PII and reminder subscriptions while pseudonymizing non-PII billing/tax ledger IDs.',

@@ -1643,7 +1643,7 @@ const directVsAgenciesCopy: Record<LaunchLocale, CollectionPageCopy> = {
       },
       {
         title: '免费目录永久开放，按需透明付费无订阅捆绑',
-        body: '全站 285+ 高校、项目、城市与奖学金目录永久免费；可选 AI 深度评估采用浏览器本地简历 OCR，支持一次性明码标价与 14 天退款保障。',
+        body: '全站 305 所高校、项目、城市与奖学金目录永久免费；可选 AI 深度评估采用浏览器本地简历 OCR，支持一次性明码标价与 14 天退款保障。',
       },
     ],
     faqs: [

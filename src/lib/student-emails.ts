@@ -30,68 +30,113 @@ function safeHttpUrl(value: string): string {
 
 type OtpCopy = {
   subject: string
+  brandSubtitle: string
+  greeting: string
   heading: string
   intro: string
   codeLabel: string
   expiry: string
-  ignore: string
+  securityHeading: string
+  securityBullets: readonly [string, string, string]
   footer: string
 }
 
 const otpCopy: Record<LaunchLocale, OtpCopy> = {
   en: {
-    subject: 'Your StudyInChina sign-in code',
-    heading: 'StudyInChina · Atlas AI sign-in code',
-    intro: 'Use the 8-digit verification code below to sign in to your StudyInChina workspace and Atlas AI toolkit.',
-    codeLabel: 'Verification code',
+    subject: 'Your Study in China Atlas sign-in code',
+    brandSubtitle: 'Independent University & Scholarship Atlas',
+    greeting: 'Hello,',
+    heading: 'Welcome back to Study in China Atlas',
+    intro: 'Use the 8-digit verification code below to sign in securely to your saved shortlist and application tools.',
+    codeLabel: 'One-time verification code',
     expiry: 'This code expires in 10 minutes.',
-    ignore: 'If you did not request this sign-in code, you can safely ignore this email.',
-    footer: 'Sent by StudyInChina (Atlas AI). Your email address is not stored in our login cache.',
+    securityHeading: 'Security reminder',
+    securityBullets: [
+      'Never share this verification code with anyone.',
+      'Our team will never contact you to ask for your sign-in code.',
+      'If you did not request this code, you can safely ignore this email.',
+    ],
+    footer: 'Sent by Study in China Atlas · One-time verification to protect your privacy. Need help? support@studyinchinaatlas.com',
   },
   zh: {
-    subject: '你的 StudyInChina 登录验证码',
-    heading: 'StudyInChina · Atlas AI 登录验证码',
-    intro: '请使用下方 8 位验证码登录你的 StudyInChina 工作台与 Atlas AI 申请工具。',
-    codeLabel: '验证码',
-    expiry: '此验证码将在 10 分钟后失效。',
-    ignore: '如果这不是你本人发起的操作，请直接忽略这封邮件。',
-    footer: '由 StudyInChina（Atlas AI）发送。登录缓存不会保存你的邮箱地址。',
+    subject: '你的 Study in China Atlas 登录验证码',
+    brandSubtitle: '独立中国高校与奖学金申请指南',
+    greeting: '你好，同学！',
+    heading: '欢迎回到 Study in China Atlas',
+    intro: '请使用下方 8 位一次性验证码，安全登录你的收藏清单与申请规划工具。',
+    codeLabel: '一次性验证码',
+    expiry: '验证码有效期为 10 分钟，请尽快完成验证。',
+    securityHeading: '安全提示',
+    securityBullets: [
+      '请勿将此验证码分享给任何人。',
+      '我们的团队绝不会主动向你索要登录验证码。',
+      '如果这不是你本人的操作，请直接忽略此邮件。',
+    ],
+    footer: '由 Study in China Atlas 发送 · 一次性验证以保护你的隐私。如需帮助，请联系 support@studyinchinaatlas.com',
   },
   ru: {
-    subject: 'Ваш код входа в StudyInChina',
-    heading: 'StudyInChina · Код входа Atlas AI',
-    intro: 'Используйте 8-значный код подтверждения ниже для входа в рабочее пространство StudyInChina и инструменты Atlas AI.',
-    codeLabel: 'Код подтверждения',
-    expiry: 'Срок действия кода — 10 минут.',
-    ignore: 'Если вы не запрашивали этот код, просто проигнорируйте это письмо.',
-    footer: 'Отправлено StudyInChina (Atlas AI). Ваш адрес электронной почты не сохраняется в кэше входа.',
+    subject: 'Ваш код входа в Study in China Atlas',
+    brandSubtitle: 'Независимый гид по вузам и стипендиям Китая',
+    greeting: 'Здравствуйте!',
+    heading: 'С возвращением в Study in China Atlas',
+    intro: 'Используйте 8-значный одноразовый код ниже, чтобы безопасно войти в ваш список программ и инструменты поступления.',
+    codeLabel: 'Одноразовый код входа',
+    expiry: 'Код действителен в течение 10 минут.',
+    securityHeading: 'Напоминание о безопасности',
+    securityBullets: [
+      'Никому не передавайте этот код подтверждения.',
+      'Наша команда никогда не запрашивает коды входа.',
+      'Если вы не запрашивали этот код, просто проигнорируйте это письмо.',
+    ],
+    footer: 'Отправлено Study in China Atlas · Одноразовая проверка для защиты вашей конфиденциальности. Вопросы? support@studyinchinaatlas.com',
   },
   de: {
-    subject: 'Ihr StudyInChina-Anmeldecode',
-    heading: 'StudyInChina · Atlas AI Anmeldecode',
-    intro: 'Verwenden Sie den folgenden 8-stelligen Code, um sich in Ihrem StudyInChina-Arbeitsbereich und bei Atlas AI anzumelden.',
-    codeLabel: 'Bestätigungscode',
+    subject: 'Ihr Anmeldecode für Study in China Atlas',
+    brandSubtitle: 'Unabhängiger Hochschul- & Stipendien-Atlas für China',
+    greeting: 'Hallo!',
+    heading: 'Willkommen zurück bei Study in China Atlas',
+    intro: 'Verwenden Sie den folgenden 8-stelligen Einmalcode, um sich sicher bei Ihrer Merkliste und Ihren Bewerbungstools anzumelden.',
+    codeLabel: 'Einmaliger Bestätigungscode',
     expiry: 'Dieser Code ist 10 Minuten lang gültig.',
-    ignore: 'Falls Sie diesen Code nicht angefordert haben, können Sie diese E-Mail ignorieren.',
-    footer: 'Gesendet von StudyInChina (Atlas AI). Ihre E-Mail-Adresse wird im Login-Cache nicht gespeichert.',
+    securityHeading: 'Sicherheitshinweis',
+    securityBullets: [
+      'Geben Sie diesen Bestätigungscode niemals an andere Personen weiter.',
+      'Unser Team wird Sie niemals nach Ihrem Anmeldecode fragen.',
+      'Falls Sie diesen Code nicht angefordert haben, können Sie diese E-Mail einfach ignorieren.',
+    ],
+    footer: 'Gesendet von Study in China Atlas · Einmalige Bestätigung zum Schutz Ihrer Privatsphäre. Hilfe: support@studyinchinaatlas.com',
   },
   fr: {
-    subject: 'Votre code de connexion StudyInChina',
-    heading: 'StudyInChina · Code de connexion Atlas AI',
-    intro: 'Utilisez le code à 8 chiffres ci-dessous pour accéder à votre espace StudyInChina et aux outils Atlas AI.',
-    codeLabel: 'Code de vérification',
+    subject: 'Votre code de connexion Study in China Atlas',
+    brandSubtitle: 'Atlas indépendant des universités et bourses en Chine',
+    greeting: 'Bonjour,',
+    heading: 'Bon retour sur Study in China Atlas',
+    intro: 'Utilisez le code de vérification à 8 chiffres ci-dessous pour vous connecter en toute sécurité à votre sélection et à vos outils de candidature.',
+    codeLabel: 'Code de vérification à usage unique',
     expiry: 'Ce code expire dans 10 minutes.',
-    ignore: 'Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail.',
-    footer: 'Envoyé par StudyInChina (Atlas AI). Votre adresse e-mail n’est pas conservée dans le cache de connexion.',
+    securityHeading: 'Rappel de sécurité',
+    securityBullets: [
+      'Ne partagez jamais ce code de vérification avec qui que ce soit.',
+      'Notre équipe ne vous demandera jamais votre code de connexion.',
+      'Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail en toute sécurité.',
+    ],
+    footer: 'Envoyé par Study in China Atlas · Vérification à usage unique pour protéger votre confidentialité. Besoin d’aide ? support@studyinchinaatlas.com',
   },
   es: {
-    subject: 'Tu código de acceso a StudyInChina',
-    heading: 'StudyInChina · Código de acceso Atlas AI',
-    intro: 'Usa el siguiente código de 8 dígitos para iniciar sesión en tu espacio de StudyInChina y las herramientas de Atlas AI.',
-    codeLabel: 'Código de verificación',
+    subject: 'Tu código de acceso a Study in China Atlas',
+    brandSubtitle: 'Atlas independiente de universidades y becas en China',
+    greeting: '¡Hola!',
+    heading: 'Te damos la bienvenida de nuevo a Study in China Atlas',
+    intro: 'Usa el siguiente código de verificación de 8 dígitos para iniciar sesión de forma segura en tu lista guardada y tus herramientas de solicitud.',
+    codeLabel: 'Código de verificación de un solo uso',
     expiry: 'Este código caduca en 10 minutos.',
-    ignore: 'Si no solicitaste este código, puedes ignorar este mensaje con tranquilidad.',
-    footer: 'Enviado por StudyInChina (Atlas AI). Tu correo no se almacena en la caché de inicio de sesión.',
+    securityHeading: 'Aviso de seguridad',
+    securityBullets: [
+      'No compartas nunca este código de verificación con nadie.',
+      'Nuestro equipo nunca te pedirá tu código de acceso.',
+      'Si no solicitaste este código, puedes ignorar este correo con total tranquilidad.',
+    ],
+    footer: 'Enviado por Study in China Atlas · Verificación de un solo uso para proteger tu privacidad. ¿Necesitas ayuda? support@studyinchinaatlas.com',
   },
 }
 
@@ -99,36 +144,108 @@ export function renderOtpEmail(locale: LaunchLocale, code: string): RenderedEmai
   const copy = otpCopy[locale] ?? otpCopy.en
   const cleanCode = code.trim()
   const safeCode = escapeHtml(cleanCode)
+  const safeLocale = escapeHtml(locale)
 
   const text = [
+    `Study in China Atlas — ${copy.brandSubtitle}`,
+    '',
+    copy.greeting,
     copy.heading,
     '',
     copy.intro,
-    `${copy.codeLabel}: ${cleanCode}`,
     '',
+    `${copy.codeLabel}: ${cleanCode}`,
     copy.expiry,
-    copy.ignore,
+    '',
+    `${copy.securityHeading}:`,
+    ...copy.securityBullets.map((bullet) => `- ${bullet}`),
     '',
     copy.footer,
   ].join('\n')
 
+  const securityBulletsHtml = copy.securityBullets
+    .map(
+      (bullet, index) =>
+        `<li style="margin:${index < copy.securityBullets.length - 1 ? '0 0 4px' : '0'};">${escapeHtml(bullet)}</li>`,
+    )
+    .join('')
+
   const html = `<!doctype html>
-<html lang="${escapeHtml(locale)}">
-<body style="margin:0;padding:24px;background:#f7f5f0;color:#171717;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e0d5;border-radius:12px;padding:28px;">
-    <tr><td>
-      <p style="margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#1b5e4a;">StudyInChina · Atlas AI</p>
-      <h1 style="margin:0 0 14px;font-size:20px;line-height:1.3;color:#141414;">${escapeHtml(copy.heading)}</h1>
-      <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#333333;">${escapeHtml(copy.intro)}</p>
-      <div style="margin:0 0 20px;padding:16px 20px;background:#f3f6f4;border:1px solid #d7e3dc;border-radius:10px;text-align:center;">
-        <div style="font-size:12px;color:#4a5a52;margin-bottom:6px;">${escapeHtml(copy.codeLabel)}</div>
-        <div style="font-size:30px;font-weight:700;letter-spacing:0.22em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#103a2d;">${safeCode}</div>
-      </div>
-      <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#333333;">${escapeHtml(copy.expiry)}</p>
-      <p style="margin:0 0 20px;font-size:14px;line-height:1.5;color:#555555;">${escapeHtml(copy.ignore)}</p>
-      <hr style="border:none;border-top:1px solid #ece8df;margin:20px 0;" />
-      <p style="margin:0;font-size:12px;line-height:1.5;color:#6b6b6b;">${escapeHtml(copy.footer)}</p>
-    </td></tr>
+<html lang="${safeLocale}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <title>${escapeHtml(copy.subject)}</title>
+  <style>
+    @media only screen and (max-width: 480px) {
+      .email-outer-td {
+        padding: 16px 10px !important;
+      }
+      .email-header-td {
+        padding: 24px 20px 22px !important;
+      }
+      .email-body-td {
+        padding: 24px 20px 22px !important;
+      }
+      .email-footer-td {
+        padding: 16px 20px 22px !important;
+      }
+      .email-code-box {
+        padding: 16px 10px !important;
+      }
+      .email-code-digits {
+        font-size: 22px !important;
+        letter-spacing: 0.12em !important;
+      }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#fcf9f7;color:#10283d;font-family:'Avenir Next',Avenir,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#fcf9f7;border-collapse:collapse;">
+    <tr>
+      <td class="email-outer-td" align="center" style="padding:36px 16px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:580px;margin:0 auto;background-color:#ffffff;border:1px solid #e6e2dc;border-radius:18px;overflow:hidden;border-collapse:separate;border-spacing:0;">
+          <tr>
+            <td class="email-header-td" align="center" style="padding:30px 32px 26px;background-color:#28533e;background-image:linear-gradient(135deg,#214635 0%,#3a6652 100%);text-align:center;">
+              <div style="margin:0;line-height:1.25;">
+                <span style="display:inline-block;vertical-align:middle;width:26px;height:26px;line-height:26px;border-radius:999px;background-color:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.34);color:#f5e8c7;font-size:13px;font-weight:700;text-align:center;margin-right:10px;">✦</span><span style="display:inline-block;vertical-align:middle;font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua','Songti SC','STSong',Georgia,serif;font-size:22px;font-weight:700;letter-spacing:0.01em;color:#ffffff;">Study in China Atlas</span>
+              </div>
+              <p style="margin:10px 0 0;font-size:13px;line-height:1.45;letter-spacing:0.02em;color:#dcebe3;">${escapeHtml(copy.brandSubtitle)}</p>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-body-td" style="padding:32px 32px 24px;text-align:left;">
+              <p style="margin:0 0 6px;font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua','Songti SC','STSong',Georgia,serif;font-size:22px;font-weight:700;line-height:1.3;color:#10283d;">${escapeHtml(copy.greeting)}</p>
+              <h1 style="margin:0 0 14px;font-size:16px;font-weight:600;line-height:1.4;color:#28533e;">${escapeHtml(copy.heading)}</h1>
+              <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#31475a;">${escapeHtml(copy.intro)}</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;margin:0 0 18px;background-color:#f1f7f3;border:1px solid #cfe0d6;border-radius:14px;border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td class="email-code-box" align="center" style="padding:20px 16px;text-align:center;">
+                    <div style="margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#28533e;">${escapeHtml(copy.codeLabel)}</div>
+                    <div class="email-code-digits" style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:30px;font-weight:700;line-height:1.2;letter-spacing:0.18em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#143626;">${safeCode}</div>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 24px;font-size:14px;font-weight:600;line-height:1.55;color:#10283d;text-align:center;">${escapeHtml(copy.expiry)}</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;margin:0;background-color:#fdf9ed;border:1px solid #eadcb8;border-left:4px solid #78613d;border-radius:10px;border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td style="padding:14px 16px;">
+                    <p style="margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:0.02em;color:#5c4728;">${escapeHtml(copy.securityHeading)}</p>
+                    <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:#574730;">${securityBulletsHtml}</ul>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="email-footer-td" style="padding:18px 32px 26px;border-top:1px solid #ece7de;background-color:#fcfaf7;text-align:center;">
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#68737a;">${escapeHtml(copy.footer)}</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
   </table>
 </body>
 </html>`
