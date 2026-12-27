@@ -200,6 +200,10 @@ export interface CatalogRepository {
 export type CatalogBundleLoader = () => unknown | Promise<unknown>
 export type CatalogFetch = (input: string | URL, init?: RequestInit) => Promise<Response>
 
+// Only transport failures qualify for the public directory's summary view.
+// Integrity, identity, withdrawal and publication errors stay fail-closed.
+export class ProgramFeedTransportError extends Error {}
+
 export class CatalogRepositoryError extends Error {
   constructor(
     readonly code: string,

@@ -116,6 +116,16 @@ afterEach(() => {
 })
 
 describe('favorites comparison workspace', () => {
+  it('directs students to round dates when there is no unique admission cycle', async () => {
+    window.localStorage.setItem(FAVORITES_KEY, JSON.stringify([ids[0]]))
+    const item = { ...comparisonItem(ids[0]), currentCycle: null }
+    mockComparisonItems([item], '2026-08-10')
+    render(<FavoritesView locale="en" messages={getMessages('en')} />)
+    expect(await screen.findByText('Check dates in details')).toBeVisible()
+    await userEvent.setup().click(screen.getByRole('checkbox'))
+    expect(screen.getAllByText('Check dates in details')).toHaveLength(2)
+  })
+
   it('restores a saved collected project, compares source facts and opens program-specific consultation', async () => {
     window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(['sicas-123']))
     const mock = vi.fn(async () => ({ ok: true, json: async () => ({ meta: {}, data: {

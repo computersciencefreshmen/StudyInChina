@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { computeUpgradeQuote, getEntitlements } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
+import { visibleSalesMode } from '@/lib/billing/visible-sales'
 import { getPublicCreemConfig } from '@/lib/billing/creem-provider'
 import { getPublicPaddleConfig } from '@/lib/billing/paddle-provider'
 import { resolveActivePaymentProviderId } from '@/lib/billing/provider'
@@ -32,6 +33,7 @@ export async function GET(request: Request) {
     const paddleConfig = getPublicPaddleConfig()
     const creemConfig = getPublicCreemConfig()
     const billing = {
+      sales: await visibleSalesMode(),
       configured: activeProvider === 'creem' ? creemConfig.configured : paddleConfig.configured,
       env: activeProvider === 'creem' ? creemConfig.env : paddleConfig.env,
       ledgerKind: ledger.kind,

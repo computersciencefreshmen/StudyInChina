@@ -168,6 +168,7 @@ describe('R1.1 contact fallback channels, backend resilience & ContactForm', () 
 
     const res = await feedbackPost(makeReq('198.51.100.77'))
     expect(res.status).toBe(202)
+    expect(res.headers.get('X-Atlas-Receipt')).toBe('simulation')
     await expect(res.json()).resolves.toEqual({ ok: true, delivered: false, stored: true })
     expect(listLocalFeedbackInquiries()).toHaveLength(1)
   })

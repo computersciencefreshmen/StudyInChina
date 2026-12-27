@@ -10,6 +10,7 @@ export interface ContactChannelCopy {
   whatsappAction: string
   whatsappShareHint: string
   storedNotice: string
+  simulationNotice: string
 }
 
 const copy: Record<LaunchLocale, ContactChannelCopy> = {
@@ -23,6 +24,7 @@ const copy: Record<LaunchLocale, ContactChannelCopy> = {
     whatsappAction: 'Message on WhatsApp',
     whatsappShareHint: 'Opens WhatsApp with your inquiry summary pre-filled.',
     storedNotice: 'Your inquiry has been received and logged for follow-up.',
+    simulationNotice: 'Preview only. Your message has not been sent to the team. Your draft is still here.',
   },
   zh: {
     heading: '直接联系渠道',
@@ -34,6 +36,7 @@ const copy: Record<LaunchLocale, ContactChannelCopy> = {
     whatsappAction: '通过 WhatsApp 联系',
     whatsappShareHint: '将打开 WhatsApp 并预填咨询摘要。',
     storedNotice: '你的咨询请求已接收并记录，团队将尽快跟进。',
+    simulationNotice: '当前为预览模式。消息未发送给团队，草稿已保留在表单中。',
   },
   ru: {
     heading: 'Прямые каналы связи',
@@ -45,6 +48,7 @@ const copy: Record<LaunchLocale, ContactChannelCopy> = {
     whatsappAction: 'Написать в WhatsApp',
     whatsappShareHint: 'Откроет WhatsApp с предзаполненным текстом запроса.',
     storedNotice: 'Ваш запрос получен и сохранён для ответа.',
+    simulationNotice: 'Предпросмотр. Сообщение не отправлено команде. Черновик остался в форме.',
   },
   de: {
     heading: 'Direkte Kontaktkanäle',
@@ -56,6 +60,7 @@ const copy: Record<LaunchLocale, ContactChannelCopy> = {
     whatsappAction: 'Per WhatsApp schreiben',
     whatsappShareHint: 'Öffnet WhatsApp mit einer vorausgefüllten Anfrage.',
     storedNotice: 'Ihre Anfrage wurde empfangen und zur Bearbeitung erfasst.',
+    simulationNotice: 'Vorschau. Ihre Nachricht wurde nicht an das Team gesendet. Der Entwurf bleibt im Formular.',
   },
   fr: {
     heading: 'Canaux de contact directs',
@@ -67,6 +72,7 @@ const copy: Record<LaunchLocale, ContactChannelCopy> = {
     whatsappAction: 'Écrire sur WhatsApp',
     whatsappShareHint: 'Ouvre WhatsApp avec le résumé de votre demande prérempli.',
     storedNotice: 'Votre demande a bien été reçue et enregistrée pour suivi.',
+    simulationNotice: 'Aperçu. Le message n’a pas été envoyé à l’équipe. Le brouillon reste dans le formulaire.',
   },
   es: {
     heading: 'Canales de contacto directo',
@@ -78,6 +84,7 @@ const copy: Record<LaunchLocale, ContactChannelCopy> = {
     whatsappAction: 'Escribir por WhatsApp',
     whatsappShareHint: 'Abre WhatsApp con el resumen de tu consulta ya rellenado.',
     storedNotice: 'Tu consulta se ha recibido y registrado para seguimiento.',
+    simulationNotice: 'Vista previa. No se ha enviado el mensaje al equipo. El borrador sigue en el formulario.',
   },
 }
 

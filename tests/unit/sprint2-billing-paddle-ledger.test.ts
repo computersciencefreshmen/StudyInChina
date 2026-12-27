@@ -1543,6 +1543,7 @@ describe('4. Checkout, Entitlements, Waitlist & Playbook Export', () => {
     const entJson = await entResp.json()
     expect(entResp.status).toBe(200)
     expect(entJson.billing).toEqual({
+      sales: 'preview',
       configured: true,
       env: 'sandbox',
       ledgerKind: 'memory',

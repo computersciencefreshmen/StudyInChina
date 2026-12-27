@@ -10,6 +10,25 @@ const row: MatchOpportunity = { id: 'p1', slug: 'arts', cycleId: 'p1-2027-autumn
 const profile = { education: 'bachelor', budget: '24000', intake: '2027-autumn', language: 'English' }
 
 describe('evidence-bound profile matching', () => {
+  it('lets the reader prefer verified example schools without changing evidence, conflicts or totals', () => {
+    const schools = [
+      { ...row, universitySlug: 'alpha', bestRank: 10 },
+      { ...row, university: 'B', id: 'b', universitySlug: 'example', bestRank: 520 },
+      { ...row, university: 'C', id: 'c', universitySlug: 'another', bestRank: 2, budget: null },
+      { ...row, university: 'D', id: 'd', universitySlug: 'conflict', bestRank: 1, budget: fact(25000) },
+    ]
+    const normal = buildStudentMatches(profile, schools, { prioritizeEvidence: true })
+    const preferred = buildStudentMatches(profile, schools, {
+      prioritizeEvidence: true, preferredSchools: new Set(['example', 'another', 'conflict']),
+    })
+    expect(preferred.totals).toEqual(normal.totals)
+    expect(normal.matches[0]?.row.id).toBe('p1')
+    expect(preferred.matches[0]?.row.id).toBe('b')
+    expect(preferred.confirmedMatches.map(item => item.row.id)).toEqual(['b', 'p1'])
+    expect(preferred.needsVerification.map(item => item.row.id)).toEqual(['c'])
+    expect(preferred.matches.map(item => item.row.id)).not.toContain('d')
+  })
+
   it('explains matches from the exact published opportunity and compares a confirmed annual budget inclusively', () => {
     expect(matchOpportunity(profile, row)).toHaveLength(4)
     expect(matchOpportunity(profile, row).every(r => r.state === 'met' && r.url === url)).toBe(true)

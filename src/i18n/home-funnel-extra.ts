@@ -33,7 +33,7 @@ export const COLLECTIONS_QUICK_STARTS: Record<LaunchLocale, {
       {
         href: 'collections/pakistan-csc-mbbs-2027',
         title: 'Pakistan Applicants: HEC, Type B & Self-Funded',
-        description: 'Navigate the 61–75 HEC Type A quota, Type B university tracks, MBBS compliance, and avoid $2,500+ scam guarantees.',
+        description: 'Check the HEC nomination deadline and compare Type B, university awards and self-funded study in China.',
         cta: 'Open Pakistan 2027 hub',
       },
       {

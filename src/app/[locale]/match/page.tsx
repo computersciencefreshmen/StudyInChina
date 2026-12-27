@@ -3,6 +3,10 @@ import { connection } from 'next/server'
 import { StudentMatch } from '@/components/features/StudentMatch'
 import type { PoolBannerCounts } from '@/i18n/match-results'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
+import { caseMatchContext } from '@/lib/cases/discovery'
+import { collectionSubject } from '@/lib/cases/collections'
+import { schoolProgramSubject } from '@/lib/cases/program-intent'
+import { universityMatchContext, type UniversityMatchContext } from '@/lib/university-admissions'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getUnifiedCatalogData } from '@/lib/data/load'
@@ -11,8 +15,9 @@ import { getProgramFeedIndex } from '@/lib/program-feed'
 import { buildMatchToolJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { studentWorkspaceConfigured } from '@/lib/student-account'
+import { evaluationConfigured, evaluationOnSale, salesMode } from '@/lib/billing/availability'
 import type { StudentProfile } from '@/lib/student-matching'
-import { studentMatchCatalog } from '@/lib/student-matching-data'
+import { getEvaluationCatalog } from '@/lib/billing/evaluation-catalog'
 import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 const allowedDegrees = new Set(['bachelor', 'master', 'doctorate', 'language', 'foundation', 'other'])
@@ -54,16 +59,20 @@ export default async function MatchPage({
   const today = getTodayDate()
   const currentYear = Number(today.slice(0, 4))
   const intakeOptions = [currentYear, currentYear + 1, currentYear + 2].flatMap(year => [`${year}-spring`, `${year}-autumn`])
-  const initialFilters = parseInitialFilters(searchParams ? await searchParams : undefined)
+  const query = await searchParams
+  const initialFilters = parseInitialFilters(query)
+  const caseContext = caseMatchContext(query, locale, today)
 
   let poolStats: PoolBannerCounts | undefined
+  let school: UniversityMatchContext | undefined
   try {
     const data = await getUnifiedCatalogData(today)
-    const activeRows = studentMatchCatalog(data, locale, today)
-      .filter(row => row.applicationState !== 'closed' && row.applicationState !== 'previous-cycle' && !row.needsRefresh)
+    if (!caseContext) school = universityMatchContext(query?.school, data.universities, locale)
+    const { byCycle } = await getEvaluationCatalog(locale, today)
+    const activeRows = [...byCycle.values()]
     const activeCycles = activeRows.length
     const activePrograms = new Set(activeRows.map(row => row.id)).size
-    const activeUniversities = new Set(activeRows.map(row => row.university)).size
+    const activeUniversities = new Set(activeRows.map(row => row.universitySlug ?? row.university)).size
     let fullCatalogTotal = data.programs.length
     let evaluatedTotal = Math.max(0, fullCatalogTotal - activePrograms)
     try {
@@ -80,14 +89,19 @@ export default async function MatchPage({
     poolStats = undefined
   }
 
-  const matchJsonLd = buildMatchToolJsonLd(locale)
+  const guideSubject = collectionSubject(query, locale) ?? schoolProgramSubject(query, locale, school?.slug)
+  const canAnalyze = evaluationConfigured()
+  const matchJsonLd = buildMatchToolJsonLd(locale, evaluationOnSale(salesMode(), poolStats?.activeCycles))
 
-  return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch locale={locale} intakeOptions={intakeOptions}
+  return <div className="atlas-container"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(matchJsonLd) }} /><StudentMatch key={JSON.stringify([initialFilters, caseContext?.href, school?.slug, guideSubject?.key])} locale={locale} intakeOptions={intakeOptions}
       initialFilters={initialFilters}
+      caseContext={caseContext}
+      guideSubject={guideSubject}
+      school={school}
       poolStats={poolStats}
-      cvAnalysisEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}
-      cvSiteKey={process.env.CV_MINIMAX_API_KEY?.trim() ? interactiveChallengeSiteKey() : undefined}
-      m4FitEnabled={Boolean(process.env.CV_MINIMAX_API_KEY?.trim())}
+      cvAnalysisEnabled={canAnalyze}
+      cvSiteKey={canAnalyze ? interactiveChallengeSiteKey() : undefined}
+      m4FitEnabled={canAnalyze}
       syncEnabled={studentWorkspaceConfigured()}
       serviceRequestsEnabled={true} /></div>
 }

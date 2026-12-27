@@ -2,6 +2,7 @@ import type { LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { getPricingPageCopy } from '@/i18n/pricing-terms'
+import { planCopy } from '@/i18n/plan-interest'
 import { localize } from '@/lib/data/format'
 import { providerLabel } from '@/lib/data/scholarship'
 import type { City, Scholarship } from '@/lib/data/types'
@@ -99,7 +100,7 @@ export function buildHomeJsonLd(
   }
 }
 
-export function buildMatchToolJsonLd(locale: LaunchLocale) {
+export function buildMatchToolJsonLd(locale: LaunchLocale, paidAvailable = true) {
   const copy = cvMatchEntry(locale)
   const messages = getMessages(locale)
   const canonicalUrl = absolute(`/${locale}/match`)
@@ -116,13 +117,15 @@ export function buildMatchToolJsonLd(locale: LaunchLocale) {
     isAccessibleForFree: true,
     offers: [
       { '@type': 'Offer', name: 'Open Directory & Starter AI Match', price: '0', priceCurrency: 'USD' },
-      { '@type': 'Offer', name: 'Single-School Pack', price: '9.90', priceCurrency: 'USD' },
-      { '@type': 'Offer', name: '180-Day Season Pass', price: '29.00', priceCurrency: 'USD' },
+      ...(paidAvailable ? [
+        { '@type': 'Offer', name: 'Single-School Pack', price: '9.90', priceCurrency: 'USD' },
+        { '@type': 'Offer', name: '180-Day Season Pass', price: '29.00', priceCurrency: 'USD' },
+      ] : []),
     ],
   }
 }
 
-export function buildPricingJsonLd(locale: LaunchLocale) {
+export function buildPricingJsonLd(locale: LaunchLocale, paidAvailable = true) {
   const copy = getPricingPageCopy(locale)
   const messages = getMessages(locale)
   const canonicalUrl = absolute(`/${locale}/pricing`)
@@ -133,18 +136,20 @@ export function buildPricingJsonLd(locale: LaunchLocale) {
       {
         '@type': 'SoftwareApplication',
         name: `${messages.brand} — ${copy.title}`,
-        description: copy.intro,
+        description: paidAvailable ? copy.intro : planCopy[locale].notice,
         url: canonicalUrl,
         applicationCategory: 'EducationalApplication',
         operatingSystem: 'Web Browser',
         inLanguage: locale,
         offers: [
           { '@type': 'Offer', name: copy.freeTier.title, price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-          { '@type': 'Offer', name: copy.paywall.tier1Title, price: '9.90', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-          { '@type': 'Offer', name: copy.paywall.tier2Title, price: '29.00', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+          ...(paidAvailable ? [
+            { '@type': 'Offer', name: copy.paywall.tier1Title, price: '9.90', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+            { '@type': 'Offer', name: copy.paywall.tier2Title, price: '29.00', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+          ] : []),
         ],
       },
-      {
+      ...(paidAvailable ? [{
         '@type': 'FAQPage',
         mainEntity: copy.billingFacts.map(fact => ({
           '@type': 'Question',
@@ -154,7 +159,7 @@ export function buildPricingJsonLd(locale: LaunchLocale) {
             text: fact.body,
           },
         })),
-      },
+      }] : []),
     ],
   }
 }

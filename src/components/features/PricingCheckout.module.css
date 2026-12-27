@@ -3,6 +3,24 @@
   gap: 1.35rem;
 }
 
+.coverage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border-radius: 1.15rem;
+  border: 1px solid var(--atlas-line);
+  background: var(--atlas-jade-pale);
+  overflow-wrap: anywhere;
+}
+.coverage > div { flex: 1 1 26rem; min-width: 0; }
+.coverage h2 { margin: 0; font-size: 1.25rem; }
+.coverage p { margin: .4rem 0 0; line-height: 1.5; }
+.coverage p:last-child { color: var(--atlas-ink-soft); font-size: .94rem; }
+.coverage > button { max-width: 100%; white-space: normal; }
+
 .antiAgencyBanner {
   padding: 0.95rem 1.2rem;
   border: 1px solid color-mix(in srgb, var(--atlas-jade) 34%, var(--atlas-line));

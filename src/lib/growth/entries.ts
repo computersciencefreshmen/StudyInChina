@@ -1,0 +1,55 @@
+// Only public destinations selected for measurement get a code. No path,
+// search term, school typed into a form, or user-supplied slug is retained.
+export const entryPages = {
+  case_library: 'cases',
+  mbbs: 'cases/mbbs-tuition-xian-zhejiang-2027',
+  cs_phd: 'cases/xjtu-chinese-doctorate-requirements-2027',
+  npu_phd: 'cases/npu-english-computer-science-phd-2027',
+  cs_bachelor: 'cases/computer-science-bachelor-tuition-cjlu-npu-2027',
+  cjlu_computing: 'programs/cjlu-computer-science-and-technology-bachelor',
+  npu_computing: 'programs/northwestern-polytechnical-university-computer-science-and-technology-ba',
+  sh_acupuncture: 'programs/shanghai-university-of-traditional-chinese-medicine-traditional-chinese-',
+  npu_phd_program: 'programs/npu-doctorate-1b1430808351',
+  npu_master_program: 'programs/npu-master-657e4daf6c66',
+  jsu_accounting: 'programs/jiangsu-university-accounting-master',
+  masters: 'cases/donghua-masters-deadlines-2027',
+  language: 'cases/donghua-english-medium-proof-2027',
+  budget: 'cases/jiangsu-accounting-first-year-cost',
+  csc: 'cases/csc-type-b-university-steps-2027',
+  mbbs_guide: 'collections/mbbs-in-china',
+  masters_guide: 'collections/english-taught-masters',
+  csc_guide: 'collections/csc-2027-deadlines',
+  csc_universities: 'collections/csc-scholarship-universities',
+  pakistan_guide: 'collections/pakistan-csc-mbbs-2027',
+  harbin_normal: 'universities/harbin-normal-university',
+  hainan_normal: 'universities/hainan-normal-university',
+  shanghai_tcm: 'universities/shanghai-university-of-traditional-chinese-medicine',
+  npu: 'universities/northwestern-polytechnical-university',
+  yangtze: 'universities/yangtze-university',
+  jiliang: 'universities/china-jiliang-university',
+  henan_tech: 'universities/henan-university-of-technology',
+  wuhan: 'universities/wuhan-university',
+  hangzhou_city: 'cities/hangzhou',
+  shanghai_city: 'cities/shanghai',
+  choose_program: 'guides/choose-a-program',
+  listing_29688: 'programs/sicas-29688',
+  listing_34055: 'programs/cucas-34055',
+  listing_6290: 'programs/sicas-6290',
+  listing_61336: 'programs/cucas-61336',
+  ruc_bba: 'programs/renmin-university-of-china-bachelor-db2769189aaa7a7b1fb9241a',
+  listing_8301: 'programs/cucas-8301',
+  listing_28546: 'programs/cucas-28546',
+  jiangsu_mbbs: 'programs/jiangsu-university-clinical-medicine-mbbs-bachelor',
+  listing_25758: 'programs/sicas-25758',
+  listing_30544: 'programs/sicas-30544',
+  pricing: 'pricing',
+  match: 'match',
+} as const
+export type EntryCode = keyof typeof entryPages
+
+const paths = new Map<string, EntryCode>(
+  (Object.keys(entryPages) as EntryCode[]).map(code => [entryPages[code], code]),
+)
+export function entryCode(pathname: string) {
+  return paths.get(pathname.replace(/^\/(?:en|zh|ru)\//, '').replace(/\/$/, ''))
+}

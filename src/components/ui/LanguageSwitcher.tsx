@@ -26,7 +26,7 @@ export function LanguageSwitcher({
 }: LanguageSwitcherProps) {
   const activeLanguage = languages.find((language) => language.active) ?? languages[0]
 
-  if (!activeLanguage) return null
+  if (!activeLanguage || languages.length < 2) return null
 
   return (
     <details className={cx('atlas-language-switcher', compact && 'atlas-language-switcher--compact', className)}>

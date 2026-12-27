@@ -6,7 +6,7 @@ import type { Messages } from '@/i18n/messages'
 import { getDeadlineUrgency } from '@/lib/data/deadline-urgency'
 import { formatCny, formatDate, localize } from '@/lib/data/format'
 import { coverageLabel, providerLabel } from '@/lib/data/scholarship'
-import { getScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import { getPublicScholarshipEnrichment, scholarshipReferenceLabel, scholarshipTiming } from '@/lib/data/scholarship-notices'
 import type { Scholarship } from '@/lib/data/types'
 import { selectScholarshipCurrentCycle } from '@/lib/scholarship-catalog'
 import { localizeScholarshipName } from '@/lib/scholarship-display-name'
@@ -32,10 +32,11 @@ const alertCtaLabel: Record<LaunchLocale, string> = {
 
 export function ScholarshipCard({ scholarship, locale, messages, today }: { scholarship: Scholarship; locale: LaunchLocale; messages: Messages; today: string }) {
   const decisionCopy = getDecisionExperienceCopy(locale)
-  const enrichment = getScholarshipEnrichment(scholarship.slug)
   const isStaleIdentity = scholarship.status === 'stale'
+  const enrichment = isStaleIdentity ? null : getPublicScholarshipEnrichment(scholarship.slug, today)
+  const referenceOnly = scholarship.sourceIds.length === 0 && Boolean(enrichment?.officialSourceUrl)
   const currentCycle = selectScholarshipCurrentCycle(scholarship, today)
-  const effectiveDeadline = currentCycle.deadline ?? enrichment?.deadline2027 ?? null
+  const effectiveDeadline = isStaleIdentity ? null : currentCycle.deadline ?? enrichment?.deadline2027 ?? null
   const deadlineLabels = {
     future: decisionCopy.deadlineAhead,
     closed: decisionCopy.deadlineClosed,
@@ -52,7 +53,7 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
   const deadlineLabel = effectiveDeadline
     ? deadlineLabels[effectiveState]
     : enrichment?.cycleWindowHint
-      ? (locale === 'zh' ? enrichment.cycleWindowHint.zh : enrichment.cycleWindowHint.en)
+      ? (enrichment.dateReview ? checkOfficialNotice[locale] : scholarshipTiming(enrichment, locale))
       : isStaleIdentity
         ? checkOfficialNotice[locale]
         : deadlineLabels[currentCycle.deadlineState]
@@ -82,26 +83,26 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
     fr: '¥2,500–¥3,500/mois (CSC)',
     es: '¥2,500–¥3,500/mes (CSC)',
   }
-  const resolvedTuition = scholarship.coverage.tuition !== 'unknown'
+  const resolvedTuition = isStaleIdentity ? 'unknown' : scholarship.coverage.tuition !== 'unknown'
     ? scholarship.coverage.tuition
     : (enrichment?.tuition ?? 'unknown')
   const tuitionText = resolvedTuition !== 'unknown'
     ? coverageLabel(resolvedTuition, locale)
-    : scholarship.providerType === 'csc'
+    : !isStaleIdentity && scholarship.providerType === 'csc'
       ? cscTuitionFallback[locale]
       : checkOfficialNotice[locale]
-  const resolvedStipend = scholarship.coverage.stipendCnyPerMonth ?? enrichment?.stipendCnyPerMonth ?? null
+  const resolvedStipend = isStaleIdentity ? null : scholarship.coverage.stipendCnyPerMonth ?? enrichment?.stipendCnyPerMonth ?? null
   const stipendText = resolvedStipend !== null
     ? `${formatCny(resolvedStipend, locale, '')}/mo`
     : enrichment?.stipendRangeNote
       ? (locale === 'zh' ? enrichment.stipendRangeNote.zh : enrichment.stipendRangeNote.en)
-      : scholarship.providerType === 'csc'
+      : !isStaleIdentity && scholarship.providerType === 'csc'
         ? cscStipendFallback[locale]
         : checkOfficialNotice[locale]
-  const resolvedAccommodation = scholarship.coverage.accommodation !== 'unknown'
+  const resolvedAccommodation = isStaleIdentity ? 'unknown' : scholarship.coverage.accommodation !== 'unknown'
     ? scholarship.coverage.accommodation
     : (enrichment?.accommodation ?? 'unknown')
-  const resolvedInsurance = scholarship.coverage.insurance !== 'unknown'
+  const resolvedInsurance = isStaleIdentity ? undefined : scholarship.coverage.insurance !== 'unknown'
     ? scholarship.coverage.insurance
     : enrichment?.insurance
   const universities = formatUniversityCoverage(
@@ -110,7 +111,7 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
     messages.common.all,
   )
   const displayTitle = localizeScholarshipName(scholarship, locale)
-  const officialActionHref = scholarship.status === 'verified' && scholarship.applicationUrl
+  const officialActionHref = !referenceOnly && scholarship.status === 'verified' && scholarship.applicationUrl
     ? scholarship.applicationUrl
     : enrichment?.officialSourceUrl ?? null
 
@@ -122,7 +123,7 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
       ) : null}
     </div>
     <div><h3 className="record-card__title">{displayTitle}</h3></div>
-    {scholarship.summary ? <p className="record-card__summary">{localize(scholarship.summary, locale)}</p> : null}
+    {!isStaleIdentity && scholarship.summary ? <p className="record-card__summary">{localize(scholarship.summary, locale)}</p> : null}
     <dl className={`${styles.signal} ${styles.fundingSignal}`}>
       <div>
         <dt>{messages.common.deadline}</dt>
@@ -136,6 +137,10 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
             : null}
         </dd>
       </div>
+      {enrichment?.dateReview && <div>
+        <dt>{messages.common.officialSource}</dt>
+        <dd>{scholarshipTiming(enrichment, locale)}</dd>
+      </div>}
       <div>
         <dt>{decisionCopy.fundingHighlights}</dt>
         <dd>{tuitionText} · {stipendText}</dd>
@@ -150,12 +155,13 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
     </dl>
     <div className="record-card__actions">
       <LinkButton href={`/${locale}/scholarships/${scholarship.slug}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
-      {officialActionHref ? <a className="atlas-button atlas-button--secondary atlas-button--small" href={officialActionHref} target="_blank" rel="noreferrer">
-        {scholarship.status === 'verified' ? decisionCopy.officialApplicationRoute : messages.common.officialSource} ↗
+      {officialActionHref ? <a className="atlas-button atlas-button--secondary atlas-button--small" href={officialActionHref} data-growth-event="official_open" target="_blank" rel="noreferrer">
+        {!referenceOnly && scholarship.status === 'verified' ? decisionCopy.officialApplicationRoute : messages.common.officialSource} ↗
       </a> : <Link className="text-link" href={`/${locale}/collections/csc-2027-deadlines#deadline-alert`}>{alertCtaLabel[locale]} →</Link>}
     </div>
     <div className={styles.footer}>
-      <VerificationBadge collection="scholarships" recordId={scholarship.id} status={scholarship.status} verifiedAt={enrichment?.verifiedAt ?? scholarship.verifiedAt} showDate={!isStaleIdentity || Boolean(enrichment)} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />
+      {referenceOnly ? <Badge tone="neutral">{scholarshipReferenceLabel[locale]}</Badge> :
+        <VerificationBadge collection="scholarships" recordId={scholarship.id} status={scholarship.status} verifiedAt={enrichment?.verifiedAt ?? scholarship.verifiedAt} showDate={!isStaleIdentity || Boolean(enrichment)} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />}
     </div>
   </Card>
 }

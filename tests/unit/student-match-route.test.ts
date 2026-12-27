@@ -3,7 +3,9 @@ import { POST } from '@/app/api/student-match/route'
 import { studentMatchCatalog } from '@/lib/student-matching-data'
 import type { MatchOpportunity } from '@/lib/student-matching'
 
-vi.mock('@/lib/data/load', () => ({ getCatalogData: async () => ({}) }))
+vi.mock('@/lib/data/load', () => ({ getCatalogData: async () => ({
+  universities: [{ slug: 'one' }, { slug: 'two' }, { slug: 'empty' }],
+}) }))
 vi.mock('@/lib/student-matching-data', () => ({ studentMatchCatalog: vi.fn(() => []) }))
 
 const origin = 'https://studyinchina.vercel.app'
@@ -32,6 +34,62 @@ afterEach(() => {
 })
 
 describe('mobile student match API', () => {
+  it('starts with confirmed matches even for an unscoped visitor and never presents a conflict as a match', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin)
+    vi.mocked(studentMatchCatalog).mockReturnValue([
+      { ...row, id: 'third-party', cycleId: 'listing', bestRank: 1, university: 'Ranked', verificationTier: 'collected_third_party' },
+      { ...row, id: 'official', cycleId: 'current', verificationTier: 'verified' },
+      { ...row, id: 'other-intake', cycleId: 'wrong-intake', intake: { value: '2027-spring', url: proof } },
+    ])
+    const result = await (await POST(request({ locale: 'en', profile }))).json()
+    expect(result.matches.map((match: { row: MatchOpportunity }) => match.row.id)).toEqual(['official', 'third-party'])
+    expect(result.totals).toMatchObject({ confirmed: 1, needsVerification: 1, conflicts: 1 })
+    expect(result.nearMatches[0].row.id).toBe('other-intake')
+  })
+
+  it('scopes every result to the catalog university, including near misses, without matching by display name', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin)
+    vi.mocked(studentMatchCatalog).mockReturnValue([
+      { ...row, universitySlug: 'one' },
+      { ...row, id: 'acct', name: 'Accountancy', universitySlug: 'two', cycleId: 'cross-school' },
+      { ...row, id: 'mgmt', name: 'Management', cycleId: 'unresolved', verificationTier: 'collected_third_party' },
+      { ...row, id: 'it', name: 'IT', universitySlug: 'two', cycleId: 'near-miss', budget: { value: 40000, url: proof } },
+    ])
+    const query = { locale: 'en', profile }
+    const scoped = await POST(request({ ...query, school: 'one' }))
+    expect(scoped.status).toBe(200)
+    const data = await scoped.json()
+    expect(data.totals).toEqual({ matching: 1, confirmed: 1, needsVerification: 0, conflicts: 0 })
+    expect(data.matches[0].row.universitySlug).toBe('one')
+    expect(JSON.stringify(data)).not.toMatch(/cross-school|near-miss|unresolved/)
+    expect((await (await POST(request({ ...query, school: 'empty' }))).json()).matches).toEqual([])
+    expect((await (await POST(request(query))).json()).totals.matching).toBe(3)
+    for (const school of ['made-up', 'Example University', ['one'], '../one']) {
+      expect((await POST(request({ ...query, school }))).status).toBe(400)
+    }
+  })
+
+  it('narrows the full pool by preset title before ranking, counting and suggesting alternatives', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', origin)
+    vi.mocked(studentMatchCatalog).mockReturnValue([
+      row,
+      { ...row, id: 'acct', cycleId: 'acct-27', name: 'Master of Accountancy' },
+      { ...row, id: 'undergrad', cycleId: 'ug', name: 'Accounting', degree: { value: 'bachelor', url: proof } },
+      { ...row, id: 'chinese', cycleId: 'zh', name: 'Accounting', language: { value: ['Chinese'], url: proof } },
+      { ...row, id: 'other', cycleId: 'other-27', name: 'Marketing', budget: { value: 32000, url: proof } },
+    ])
+    const query = { locale: 'en', profile, programScope: 'accounting' }
+    const result = await (await POST(request(query))).json()
+    expect(result.totals).toMatchObject({ matching: 1, confirmed: 1, conflicts: 0 })
+    expect(result.matches).toHaveLength(1)
+    expect(result.matches[0].row.id).toBe('acct')
+    expect(result.nearMatches).toEqual([])
+    const empty = await (await POST(request({ ...query, programScope: 'mbbs' }))).json()
+    expect(empty.matches).toEqual([])
+    expect(empty.totals.matching).toBe(0)
+    expect((await POST(request({ ...query, programScope: 'random input' }))).status).toBe(400)
+  })
+
   it('returns a private bounded shortlist with same-track evidence and counts by distinct program', async () => {
     vi.stubEnv('VERCEL_ENV', 'production')
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', '')

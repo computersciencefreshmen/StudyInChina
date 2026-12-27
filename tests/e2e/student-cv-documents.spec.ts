@@ -47,6 +47,9 @@ async function submitProfile(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // Exercise the fully local privacy path before navigation, including OCR.
+  // The normal beacon payload and its privacy constraints are covered in search-discovery.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }))
   await page.goto('/en/match?utm_source=whatsapp', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('dialog', { name: getReleaseAnnouncement('en').copy.title })).toHaveCount(0)
 })
@@ -95,6 +98,8 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
     await expect(page.getByText(document, { exact: true })).toBeVisible()
     await expect(page.getByRole('status').filter({ hasText: /CV read/i })).toBeVisible({ timeout: 15_000 })
     await expect(form.getByLabel('Highest completed qualification')).toHaveValue('bachelor')
+    // The suggested next degree must be visible for review before submission.
+    await expect(form.getByLabel('Target degree')).toHaveValue('master')
     await expect(form.getByLabel('Teaching language')).toHaveValue('English')
     await expect(cards).toHaveCount(0)
     expect(uploads).toEqual([])
@@ -123,7 +128,7 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
 
     expect(sensitiveRequests).toEqual([])
     expect(uploads).toEqual([{ url: '/api/student-match', body: { locale: 'en', profile: {
-      budget: '', degree: '', field: expect.any(String), intake: '', education: 'bachelor', language: 'English',
+      budget: '', degree: 'master', field: expect.any(String), intake: '', education: 'bachelor', language: 'English',
     } } }])
   })
 }
@@ -339,9 +344,16 @@ test('builds a cycle-bound 2-program material diff table and application checkli
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('heading', { name: 'Application checklist & material diff' })).toBeVisible()
-  await expect(dialog.getByRole('heading', { name: 'Deadlines, fees & official portals' })).toBeVisible()
-  await expect(dialog.getByRole('heading', { name: 'Shared materials (prepare once)' })).toBeVisible()
-  await expect(dialog.getByRole('link', { name: /official source/i }).first()).toBeVisible()
+  const selectedTiers = await cards.evaluateAll(elements => elements
+    .filter(el => el.getAttribute('data-selected') === 'true').map(el => el.getAttribute('data-verification-tier')))
+  expect(selectedTiers).toHaveLength(2)
+  const reviewed = selectedTiers.every(tier => tier === 'verified')
+  await expect(dialog.locator('#checklist-timeline')).toHaveText(reviewed
+    ? 'Deadlines, fees & official portals' : 'Deadlines, fees & sources')
+  await expect(dialog.locator('#checklist-shared')).toBeVisible()
+  await expect(dialog.getByRole('checkbox').first()).toBeVisible()
+  if (reviewed) await expect(dialog.getByRole('link', { name: /official source/i }).first()).toBeVisible()
+  else await expect(dialog.getByText('I checked the document list for this intake with the university').first()).toBeVisible()
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(dialog).toBeHidden()
 })

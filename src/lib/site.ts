@@ -53,7 +53,9 @@ export function pageMetadata(
   options: PageMetadataOptions = {},
 ): Metadata {
   const messages = getMessages(locale)
-  const suffix = title === messages.brand ? title : `${title} | ${messages.brand}`
+  // Prioritize the complete page title over an optional repeated brand.
+  const branded = `${title} | ${messages.brand}`
+  const suffix = title === messages.brand || branded.length >= 70 ? title : branded
   const localizedPath = path ? `/${locale}/${path.replace(/^\//, '')}` : `/${locale}`
   const languages = Object.fromEntries(indexedLocales.map((code) => [code, path ? `/${code}/${path.replace(/^\//, '')}` : `/${code}`]))
 

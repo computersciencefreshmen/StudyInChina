@@ -3,13 +3,13 @@ import { z } from 'zod'
 import { isPublicLocale } from '@/i18n/config'
 import { chatAboutProgramFit, evaluateProgramFit } from '@/lib/cv-minimax'
 import { stripCvContacts } from '@/lib/cv-profile'
-import { checkAndConsumeProgramFitQuota } from '@/lib/cv-program-fit-quota'
+import { deliverWithQuota } from '@/lib/cv-program-fit-quota'
 import { PROGRAM_FIELD_KEYS } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import { evaluationServiceKey } from '@/lib/billing/availability'
+import { getEvaluationCatalog } from '@/lib/billing/evaluation-catalog'
 import { consumeFeedbackRateLimit, getClientIp, hashClientIp, isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
 import { writeAnonCookie } from '@/lib/student-account'
-import { studentMatchCatalog } from '@/lib/student-matching-data'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     NextResponse.json(body, { status, headers: { ...headers, ...extraHeaders } })
   if (!isAllowedFeedbackOrigin(request.headers.get('origin'), request.url)) return reply({ error: 'forbidden' }, 403)
 
-  const key = process.env.CV_MINIMAX_API_KEY?.trim()
+  const key = evaluationServiceKey()
   if (!key) return reply({ error: 'unavailable' }, 503)
 
   const parsed = fitRequestSchema.safeParse(await readFeedbackJson(request).catch(() => null))
@@ -101,61 +101,53 @@ export async function POST(request: Request) {
     }
 
     const evaluatedOn = getTodayDate()
-    const data = await getCatalogData()
-    const rows = studentMatchCatalog(data, req.locale, evaluatedOn)
-    const opportunity = rows.find(row => row.cycleId === req.cycleId)
+    const { byCycle } = await getEvaluationCatalog(req.locale, evaluatedOn)
+    const opportunity = byCycle.get(req.cycleId)
     if (!opportunity) return reply({ error: 'not_found' }, 404)
-
-    const quota = await checkAndConsumeProgramFitQuota({
-      request,
-      cycleId: req.cycleId,
-      action: isChat ? 'chat' : 'evaluate',
-    })
-    if (!quota.allowed) {
-      return reply(quota.body, quota.status, quota.headers)
-    }
-
-    const attachAnonCookie = (response: NextResponse) => {
-      if (quota.anonCookieValue) {
-        writeAnonCookie(response, quota.anonCookieValue)
-      }
-      return response
-    }
 
     const safeExcerpt = req.excerpt ? stripCvContacts(req.excerpt).trim() : undefined
     const safeNotes = req.supplementaryNotes
       ?.map(item => stripCvContacts(item).replaceAll('[removed]', '').trim())
       .filter(Boolean)
 
-    if (isChat) {
-      const safeHistory = req.history
-        .map(turn => ({
-          role: turn.role,
-          content: stripCvContacts(turn.content).replaceAll('[removed]', '').trim(),
-        }))
-        .filter(turn => Boolean(turn.content))
-      const chat = await chatAboutProgramFit({
-        locale: req.locale,
-        profile: req.profile,
-        academicExcerpt: safeExcerpt,
-        supplementaryNotes: safeNotes,
-        priorEvaluation: req.priorEvaluation,
-        history: safeHistory,
-        message: cleanMessage,
-        promptHint: req.promptHint,
-        opportunity,
-      }, key)
-      return attachAnonCookie(reply({ chat, evaluatedOn, model: 'MiniMax-M4' }, 200))
-    }
+    const quota = await deliverWithQuota({
+      request, cycleId: req.cycleId, action: isChat ? 'chat' : 'evaluate',
+      generate: async () => {
+        if (isChat) {
+          const safeHistory = req.history
+            .map(turn => ({
+              role: turn.role,
+              content: stripCvContacts(turn.content).replaceAll('[removed]', '').trim(),
+            }))
+            .filter(turn => Boolean(turn.content))
+          const chat = await chatAboutProgramFit({
+            locale: req.locale,
+            profile: req.profile,
+            academicExcerpt: safeExcerpt,
+            supplementaryNotes: safeNotes,
+            priorEvaluation: req.priorEvaluation,
+            history: safeHistory,
+            message: cleanMessage,
+            promptHint: req.promptHint,
+            opportunity,
+          }, key)
+          return { chat }
+        }
 
-    const evaluation = await evaluateProgramFit({
-      locale: req.locale,
-      profile: req.profile,
-      academicExcerpt: safeExcerpt,
-      supplementaryNotes: safeNotes,
-      opportunity,
-    }, key)
-    return attachAnonCookie(reply({ evaluation, evaluatedOn, model: 'MiniMax-M4' }, 200))
+        const evaluation = await evaluateProgramFit({
+          locale: req.locale,
+          profile: req.profile,
+          academicExcerpt: safeExcerpt,
+          supplementaryNotes: safeNotes,
+          opportunity,
+        }, key)
+        return { evaluation }
+      },
+    })
+    if (!quota.allowed) return reply(quota.body, quota.status, quota.headers)
+    const response = reply({ ...quota.value, evaluatedOn, model: 'MiniMax-M4' }, 200)
+    if (quota.anonCookieValue) writeAnonCookie(response, quota.anonCookieValue)
+    return response
   } catch (error) {
     const rawCode = error instanceof Error ? error.message : ''
     const safeCode = /^cv_provider_[a-z0-9_]{1,40}$/u.test(rawCode) ? rawCode : 'internal_error'

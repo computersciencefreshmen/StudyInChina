@@ -26,6 +26,7 @@ import {
 } from '@/components/features/PricingCheckoutClient'
 import { launchLocales } from '@/i18n/config'
 import { getPricingCheckoutCopy, getPricingPageCopy } from '@/i18n/pricing-terms'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import * as freshness from '@/lib/data/freshness'
 import { NATIVE_APP_UA_TOKEN } from '@/lib/mobile/native-bridge'
 
@@ -120,8 +121,8 @@ describe('Milestone 3: Pricing copy, 305 universities & direct Paddle checkout',
 
     const enKeys = Object.keys(getPricingCheckoutCopy('en')).sort()
     for (const locale of launchLocales) {
-      const pageCopy = getPricingPageCopy(locale)
-      const checkoutCopy = getPricingCheckoutCopy(locale)
+      const pageCopy = getPricingPageCopy(locale, 305)
+      const checkoutCopy = getPricingCheckoutCopy(locale, 305)
 
       expect(pageCopy.freeTier.features[0]).toContain('305')
       expect(pageCopy.freeTier.features[0]).not.toContain('285+')
@@ -145,7 +146,9 @@ describe('Milestone 3: Pricing copy, 305 universities & direct Paddle checkout',
     )
     const doc = new DOMParser().parseFromString(markup, 'text/html')
 
-    expect(markup).toContain('305 Chinese universities')
+    const { universities } = await getUnifiedCatalogData()
+    expect(markup).toContain(`${universities.length} Chinese universities`)
+    expect(doc.querySelector('[data-testid="pricing-coverage"]')?.getAttribute('data-public-schools')).toBe(String(universities.length))
     expect(markup).not.toContain('285+')
     expect(markup).toContain('$0')
     expect(markup).toContain('$9.90')

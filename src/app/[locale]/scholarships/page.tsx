@@ -1,3 +1,5 @@
+import { CatalogResetNotice } from '@/components/features/CatalogResetNotice'
+import { DirectorySchema } from '@/components/features/DirectorySchema'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ScholarshipExplorerV2 } from '@/components/features/ScholarshipExplorerV2'
@@ -46,6 +48,7 @@ export default async function ScholarshipsPage({
   const cscCollection = getCollectionsHubCopy(locale).cards['csc-scholarship-universities']
 
   return <>
+    <DirectorySchema locale={locale} section="scholarships" title={messages.scholarships.title} description={messages.scholarships.intro} />
     <PageHero
       variant="compact"
       className="catalog-hero"
@@ -56,6 +59,7 @@ export default async function ScholarshipsPage({
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section catalog-top">
+      {filters.cursor && result.page === 1 && !result.filters.cursor && <CatalogResetNotice locale={locale} />}
       <div className={styles.noticeStack}>
         <div className={styles.verificationPair}>
           <DiscoveryNotice locale={locale} />

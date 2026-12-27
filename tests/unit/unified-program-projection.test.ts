@@ -6,6 +6,7 @@ import { getCatalogData } from '@/lib/data/load'
 import { getProgramFeedIndex, getProgramFeedRecord } from '@/lib/program-feed'
 import { combineProgramRecords, queryUnifiedPrograms, resolveUnifiedProgram } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
+import { CatalogRepositoryError, ProgramFeedTransportError } from '@/lib/catalog/types'
 
 vi.mock('@/lib/data/load', () => ({ getCatalogData: vi.fn() }))
 vi.mock('@/lib/program-feed', () => ({ getProgramFeedIndex: vi.fn(), getProgramFeedRecord: vi.fn() }))
@@ -53,6 +54,34 @@ describe('bounded unified programme projection', () => {
     const result = combineProgramRecords(freezeSnapshot(directory()), [record(), { ...record(), name: 'Another offering' }], today, 'collision')
     expect(result.items).toHaveLength(2)
     expect(result.bySlug.get('source-a')).toBe(result.items[0])
+  })
+
+  it('keeps published navigation during a transport outage but never trusts invalid, stale or missing details', async () => {
+    const data = freezeSnapshot(directory()), rows = [record(), record('source-b')]
+    const feed = { programs: rows, revision: 'active', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: 2, schoolCount: 1, sourceCount: 1 } }
+    const index = vi.mocked(getProgramFeedIndex).mockResolvedValue(feed)
+    const failure = new CatalogRepositoryError('PROGRAM_DETAIL_UNAVAILABLE', 'network',
+      { cause: new ProgramFeedTransportError('transport') })
+    const detail = vi.mocked(getProgramFeedRecord).mockRejectedValue(failure)
+    const page = () => resolveUnifiedProgram('source-b', today, data, { allowSummary: true })
+    await expect(resolveUnifiedProgram('source-b', today, data)).rejects.toThrow('network')
+    const summary = await page()
+    expect(summary?.canonical).toBe('source-a')
+    expect(summary?.item).toMatchObject({ detailState: 'summary', collected: { name: 'History' } })
+    if (!summary || !('collected' in summary.item)) throw Error('missing public summary')
+    expect(summary.item.collected.fields).toEqual({ degree: 'Bachelor', language: 'English' })
+    expect(summary.item.sources).toEqual([summary.item.collected])
+    expect(summary.item.sourceDeclared).toBeUndefined()
+    expect(summary.item.scholarshipLinkage).toBeUndefined()
+    index.mockResolvedValueOnce(feed).mockResolvedValueOnce({ ...feed, revision: 'changed' })
+    await expect(page()).rejects.toThrow('network')
+    detail.mockRejectedValueOnce(new CatalogRepositoryError('PROGRAM_DETAIL_UNAVAILABLE', 'integrity'))
+    await expect(page()).rejects.toThrow('integrity')
+    detail.mockResolvedValueOnce(undefined)
+    expect(await page()).toBeUndefined()
+    detail.mockResolvedValueOnce(rows[0])
+    expect((await page())?.item).not.toHaveProperty('detailState')
   })
 
   it('keeps alias detail resolution while rejecting unavailable new inputs instead of using cached results', async () => {

@@ -21,16 +21,17 @@ export type MaterialCategory = typeof MATERIAL_CATEGORIES[number]
 const categoryRules: Array<[Exclude<MaterialCategory, 'other'>, RegExp]> = [
   ['passport', /passport|护照/iu],
   ['diploma_transcript', /diploma|degree certificate|transcript|graduation certificate|pre-graduation|highest diploma|学历|学位证|毕业证|成绩单|在读证明|预毕业/iu],
-  ['exam_score', /\bCSCA\b|\bGRE\b|\bGMAT\b|SAT\b|ACT\b|entrance exam|统一考试|入学考试/iu],
-  ['language_proof', /\bHSK\b|\bIELTS\b|\bTOEFL\b|Duolingo|language proficiency|language certificate|汉语(?:水平|培训|等级)|英语(?:水平|成绩)|语言(?:证明|成绩|证书)/iu],
+  // Endings of "contact" and "exact" must never introduce an ACT requirement.
+  ['exam_score', /\b(?:CSCA|GRE|GMAT|SAT|ACT)\b|entrance exam|统一考试|入学考试/iu],
+  ['language_proof', /\bHSK\b|\bIELTS\b|\bTOEFL\b|Duolingo|(?:language|English|Chinese)[ -](?:proficiency|certificate|proof)|汉语(?:水平|培训|等级)|英语(?:水平|成绩)|语言(?:证明|成绩|证书)/iu],
   ['recommendation', /recommendation|reference letter|referee|推荐信|推荐人/iu],
-  ['statement_plan', /study plan|research proposal|personal statement|motivation letter|cv\b|resume|学习计划|研究计划|个人陈述|简历/iu],
+  ['statement_plan', /study plan|research (?:plan|proposal)|personal statement|motivation letter|\bcv\b|resume|学习计划|研究计划|个人陈述|简历/iu],
   ['photo', /\bphoto\b|photograph|证件照|照片|免冠/iu],
   ['non_criminal', /non-?criminal|no criminal|police clearance|无犯罪/iu],
   ['physical_exam', /physical examination|medical|health form|health report|体检|体格检查/iu],
   ['financial_proof', /financial|bank statement|sponsor|guarantor|deposit|经济(?:证明|担保)|资金证明|存款|担保人/iu],
   ['guardian_visa', /guardian|under 18|visa|residence permit|jw202|监护|未满\s*18|签证|居留许可|在华/iu],
-  ['application_form_fee', /application form|online application|application fee|报名费|申请费|申请表|报名系统|补充信息表/iu],
+  ['application_form_fee', /application form|online (?:[\w-]+ ){0,3}application|application fee|报名费|申请费|申请表|报名系统|补充信息表/iu],
 ]
 
 export function classifyMaterialCategories(text: string): MaterialCategory[] {

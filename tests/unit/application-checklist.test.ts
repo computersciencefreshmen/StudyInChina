@@ -61,6 +61,13 @@ describe('cycle-bound application checklist and material diff', () => {
   it('classifies bilingual material lines into canonical categories cleanly', () => {
     expect(classifyMaterialCategories('有效期大于12个月的护照信息页')).toContain('passport')
     expect(classifyMaterialCategories('CSCA 理科中文与数学成绩单')).toContain('exam_score')
+    for (const clause of ['Confirm the exact cutoff', 'Include contact details', 'Attach the project abstract']) {
+      expect(classifyMaterialCategories(clause)).not.toContain('exam_score')
+    }
+    expect(classifyMaterialCategories('SAT or ACT scores')).toContain('exam_score')
+    expect(classifyMaterialCategories('English-proficiency proof')).toContain('language_proof')
+    expect(classifyMaterialCategories('study/research plan')).toContain('statement_plan')
+    expect(classifyMaterialCategories('online XJTU international-student application')).toContain('application_form_fee')
     expect(classifyMaterialCategories('Custom campus housing intent form')).toEqual(['other'])
   })
 

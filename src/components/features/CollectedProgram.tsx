@@ -5,11 +5,20 @@ import type { CollectedProgramItem } from '@/lib/unified-programs'
 import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 import { getProgramTranslations } from '@/lib/program-translations'
 import { collectedDisplayName } from '@/lib/program-display-name'
-import { containsHan, localize, localizeProgramText } from '@/lib/data/format'
+import { containsHan, formatDate, localize, localizeProgramText } from '@/lib/data/format'
+import { collectedProgramNotice } from '@/lib/data/university-notices'
+import { getTodayDate } from '@/lib/data/freshness'
 import { Badge, Card, LinkButton, PageHero } from '@/components/ui'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getLifecycleCopy } from '@/i18n/lifecycle'
 import { degreeLabels } from '@/lib/data/labels'
+import { classifyProgramField } from '@/lib/data/fields'
+import { programMatchHref } from '@/lib/cases/program-intent'
+import { schoolBrowseHref } from '@/lib/university-admissions'
+import { siteUrl } from '@/lib/site'
+import { serializeJsonLd } from '@/lib/seo/json-ld'
+import { admissionsCopy } from '@/i18n/university-admissions'
+import { ProgramExample } from './ProgramExample'
 import { FavoriteButton } from './FavoriteButton'
 import { getMessages } from '@/i18n/messages'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
@@ -86,6 +95,14 @@ export function programSourceText(locale: LaunchLocale) {
 }
 
 type CollectedCardProps = { item: CollectedProgramItem; locale: LaunchLocale; messages: Messages }
+function matchHref(item: CollectedProgramItem, locale: LaunchLocale) {
+  return programMatchHref(locale, {
+    school: item.university?.slug, degree: item.degree, languages: item.languages,
+    name: item.collected.name, slug: item.collected.id,
+    field: classifyProgramField({ name: { en: item.collected.name }, degreeLevel: item.degree ?? 'other', discipline: 'other' }),
+  })
+}
+
 export function CollectedProgramCard(props: CollectedCardProps) {
   const title = localizeProgramText(props.item.collected.name, props.locale)
   if (props.locale !== 'en' || !containsHan(title)) return <CollectedCard {...props} title={title} />
@@ -132,17 +149,56 @@ function CollectedCard({ item, locale, messages, title }: CollectedCardProps & {
     <div className="record-card__actions">
       <LinkButton href={`/${locale}/programs/${encodeURIComponent(record.id)}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
       <FavoriteButton programId={record.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
-      <Link className="text-link" href={`/${locale}/match`}>{matchNavCopy(locale).checkFit} →</Link>
+      <Link className="text-link" prefetch={false} href={matchHref(item, locale)}>{matchNavCopy(locale).checkFit} →</Link>
       {publicSourceHref(record.sourceUrl) ? <a className="text-link" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">{t.source} ↗</a> : null}
     </div>
   </Card>
 }
 
-export async function CollectedProgramDetail({ item, locale }: { item: CollectedProgramItem; locale: LaunchLocale }) {
+const detailUnavailable = {
+  en: 'The full listing is temporarily unavailable. Check fees and dates with the university or compare similar programs.',
+  zh: '完整详情暂时无法加载。请向学校核实费用与日期，也可以先比较同类项目。',
+  ru: 'Полная информация временно недоступна. Уточните стоимость и сроки в вузе или сравните похожие программы.',
+  de: 'Die vollständigen Angaben sind vorübergehend nicht verfügbar. Prüfen Sie Gebühren und Fristen bei der Hochschule oder vergleichen Sie ähnliche Studiengänge.',
+  fr: 'La fiche complète est momentanément indisponible. Vérifiez les frais et les dates auprès de l’université ou comparez des formations similaires.',
+  es: 'La ficha completa no está disponible en este momento. Consulta las fechas y tasas con la universidad o compara otros programas.',
+}
+
+export async function CollectedProgramDetail({ item, locale, today = getTodayDate() }: {
+  item: CollectedProgramItem; locale: LaunchLocale; today?: string
+}) {
+  const notice = collectedProgramNotice(item, locale, today)
   const record = item.collected, t = programSourceText(locale)
   const lifecycleCopy = getLifecycleCopy(locale)
   const messages = getMessages(locale)
+  const official = item.university?.admissionsUrl || item.university?.officialUrl
+  const schoolName = item.university ? localize(item.university.name, locale) : record.schoolName
+  if (item.detailState === 'summary') {
+    return <section data-program-detail data-program-detail-state="summary" className="atlas-container atlas-section">
+      <PageHero variant="compact" title={localizeProgramText(record.name, locale)} description={schoolName}
+        eyebrow={[record.fields.degree, record.fields.language].filter(Boolean).join(' · ')}
+        actions={<><LinkButton href={matchHref(item, locale)} variant="ghost" size="small">{matchNavCopy(locale).checkFit} →</LinkButton>
+          <Link className="text-link" href={item.university ? schoolBrowseHref(locale, item.university) : `/${locale}/programs`}>← {t.back}</Link></>} />
+      <aside role="status" className="notice" data-nosnippet="">
+        <p>{detailUnavailable[locale]}</p>
+        {official?.startsWith('https://') && <a data-growth-event="official_open" href={official} target="_blank" rel="noreferrer">
+          {admissionsCopy[locale].source} ↗</a>}
+      </aside>
+      <ProgramSourceReferences sources={item.sources.filter(source => publicSourceHref(source.sourceUrl))} locale={locale} />
+    </section>
+  }
   const [translations, title] = await Promise.all([getProgramTranslations(record, locale), collectedDisplayName(record, locale)])
+  const page = new URL(`/${locale}/programs/${encodeURIComponent(record.id)}`, siteUrl).href
+  // This is an attributed directory entry. Do not represent copied fees,
+  // deadlines or applications as an official course or a product offer.
+  const reference = {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': page + '#reference',
+    url: page, inLanguage: locale, name: title + ' · ' + schoolName, description: t.notice,
+    isPartOf: { '@id': siteUrl.origin + '/#website-' + locale },
+    ...(publicSourceHref(record.sourceUrl) ? { isBasedOn: record.sourceUrl } : {}),
+    ...(notice && { citation: { '@type': 'CreativeWork', name: notice.title, url: notice.url } }),
+    ...(official?.startsWith('https://') ? { about: { '@type': 'CollegeOrUniversity', name: schoolName, url: official } } : {}),
+  }
   const facts = ['degree', 'language', 'duration', 'startDate', 'deadline', 'tuition', 'applicationFee', 'providerServiceFee'] as const
   const sections = ['description', 'requirements', 'materials', 'fees'] as const
   const hasSourceDeclaredTiming = Boolean(
@@ -154,14 +210,33 @@ export async function CollectedProgramDetail({ item, locale }: { item: Collected
     ),
   )
   return <>
-    <PageHero variant="compact" title={title} description={item.university ? localize(item.university.name, locale) : record.schoolName}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(reference) }} />
+    <PageHero variant="compact" title={title} description={schoolName}
       eyebrow={record.fields.degree || undefined}
       meta={<><Badge tone="blue">{t.collected}</Badge>{hasSourceDeclaredTiming ? <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge> : null}<span>{record.provider}</span></>}
       actions={<><FavoriteButton programId={record.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
-        <LinkButton href={`/${locale}/match`} variant="ghost" size="small">{matchNavCopy(locale).checkFit} →</LinkButton>
+        <LinkButton href={matchHref(item, locale)} variant="ghost" size="small">{matchNavCopy(locale).checkFit} →</LinkButton>
+        {item.university && <Link className="text-link" href={schoolBrowseHref(locale, item.university)}>
+          {localize(item.university.name, locale)} →
+        </Link>}
         <Link className="text-link" href={programConsultationHref(locale, record.id)}>{consultationLabels[locale]}</Link>
         <Link className="text-link" href={`/${locale}/programs`}>← {t.back}</Link></>} />
     <section className={`atlas-container atlas-section ${styles.workspace}`} data-program-detail data-source-status="source-collected">
+      {notice && <aside className="notice" data-program-official-note>
+        <strong>{notice.title}</strong>
+        <p>{notice.answer}</p>
+        <a href={notice.url} target="_blank" rel="noreferrer" data-growth-event="official_open" className="text-link">
+          {admissionsCopy[locale].source} ↗
+        </a>
+        <small> · {messages.common.sourcesLastChecked} <time dateTime={notice.checked}>{formatDate(notice.checked, locale, '—')}</time></small>
+      </aside>}
+      <aside className="notice" data-testid="program-attribution">
+        <strong>{t.source} · {record.provider}</strong>
+        <p>{t.notice}</p>
+        {official?.startsWith('https://') && <a href={official} target="_blank" rel="noreferrer"
+          data-growth-event="official_open" className="text-link">{admissionsCopy[locale].source} ↗</a>}
+      </aside>
+      <ProgramExample locale={locale} languages={item.languages} degree={item.degree} name={record.name} slug={record.id} />
       {item.scholarshipLinkage?.kind === 'university_scope' ? (
         <aside className="notice" data-scholarship-linkage="university_scope" style={{ marginBlockEnd: '1rem' }}>
           <strong>{lifecycleCopy.universityScopedScholarship}</strong>
@@ -176,13 +251,13 @@ export async function CollectedProgramDetail({ item, locale }: { item: Collected
       <div className={styles.detailLayout}>
         <div className={styles.detailMain}>
           <section className={styles.detailSection}><h2>{t.overview}</h2><dl className={styles.detailFacts}>
-            {facts.map(key => <div key={key}><dt>{t[key]}</dt><dd>{record.fields[key] || t.unknown}
+            {facts.map(key => <div key={key} data-nosnippet={['startDate', 'deadline', 'tuition', 'applicationFee', 'providerServiceFee'].includes(key) ? '' : undefined}><dt>{t[key]}</dt><dd>{record.fields[key] || t.unknown}
               {record.fieldSources?.[key] && <small> · <a href={record.fieldSources[key].url} target="_blank" rel="noreferrer">{t.source} · {record.fieldSources[key].collectedAt.slice(0, 10)}</a></small>}
             </dd></div>)}
           </dl></section>
           {sections.filter(key => record.fields[key]).map(key => {
             const translated = key === 'fees' ? undefined : translations[key]
-            return <section key={key} className={styles.detailSection} data-program-section={key}
+            return <section key={key} className={styles.detailSection} data-program-section={key} data-nosnippet=""
               data-translation-status={key === 'fees' ? 'source' : translated?.method === 'minimax' ? 'ai' : translated?.method || 'pending'}>
               <h2>{t[key]}</h2>
               {record.fieldSources?.[key] && <small><a href={record.fieldSources[key].url} target="_blank" rel="noreferrer">{t.source} · {record.fieldSources[key].collectedAt.slice(0, 10)}</a></small>}
@@ -205,7 +280,6 @@ export async function CollectedProgramDetail({ item, locale }: { item: Collected
           <dl>{record.fetchedAt ? <div><dt>{t.captured}</dt><dd>{record.fetchedAt}</dd></div> : null}
             {record.sourceUpdatedAt ? <div><dt>{t.updated}</dt><dd>{record.sourceUpdatedAt}</dd></div> : null}</dl>
           {publicSourceHref(record.sourceUrl) ? <a className="text-link" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">{t.source} ↗</a> : null}
-          <p>{t.notice}</p>
           {title !== record.name && <details><summary>{t.original}</summary><p>{record.name}</p></details>}
           {item.sources.filter(source => source.id !== record.id).map(source => <p key={source.id}><a className="text-link" href={source.sourceUrl} target="_blank" rel="noopener noreferrer">{source.provider} ↗</a>{source.fetchedAt ? ` · ${source.fetchedAt.slice(0, 10)}` : ''}</p>)}
         </aside>

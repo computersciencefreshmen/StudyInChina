@@ -269,6 +269,10 @@ export function classifyProgramField(program: Pick<Program, 'name' | 'degreeLeve
   for (const rule of RULES) {
     if (rule.patterns.some((pattern) => pattern.test(searchableName))) return rule.field
   }
+  // Some directory entries use only the degree abbreviation (e.g. MBBS in English).
+  // Prefer a named subject and never infer this from a non-bachelor listing.
+  if (program.degreeLevel === 'bachelor' && /\bm\.?b\.?b\.?s\b/i.test(searchableName)) return 'medicine-health'
+  if (program.degreeLevel === 'bachelor' && /\bb\.?b\.?a\b/i.test(searchableName)) return 'business-economics'
   return 'interdisciplinary'
 }
 

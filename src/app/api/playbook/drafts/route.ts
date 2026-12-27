@@ -1,25 +1,19 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { isPublicLocale, type LaunchLocale } from '@/i18n/config'
-import {
-  computeUpgradeQuote,
-  getEntitlements,
-  saveEntitlementAndRefreshCache,
-} from '@/lib/billing/entitlements'
-import { getDurableLedger } from '@/lib/billing/ledger'
-import { TIER2_PLAYBOOK_SLOTS_LIMIT } from '@/lib/billing/types'
+import { deliverWithQuota } from '@/lib/cv-program-fit-quota'
 import { generatePlaybookDrafts } from '@/lib/cv-minimax'
 import { stripCvContacts } from '@/lib/cv-profile'
 import { PROGRAM_FIELD_KEYS } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getCatalogData } from '@/lib/data/load'
+import { evaluationServiceKey } from '@/lib/billing/availability'
+import { getEvaluationCatalog } from '@/lib/billing/evaluation-catalog'
 import {
   consumeFeedbackRateLimit,
   isAllowedFeedbackOrigin,
   readFeedbackJson,
 } from '@/lib/feedback'
 import { loadStudentSession } from '@/lib/student-account'
-import { studentMatchCatalog } from '@/lib/student-matching-data'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -89,53 +83,6 @@ export async function POST(request: Request) {
   const subject = resolveSessionSubject(session)
 
   try {
-    const ledger = getDurableLedger()
-    const entitlement = await getEntitlements(subject, ledger)
-
-    if (entitlement.status === 'suspended_clawback') {
-      return reply({ error: 'clawback_suspended', code: 'clawback_suspended' }, 402)
-    }
-
-    const paidActive = Boolean(entitlement.paidUntil && Date.parse(entitlement.paidUntil) > Date.now())
-    const isTier2 = entitlement.tier === 'tier2_season' && paidActive
-    const isTier1ForCycle = entitlement.tier === 'tier1_single'
-      && paidActive
-      && entitlement.unlockedCycleIds.includes(req.cycleId)
-
-    if (isTier2) {
-      const slotsLimit = entitlement.playbookSlotsLimit > 0
-        ? entitlement.playbookSlotsLimit
-        : TIER2_PLAYBOOK_SLOTS_LIMIT
-      if (
-        !entitlement.playbookCycleIds.includes(req.cycleId)
-        && entitlement.playbookCycleIds.length >= slotsLimit
-      ) {
-        return reply({
-          error: 'playbook_slots_full',
-          code: 'playbook_slots_full',
-          slotsUsed: entitlement.playbookCycleIds.length,
-          slotsLimit,
-        }, 402)
-      }
-    } else if (!isTier1ForCycle) {
-      if (entitlement.tier === 'tier1_single' && paidActive) {
-        const quote = await computeUpgradeQuote(ledger, subject)
-        return reply({
-          error: 'upgrade_required',
-          code: 'upgrade_required',
-          tier: 'tier1_single',
-          upgradeEligible: true,
-          unusedCreditCents: quote.unusedCreditCents,
-        }, 402)
-      }
-
-      return reply({
-        error: 'upgrade_required',
-        code: 'upgrade_required',
-        tier: 'otp_free',
-      }, 402)
-    }
-
     const subjectLimit = await consumeFeedbackRateLimit(`playbook-drafts:${subject}`, { limit: 40 })
     if (!subjectLimit.allowed) {
       return reply({ error: 'rate_limited', retryAfterSeconds: subjectLimit.retryAfterSeconds }, 429, {
@@ -151,22 +98,10 @@ export async function POST(request: Request) {
     }
 
     const generatedOn = getTodayDate()
-    const data = await getCatalogData()
-    const rows = studentMatchCatalog(data, locale, generatedOn)
-    const opportunity = rows.find(row => row.cycleId === req.cycleId)
+    const { byCycle } = await getEvaluationCatalog(locale, generatedOn)
+    const opportunity = byCycle.get(req.cycleId)
     if (!opportunity) {
       return reply({ error: 'not_found', code: 'not_found' }, 404)
-    }
-
-    if (isTier2 && !entitlement.playbookCycleIds.includes(req.cycleId)) {
-      await saveEntitlementAndRefreshCache(ledger, {
-        ...entitlement,
-        playbookCycleIds: [...entitlement.playbookCycleIds, req.cycleId],
-        unlockedCycleIds: entitlement.unlockedCycleIds.includes(req.cycleId)
-          ? entitlement.unlockedCycleIds
-          : [...entitlement.unlockedCycleIds, req.cycleId],
-        updatedAt: new Date().toISOString(),
-      })
     }
 
     const safeExcerpt = req.excerpt ? stripCvContacts(req.excerpt).trim() : undefined
@@ -174,16 +109,19 @@ export async function POST(request: Request) {
       ?.map(item => stripCvContacts(item).replaceAll('[removed]', '').trim())
       .filter(Boolean)
 
-    const draft = await generatePlaybookDrafts({
-      locale,
-      draftKind: req.draftKind,
-      profile: req.profile,
-      academicExcerpt: safeExcerpt,
-      supplementaryNotes: safeNotes,
-      opportunity,
-    }, process.env.CV_MINIMAX_API_KEY?.trim())
-
-    return reply({ draft, generatedOn }, 200)
+    const quota = await deliverWithQuota({
+      request, cycleId: req.cycleId, action: 'draft', session,
+      generate: () => generatePlaybookDrafts({
+        locale,
+        draftKind: req.draftKind,
+        profile: req.profile,
+        academicExcerpt: safeExcerpt,
+        supplementaryNotes: safeNotes,
+        opportunity,
+      }, evaluationServiceKey()),
+    })
+    if (!quota.allowed) return reply(quota.body, quota.status, quota.headers)
+    return reply({ draft: quota.value, generatedOn }, 200)
   } catch (error) {
     const rawCode = error instanceof Error ? error.message : ''
     const safeCode = /^cv_provider_[a-z0-9_]{1,40}$/u.test(rawCode) ? rawCode : 'internal_error'

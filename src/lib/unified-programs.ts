@@ -30,8 +30,10 @@ import {
   type ProgramCatalogItem,
 } from './program-catalog'
 import { getProgramFeedIndex, getProgramFeedRecord } from './program-feed'
+import { CatalogRepositoryError, ProgramFeedTransportError } from './catalog/types'
 import { programWithdrawalReason } from './program-publication-policy.mjs'
 import type { ThirdPartyProgram } from './third-party-programs'
+import type { CollectedProgramItem } from './catalog/unified-program-types'
 
 // Public API of the unified programme catalogue. Implementation lives in ./catalog/unified-program-*.
 export type {
@@ -259,7 +261,9 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
   return queryUnifiedProgramData(data, feed.programs, filters, today, unifiedCatalogRevision(data, feed.revision, today))
 }
 
-export async function resolveUnifiedProgram(slug: string, today: string, catalogData?: DataBundle) {
+export async function resolveUnifiedProgram(
+  slug: string, today: string, catalogData?: DataBundle, options?: { allowSummary?: boolean },
+) {
   const [data, feed] = await Promise.all([catalogData ?? loadDefaultCatalogData(today), getProgramFeedIndex()])
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const combined = combineProgramRecords(data, feed.programs, today, revision)
@@ -283,7 +287,27 @@ export async function resolveUnifiedProgram(slug: string, today: string, catalog
 
   if ('collected' in item) {
     const excludedCollectedIds = loadExcludedCollectedIds()
-    const record = await getProgramFeedRecord(item.collected.id)
+    const original = item.collected
+    let record: ThirdPartyProgram | undefined
+    try {
+      record = await getProgramFeedRecord(original.id)
+    } catch (error) {
+      // The public page can use the published index for navigation. APIs, paid
+      // evaluations and comparisons still require complete details.
+      if (!options?.allowSummary || !(error instanceof CatalogRepositoryError)
+        || error.code !== 'PROGRAM_DETAIL_UNAVAILABLE' || !(error.cause instanceof ProgramFeedTransportError)
+        || (await getProgramFeedIndex()).revision !== feed.revision) throw error
+      if (original.status !== 'extracted' || programWithdrawalReason(original) || excludedCollectedIds.has(original.id)) return undefined
+      const { degree, language } = original.fields
+      const summary: ThirdPartyProgram = {
+        ...original, fields: { degree, language }, fieldSources: undefined,
+      }
+      const summaryItem: CollectedProgramItem = {
+        collected: summary, sources: [summary], university: item.university, degree: item.degree,
+        languages: item.languages, detailState: 'summary',
+      }
+      return { canonical, revision, item: summaryItem }
+    }
     if (!record || record.status !== 'extracted' || programWithdrawalReason(record) || excludedCollectedIds.has(record.id)) return undefined
     const degree = item.degree ?? recoverCollectedDegree(record)
     return {

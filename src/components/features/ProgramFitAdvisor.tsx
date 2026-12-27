@@ -17,6 +17,8 @@ import type { StudentProfile } from '@/lib/student-matching'
 import { Button } from '@/components/ui'
 import { InlineOtpModal } from './InlineOtpModal'
 import { PaywallPricingDrawer } from './PaywallPricingDrawer'
+import { useInquiryOnly } from './PlanAvailability'
+import { matchEvidence } from '@/i18n/match-evidence'
 import { PlaybookPanel, type PlaybookSessionView } from './PlaybookPanel'
 import styles from './StudentMatch.module.css'
 
@@ -124,6 +126,7 @@ export function ProgramFitAdvisor({
 }) {
   const r = matchResultsCopy(locale)
   const bp = getBillingPlaybookCopy(locale)
+  const inquiryOnly = useInquiryOnly()
   const [activeHint, setActiveHint] = useState<ProgramFitQuickPromptId | undefined>(undefined)
   const [noteCategory, setNoteCategory] = useState<ProgramFitFactCategory>('other')
   const [noteText, setNoteText] = useState('')
@@ -294,7 +297,7 @@ export function ProgramFitAdvisor({
               )}
               {isPaywallCode(evalError) && onOpenPaywall && (
                 <Button size="small" variant="secondary" onClick={() => onOpenPaywall(evalError)}>
-                  {bp.paywall.tier2Cta}
+                  {inquiryOnly ? matchEvidence[locale].ask : bp.paywall.tier2Cta}
                 </Button>
               )}
             </div>
@@ -330,7 +333,7 @@ export function ProgramFitAdvisor({
               )}
               {isPaywallCode(evalError) && onOpenPaywall && (
                 <Button size="small" variant="secondary" onClick={() => onOpenPaywall(evalError)}>
-                  {bp.paywall.tier2Cta}
+                  {inquiryOnly ? matchEvidence[locale].ask : bp.paywall.tier2Cta}
                 </Button>
               )}
             </div>
@@ -477,7 +480,7 @@ export function ProgramFitAdvisor({
             )}
             {isPaywallCode(chatError) && onOpenPaywall && (
               <Button size="small" variant="secondary" onClick={() => onOpenPaywall(chatError)}>
-                {bp.paywall.tier2Cta}
+                {inquiryOnly ? matchEvidence[locale].ask : bp.paywall.tier2Cta}
               </Button>
             )}
           </div>

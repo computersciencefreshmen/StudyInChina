@@ -359,6 +359,7 @@ export class CreemPaymentProvider implements PaymentProvider {
       return {
         provider: 'creem',
         providerEventId,
+        providerSessionId: nonEmptyString(data.id) || undefined,
         eventType: 'checkout.completed',
         sku,
         subject,

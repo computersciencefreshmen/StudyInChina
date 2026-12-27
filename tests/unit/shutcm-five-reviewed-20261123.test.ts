@@ -14,24 +14,26 @@ import { getApplicationState } from '@/lib/data/admission'
 
 const day = '2026-11-23', school = 'uni-shanghai-university-of-traditional-chinese-medicine'
 const bundle = loadMaintenanceBundle(process.cwd()), ids = Object.keys(review.programmeEvidence)
+// The five programmes were rechecked on 27 December. Replay November's
+// original publication with that release's parent dates and identity hashes.
+const released = reviewedCatalogueAt('6bd945e22c0e9c1091cf9fe8b21e58bfb948ea86')
 const receiptPath = 'quality/maintenance/batches/shutcm-five-reviewed-20261123/field-receipt.json'
 
 describe('SHUTCM 2027 Chinese science bachelor source review', () => {
   it('preserves all 2371 prior programmes and the complete pre-batch catalogue', async () => {
     const c = review.baseline.collectionLengths
-    const released = reviewedCatalogueAt('6bd945e22c0e9c1091cf9fe8b21e58bfb948ea86')
     const original = { ...released, programs: released.programs.slice(0, c.programs), admissionCycles: released.admissionCycles.slice(0, c.admissionCycles),
       sources: released.sources.slice(0, c.sources), cities: released.cities.slice(0, c.cities), universities: released.universities.slice(0, c.universities), scholarships: released.scholarships.slice(0, c.scholarships) }
     expect(original.programs).toHaveLength(2371)
     expect(await catalogSha256(original)).toBe(review.inputCatalogSha256)
     expect(review.baseline.counts[school]).toBe(0)
     for (const [id, hash] of Object.entries(review.baseline.preservedExistingSchoolRecordHashes)) {
-      expect(createHash('sha256').update(canonicalIdentityJson(bundle.programs.find(p => p.id === id))).digest('hex')).toBe(hash)
+      expect(createHash('sha256').update(canonicalIdentityJson(released.programs.find(p => p.id === id))).digest('hex')).toBe(hash)
     }
   })
 
   it('publishes five distinct Chinese identities with exact upcoming 2027 cycles and science subjects', () => {
-    const snapshot = getPublicCatalogSnapshot(bundle, day)
+    const snapshot = getPublicCatalogSnapshot(released, day)
     expect(ids).toHaveLength(5)
     for (const view of [snapshot.directory, snapshot.current]) {
       expect(view.programs.filter(p => p.universityId === school).map(p => p.id).sort()).toEqual([...ids].sort())
@@ -39,7 +41,7 @@ describe('SHUTCM 2027 Chinese science bachelor source review', () => {
     }
     expect(snapshot.directory.programs.length).toBeGreaterThanOrEqual(review.baseline.directoryPrograms + 5)
     for (const id of ids) {
-      const program = bundle.programs.find(p => p.id === id)!
+      const program = released.programs.find(p => p.id === id)!
       expect(Object.keys(program.name)).toEqual(['zh'])
       expect(program).toMatchObject({ degreeLevel: 'bachelor', durationMonths: 48, teachingLanguages: ['Chinese'], verificationScope: 'facts' })
       expect(program.details).toBeUndefined()
@@ -85,11 +87,11 @@ describe('SHUTCM 2027 Chinese science bachelor source review', () => {
   }, 30000)
 
   it('does not admit missing or disputed annual conditions merely because the raw parent is fresh', () => {
-    const projected = getPublicCatalogSnapshot(bundle, day).directory, id = ids[0]
+    const projected = getPublicCatalogSnapshot(released, day).directory, id = ids[0]
     const program = projected.programs.find(p => p.id === id)!, cycle = projected.admissionCycles.find(c => c.programId === id)!
     expect(hasDetailedPublicProgram(program, [{ ...cycle, eligibility: [] }], day)).toBe(false)
     expect(hasDetailedPublicProgram(program, [{ ...cycle, applyUrl: null }], day)).toBe(false)
-    const raw = structuredClone(bundle), first = readFieldVerifications().find(l => l.recordId === cycle.id && l.fieldPath === 'eligibility')!
+    const raw = structuredClone(released), first = readFieldVerifications().find(l => l.recordId === cycle.id && l.fieldPath === 'eligibility')!
     const source = { ...raw.sources.find(s => s.id === first.sourceId)!, id: 'test-shutcm-conflict', url: 'https://iec.shutcm.edu.cn/test/conflicting-announcement' }
     raw.sources.push(source); raw.admissionCycles.find(c => c.id === cycle.id)!.sourceIds.push(source.id)
     const value = [{ zh: '此专业免考CSCA。' }]

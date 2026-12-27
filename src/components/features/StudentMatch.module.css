@@ -416,12 +416,57 @@
 
 .formCard h2,
 .resultHeading h2 {
-  scroll-margin-top: calc(var(--atlas-header-height) + 1.5rem);
+  /* The document already has scroll-padding for the floating navigation. */
+  scroll-margin-top: .5rem;
 }
+
+.caseLimit, .scopeResult {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .92rem;
+  line-height: 1.45;
+  color: var(--atlas-ink);
+}
+
+.caseLimit { cursor: pointer; font-weight: 600; }
+.caseLimit input { width: 1.1rem; height: 1.1rem; accent-color: var(--atlas-jade); }
+.scopeResult {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: var(--atlas-jade-pale);
+  border-radius: 1rem;
+  padding: .7rem 1rem;
+}
+.scopeResult > div { flex: 1 1 15rem; }
+.scopeResult p { margin: .2rem 0 0; color: var(--atlas-ink-soft); }
 
 .formCard h2:focus,
 .resultHeading h2:focus {
   outline: none;
+}
+
+.caseContext {
+  margin-top: .85rem;
+  padding: .6rem .9rem;
+  border-inline-start: 3px solid var(--atlas-jade);
+  border-radius: 0 .8rem .8rem 0;
+  background: var(--atlas-jade-pale);
+  font-size: .9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.caseContext a {
+  color: var(--atlas-jade-dark);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  font-weight: 650;
+}
+
+.caseContext p {
+  margin: .25rem 0 0;
+  color: var(--atlas-ink-soft);
 }
 
 .form,
@@ -570,6 +615,7 @@
 
 .cardOpen {
   all: unset;
+  scroll-margin-block-start: 2rem;
   cursor: pointer;
   color: var(--atlas-ink);
   border-radius: 0 !important;
@@ -1146,12 +1192,23 @@
   color: var(--atlas-ink);
 }
 
-.checklistDock {
-  position: sticky;
-  bottom: max(.75rem, env(safe-area-inset-bottom));
-  z-index: 5;
-  box-shadow: var(--atlas-shadow-md);
+.checklistBarActions button,
+.cardFootActions button {
+  scroll-margin-block-start: 2rem;
 }
+
+.checklistDock {
+  padding: .45rem .7rem;
+  gap: .35rem .7rem;
+}
+
+.checklistDock .checklistBarCopy {
+  flex-basis: 10rem;
+  font-size: .86rem;
+}
+.checklistDock .checklistBarActions { flex-wrap: nowrap; min-width: 0; }
+.checklistDock button { white-space: normal; line-height: 1.25; }
+.cardFootActions button { white-space: normal; }
 
 .checklistHint {
   margin: 0;

@@ -16,6 +16,7 @@ export type CollectedSourceDeclaredMeta = {
 }
 
 export type CollectedProgramItem = {
+  detailState?: 'summary'
   collected: ThirdPartyProgram
   university?: University
   degree?: DegreeLevel

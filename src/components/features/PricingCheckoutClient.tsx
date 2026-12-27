@@ -1,12 +1,17 @@
 'use client'
 
 import Link from 'next/link'
+import { PlanInquiry, useInquiryOnly } from './PlanAvailability'
+import { coverageCopy } from '@/i18n/coverage'
+import { planCopy } from '@/i18n/plan-interest'
+import { trackGrowth } from '@/lib/growth/client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { InlineOtpModal } from '@/components/features/InlineOtpModal'
 import { NativeCheckoutHide, NativeCompanionPricingNotice } from '@/components/features/NativeComplianceGuards'
 import { Button, Card } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
 import { getPricingCheckoutCopy, getPricingPageCopy } from '@/i18n/pricing-terms'
+import { hasPaidAccess, waitForPaidAccess } from '@/lib/billing/coverage'
 import { openPaddleOverlayCheckout } from '@/lib/billing/paddle-client'
 import type { BillingCurrency, ProductSku, StudentEntitlementState, UpgradeQuote } from '@/lib/billing/types'
 import styles from './PricingCheckout.module.css'
@@ -28,6 +33,7 @@ export interface PricingUniversityOption {
 }
 
 type EntitlementsPayload = {
+  billing?: { sales?: 'inquiry' | 'live' | 'preview' }
   authenticated: boolean
   subject?: string
   entitlement: StudentEntitlementState | null
@@ -76,8 +82,11 @@ export function PricingCheckoutClient({
   locale: LaunchLocale
   universities: PricingUniversityOption[]
 }) {
-  const copy = getPricingPageCopy(locale)
-  const checkoutCopy = getPricingCheckoutCopy(locale)
+  const copy = getPricingPageCopy(locale, universities.length)
+  const checkoutCopy = getPricingCheckoutCopy(locale, universities.length)
+  const coverage = coverageCopy[locale]
+  const eligible = universities.filter(item => item.verifiedCycles.length)
+  const cycles = eligible.reduce((count, item) => count + item.verifiedCycles.length, 0)
   const { freeTier, paywall } = copy
 
   const selectorDialogRef = useRef<HTMLDialogElement>(null)
@@ -97,7 +106,9 @@ export function PricingCheckoutClient({
   const [busySku, setBusySku] = useState<ProductSku | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null)
-  const [checkoutSuccessKind, setCheckoutSuccessKind] = useState<'paddle' | 'instant' | null>(null)
+  const [checkoutSuccessKind, setCheckoutSuccessKind] = useState<'paddle' | 'instant' | 'pending' | null>(null)
+  const inquiryOnly = useInquiryOnly() || entitlements?.billing?.sales === 'inquiry'
+  const plans = planCopy[locale]
 
   const fetchEntitlements = useCallback(async (): Promise<EntitlementsPayload | null> => {
     try {
@@ -185,18 +196,28 @@ export function PricingCheckoutClient({
 
   const entitlement = entitlements?.entitlement ?? null
   const quote = entitlements?.upgradeQuote ?? null
-  const hasActiveSeasonPass = entitlement?.tier === 'tier2_season'
+  const hasActiveSeasonPass = hasPaidAccess(entitlement, 'tier2_season_pass')
   const hasTier1UpgradeCredit = Boolean(quote?.eligible && quote.unusedCreditCents > 0)
   const tier2Sku: ProductSku = hasTier1UpgradeCredit ? 'tier2_upgrade_from_t1' : 'tier2_season_pass'
 
+  async function confirmAccess(sku: ProductSku, target: string | undefined, kind: 'instant' | 'paddle') {
+    setCheckoutSuccessKind('pending')
+    const settled = await waitForPaidAccess(fetchEntitlements, sku, target)
+    window.dispatchEvent(new Event('studycn:student-session-changed'))
+    if (!settled) trackGrowth('checkout_pending')
+    else setCheckoutSuccessKind(kind)
+  }
+
   const startCheckout = async (sku: ProductSku, targetCycleIds?: string[]) => {
-    if (checkoutInFlightRef.current) return
+    if (checkoutInFlightRef.current || inquiryOnly || checkoutSuccessKind === 'pending'
+      || hasPaidAccess(entitlement, sku, targetCycleIds?.[0])) return
     checkoutInFlightRef.current = true
     setBusySku(sku)
     setErrorMessage('')
     setCheckoutUrl(null)
     setCheckoutSuccessKind(null)
     try {
+      const growth = trackGrowth('checkout_start')
       const response = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -204,11 +225,13 @@ export function PricingCheckoutClient({
         body: JSON.stringify({
           sku,
           locale,
+          growth,
           ...(targetCycleIds && targetCycleIds.length > 0 ? { targetCycleIds } : {}),
         }),
       })
 
       if (response.status === 401) {
+        trackGrowth('checkout_auth')
         closeSelectorDialog()
         pendingCheckoutRef.current = { sku, targetCycleIds }
         setOtpCycleIds(targetCycleIds ?? [])
@@ -218,17 +241,15 @@ export function PricingCheckoutClient({
 
       const data = await response.json().catch(() => ({})) as CheckoutResponse
       if (!response.ok) {
+        trackGrowth('checkout_failed')
+        closeSelectorDialog()
         setErrorMessage(checkoutCopy.checkoutErrorGeneric)
         return
       }
 
       if (data.instantUpgrade) {
         closeSelectorDialog()
-        await fetchEntitlements()
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('studycn:student-session-changed'))
-        }
-        setCheckoutSuccessKind('instant')
+        await confirmAccess(sku, targetCycleIds?.[0], 'instant')
         return
       }
 
@@ -245,39 +266,18 @@ export function PricingCheckoutClient({
           clientToken: data.paddle.clientToken,
           env: data.paddle.env,
           locale,
-          onCompleted: () => {
-            void (async () => {
-              const targetCycleId = targetCycleIds?.[0]
-              const isSettled = (ent: StudentEntitlementState | null | undefined): boolean => {
-                if (!ent) return false
-                if (ent.tier === 'tier2_season') return true
-                if (sku === 'tier1_single_eval' && ent.tier === 'tier1_single') {
-                  return !targetCycleId
-                    || Boolean(ent.unlockedCycleIds?.includes(targetCycleId))
-                    || Boolean(ent.evalCycleIds?.includes(targetCycleId))
-                }
-                return false
-              }
-              for (let attempt = 0; attempt < 5; attempt += 1) {
-                const refreshed = await fetchEntitlements()
-                if (isSettled(refreshed?.entitlement)) {
-                  break
-                }
-                await new Promise((resolve) => setTimeout(resolve, 1200))
-              }
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(new Event('studycn:student-session-changed'))
-              }
-              setCheckoutSuccessKind('paddle')
-            })()
-          },
+          onCompleted: () => { void confirmAccess(sku, targetCycleIds?.[0], 'paddle') },
           onClosed: () => undefined,
         })
-        if (opened) return
+        if (opened) {
+          trackGrowth('checkout_ready')
+          return
+        }
       }
 
       if (data.checkoutUrl && /^https?:\/\//u.test(data.checkoutUrl)) {
         closeSelectorDialog()
+        trackGrowth('checkout_ready')
         setCheckoutUrl(data.checkoutUrl)
         if (typeof window !== 'undefined') {
           if (data.provider === 'creem') {
@@ -289,8 +289,12 @@ export function PricingCheckoutClient({
         return
       }
 
+      trackGrowth('checkout_failed')
+      closeSelectorDialog()
       setErrorMessage(checkoutCopy.checkoutErrorGeneric)
     } catch {
+      trackGrowth('checkout_failed')
+      closeSelectorDialog()
       setErrorMessage(checkoutCopy.checkoutErrorGeneric)
     } finally {
       checkoutInFlightRef.current = false
@@ -299,6 +303,7 @@ export function PricingCheckoutClient({
   }
 
   const handleOpenSelector = () => {
+    trackGrowth('coverage_check')
     setErrorMessage('')
     if (!selectedUniversity && universities[0]) {
       selectUniversity(universities[0])
@@ -321,7 +326,7 @@ export function PricingCheckoutClient({
     if (!pending) return
 
     const refreshed = await fetchEntitlements()
-    if (refreshed?.entitlement?.tier === 'tier2_season') {
+    if (hasPaidAccess(refreshed?.entitlement, pending.sku, pending.targetCycleIds?.[0])) {
       return
     }
 
@@ -359,12 +364,22 @@ export function PricingCheckoutClient({
       <NativeCompanionPricingNotice locale={locale} />
 
       <NativeCheckoutHide>
-        <div className={styles.antiAgencyBanner} data-testid="pricing-anti-agency-banner">
-          <strong>{paywall.antiAgencyBanner}</strong>
+        <div className={styles.coverage} data-testid="pricing-coverage" data-public-schools={universities.length}
+          data-supported-schools={eligible.length} data-supported-cycles={cycles}>
+          <div>
+            <h2>{coverage.heading}</h2>
+            <p>{coverage.counts(universities.length, eligible.length, cycles)}</p>
+            <p>{coverage.note}</p>
+          </div>
+          <Button variant="secondary" size="medium" onClick={handleOpenSelector} data-testid="check-coverage">{plans.choose}</Button>
         </div>
+        {!inquiryOnly && <div className={styles.antiAgencyBanner} data-testid="pricing-anti-agency-banner">
+          <strong>{paywall.antiAgencyBanner}</strong>
+        </div>}
       </NativeCheckoutHide>
 
-      {checkoutSuccessKind && (
+      {checkoutSuccessKind === 'pending' && <p className={styles.statusBanner} role="status">{plans.pending}</p>}
+      {checkoutSuccessKind && checkoutSuccessKind !== 'pending' && (
         <div
           className={styles.statusBanner}
           role="status"
@@ -434,7 +449,7 @@ export function PricingCheckoutClient({
         <NativeCheckoutHide contents>
           <Card accent="vermilion" className={styles.tierCard}>
             <div className={styles.tierHeader}>
-              <p className={`${styles.tierEyebrow} ${styles.tierEyebrowVermilion}`}>{paywall.tier1Period}</p>
+              <p className={`${styles.tierEyebrow} ${styles.tierEyebrowVermilion}`}>{inquiryOnly ? coverage.planned : paywall.tier1Period}</p>
               <h2 className={styles.tierTitle}>{paywall.tier1Title}</h2>
               <p className={styles.tierPrice}>{paywall.tier1Price}</p>
               <p className={styles.tierPeriod}>{paywall.tier1Period}</p>
@@ -449,14 +464,15 @@ export function PricingCheckoutClient({
                 variant="secondary"
                 size="medium"
                 fullWidth
-                disabled={hasActiveSeasonPass || busySku !== null}
+                disabled={hasActiveSeasonPass || busySku !== null || checkoutSuccessKind === 'pending'}
                 isLoading={busySku === 'tier1_single_eval'}
                 loadingLabel={checkoutCopy.processingCheckout}
                 data-testid="pricing-tier1-cta"
                 onClick={handleOpenSelector}
               >
-                {paywall.tier1Cta}
+                {inquiryOnly ? plans.choose : paywall.tier1Cta}
               </Button>
+              {inquiryOnly && !hasActiveSeasonPass && <PlanInquiry locale={locale} plan="single" />}
               {hasActiveSeasonPass && (
                 <p className={styles.tierHint}>{checkoutCopy.tier1IncludedInSeason}</p>
               )}
@@ -465,12 +481,12 @@ export function PricingCheckoutClient({
 
           <Card accent="jade" className={`${styles.tierCard} ${styles.tierCardFeatured}`}>
             <div className={styles.tierHeader}>
-              <p className={styles.tierEyebrow}>{copy.featuredBadge}</p>
+              <p className={styles.tierEyebrow}>{inquiryOnly ? coverage.planned : copy.featuredBadge}</p>
               <h2 className={styles.tierTitle}>{paywall.tier2Title}</h2>
               <p className={styles.tierPrice}>{paywall.tier2Price}</p>
               <p className={styles.tierPeriod}>{paywall.tier2Period}</p>
-              <p className={styles.pppNote}>{paywall.tier2PppNote}</p>
-              {hasTier1UpgradeCredit && quote && !hasActiveSeasonPass && (
+              {!inquiryOnly && <p className={styles.pppNote}>{paywall.tier2PppNote}</p>}
+              {!inquiryOnly && hasTier1UpgradeCredit && quote && !hasActiveSeasonPass && (
                 <p className={styles.creditBadge} data-testid="pricing-upgrade-credit">
                   {paywall.upgradeCreditBadge(formatMoney(quote.unusedCreditCents, quote.targetCurrency))}
                 </p>
@@ -493,12 +509,12 @@ export function PricingCheckoutClient({
                 <Link className="atlas-button atlas-button--primary atlas-button--medium atlas-button--full" href={`/${locale}/match`}>
                   {checkoutCopy.tier2ActiveCta} →
                 </Link>
-              ) : (
+              ) : inquiryOnly ? <PlanInquiry locale={locale} plan="season" /> : (
                 <Button
                   variant="primary"
                   size="medium"
                   fullWidth
-                  disabled={busySku !== null}
+                  disabled={busySku !== null || checkoutSuccessKind === 'pending'}
                   isLoading={busySku === tier2Sku}
                   loadingLabel={checkoutCopy.processingCheckout}
                   data-testid="pricing-tier2-cta"
@@ -669,7 +685,7 @@ export function PricingCheckoutClient({
                     >
                       {checkoutCopy.filterToActiveAction}
                     </Button>
-                    <Button
+                    {!inquiryOnly && <Button
                       type="button"
                       variant="primary"
                       size="small"
@@ -678,7 +694,7 @@ export function PricingCheckoutClient({
                       onClick={handleSwitchToSeasonPass}
                     >
                       {checkoutCopy.switchToSeasonPassAction}
-                    </Button>
+                    </Button>}
                     <Link
                       className="text-link"
                       href={`/${locale}/universities/${selectedUniversity.slug}`}
@@ -699,11 +715,12 @@ export function PricingCheckoutClient({
               >
                 {checkoutCopy.cancelLabel}
               </Button>
-              <Button
+              {inquiryOnly ? <PlanInquiry locale={locale} plan="single" onOpen={closeSelectorDialog} /> : <Button
                 type="button"
                 variant="primary"
                 size="small"
-                disabled={!activeCycle || busySku !== null}
+                disabled={!activeCycle || busySku !== null || checkoutSuccessKind === 'pending'
+                  || hasPaidAccess(entitlement, 'tier1_single_eval', activeCycle?.cycleId)}
                 isLoading={busySku === 'tier1_single_eval'}
                 loadingLabel={checkoutCopy.processingCheckout}
                 data-testid="pricing-tier1-confirm-checkout"
@@ -712,8 +729,9 @@ export function PricingCheckoutClient({
                   void startCheckout('tier1_single_eval', [activeCycle.cycleId])
                 }}
               >
-                {checkoutCopy.confirmCheckoutCta}
-              </Button>
+                {hasPaidAccess(entitlement, 'tier1_single_eval', activeCycle?.cycleId)
+                  ? coverage.unlocked : checkoutCopy.confirmCheckoutCta}
+              </Button>}
             </footer>
           </div>
         </dialog>

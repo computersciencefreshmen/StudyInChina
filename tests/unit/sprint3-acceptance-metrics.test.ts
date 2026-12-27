@@ -10,9 +10,12 @@ import admissionCyclesJson from '../../content/data/admission-cycles.json'
 import scholarshipsJson from '../../content/data/scholarships.json'
 import localDetailsJson from '../../content/third-party/details.json'
 import { getPublicCatalogSnapshot } from '@/lib/catalog/public-snapshot'
+import { selectDiscoveryData } from '@/lib/data/discovery'
+import { readFieldVerifications } from '@/lib/data/field-verification-store'
 import { classifyProgramField } from '@/lib/data/fields'
-import { isNeedsRefreshRecord } from '@/lib/data/freshness'
 import { readIdentityAcceptances } from '@/lib/data/identity-acceptance-store'
+import { hasDetailedPublicProgram } from '@/lib/data/public-program-quality'
+import { latestUniversityRanking } from '@/lib/data/rankings'
 import { createVerifiedProgramNameProjector } from '@/lib/data/verified-program-name'
 import {
   getUnifiedCatalogData,
@@ -82,35 +85,39 @@ function makeCollected(id: string, overrides: Partial<ThirdPartyProgram> = {}): 
 }
 
 describe('Sprint 3 acceptance & metrics verification (offline CI-safe)', () => {
-  it('revives the 1,055 expired verified + stale official programs in getUnifiedCatalogData() while keeping strict directory at 135', async () => {
+  it('keeps the strict directory limited to programmes with sufficient current evidence', () => {
     const strictDirectory = getPublicCatalogSnapshot(rawBundle, TODAY).directory
-    expect(strictDirectory.programs).toHaveLength(135)
+    const discovery = selectDiscoveryData(rawBundle, TODAY, identities, readFieldVerifications())
+    const eligible = discovery.programs.filter(program => hasDetailedPublicProgram(program, discovery.admissionCycles, TODAY))
+    expect(eligible.length).toBeGreaterThan(0)
+    expect(eligible.length).toBeLessThan(discovery.programs.length)
+    expect(strictDirectory.programs.map(p => p.id).sort()).toEqual(eligible.map(p => p.id).sort())
+  }, 30_000)
 
+  it('revives every expired verified and stale official programme with its refresh flag and source details', async () => {
     const unified = await getUnifiedCatalogData(TODAY)
-    const expiredVerifiedRaw = rawBundle.programs.filter(
-      (program) => program.status === 'verified' && program.reviewAfter < TODAY,
-    )
-    expect(expiredVerifiedRaw).toHaveLength(1055)
-
-    const identities = readIdentityAcceptances(undefined, { strictProjection: true })
+    // The raw catalogue is updated in place. Later reviews are invisible at this snapshot date.
+    const expected = rawBundle.programs.filter(p => p.verifiedAt <= TODAY
+      && (p.status === 'stale' || (p.status === 'verified' && p.reviewAfter < TODAY))
+      && !['archived', 'withdrawn'].includes(resolveProgramLifecycle(p, [], TODAY)))
+    expect(expected.some(p => p.status === 'verified')).toBe(true)
+    expect(expected.some(p => p.status === 'stale')).toBe(true)
+    const revived = unified.programs.filter(p => p.needsRefresh)
+    expect(revived.map(p => p.id).sort()).toEqual(expected.map(p => p.id).sort())
+    expect(unified.programs.some(p => p.status === 'archived' || p.status === 'draft' || p.verifiedAt > TODAY)).toBe(false)
     const projectProgramName = createVerifiedProgramNameProjector(rawBundle.sources, identities, TODAY)
-    const unifiedById = new Map(unified.programs.map((program) => [program.id, program]))
-    for (const rawProgram of expiredVerifiedRaw) {
-      const revived = unifiedById.get(rawProgram.id)
-      const projected = projectProgramName(rawProgram) ?? rawProgram
-      expect(revived, rawProgram.id).toBeDefined()
-      expect(revived?.needsRefresh).toBe(true)
-      expect(revived?.programUrl).toBe(projected.programUrl)
-      expect(revived?.discipline).toBe(rawProgram.discipline)
-      expect(revived?.teachingLanguages).toEqual(rawProgram.teachingLanguages)
-      expect(revived?.verifiedAt).toBe(rawProgram.verifiedAt)
-      expect(revived?.details).toEqual(rawProgram.details)
-    }
+    const byId = new Map(revived.map(p => [p.id, p]))
+    const facts = (p: Program) => ({
+      id: p.id, status: p.status, programUrl: p.programUrl, verifiedAt: p.verifiedAt,
+      discipline: p.discipline, teachingLanguages: p.teachingLanguages, details: p.details,
+    })
+    const expired = expected.filter(p => p.status === 'verified')
+    expect(expired.map(p => facts(byId.get(p.id)!))).toEqual(expired.map(p => ({
+      ...facts(p), programUrl: projectProgramName(p)?.programUrl ?? p.programUrl,
+    })))
+  }, 30_000)
 
-    const staleOfficialCount = unified.programs.filter((program) => program.status === 'stale').length
-    expect(staleOfficialCount).toBeGreaterThanOrEqual(1200)
-    expect(unified.programs.some((program) => program.status === 'archived' || program.status === 'draft')).toBe(false)
-
+  it('retains revived official programmes in language and discipline filters', () => {
     // Revived English/science needsRefresh programs with discovery metadata must NOT be dropped by language/discipline filters
     const unifiedWithIdentities = Object.freeze(selectUnifiedOfficialBundle(rawBundle, TODAY, identities))
     const englishNeedsRefreshWithDiscovery = unifiedWithIdentities.programs.filter(
@@ -314,7 +321,31 @@ describe('Sprint 3 acceptance & metrics verification (offline CI-safe)', () => {
     expect(byDeadline.items.slice(0, 2).map(unifiedProgramSlug)).toEqual(['col-low', 'col-high'])
   })
 
-  it('retains !university items in qsRankMax=unverified, deduplicates official+collected matches, and blocks SN Mandarin / SICAS School noise', () => {
+  it('partitions collected programmes by current QS evidence, including unmapped schools and the review boundary', () => {
+    const universities = ['current', 'expired', 'unranked'].map((key) => ({
+      ...rawBundle.universities[0]!,
+      id: `uni-fixture-${key}`,
+      slug: `fixture-${key}`,
+      name: { en: `Fixture ${key} University` },
+      rankings: key === 'unranked' ? [] : [{
+        system: 'qs' as const, year: 2027, rankMin: 90, rankMax: 90, rankLabel: '90',
+        sourceUrl: 'https://www.topuniversities.com/', checkedAt: '2026-12-01',
+        reviewAfter: key === 'current' ? TODAY : '2026-12-13',
+      }],
+    }))
+    const data: DataBundle = { ...rawBundle, universities, programs: [], admissionCycles: [], scholarships: [] }
+    const feed = [...universities.map(u => makeCollected(u.slug, { schoolId: u.id, schoolName: u.name.en })),
+      makeCollected('fixture-unmapped', { schoolId: 'unmapped', schoolName: 'Unmapped Regional College' })]
+    const filter = (qsRankMax: 'unverified' | 'ranked') => queryUnifiedProgramData(
+      data, feed, parseProgramCatalogFilters({ qsRankMax }), TODAY, 's3-qs-boundary',
+    ).items
+    const unverified = filter('unverified')
+    expect(unverified.map(unifiedProgramSlug).sort()).toEqual(['fixture-expired', 'fixture-unmapped', 'fixture-unranked'])
+    expect(unverified.find(item => unifiedProgramSlug(item) === 'fixture-unmapped')?.university).toBeUndefined()
+    expect(filter('ranked').map(unifiedProgramSlug)).toEqual(['fixture-current'])
+  })
+
+  it('partitions the deduplicated feed by QS availability and blocks SN Mandarin / SICAS School noise', () => {
     const unified = Object.freeze(selectUnifiedOfficialBundle(rawBundle, TODAY, identities))
     const unmatched = makeCollected('sicas-unmatched-999', {
       schoolId: 'sicas-99999',
@@ -337,18 +368,22 @@ describe('Sprint 3 acceptance & metrics verification (offline CI-safe)', () => {
       fields: { degree: 'Non-Degree', language: 'English' },
     })
 
-    const unverifiedRes = queryUnifiedProgramData(
-      unified,
-      [...localFeed, unmatched, snMandarin, sicasSchool],
-      parseProgramCatalogFilters({ qsRankMax: 'unverified' }),
-      TODAY,
-      's3-unv',
+    // Ranking coverage can grow. The two filters must partition the same deduplicated feed.
+    const feed = [...localFeed, unmatched, snMandarin, sicasSchool]
+    const combined = combineProgramRecords(unified, feed, TODAY, 's3-unv')
+    const byRank = (qsRankMax: 'unverified' | 'ranked') => queryUnifiedProgramData(
+      unified, feed, parseProgramCatalogFilters({ qsRankMax }), TODAY, 's3-unv', combined,
     )
-    const combinedUnv = combineProgramRecords(unified, [unmatched, snMandarin, sicasSchool], TODAY, 's3-comb')
-    expect(combinedUnv.items.some((item) => unifiedProgramSlug(item) === 'sicas-unmatched-999')).toBe(true)
-    expect(combinedUnv.items.some((item) => unifiedProgramSlug(item) === 'cucas-63457')).toBe(false)
-    expect(combinedUnv.items.some((item) => unifiedProgramSlug(item) === 'sicas-26959')).toBe(false)
-    expect(unverifiedRes.total).toBeGreaterThan(2000)
+    const unverified = byRank('unverified'), ranked = byRank('ranked')
+    const hasQs = (item: (typeof combined.items)[number]) =>
+      Boolean(item.university && latestUniversityRanking(item.university, 'qs', TODAY))
+    expect(unverified.total).toBe(combined.items.filter(item => !hasQs(item)).length)
+    expect(ranked.total).toBe(combined.items.filter(hasQs).length)
+    expect(unverified.total + ranked.total).toBe(combined.items.length)
+    expect(unverified.items.some(hasQs)).toBe(false)
+    expect(ranked.items.every(hasQs)).toBe(true)
+    expect(combined.bySlug.has(snMandarin.id)).toBe(false)
+    expect(combined.bySlug.has(sicasSchool.id)).toBe(false)
 
     const snSearch = queryUnifiedProgramData(
       unified,
@@ -442,7 +477,8 @@ describe('Sprint 3 acceptance & metrics verification (offline CI-safe)', () => {
     const needsRefreshRow = matchPool.find((row) => row.needsRefresh && row.degree?.value === 'master')
     expect(needsRefreshRow).toBeDefined()
 
-    const strictRows = studentMatchCatalog(getPublicCatalogSnapshot(rawBundle, TODAY).directory, 'en', TODAY)
+    const strictDirectory = getPublicCatalogSnapshot(rawBundle, TODAY).directory
+    const strictRows = studentMatchCatalog(strictDirectory, 'en', TODAY)
     const testFeed: ThirdPartyProgram[] = [
       makeCollected('sicas-ai-recovered', {
         name: 'Master of Artificial Intelligence',
@@ -467,7 +503,15 @@ describe('Sprint 3 acceptance & metrics verification (offline CI-safe)', () => {
     )
     expect(matchRes.confirmedMatches.every((m) => !m.row.needsRefresh && m.row.verificationTier !== 'collected_third_party')).toBe(true)
     expect(matchRes.needsVerification.some((m) => m.row.id === 'sicas-ai-recovered')).toBe(true)
-    expect(strictRows.every((row) => !isNeedsRefreshRecord({ status: 'verified', reviewAfter: '2027-01-01' }, TODAY) || !row.needsRefresh)).toBe(true)
+    expect(strictRows.length).toBeGreaterThan(0)
+    // A fresh field receipt can keep a programme discoverable without renewing its whole-record review.
+    const overdue = new Set(strictDirectory.programs
+      .filter(p => p.status === 'stale' || p.reviewAfter < TODAY)
+      .map(p => p.id))
+    for (const row of strictRows) {
+      expect(Boolean(row.needsRefresh), row.id).toBe(overdue.has(row.id))
+      expect(row.verificationTier, row.id).toBe(overdue.has(row.id) ? 'partial_official' : 'verified')
+    }
     expect(recoverCollectedDegree(testFeed[0]!)).toBe('master')
   })
 })

@@ -2,13 +2,18 @@ import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { isPublicLocale, type LaunchLocale } from '@/i18n/config'
-import { computeUpgradeQuote, invalidateEntitlementCache } from '@/lib/billing/entitlements'
+import { computeUpgradeQuote, getEntitlements, invalidateEntitlementCache } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
 import { getPublicCreemConfig } from '@/lib/billing/creem-provider'
 import { BillingUnavailableError, getPublicPaddleConfig, PaddlePaymentProvider } from '@/lib/billing/paddle-provider'
 import { getPaymentProvider } from '@/lib/billing/provider'
+import { evaluationOnSale, salesMode } from '@/lib/billing/availability'
+import { hasPaidAccess } from '@/lib/billing/coverage'
+import { getEvaluationCatalog } from '@/lib/billing/evaluation-catalog'
+import { getTodayDate } from '@/lib/data/freshness'
 import { TIER2_LIST_PRICE_CENTS, type NormalizedPaymentEvent } from '@/lib/billing/types'
 import { isAllowedFeedbackOrigin, readFeedbackJson } from '@/lib/feedback'
+import { trackCheckout } from '@/lib/growth/server-billing'
 import { loadStudentSession } from '@/lib/student-account'
 
 export const runtime = 'nodejs'
@@ -24,6 +29,8 @@ function reply(body: object, status = 200) {
 }
 
 const checkoutRequestSchema = z.object({
+  // Attribution is optional and validated separately from checkout inputs.
+  growth: z.unknown().optional(),
   sku: z.enum([
     'tier1_single_eval',
     'tier2_season_pass',
@@ -61,6 +68,9 @@ export async function POST(request: Request) {
     return reply({ error: 'forbidden' }, 403)
   }
 
+  const mode = salesMode()
+  if (mode === 'inquiry') return reply({ error: 'checkout_not_open' }, 503)
+
   let session: Awaited<ReturnType<typeof loadStudentSession>> = null
   try {
     session = await loadStudentSession(request)
@@ -94,7 +104,18 @@ export async function POST(request: Request) {
   const cancelUrl = `${origin}/${locale}/match?checkout=cancelled`
 
   try {
+    if (mode === 'live') {
+      const { byCycle } = await getEvaluationCatalog(locale, getTodayDate())
+      if (!evaluationOnSale(mode, byCycle.size) || targetCycleIds?.some(id => !byCycle.has(id))) {
+        return reply({ error: 'cycle_unavailable' }, 409)
+      }
+    }
     const ledger = getDurableLedger()
+    if (mode === 'live') {
+      const existing = await getEntitlements(subject, ledger)
+      if (existing.status === 'suspended_clawback') return reply({ error: 'account_suspended' }, 403)
+      if (hasPaidAccess(existing, sku, targetCycleIds?.[0])) return reply({ error: 'already_unlocked' }, 409)
+    }
     const provider = getPaymentProvider()
 
     if (sku === 'tier2_upgrade_from_t1') {
@@ -147,6 +168,7 @@ export async function POST(request: Request) {
         cancelUrl,
       })
 
+      trackCheckout(request.headers, parsed.data.growth, provider.id, checkout.providerSessionId)
       const paddleConfig = provider.id === 'paddle' ? getPublicPaddleConfig() : null
       const creemConfig = provider.id === 'creem' ? getPublicCreemConfig() : null
       return reply({
@@ -178,6 +200,7 @@ export async function POST(request: Request) {
       cancelUrl,
     })
 
+    trackCheckout(request.headers, parsed.data.growth, provider.id, checkout.providerSessionId)
     const paddleConfig = provider.id === 'paddle' ? getPublicPaddleConfig() : null
     const creemConfig = provider.id === 'creem' ? getPublicCreemConfig() : null
     return reply({
