@@ -267,7 +267,8 @@ export class CreemPaymentProvider implements PaymentProvider {
           },
           apiKey,
         )
-        discountCode = nonEmptyString(discountResp.code) || code
+        discountCode = nonEmptyString(discountResp.code)
+        if (!discountCode || discountCode !== code) throw new BillingUnavailableError('creem_discount_missing')
       }
     }
 
@@ -343,11 +344,11 @@ export class CreemPaymentProvider implements PaymentProvider {
         || nonEmptyString(data.id)
       if (!subject || !providerOrderId) return null
 
-      const currency = normalizeCurrency(
-        order.currency ?? transaction.currency ?? data.currency ?? product.currency,
-      )
+      const currencyCode = order.currency ?? transaction.currency ?? data.currency ?? product.currency
+      const currency = normalizeCurrency(currencyCode)
+      if (currencyCode !== currency) throw new BillingUnavailableError('creem_currency_unsupported')
       const grossAmountCents = parseMinorUnits(
-        order.amount_paid ?? order.amount ?? transaction.total ?? transaction.amount ?? product.price,
+        order.amount_paid ?? transaction.amount_paid ?? transaction.total ?? order.amount ?? transaction.amount,
       )
       const taxAmountCents = parseMinorUnits(order.tax_amount ?? transaction.tax)
       const buyerEmail = nonEmptyString(customer.email).toLowerCase()
@@ -355,6 +356,12 @@ export class CreemPaymentProvider implements PaymentProvider {
       const paymentCountry = rawCountry ? rawCountry.toUpperCase() : undefined
       const cycleIds = parseCycleIds(metadata.cycleIds)
       const appliedCreditOrderId = nonEmptyString(metadata.appliedCreditOrderId) || undefined
+      const expectedProduct = this.productIdForSku(sku)
+      if (!expectedProduct || productId !== expectedProduct
+        || (sku === 'tier2_upgrade_from_t1') !== Boolean(appliedCreditOrderId)
+        || (sku === 'tier1_single_eval' && cycleIds?.length !== 1)) {
+        throw new BillingUnavailableError('creem_order_mismatch')
+      }
 
       return {
         provider: 'creem',
@@ -386,16 +393,29 @@ export class CreemPaymentProvider implements PaymentProvider {
         || nonEmptyString(data.id)
       if (!providerOrderId) return null
 
-      const currency = normalizeCurrency(transaction.currency ?? order.currency ?? data.currency)
-      const grossAmountCents = parseMinorUnits(
-        data.refund_amount ?? transaction.refunded_amount ?? transaction.amount ?? order.amount ?? data.amount,
-      )
+      // Creem refunds are denominated in the buyer's currency. order.amount_paid
+      // can be in a different currency. A refund event never proves its own size
+      // just by carrying the original product price.
+      const currency = normalizeCurrency(transaction.currency ?? data.refund_currency ?? order.currency ?? data.currency)
+      const isRefund = eventType === 'refund.created'
+      const paid = parseMinorUnits(transaction.amount_paid)
+      const grossAmountCents = isRefund
+        ? parseMinorUnits(transaction.refunded_amount ?? data.refund_amount)
+        : parseMinorUnits(transaction.amount_paid ?? transaction.amount ?? order.amount ?? data.amount)
+      if (isRefund) {
+        if (data.status && data.status !== 'succeeded') return null
+        if (data.refund_currency && transaction.currency && data.refund_currency !== transaction.currency) return null
+        if (!Number.isSafeInteger(grossAmountCents) || grossAmountCents <= 0) return null
+        if (paid > 0 && grossAmountCents !== paid) return null
+        if (paid <= 0 && !VALID_CURRENCIES.has((transaction.currency ?? data.refund_currency) as BillingCurrency)) return null
+      }
       const taxAmountCents = parseMinorUnits(order.tax_amount ?? transaction.tax)
 
       return {
         provider: 'creem',
         providerEventId,
         eventType: normalizedType,
+        fullRefundConfirmed: isRefund && paid > 0,
         sku,
         subject,
         buyerEmail: nonEmptyString(customer.email).toLowerCase(),
@@ -409,7 +429,7 @@ export class CreemPaymentProvider implements PaymentProvider {
     return null
   }
 
-  async issueRefund(providerOrderId: string): Promise<{ refunded: boolean }> {
+  async issueRefund(providerOrderId: string): Promise<{ refunded: boolean; pending?: boolean }> {
     const apiKey = this.env.CREEM_API_KEY?.trim()
     if (!apiKey) {
       if (this.isMockModeAllowed()) {
@@ -419,12 +439,13 @@ export class CreemPaymentProvider implements PaymentProvider {
     }
 
     try {
-      await this.creemRequest<Record<string, unknown>>(
+      const result = await this.creemRequest<{ id?: string; status?: string }>(
         '/v1/refunds',
         { transaction_id: providerOrderId },
         apiKey,
       )
-      return { refunded: true }
+      if (!result.id || result.status === 'failed' || result.status === 'canceled') return { refunded: false }
+      return result.status === 'succeeded' ? { refunded: true } : { refunded: false, pending: true }
     } catch {
       return { refunded: false }
     }

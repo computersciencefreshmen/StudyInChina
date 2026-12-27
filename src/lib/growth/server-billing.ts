@@ -13,7 +13,7 @@ function checkoutReference(provider: PaymentProviderId, id?: string) {
   const env = provider === 'paddle' ? getPublicPaddleConfig().env : getPublicCreemConfig().env
   if (env === 'unconfigured') return null
   const key = createHash('sha256').update(`${provider}:${env}:${id}`).digest('hex')
-  return { key, live: env === 'production' }
+  return { key, live: env === 'production' && process.env.VERCEL_ENV === 'production' }
 }
 
 export function trackCheckout(

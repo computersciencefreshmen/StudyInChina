@@ -124,8 +124,15 @@ export async function POST(request: Request) {
         : { amountCents: TIER2_LIST_PRICE_CENTS[currency], currency }
 
       const quote = await computeUpgradeQuote(ledger, subject, preview.amountCents, preview.currency)
+      // A second tab or a refund may have invalidated the user's displayed credit.
+      if (!quote.eligible || !quote.appliedCreditOrderId || quote.unusedCreditCents <= 0) {
+        return reply({ error: 'credit_conflict' }, 409)
+      }
+      if (!Number.isSafeInteger(preview.amountCents) || preview.amountCents <= 0) {
+        return reply({ error: 'billing_unavailable' }, 503)
+      }
 
-      if (quote.deltaCents === 0 && quote.eligible && quote.appliedCreditOrderId) {
+      if (quote.deltaCents === 0) {
         const instantEvent: NormalizedPaymentEvent = {
           provider: provider.id,
           providerEventId: `instant_${randomUUID()}`,

@@ -143,6 +143,7 @@ export interface RecordCertaintyInquiryInput {
 export interface DurableLedger {
   readonly kind: 'turso' | 'postgres_http' | 'upstash' | 'memory'
   recordWebhookEventIfNew(provider: PaymentProviderId, providerEventId: string, payloadHash: string): Promise<boolean>
+  getWebhookEventHash(provider: PaymentProviderId, providerEventId: string): Promise<string | null>
   deleteWebhookEvent(provider: PaymentProviderId, providerEventId: string): Promise<void>
   findOrderByProviderOrderId(providerOrderId: string): Promise<OrderRecord | null>
   findOrderById(orderId: string): Promise<OrderRecord | null>
@@ -220,6 +221,46 @@ function computeTier2Expiration(existingExpiresAt: string | null | undefined, ev
   return maxIsoDate(existingExpiresAt, baseExp) ?? baseExp
 }
 
+// A claim may commit before the order insert. Reusing the same local ID lets
+// the original transaction resume its own claim without letting another use it.
+function paymentOrderId(event: NormalizedPaymentEvent) {
+  return 'ord_' + createHash('sha256').update(event.provider + ':' + event.providerOrderId).digest('hex')
+}
+
+function reversalStatus(event: NormalizedPaymentEvent): 'refunded' | 'disputed' {
+  if (event.eventType === 'payment.refunded') return 'refunded'
+  if (event.eventType === 'dispute.created') return 'disputed'
+  throw new Error('not_a_payment_reversal')
+}
+
+async function recoverExistingOrder(
+  ledger: DurableLedger, order: OrderRecord, nowIso: string,
+): Promise<OrderMutationResult> {
+  const current = await ledger.getEntitlement(order.subject)
+  const existing = {
+    order,
+    entitlement: current,
+    creditConflictRefundRequired: order.status === 'refund_pending',
+  }
+  if (order.status !== 'paid' || order.conflictReason || current?.status === 'suspended_clawback'
+    || !order.expiresAt || !(Date.parse(order.expiresAt) > Date.now())) return existing
+  // Merge from the persisted order and latest state, never from replay metadata.
+  // Preserve quota usage, user-selected slots and any subsequent higher tier.
+  const isSeason = order.sku === 'tier2_season_pass' || order.sku === 'tier2_upgrade_from_t1'
+  const hasSeason = current?.tier === 'tier2_season' && !!current.paidUntil && Date.parse(current.paidUntil) > Date.now()
+  if (hasSeason && !isSeason) return existing
+  if (current && (hasSeason || (!isSeason && current.tier === 'tier1_single'))
+    && current.paidUntil && Date.parse(current.paidUntil) >= Date.parse(order.expiresAt)
+    && order.cycleIds.every(id => current.unlockedCycleIds.includes(id))) return existing
+  if (order.appliedCreditOrderId) {
+    const source = await ledger.findOrderById(order.appliedCreditOrderId)
+    if (source?.status !== 'paid' || source.creditConsumedByOrderId !== order.id) return existing
+  }
+  const base = current ?? createDefaultEntitlement(order.subject, nowIso)
+  const entitlement = await ledger.upsertEntitlement(applyPaidOrderToEntitlement(base, order, nowIso))
+  return { ...existing, entitlement }
+}
+
 function applyPaidOrderToEntitlement(
   current: StudentEntitlementState,
   order: OrderRecord,
@@ -261,34 +302,24 @@ function applyPaidOrderToEntitlement(
   return current
 }
 
-function recomputeEntitlementAfterRevocation(
+function recomputeEntitlement(
   subject: string,
   previous: StudentEntitlementState | null,
   subjectOrders: readonly OrderRecord[],
-  revokedOrder: OrderRecord,
+  revokedOrder: OrderRecord | null,
   nowIso: string,
 ): StudentEntitlementState {
   const base = previous ?? createDefaultEntitlement(subject, nowIso)
   const nowMs = Date.now()
 
-  // Clawback if this refunded/disputed order's credit was consumed by an upgrade order
-  const clawbackTriggered = Boolean(revokedOrder.creditConsumedByOrderId)
-    || subjectOrders.some(
-      candidate => candidate.appliedCreditOrderId === revokedOrder.id && candidate.status === 'paid',
-    )
-
-  if (clawbackTriggered) {
-    return {
-      ...base,
-      status: 'suspended_clawback',
-      updatedAt: nowIso,
-    }
-  }
-
-  // Also check if any previously active upgrade order depends on a refunded/disputed credit order
+  // A consumed-credit pointer is historical. Only a still-active upgrade can
+  // depend on a revoked payment. Its refund or expiry ends that dependency.
+  const activePaidOrders = subjectOrders.filter(
+    item => item.status === 'paid' && !item.conflictReason && (!item.expiresAt || Date.parse(item.expiresAt) > nowMs),
+  )
   const orderById = new Map(subjectOrders.map(item => [item.id, item]))
-  const hasInvalidatedCreditChain = subjectOrders.some(item => {
-    if (item.status !== 'paid' || !item.appliedCreditOrderId) return false
+  const hasInvalidatedCreditChain = activePaidOrders.some(item => {
+    if (!item.appliedCreditOrderId) return false
     const creditSrc = orderById.get(item.appliedCreditOrderId)
     return Boolean(creditSrc && (creditSrc.status === 'refunded' || creditSrc.status === 'disputed'))
   })
@@ -297,13 +328,15 @@ function recomputeEntitlementAfterRevocation(
     return {
       ...base,
       status: 'suspended_clawback',
+      tier: 'otp_free',
+      paidUntil: null,
+      unlockedCycleIds: [],
+      playbookCycleIds: [],
+      playbookSlotsLimit: 0,
+      evalCap: OTP_FREE_EVAL_LIMIT,
       updatedAt: nowIso,
     }
   }
-
-  const activePaidOrders = subjectOrders.filter(
-    item => item.status === 'paid' && !item.conflictReason && (!item.expiresAt || Date.parse(item.expiresAt) > nowMs),
-  )
 
   const activeTier2 = activePaidOrders.filter(
     item => item.sku === 'tier2_season_pass' || item.sku === 'tier2_upgrade_from_t1',
@@ -312,7 +345,7 @@ function recomputeEntitlementAfterRevocation(
     const paidUntil = activeTier2.reduce<string | null>((acc, item) => maxIsoDate(acc, item.expiresAt), null)
     const unlockedCycleIds = dedupeStrings(activePaidOrders.flatMap(item => item.cycleIds))
     const playbookCycleIds = base.playbookCycleIds
-      .filter(cycleId => !revokedOrder.cycleIds.includes(cycleId) || unlockedCycleIds.includes(cycleId))
+      .filter(cycleId => !revokedOrder?.cycleIds.includes(cycleId) || unlockedCycleIds.includes(cycleId))
       .slice(0, TIER2_PLAYBOOK_SLOTS_LIMIT)
     return {
       ...base,
@@ -380,6 +413,10 @@ export class MemoryDurableLedger implements DurableLedger {
     return true
   }
 
+  async getWebhookEventHash(provider: PaymentProviderId, providerEventId: string): Promise<string | null> {
+    return this.webhookEvents.get(`${provider}:${providerEventId}`) ?? null
+  }
+
   async deleteWebhookEvent(provider: PaymentProviderId, providerEventId: string): Promise<void> {
     this.webhookEvents.delete(`${provider}:${providerEventId}`)
   }
@@ -421,7 +458,7 @@ export class MemoryDurableLedger implements DurableLedger {
         }
       }
 
-      const newOrderId = `ord_${randomUUID()}`
+      const newOrderId = paymentOrderId(event)
       const netAmountCents = Math.max(0, event.grossAmountCents - event.taxAmountCents)
       let creditConflict = false
       let existingT1ExpiresAt: string | null = null
@@ -488,7 +525,10 @@ export class MemoryDurableLedger implements DurableLedger {
       }
 
       const currentEntitlement = this.entitlements.get(event.subject) ?? createDefaultEntitlement(event.subject, nowIso)
-      const nextEntitlement = applyPaidOrderToEntitlement(currentEntitlement, order, nowIso)
+      const nextEntitlement = currentEntitlement.status === 'suspended_clawback'
+        ? recomputeEntitlement(event.subject, currentEntitlement,
+          [...this.ordersById.values()].filter(item => item.subject === event.subject), null, nowIso)
+        : applyPaidOrderToEntitlement(currentEntitlement, order, nowIso)
       this.entitlements.set(event.subject, nextEntitlement)
 
       return {
@@ -506,7 +546,7 @@ export class MemoryDurableLedger implements DurableLedger {
         providerOrderId: event.providerOrderId,
         subject: event.subject,
         sku: event.sku,
-        status: event.eventType === 'payment.refunded' ? 'refunded' : 'disputed',
+        status: reversalStatus(event),
         currency: event.currency,
         grossAmountCents: event.grossAmountCents,
         taxAmountCents: event.taxAmountCents,
@@ -526,12 +566,12 @@ export class MemoryDurableLedger implements DurableLedger {
     }
 
     const existing = this.ordersById.get(targetId)!
-    existing.status = event.eventType === 'payment.refunded' ? 'refunded' : 'disputed'
+    existing.status = reversalStatus(event)
     existing.updatedAt = nowIso
 
     const subjectOrders = [...this.ordersById.values()].filter(item => item.subject === existing.subject)
     const prevEntitlement = this.entitlements.get(existing.subject) ?? null
-    const nextEntitlement = recomputeEntitlementAfterRevocation(
+    const nextEntitlement = recomputeEntitlement(
       existing.subject,
       prevEntitlement,
       subjectOrders,
@@ -980,6 +1020,14 @@ class SqlDurableLedger implements DurableLedger {
     return res.rowsAffected > 0
   }
 
+  async getWebhookEventHash(provider: PaymentProviderId, providerEventId: string): Promise<string | null> {
+    const { rows } = await this.driver.exec(
+      'SELECT payload_hash FROM webhook_events WHERE provider = ? AND provider_event_id = ?',
+      [provider, providerEventId],
+    )
+    return rows[0] ? String(rows[0].payload_hash) : null
+  }
+
   async deleteWebhookEvent(provider: PaymentProviderId, providerEventId: string): Promise<void> {
     await this.driver.exec(
       'DELETE FROM webhook_events WHERE provider = ? AND provider_event_id = ?',
@@ -1103,15 +1151,9 @@ class SqlDurableLedger implements DurableLedger {
 
     if (event.eventType === 'checkout.completed') {
       const existing = await this.findOrderByProviderOrderId(event.providerOrderId)
-      if (existing) {
-        return {
-          order: existing,
-          entitlement: await this.getEntitlement(existing.subject),
-          creditConflictRefundRequired: existing.status === 'refund_pending',
-        }
-      }
+      if (existing) return recoverExistingOrder(this, existing, nowIso)
 
-      const newOrderId = `ord_${randomUUID()}`
+      const newOrderId = paymentOrderId(event)
       const netAmountCents = Math.max(0, event.grossAmountCents - event.taxAmountCents)
       let creditConflict = false
       let existingT1ExpiresAt: string | null = null
@@ -1120,8 +1162,9 @@ class SqlDurableLedger implements DurableLedger {
         const claim = await this.driver.exec(
           `UPDATE orders
            SET credit_consumed_by_order_id = ?, updated_at = ?
-           WHERE id = ? AND subject = ? AND status = 'paid' AND credit_consumed_by_order_id IS NULL`,
-          [newOrderId, nowIso, event.appliedCreditOrderId, event.subject],
+           WHERE id = ? AND subject = ? AND status = 'paid'
+             AND (credit_consumed_by_order_id IS NULL OR credit_consumed_by_order_id = ?)`,
+          [newOrderId, nowIso, event.appliedCreditOrderId, event.subject, newOrderId],
         )
         if (claim.rowsAffected === 0) {
           creditConflict = true
@@ -1205,7 +1248,9 @@ class SqlDurableLedger implements DurableLedger {
       }
 
       const currentEntitlement = (await this.getEntitlement(event.subject)) ?? createDefaultEntitlement(event.subject, nowIso)
-      const nextEntitlement = await this.upsertEntitlement(applyPaidOrderToEntitlement(currentEntitlement, order, nowIso))
+      const nextEntitlement = await this.upsertEntitlement(currentEntitlement.status === 'suspended_clawback'
+        ? recomputeEntitlement(event.subject, currentEntitlement, await this.listOrdersBySubject(event.subject), null, nowIso)
+        : applyPaidOrderToEntitlement(currentEntitlement, order, nowIso))
       return { order, entitlement: nextEntitlement }
     }
 
@@ -1218,7 +1263,7 @@ class SqlDurableLedger implements DurableLedger {
           providerOrderId: event.providerOrderId,
           subject: event.subject,
           sku: event.sku,
-          status: event.eventType === 'payment.refunded' ? 'refunded' : 'disputed',
+          status: reversalStatus(event),
           currency: event.currency,
           grossAmountCents: event.grossAmountCents,
           taxAmountCents: event.taxAmountCents,
@@ -1238,7 +1283,7 @@ class SqlDurableLedger implements DurableLedger {
       }
     }
 
-    const nextStatus: OrderStatus = event.eventType === 'payment.refunded' ? 'refunded' : 'disputed'
+    const nextStatus: OrderStatus = reversalStatus(event)
     await this.driver.exec(
       'UPDATE orders SET status = ?, updated_at = ? WHERE id = ?',
       [nextStatus, nowIso, existing.id],
@@ -1248,7 +1293,7 @@ class SqlDurableLedger implements DurableLedger {
     const subjectOrders = await this.listOrdersBySubject(existing.subject)
     const prevEntitlement = await this.getEntitlement(existing.subject)
     const nextEntitlement = await this.upsertEntitlement(
-      recomputeEntitlementAfterRevocation(existing.subject, prevEntitlement, subjectOrders, updatedOrder, nowIso),
+      recomputeEntitlement(existing.subject, prevEntitlement, subjectOrders, updatedOrder, nowIso),
     )
 
     return { order: updatedOrder, entitlement: nextEntitlement }
@@ -1470,6 +1515,10 @@ class UpstashDurableLedger implements DurableLedger {
     return res === 'OK'
   }
 
+  async getWebhookEventHash(provider: PaymentProviderId, providerEventId: string): Promise<string | null> {
+    return this.redis<string | null>(['GET', this.webhookKey(provider, providerEventId)])
+  }
+
   async deleteWebhookEvent(provider: PaymentProviderId, providerEventId: string): Promise<void> {
     await this.redis(['DEL', this.webhookKey(provider, providerEventId)])
   }
@@ -1531,15 +1580,9 @@ class UpstashDurableLedger implements DurableLedger {
 
     if (event.eventType === 'checkout.completed') {
       const existing = await this.findOrderByProviderOrderId(event.providerOrderId)
-      if (existing) {
-        return {
-          order: existing,
-          entitlement: await this.getEntitlement(existing.subject),
-          creditConflictRefundRequired: existing.status === 'refund_pending',
-        }
-      }
+      if (existing) return recoverExistingOrder(this, existing, nowIso)
 
-      const newOrderId = `ord_${randomUUID()}`
+      const newOrderId = paymentOrderId(event)
       const netAmountCents = Math.max(0, event.grossAmountCents - event.taxAmountCents)
       let creditConflict = false
       let existingT1ExpiresAt: string | null = null
@@ -1551,7 +1594,7 @@ class UpstashDurableLedger implements DurableLedger {
             local raw = redis.call('GET', KEYS[1])
             if not raw then return 'CONFLICT' end
             local ord = cjson.decode(raw)
-            if ord.subject ~= ARGV[1] or ord.status ~= 'paid' or (ord.creditConsumedByOrderId ~= nil and ord.creditConsumedByOrderId ~= cjson.null) then
+            if ord.subject ~= ARGV[1] or ord.status ~= 'paid' or (ord.creditConsumedByOrderId ~= nil and ord.creditConsumedByOrderId ~= cjson.null and ord.creditConsumedByOrderId ~= ARGV[2]) then
               return 'CONFLICT'
             end
             ord.creditConsumedByOrderId = ARGV[2]
@@ -1606,11 +1649,16 @@ class UpstashDurableLedger implements DurableLedger {
         updatedAt: nowIso,
       }
 
-      await Promise.all([
-        this.redis(['SET', this.orderKey(order.id), JSON.stringify(order)]),
-        this.redis(['SET', this.providerOrderKey(order.providerOrderId), order.id]),
-        this.redis(['SADD', this.subjectOrdersKey(order.subject), order.id]),
-      ])
+      // Publish the lookup key last. A crash before this point retries safely
+      // without overwriting a previously persisted order or extending expiry.
+      const inserted = await this.redis<string | null>(['SET', this.orderKey(order.id), JSON.stringify(order), 'NX'])
+      await this.redis(['SADD', this.subjectOrdersKey(order.subject), order.id])
+      await this.redis(['SET', this.providerOrderKey(order.providerOrderId), order.id])
+      if (!inserted) {
+        const saved = await this.findOrderById(order.id)
+        if (!saved) throw new Error('billing_order_missing')
+        return recoverExistingOrder(this, saved, nowIso)
+      }
 
       if (creditConflict) {
         return {
@@ -1621,7 +1669,9 @@ class UpstashDurableLedger implements DurableLedger {
       }
 
       const currentEntitlement = (await this.getEntitlement(event.subject)) ?? createDefaultEntitlement(event.subject, nowIso)
-      const nextEntitlement = await this.upsertEntitlement(applyPaidOrderToEntitlement(currentEntitlement, order, nowIso))
+      const nextEntitlement = await this.upsertEntitlement(currentEntitlement.status === 'suspended_clawback'
+        ? recomputeEntitlement(event.subject, currentEntitlement, await this.listOrdersBySubject(event.subject), null, nowIso)
+        : applyPaidOrderToEntitlement(currentEntitlement, order, nowIso))
       return { order, entitlement: nextEntitlement }
     }
 
@@ -1634,7 +1684,7 @@ class UpstashDurableLedger implements DurableLedger {
           providerOrderId: event.providerOrderId,
           subject: event.subject,
           sku: event.sku,
-          status: event.eventType === 'payment.refunded' ? 'refunded' : 'disputed',
+          status: reversalStatus(event),
           currency: event.currency,
           grossAmountCents: event.grossAmountCents,
           taxAmountCents: event.taxAmountCents,
@@ -1656,7 +1706,7 @@ class UpstashDurableLedger implements DurableLedger {
 
     const updatedOrder: OrderRecord = {
       ...existing,
-      status: event.eventType === 'payment.refunded' ? 'refunded' : 'disputed',
+      status: reversalStatus(event),
       updatedAt: nowIso,
     }
     await this.redis(['SET', this.orderKey(updatedOrder.id), JSON.stringify(updatedOrder)])
@@ -1664,7 +1714,7 @@ class UpstashDurableLedger implements DurableLedger {
     const subjectOrders = await this.listOrdersBySubject(updatedOrder.subject)
     const prevEntitlement = await this.getEntitlement(updatedOrder.subject)
     const nextEntitlement = await this.upsertEntitlement(
-      recomputeEntitlementAfterRevocation(updatedOrder.subject, prevEntitlement, subjectOrders, updatedOrder, nowIso),
+      recomputeEntitlement(updatedOrder.subject, prevEntitlement, subjectOrders, updatedOrder, nowIso),
     )
 
     return { order: updatedOrder, entitlement: nextEntitlement }
