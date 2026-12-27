@@ -9,6 +9,7 @@ import { useFavorites } from '@/components/features/useFavorites'
 import { cx } from '@/components/ui/cx'
 import { isBetaLocale, localeNames, localizeNavigationHref, publicLocales, type LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
+import { hasCountryTranslation } from '@/lib/countries/locales'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { betaContentFallbackNotice } from '@/i18n/navigation-experience'
 import { ThemePreference } from '@/components/ui/ThemePreference'
@@ -87,7 +88,11 @@ function HeaderContent({
   ] as const
   const favoritesHref = `/${locale}/favorites`
   const favoritesActive = pathname.startsWith(favoritesHref)
-  const routeSegment = pathname.split('/')[2]
+  const [, , routeSegment, slug] = pathname.split('/')
+  const availableLanguages = publicLocales.filter(code => {
+    if (routeSegment === 'countries' && slug) return hasCountryTranslation(slug, code)
+    return routeSegment !== 'cases' || !isBetaLocale(code)
+  })
   const showsCatalogData = ['universities', 'programs', 'scholarships', 'cities']
     .includes(routeSegment || '')
 
@@ -107,7 +112,7 @@ function HeaderContent({
         href: segment ? `/${locale}/${segment}` : `/${locale}`,
         active: segment ? pathname.startsWith(`/${locale}/${segment}`) : pathname === `/${locale}`,
       }))}
-      languages={publicLocales.filter(code => routeSegment !== 'cases' || !isBetaLocale(code)).map((code) => ({
+      languages={availableLanguages.map((code) => ({
         code,
         label: localeNames[code],
         href: localizeNavigationHref(pathname, searchParams, code),

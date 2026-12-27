@@ -15,6 +15,9 @@ import { Badge, Button } from '@/components/ui'
 import { InlineOtpModal } from './InlineOtpModal'
 import { useHideExternalWebCheckout } from './NativeComplianceGuards'
 import { PaywallPricingDrawer } from './PaywallPricingDrawer'
+import { useInquiryOnly } from './PlanAvailability'
+import { planCopy } from '@/i18n/plan-interest'
+import { matchEvidence } from '@/i18n/match-evidence'
 import styles from './StudentMatch.module.css'
 import sheet from './ApplicationChecklistSheet.module.css'
 
@@ -55,6 +58,7 @@ export function ApplicationChecklistSheet({
   const c = applicationChecklistCopy(locale)
   const bp = getBillingPlaybookCopy(locale)
   const hideExternalCheckout = useHideExternalWebCheckout()
+  const inquiryOnly = useInquiryOnly()
   const dialog = useRef<HTMLDialogElement>(null)
   const [internalChecked, setInternalChecked] = useState<Record<string, boolean>>({})
   const [paywallOpen, setPaywallOpen] = useState(false)
@@ -167,6 +171,19 @@ export function ApplicationChecklistSheet({
               </ul>
             </li>)}
           </ul> : <p className={styles.sheetNote}>{checklist.uniqueByCycle.length > 0 ? c.noShared : c.noMaterials}</p>}
+          {selectedCycles.some(row => !row.materials?.value?.length) && <ul className={styles.sharedList}>
+            {selectedCycles.map(row => {
+              if (row.materials?.value?.length) return null
+              const key = 'check-source:' + row.cycleId
+              return <li key={row.cycleId}>
+                <strong>{row.university} · {row.name}</strong>
+                <label className={styles.checkLabel}>
+                  <input type="checkbox" checked={Boolean(resolvedChecked[key])} onChange={() => toggleItem(key)} />
+                  <span>{matchEvidence[locale].check}</span>
+                </label>
+              </li>
+            })}
+          </ul>}
         </section>
 
         {checklist.cycles.length >= 2 && checklist.diffMatrix.length > 0 && <section className={styles.sheetSection} aria-labelledby="checklist-diff">
@@ -219,10 +236,10 @@ export function ApplicationChecklistSheet({
           <aside className={styles.checklistUpgradeBanner} data-testid="checklist-upgrade-banner">
             <div className={styles.checklistBarCopy}>
               <strong>{bp.paywall.heading}</strong>
-              <p>{bp.paywall.antiAgencyBanner}</p>
+              <p>{inquiryOnly ? planCopy[locale].notice : bp.paywall.antiAgencyBanner}</p>
             </div>
             <Button size="small" onClick={() => setPaywallOpen(true)} data-testid="checklist-upgrade-cta">
-              {bp.paywall.tier2Cta}
+              {inquiryOnly ? matchEvidence[locale].ask : bp.paywall.tier2Cta}
             </Button>
           </aside>
         )}

@@ -2,10 +2,11 @@ import 'server-only'
 import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import type { LaunchLocale } from '@/i18n/config'
-import { feedbackChallengeSiteKey, isAllowedFeedbackOrigin } from './feedback/security'
+import { feedbackChallengeSiteKey, isAllowedFeedbackOrigin, isInteractiveTurnstileRequired } from './feedback/security'
 import { studentWorkspaceSchema, type StudentWorkspaceData } from './student-account-schema'
 import { anonCookieName } from './student-crypto'
 import { renderOtpEmail } from './student-emails'
+import { redis } from './storage/redis'
 
 const prefix = 'studyinchina:student:v1'
 const anonPrefix = 'studyinchina:anon:'
@@ -57,8 +58,11 @@ function hasUpstashRedis(): boolean {
 
 export function studentWorkspaceConfigured() {
   const env = process.env
+  const challengeOk = !isInteractiveTurnstileRequired(env) || Boolean(feedbackChallengeSiteKey(env))
   return env.STUDENT_WORKSPACE_ENABLED === 'true'
-    && Boolean(feedbackChallengeSiteKey() && env.RESEND_API_KEY && env.RESEND_FROM
+    && challengeOk
+    && (env.RATE_LIMIT_SALT?.length ?? 0) >= 32
+    && Boolean(env.RESEND_API_KEY && env.RESEND_FROM
       && env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
       && (env.STUDENT_WORKSPACE_SECRET?.length ?? 0) >= 32)
 }
@@ -139,21 +143,6 @@ export function writeAnonCookie(response: NextResponse, cookieValue: string) {
 
 export function clearAnonCookie(response: NextResponse) {
   return writeAnonCookie(response, '')
-}
-
-async function redis<T>(command: string[]): Promise<T> {
-  const endpoint = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/+$/, '')
-  const key = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!endpoint || !key) throw new Error('student_storage_unavailable')
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(command), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5_000),
-  })
-  if (!response.ok) throw new Error('student_storage_unavailable')
-  const payload = await response.json() as { result: T; error?: string }
-  if (payload.error || !Object.hasOwn(payload, 'result')) throw new Error('student_storage_unavailable')
-  return payload.result
 }
 
 function evaluate<T>(script: string, keys: string[], ...args: string[]) {

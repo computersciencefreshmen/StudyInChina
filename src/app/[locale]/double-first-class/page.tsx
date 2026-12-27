@@ -1,3 +1,4 @@
+import { DirectorySchema } from '@/components/features/DirectorySchema'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -133,6 +134,7 @@ export default async function DoubleFirstClassPage({
   const totals = coverage.totals
   return (
     <>
+      <DirectorySchema locale={locale} section="double-first-class" title={copy.title} description={copy.description} />
       <PageHero
         variant="compact"
         eyebrow={copy.eyebrow}

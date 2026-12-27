@@ -157,3 +157,24 @@ export function validatedCatalogCursorHistory(
     ? [...history]
     : []
 }
+
+// Only the student-facing lists restart on an expired snapshot. API consumers
+// still receive the repository's invalid cursor response and must choose how
+// to resynchronize. Never replay the page history or retry a storage failure.
+export async function currentDirectoryPage<T>(
+  resource: JsonListCursor['resource'],
+  filters: { cursor: string; cursorHistory: string[] },
+  read: (cursor: string | undefined) => Promise<T>,
+) {
+  const cursor = filters.cursor
+  const page = cursor ? readCatalogListCursorPageIndex(cursor, resource) : null
+  if (cursor && page !== null) {
+    try {
+      const result = await read(cursor)
+      return { result, cursor, page, history: validatedCatalogCursorHistory(cursor, filters.cursorHistory, page) }
+    } catch (error) {
+      if (!(error instanceof CatalogRepositoryError) || error.code !== 'INVALID_LIST_CURSOR') throw error
+    }
+  }
+  return { result: await read(undefined), cursor: undefined, page: 1, history: [] as string[] }
+}

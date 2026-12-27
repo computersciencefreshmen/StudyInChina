@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { LaunchLocale } from '@/i18n/config'
 import type { CertaintyTierId } from './certainty-tiers'
+import type { EvaluationLease } from './evaluation-lease'
 import {
   ENTITLEMENT_DURATION_MS,
   OTP_FREE_EVAL_LIMIT,
@@ -152,6 +153,9 @@ export interface DurableLedger {
   ): Promise<OrderMutationResult>
   getEntitlement(subject: string): Promise<StudentEntitlementState | null>
   upsertEntitlement(record: StudentEntitlementState): Promise<StudentEntitlementState>
+  commitEvaluationQuota(
+    original: StudentEntitlementState | null, next: StudentEntitlementState, lease: EvaluationLease,
+  ): Promise<boolean>
   pseudonymizeSubject(subject: string): Promise<void>
   upsertReminderSubscription(sub: ReminderSubscriptionRecord): Promise<ReminderSubscriptionRecord>
   unsubscribeReminderBySubject(subject: string): Promise<ReminderSubscriptionRecord | null>
@@ -553,6 +557,15 @@ export class MemoryDurableLedger implements DurableLedger {
           playbookCycleIds: [...ent.playbookCycleIds],
         }
       : null
+  }
+
+  async commitEvaluationQuota(
+    original: StudentEntitlementState | null, next: StudentEntitlementState, lease: EvaluationLease,
+  ): Promise<boolean> {
+    if (Date.now() >= lease.expiresAt) return false
+    if (JSON.stringify(this.entitlements.get(next.subject) ?? null) !== JSON.stringify(original)) return false
+    this.entitlements.set(next.subject, structuredClone(next))
+    return true
   }
 
   async upsertEntitlement(record: StudentEntitlementState): Promise<StudentEntitlementState> {
@@ -998,6 +1011,41 @@ class SqlDurableLedger implements DurableLedger {
   async getEntitlement(subject: string): Promise<StudentEntitlementState | null> {
     const res = await this.driver.exec('SELECT * FROM entitlements WHERE subject = ? LIMIT 1', [subject])
     return res.rows[0] ? rowToEntitlement(res.rows[0]) : null
+  }
+
+  async commitEvaluationQuota(
+    original: StudentEntitlementState | null, next: StudentEntitlementState, lease: EvaluationLease,
+  ): Promise<boolean> {
+    // Compare every relevant field, not just updated_at (millisecond collisions).
+    // A deleted account cannot be reinserted by a late update.
+    const nowMs = this.kind === 'turso'
+      ? "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)"
+      : 'EXTRACT(EPOCH FROM clock_timestamp()) * 1000'
+    const expires = next.paidUntil ? Math.min(Date.parse(next.paidUntil), lease.expiresAt) : lease.expiresAt
+    const fields = (row: StudentEntitlementState) => [
+      JSON.stringify(row.evalCycleIds), JSON.stringify(row.chatTurnsByCycle),
+      JSON.stringify(row.unlockedCycleIds), JSON.stringify(row.playbookCycleIds), row.deepEvalCount,
+    ]
+    const result = original === null
+      ? await this.driver.exec(
+          `INSERT INTO entitlements (subject, tier, status, eval_cycle_ids_json, chat_turns_json,
+            unlocked_cycle_ids_json, playbook_cycle_ids_json, deep_eval_count, updated_at)
+           SELECT ?, 'otp_free', 'active', ?, ?, ?, ?, ?, ? WHERE ${nowMs} < ?
+           ON CONFLICT (subject) DO NOTHING`,
+          [next.subject, ...fields(next), next.updatedAt, expires],
+        )
+      : await this.driver.exec(
+          `UPDATE entitlements SET eval_cycle_ids_json = ?, chat_turns_json = ?,
+            unlocked_cycle_ids_json = ?, playbook_cycle_ids_json = ?, deep_eval_count = ?, updated_at = ?
+           WHERE subject = ? AND tier = ? AND status = ? AND eval_cycle_ids_json = ? AND chat_turns_json = ?
+             AND unlocked_cycle_ids_json = ? AND playbook_cycle_ids_json = ? AND deep_eval_count = ?
+             AND playbook_slots_limit = ? AND eval_cap = ? AND COALESCE(paid_until, '') = ?
+             AND reminder_opt_in = ? AND updated_at = ? AND ${nowMs} < ?`,
+          [...fields(next), next.updatedAt, next.subject, original.tier, original.status, ...fields(original),
+            original.playbookSlotsLimit, original.evalCap, original.paidUntil ?? '', original.reminderOptIn ? 1 : 0,
+            original.updatedAt, expires],
+        )
+    return result.rowsAffected === 1
   }
 
   async upsertEntitlement(record: StudentEntitlementState): Promise<StudentEntitlementState> {
@@ -1449,6 +1497,18 @@ class UpstashDurableLedger implements DurableLedger {
   async getEntitlement(subject: string): Promise<StudentEntitlementState | null> {
     const raw = await this.redis<string | null>(['GET', this.entitlementKey(subject)])
     return raw ? (JSON.parse(raw) as StudentEntitlementState) : null
+  }
+
+  async commitEvaluationQuota(
+    original: StudentEntitlementState | null, next: StudentEntitlementState, lease: EvaluationLease,
+  ): Promise<boolean> {
+    const result = await this.redis<number>(['EVAL', `
+      if redis.call('GET', KEYS[2]) ~= ARGV[1] then return 0 end
+      if (redis.call('GET', KEYS[1]) or '') ~= ARGV[2] then return 0 end
+      redis.call('SET', KEYS[1], ARGV[3])
+      return 1`, '2', this.entitlementKey(next.subject), lease.keys[0], lease.token,
+      original ? JSON.stringify(original) : '', JSON.stringify(next)])
+    return result === 1
   }
 
   async upsertEntitlement(record: StudentEntitlementState): Promise<StudentEntitlementState> {

@@ -16,7 +16,7 @@ export function RankingFilterFields({ filters, locale, prefix, allLabel }: {
   return <>
     {rankingFilterKeys.map((key) => <div className="field" key={key}>
       <label htmlFor={`${prefix}-${key}`}>{rankingFilterLabel(key, locale)}</label>
-      <RoundedSelect id={`${prefix}-${key}`} name={key} defaultValue={filters[key] ?? ''}>
+      <RoundedSelect id={`${prefix}-${key}`} name={key} aria-label={rankingFilterLabel(key, locale)} defaultValue={filters[key] ?? ''}>
         <option value="">{allLabel}</option>
         {rankingFilterOptions(locale).map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
       </RoundedSelect>

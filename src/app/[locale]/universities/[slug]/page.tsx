@@ -1,5 +1,5 @@
 import { LocalizedProgramCard } from '@/components/features/LocalizedProgramCard'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { connection } from 'next/server'
 import { Badge, Card, LinkButton, PageHero, SectionHeading, VerificationBadge } from '@/components/ui'
@@ -14,7 +14,14 @@ import { RealityCheckCard } from '@/components/features/RealityCheckCard'
 import { localizeScholarshipName } from '@/lib/scholarship-display-name'
 import { queryUnifiedPrograms } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
-import { indexedLocales } from '@/i18n/config'
+import { indexedLocales, isBetaLocale } from '@/i18n/config'
+import { admissionsCopy } from '@/i18n/university-admissions'
+import { matchingSchool, schoolBrowseHref, universityAdmissionsOverview, universityMatchHref } from '@/lib/university-admissions'
+import { withOptionalDetail } from '@/lib/seo/admission-summary'
+import { universityNotice } from '@/lib/data/university-notices'
+import { currentCases } from '@/lib/cases/discovery'
+import Link from 'next/link'
+import styles from './admissions.module.css'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getMessages } from '@/i18n/messages'
 import { getEntitlements } from '@/lib/billing/entitlements'
@@ -60,10 +67,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   await connection()
   const { locale: raw, slug } = await params
   const locale = requireLocale(raw) || 'en'
-  const data = await loadUniversityBundle(getTodayDate())
+  const today = getTodayDate()
+  const data = await loadUniversityBundle(today)
   const university = data.universities.find((item) => item.slug === canonicalUniversitySlug(slug))
   if (!university) return {}
-  return pageMetadata(locale, localize(university.name, locale), localize(getUniversitySummary(university.slug, university.summary), locale), `universities/${university.slug}`)
+  const name = localize(university.name, locale)
+  const city = data.cities.find(item => item.id === university.cityId)
+  const copy = admissionsCopy[locale]
+  const programs = data.programs.filter(item => item.universityId === university.id)
+  const { firstExample: summary } = universityAdmissionsOverview(locale, name, programs, data.admissionCycles, today)
+  const notice = universityNotice(university.slug, locale, today)
+  // A single intake is an example, never the institution-wide deadline.
+  const example = locale === 'zh' ? '招生示例' : locale === 'ru' ? 'Пример программы' : 'Example program'
+  const description = summary ? withOptionalDetail([name, example, summary.line].join(' · '), summary.timing)
+    : notice ? [name, notice.answer].join(' · ')
+    : copy.description(name, city ? localize(city.name, locale) : '')
+  return pageMetadata(locale, copy.title(name),
+    description, `universities/${university.slug}`)
 }
 
 async function checkServerTier2Unlocked(): Promise<boolean> {
@@ -90,7 +110,11 @@ export default async function UniversityDetailPage({ params }: { params: Promise
   const today = getTodayDate()
   const data = await loadUniversityBundle(today)
   const university = data.universities.find((item) => item.slug === canonicalUniversitySlug(slug))
-  if (!university) notFound()
+  if (!university) {
+    const external = matchingSchool(canonicalUniversitySlug(slug), [])
+    if (external) redirect(schoolBrowseHref(locale, external))
+    notFound()
+  }
   const messages = getMessages(locale)
   const city = data.cities.find((item) => item.id === university.cityId)
   const programs = data.programs.filter((item) => {
@@ -130,6 +154,16 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     || programs.some((program) => visibleProgramIds.has(program.id) && program.sourceIds.includes(source.id))
   ))
   const copy = messages.universities
+  const admissions = admissionsCopy[locale]
+  const { rounds, firstDeadline, firstExample } = universityAdmissionsOverview(
+    locale, localize(university.name, locale), programs, data.admissionCycles, today,
+  )
+  const notice = universityNotice(university.slug, locale, today)
+  const example = !isBetaLocale(locale) ? currentCases(today).find(item =>
+    item.reviewed <= today && item.links.some(link => link.path === '/universities/' + university.slug
+      || programs.some(program => link.path === '/programs/' + program.slug)),
+  ) : undefined
+  const schoolHref = universityMatchHref(locale, university.slug)
   const realityCheck = getUniversityRealityCheck(university.slug) ?? (city ? getCityRealityCheck(city.slug) : null)
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const uniName = localize(university.name, locale)
@@ -150,13 +184,14 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': canonicalUrl,
+      ...(notice && { citation: { '@type': 'CreativeWork', name: notice.title, url: notice.url } }),
       breadcrumb: breadcrumbJsonLd,
     },
   }
 
   return <>
     <script type="application/ld+json" data-program-revision={unifiedPrograms.revision} data-public-program-count={unifiedPrograms.total} dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-    <PageHero variant="compact" eyebrow={city ? `${localize(city.name, locale)} · ${university.region ? regionLabels(locale)[university.region] : messages.common.unknown}` : university.region ? regionLabels(locale)[university.region] : messages.common.unknown} title={localize(university.name, locale)} description={localize(getUniversitySummary(university.slug, university.summary), locale)} actions={<><a className="atlas-button atlas-button--primary atlas-button--medium" href={university.admissionsUrl || university.officialUrl} target="_blank" rel="noreferrer">{university.admissionsUrl ? copy.admission : messages.common.officialSource} ↗</a><LinkButton href={`/${locale}/match`} variant="secondary" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton><a className="atlas-button atlas-button--ghost atlas-button--medium" href={university.officialUrl} target="_blank" rel="noreferrer">{copy.official} ↗</a></>} meta={<VerificationBadge collection="universities" recordId={university.id} status={university.status} verifiedAt={university.verifiedAt} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />} />
+    <PageHero variant="compact" eyebrow={city ? `${localize(city.name, locale)} · ${university.region ? regionLabels(locale)[university.region] : messages.common.unknown}` : university.region ? regionLabels(locale)[university.region] : messages.common.unknown} title={localize(university.name, locale)} description={localize(getUniversitySummary(university.slug, university.summary), locale)} actions={<><a className="atlas-button atlas-button--primary atlas-button--medium" data-growth-event="official_open" href={university.admissionsUrl || university.officialUrl} target="_blank" rel="noreferrer">{university.admissionsUrl ? copy.admission : messages.common.officialSource} ↗</a><LinkButton href={schoolHref} variant="secondary" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton><a className="atlas-button atlas-button--ghost atlas-button--medium" href={university.officialUrl} target="_blank" rel="noreferrer">{copy.official} ↗</a></>} meta={<VerificationBadge collection="universities" recordId={university.id} status={university.status} verifiedAt={university.verifiedAt} locale={locale} verifiedDateLabel={messages.common.lastVerified} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />} />
     <div className="atlas-container">
       <DataFreshnessPanel record={university} locale={locale} today={today} />
       <UniversityRankingLinks university={university} locale={locale} style={{ marginBlockStart: '1rem' }} />
@@ -171,7 +206,43 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     </section>
     <section className="atlas-container section-block--tight detail-layout">
       <div className="detail-main">
-        <div className="prose-panel"><h2>{copy.facts}</h2><p>{localize(getUniversitySummary(university.slug, university.summary), locale)}</p>{universityTierBadges(university.slug, locale).length ? <div className="tag-list" data-testid="university-tier-tags">{universityTierBadges(university.slug, locale).map((label) => <Badge key={label} tone="gold">{label}</Badge>)}</div> : null}<div className="tag-list">{fields.map((field) => <Badge key={field} tone="neutral">{disciplineLabels(locale)[field]}</Badge>)}</div></div>
+        <section className={styles.admissions} aria-labelledby="admissions-now">
+          <h2 id="admissions-now">{admissions.question}</h2>
+          <p>{rounds.length ? admissions.open(rounds.length) : firstExample?.timing || admissions.unknown}</p>
+          {notice && <div data-admission-notice>
+            <p>{notice.answer}</p>
+            <a className="text-link" href={notice.url} rel="noreferrer" target="_blank" data-growth-event="official_open">
+              {notice.title} ↗
+            </a>{' · '}
+            <small>{messages.common.sourcesLastChecked} <time dateTime={notice.checked}>
+              {formatDate(notice.checked, locale, '—')}
+            </time></small>
+          </div>}
+          {firstExample && firstDeadline ? <p>
+            <Link href={`/${locale}/programs/${firstDeadline.program.slug}`} prefetch={false}>
+              {firstExample.line}
+            </Link>
+          </p> : firstDeadline?.cycle.closesOn && <p>
+            {admissions.nextDeadline} · <strong><time dateTime={firstDeadline.cycle.closesOn}>
+              {formatDate(firstDeadline.cycle.closesOn, locale, '—')}
+            </time></strong>{' · '}
+            <Link href={`/${locale}/programs/${firstDeadline.program.slug}`} prefetch={false}>
+              {localize(firstDeadline.program.name, locale)}
+            </Link>
+          </p>}
+          <div className={styles.links}>
+            {unifiedPrograms.total > 0 && <Link href={`/${locale}/programs?institution=${encodeURIComponent(university.slug)}`} prefetch={false}>
+              {admissions.routes} ({unifiedPrograms.total}) →
+            </Link>}
+            <a href={university.admissionsUrl || university.officialUrl} rel="noreferrer" target="_blank" data-growth-event="official_open">
+              {admissions.source} ↗
+            </a>
+          </div>
+          {example && !isBetaLocale(locale) && <Link className={styles.example} prefetch={false} href={`/${locale}/cases/${example.slug}`}>
+            {admissions.caseExample} · {example.title[locale]} →
+          </Link>}
+        </section>
+        {(fields.length > 0 || universityTierBadges(university.slug, locale).length > 0) && <div className="prose-panel"><h2>{copy.facts}</h2>{universityTierBadges(university.slug, locale).length ? <div className="tag-list" data-testid="university-tier-tags">{universityTierBadges(university.slug, locale).map((label) => <Badge key={label} tone="gold">{label}</Badge>)}</div> : null}<div className="tag-list">{fields.map((field) => <Badge key={field} tone="neutral">{disciplineLabels(locale)[field]}</Badge>)}</div></div>}
         <div>
           <SectionHeading title={copy.programs} level={2} />
           {unifiedPrograms.items.length ? <div className="content-grid content-grid--two">

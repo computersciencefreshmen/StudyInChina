@@ -52,14 +52,17 @@ test('shows pool-transparency banner immediately on /en/match and links to the f
   await expect(catalogLink).toHaveAttribute('href', '/en/programs')
 })
 
-test('enforces <= 2 cards per university across all sort modes, >= 80% rank badges, and Bilingual programs without language conflict', async ({ page }) => {
+test('enforces school diversity, badges for each supported rank and bilingual matches across sort modes', async ({ page }) => {
   await page.goto('/en/match', { waitUntil: 'domcontentloaded' })
   await openManual(page)
 
   const form = matchForm(page)
   await form.getByLabel('Target degree').selectOption('master')
   await form.getByLabel('Teaching language').selectOption('English')
-  await submitProfile(page)
+  const response = await submitProfile(page)
+  const data: { confirmedMatches: Array<{ row: { cycleId: string; bestRank?: number; qsRank?: number } }> } = await response.json()
+  const confirmed = new Map(data.confirmedMatches.map(({ row }) => [row.cycleId, row]))
+  expect(confirmed.size).toBeGreaterThan(1)
 
   await expect(page.getByTestId('match-pool-banner')).toBeVisible()
 
@@ -78,20 +81,24 @@ test('enforces <= 2 cards per university across all sort modes, >= 80% rank badg
     expect(cardCount).toBeLessThanOrEqual(5)
 
     const schoolCounts = new Map<string, number>()
-    let cardsWithRank = 0
+    // Live evidence expires. The fixed pool test enforces the 80% data target.
+    // On a changing date require every supported badge and no invented rank.
     for (let i = 0; i < cardCount; i++) {
       const card = confirmedCards.nth(i)
       const school = (await card.locator('p').first().innerText()).trim()
       schoolCounts.set(school, (schoolCounts.get(school) ?? 0) + 1)
-      if ((await card.locator('[data-rank="true"]').count()) > 0) {
-        cardsWithRank++
-      }
+      const cycleId = await card.getAttribute('data-cycle-id')
+      const row = confirmed.get(cycleId ?? '')
+      expect(row, cycleId ?? 'no cycle').toBeDefined()
+      const rank = row!.bestRank ?? row!.qsRank
+      const badges = card.locator('[data-rank="true"]')
+      if (rank) await expect(badges.filter({ hasText: new RegExp(`\\b${rank}\\b`) }).first()).toBeVisible()
+      else await expect(badges).toHaveCount(0)
     }
 
     for (const count of schoolCounts.values()) {
       expect(count).toBeLessThanOrEqual(2)
     }
-    expect(cardsWithRank / cardCount).toBeGreaterThanOrEqual(0.8)
   }
 
   // Expand confirmed matches (or filter by arts-design) to verify Bilingual programs appear without language conflict.
@@ -103,8 +110,9 @@ test('enforces <= 2 cards per university across all sort modes, >= 80% rank badg
     await showAllBtn.click()
   }
 
-  const tsinghuaCard = confirmedCards.filter({ hasText: 'Intelligent Art and Design Innovation' })
-  const sjtuCard = confirmedCards.filter({ hasText: 'Master of Design (International)' })
+  const supported = page.locator('[data-testid="shortlist-cards"] article[data-verification-tier="verified"]')
+  const tsinghuaCard = supported.filter({ hasText: 'Intelligent Art and Design Innovation' })
+  const sjtuCard = supported.filter({ hasText: 'Master of Design (International)' })
   await expect(tsinghuaCard).toHaveCount(1)
   await expect(sjtuCard).toHaveCount(1)
   await expect(tsinghuaCard).not.toContainText(/Language: differs/i)

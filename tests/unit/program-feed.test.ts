@@ -96,6 +96,23 @@ describe('remote programme feed integrity and baseline preservation', () => {
     expect(network).toHaveBeenCalledTimes(countAfterDetail)
   })
 
+  it('distinguishes a missing object from tampering and retries missing objects on the next request', async () => {
+    const { root } = bundle(), network = networkFor(root)
+    vi.stubGlobal('fetch', network)
+    const feed = await import('@/lib/program-feed')
+    const { ProgramFeedTransportError } = await import('@/lib/catalog/types')
+    await feed.getProgramFeedIndex()
+    network.mockResolvedValueOnce(new Response(null, { status: 503 }))
+    await expect(feed.getProgramFeedRecord(extra().id)).rejects.toMatchObject({
+      code: 'PROGRAM_DETAIL_UNAVAILABLE', cause: expect.any(ProgramFeedTransportError),
+    })
+    network.mockResolvedValueOnce(new Response('{}'))
+    await expect(feed.getProgramFeedRecord(extra().id)).rejects.toMatchObject({
+      cause: expect.objectContaining({ message: 'program_feed_hash_mismatch' }),
+    })
+    expect((await feed.getProgramFeedRecord(extra().id))?.fields.requirements).toBe(extra().fields.requirements)
+  })
+
   it('keeps the complete local baseline when an index hash is corrupted', async () => {
     const { root, manifest } = bundle()
     writeFileSync(join(root, manifest.indexShards[0].path), '{"schemaVersion":1,"programs":[]}')

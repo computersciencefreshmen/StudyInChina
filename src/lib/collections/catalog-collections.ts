@@ -18,7 +18,7 @@ import { hasCurrentDirectoryCycleDates, hasCurrentDirectoryField, hasCurrentDire
 import { classifyProgramField, programFieldLabel } from '@/lib/data/fields'
 import { formatCny, formatDate, formatTuition, localize } from '@/lib/data/format'
 import { degreeLabels, languageLabel, regionLabels } from '@/lib/data/labels'
-import { getCatalogData, getData } from '@/lib/data/load'
+import { getCatalogData, getData, getUnifiedCatalogData } from '@/lib/data/load'
 import { currentUniversityRankings } from '@/lib/data/rankings'
 import { CITY_REALITY_CHECKS } from '@/lib/data/reality-checks'
 import { getDataReleaseDate } from '@/lib/data/release'
@@ -27,6 +27,7 @@ import type { City, Scholarship, Source, University } from '@/lib/data/types'
 import { parseProgramCatalogFilters, selectProgramCatalogItems } from '@/lib/program-catalog'
 import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { getProgramFeedIndex } from '@/lib/program-feed'
+import { schoolBrowseHref } from '@/lib/university-admissions'
 import { selectScholarshipCurrentCycle } from '@/lib/scholarship-catalog'
 import { isIndexableCity } from '@/lib/seo/indexability'
 import {
@@ -137,7 +138,7 @@ export async function getEnglishTaughtMastersCollection(
   locale: LaunchLocale,
   today: string,
 ): Promise<EnglishTaughtMastersCollection> {
-  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const [data, feed, directory] = await Promise.all([getCatalogData(), getProgramFeedIndex(), getUnifiedCatalogData(today)])
   const messages = getMessages(locale)
   const releaseDate = getDataReleaseDate(data)
   const officialSourceIds = new Set(data.sources.filter((s) => s.official).map((s) => s.id))
@@ -296,10 +297,13 @@ export async function getEnglishTaughtMastersCollection(
     }
   }
 
-  const revision = unifiedCatalogRevision(data, feed.revision, today)
-  const combined = combineProgramRecords(data, feed.programs, today, revision)
+  // Match the detail route's canonical set so collected aliases cannot
+  // duplicate or redirect to a reviewed program in this second table.
+  const revision = unifiedCatalogRevision(directory, feed.revision, today)
+  const combined = combineProgramRecords(directory, feed.programs, today, revision)
   const collectedRaw = combined.items.filter((item): item is CollectedProgramItem =>
-    'collected' in item && item.degree === 'master' && item.languages.includes('English'),
+    'collected' in item && item.degree === 'master' && item.languages.includes('English')
+      && item.sourceDeclared?.applicationState !== 'closed',
   )
 
   const sortedCollected = [...collectedRaw].sort((left, right) => {
@@ -322,7 +326,7 @@ export async function getEnglishTaughtMastersCollection(
         programName,
         institutionName: university ? localize(university.name, locale) : collected.schoolName,
         universitySlug: university?.slug ?? null,
-        universityHref: university ? `/${locale}/universities/${university.slug}` : null,
+        universityHref: university ? schoolBrowseHref(locale, university) : null,
         provider: collected.provider,
         tuitionSourceText: collected.fields.tuition?.trim() || null,
         durationSourceText: collected.fields.duration?.trim() || null,

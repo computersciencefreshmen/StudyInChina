@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { indexedLocales } from '@/i18n/config'
 import { caseSitemapPaths } from '@/lib/cases/discovery'
 import { getTodayDate } from '@/lib/data/freshness'
+import { universityNoticeDate } from '@/lib/data/university-notices'
+import { getPublicScholarshipEnrichment } from '@/lib/data/scholarship-notices'
 import * as dataLoad from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
@@ -15,6 +17,15 @@ import { siteUrl } from '@/lib/site'
 
 // Time-sensitive cases and admission cycles must age out between deployments.
 export const revalidate = 3600
+
+// Last substantive changes to these templates, separate from the date an
+// editor checked a source. Never refresh every URL simply because CI ran.
+const decisionPagesUpdated = '2026-12-27'
+const decisionPages = new Set(['match', 'pricing', 'contact', 'universities', 'programs', 'scholarships'])
+for (const slug of ['csc-2027-deadlines', 'csc-scholarship-universities', 'mbbs-in-china',
+  'pakistan-csc-mbbs-2027', 'english-taught-masters']) decisionPages.add('collections/' + slug)
+const latest = (dataDate: string, today: string) =>
+  decisionPagesUpdated <= today && decisionPagesUpdated > dataDate ? decisionPagesUpdated : dataDate
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const today = getTodayDate()
@@ -52,16 +63,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'updates',
   ]
   const releaseDate = getDataReleaseDate(data)
+  // Derive parent-page changes from the same publishable facts as their
+  // children. An edit to one intake must not re-date the entire catalog.
+  const currentPrograms = data.programs.filter(item => isIndexableProgram(item, data.admissionCycles, today))
+  const cycleUpdates = new Map<string, string>()
+  for (const cycle of data.admissionCycles) {
+    if (cycle.status !== 'verified' || !cycle.verifiedAt || cycle.verifiedAt > today) continue
+    if (cycle.verifiedAt > (cycleUpdates.get(cycle.programId) ?? '')) cycleUpdates.set(cycle.programId, cycle.verifiedAt)
+  }
+  const universityUpdates = new Map<string, string>()
+  const programEntries = currentPrograms.map(item => {
+    const reviewed = cycleUpdates.get(item.id)
+    const lastModified = reviewed && reviewed > item.verifiedAt ? reviewed : item.verifiedAt
+    if (lastModified > (universityUpdates.get(item.universityId) ?? '')) universityUpdates.set(item.universityId, lastModified)
+    return { path: 'programs/' + item.slug, lastModified }
+  })
   const entries = [
     ...caseSitemapPaths(today),
-    ...staticPaths.map((path) => ({ path, lastModified: releaseDate })),
-    ...data.universities.map((item) => ({ path: `universities/${item.slug}`, lastModified: item.verifiedAt })),
-    ...data.programs
-      .filter((item) => isIndexableProgram(item, data.admissionCycles, today))
-      .map((item) => ({ path: `programs/${item.slug}`, lastModified: item.verifiedAt })),
+    ...staticPaths.map((path) => ({ path, lastModified: decisionPages.has(path) ? latest(releaseDate, today) : releaseDate })),
+    ...data.universities.map(item => {
+      const reviewed = universityUpdates.get(item.id)
+      const lastModified = reviewed && reviewed > item.verifiedAt ? reviewed : item.verifiedAt
+      return { path: 'universities/' + item.slug, lastModified: universityNoticeDate(item.slug, today, lastModified) }
+    }),
+    ...programEntries,
     ...getMergedCatalogScholarships(data.scholarships)
-      .filter(isIndexableScholarship)
-      .map((item) => ({ path: `scholarships/${item.slug}`, lastModified: item.verifiedAt })),
+      .filter(item => isIndexableScholarship(item, today))
+      .map(item => {
+        const details = getPublicScholarshipEnrichment(item.slug, today)
+        const lastModified = [item.verifiedAt, details?.verifiedAt, details?.dateReview?.reviewedOn]
+          .filter((date): date is string => Boolean(date && date <= today)).sort().at(-1) ?? item.verifiedAt
+        return { path: 'scholarships/' + item.slug, lastModified }
+      }),
     ...data.cities
       .filter((item) => isIndexableCity(item, data.universities))
       .map((item) => ({ path: `cities/${item.slug}`, lastModified: item.verifiedAt })),

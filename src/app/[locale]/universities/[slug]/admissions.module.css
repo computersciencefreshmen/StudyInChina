@@ -1,0 +1,51 @@
+.admissions {
+  padding: clamp(1rem, 3vw, 1.55rem);
+  background: var(--atlas-jade-pale);
+  border-inline-start: .22rem solid var(--atlas-jade);
+  border-radius: 0 1rem 1rem 0;
+  overflow-wrap: anywhere;
+}
+
+.admissions h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  line-height: 1.25;
+  color: var(--atlas-ink);
+}
+
+.admissions p {
+  margin: .55rem 0 0;
+  line-height: 1.55;
+}
+
+.admissions a {
+  color: var(--atlas-jade-dark);
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+}
+
+.admissions a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.4rem;
+  margin-top: .5rem;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.example {
+  display: block;
+  margin-top: .5rem;
+  border-top: 1px solid var(--atlas-line);
+  padding-top: .85rem;
+}

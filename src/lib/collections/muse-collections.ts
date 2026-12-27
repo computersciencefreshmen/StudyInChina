@@ -12,7 +12,7 @@ import {
 } from '@/lib/collections/mbbs-2027-official'
 import { getDeadlineUrgency, type DeadlineUrgency } from '@/lib/data/deadline-urgency'
 import { formatDate, localize } from '@/lib/data/format'
-import { getCatalogData } from '@/lib/data/load'
+import { getCatalogData, getUnifiedCatalogData } from '@/lib/data/load'
 import { CITY_REALITY_CHECKS } from '@/lib/data/reality-checks'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { coverageLabel, providerLabel } from '@/lib/data/scholarship'
@@ -44,7 +44,8 @@ export type CscTrackedRow = {
 }
 
 export async function getCsc2027DeadlinesCollection(locale: LaunchLocale, today: string) {
-  const data = await getCatalogData()
+  const [data, directory] = await Promise.all([getCatalogData(), getUnifiedCatalogData(today)])
+  const publicProfiles = new Set(directory.universities.map(school => school.slug))
   const releaseDate = getDataReleaseDate(data)
   const sourcesById = new Map(data.sources.map((s) => [s.id, s]))
 
@@ -65,7 +66,8 @@ export async function getCsc2027DeadlinesCollection(locale: LaunchLocale, today:
       id: entry.id,
       universitySlug: entry.universitySlug,
       universityName: localizeCscUniversityName(entry, locale),
-      universityHref: `/${locale}/universities/${entry.universitySlug}`,
+      universityHref: publicProfiles.has(entry.universitySlug)
+        ? `/${locale}/universities/${entry.universitySlug}` : entry.officialSourceUrl,
       agencyNumber: entry.agencyNumber,
       trackLabel: localizeCscTrackLabel(entry, locale),
       degreeScope: locale === 'zh' ? entry.degreeScope.zh : entry.degreeScope.en,
@@ -78,6 +80,7 @@ export async function getCsc2027DeadlinesCollection(locale: LaunchLocale, today:
       officialSourceUrl: entry.officialSourceUrl,
       checkedSourceNote: entry.checkedSourceNote,
       verifiedAt: entry.verifiedAt,
+      hasDirectNotice: entry.hasDirectNotice === true,
     }
   })
 
@@ -135,13 +138,15 @@ export async function getCsc2027DeadlinesCollection(locale: LaunchLocale, today:
 }
 
 export async function getMbbsInChinaCollection(locale: LaunchLocale, today: string) {
-  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const [data, feed, directory] = await Promise.all([getCatalogData(), getProgramFeedIndex(), getUnifiedCatalogData(today)])
+  const publicProfiles = new Set(directory.universities.map(school => school.slug))
   const releaseDate = getDataReleaseDate(data)
 
   const reviewedItems = MBBS_2027_OFFICIAL_RECORDS.map((entry) => ({
     id: entry.id,
     slug: entry.universitySlug,
-    atlasHref: `/${locale}/universities/${entry.universitySlug}`,
+    atlasHref: publicProfiles.has(entry.universitySlug)
+      ? `/${locale}/universities/${entry.universitySlug}` : entry.officialSourceUrl,
     name: localizeMbbsField(entry.programName, locale),
     universityName: localizeMbbsField(entry.universityName, locale),
     cityName: localizeMbbsField(entry.cityName, locale),
@@ -154,14 +159,14 @@ export async function getMbbsInChinaCollection(locale: LaunchLocale, today: stri
     verifiedAt: entry.verifiedAt,
   }))
 
-  const revision = unifiedCatalogRevision(data, feed.revision, today)
-  const projection = combineProgramRecords(data, feed.programs, today, revision)
+  const revision = unifiedCatalogRevision(directory, feed.revision, today)
+  const projection = combineProgramRecords(directory, feed.programs, today, revision)
   const collectedRaw = projection.items.filter(
     (item): item is CollectedProgramItem =>
       'collected' in item
-      && /\bmbbs\b|clinical medicine/i.test(
-        `${item.collected.name} ${item.collected.fields.description ?? ''}`,
-      ),
+      && item.degree === 'bachelor' && item.languages.includes('English')
+      && item.sourceDeclared?.applicationState !== 'closed'
+      && /\bmbbs\b|\bclinical medicine\b/i.test(item.collected.name),
   )
 
   const collectedMedicalCount = collectedRaw.length

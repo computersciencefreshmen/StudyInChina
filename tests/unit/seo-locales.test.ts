@@ -5,6 +5,7 @@ import { getTodayDate } from '@/lib/data/freshness'
 import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
 import { applicationCases } from '@/lib/cases/catalog'
+import { caseSitemapPaths } from '@/lib/cases/discovery'
 import {
   isIndexableCity,
   isIndexableProgram,
@@ -19,7 +20,19 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('localized sitemap', () => {
+  it('lists example details only between review and expiry, inclusive', () => {
+    for (const item of applicationCases) {
+      const hasPath = (day: string) => caseSitemapPaths(day).some(entry => entry.path === `cases/${item.slug}`)
+      const shift = (date: string, days: number) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10)
+      expect(hasPath(shift(item.reviewed, -1))).toBe(false)
+      expect(hasPath(item.reviewed)).toBe(true)
+      expect(hasPath(item.validThrough)).toBe(true)
+      expect(hasPath(shift(item.validThrough, 1))).toBe(false)
+    }
+  })
+
   it('indexes the three fully translated locales and excludes beta and preview locales', async () => {
+    vi.setSystemTime(new Date('2026-12-27T04:00:00Z'))
     const entries = await sitemap()
     const paths = entries.map((entry) => new URL(entry.url).pathname)
 
@@ -53,7 +66,7 @@ describe('localized sitemap', () => {
     const indexablePrograms = data.programs.filter((program) => (
       isIndexableProgram(program, data.admissionCycles, today)
     )).length
-    const indexableScholarships = getMergedCatalogScholarships(data.scholarships).filter(isIndexableScholarship).length
+    const indexableScholarships = getMergedCatalogScholarships(data.scholarships).filter(item => isIndexableScholarship(item, today)).length
     const indexableCities = data.cities.filter((city) => (
       isIndexableCity(city, data.universities)
     )).length

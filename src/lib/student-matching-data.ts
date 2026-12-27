@@ -12,6 +12,7 @@ import { isCurrentVerifiedRecord, isNeedsRefreshRecord } from './data/freshness'
 import { getUnifiedCatalogData } from './data/load'
 import { resolveProgramLifecycle } from './data/publication'
 import { hasDetailedPublicProgram } from './data/public-program-quality'
+import { matchSourceUrl } from './data/ruc-global-bba'
 import { currentUniversityRankings, effectiveUniversityRankings, latestUniversityRanking } from './data/rankings'
 import type { AdmissionCycle, AuditMeta, DataBundle, Program, University, UniversityRanking } from './data/types'
 import { languageConditionText } from './match-requirements'
@@ -181,6 +182,7 @@ function buildExpandedMatchCatalog(
         name: localize(p.name, locale),
         subjectName: p.name.en || p.name.zh,
         university: localize(item.university.name, locale),
+        universitySlug: item.university.slug,
         ...(qsRank ? { qsRank } : {}),
         ...(bestRank ? { bestRank, ...(bestRankSystem ? { bestRankSystem } : {}) } : {}),
         year: cycle?.academicYear ?? '',
@@ -243,6 +245,7 @@ function buildExpandedMatchCatalog(
       name: localizedName,
       subjectName: record.name,
       university: universityName,
+      universitySlug: item.university?.slug,
       ...(qsRank ? { qsRank } : {}),
       ...(bestRank ? { bestRank, ...(bestRankSystem ? { bestRankSystem } : {}) } : {}),
       year,
@@ -275,7 +278,7 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
     const meta = record.discovery, state = meta?.fieldStates?.[field]
     if (value == null || (state && state !== 'known') || (meta?.fieldMeta?.[field] && meta.fieldMeta[field].status !== 'known')) return null
     if (!(meta?.currentFacts ?? (isCurrentVerifiedRecord(record, today) && record.verifiedAt <= today)) && !meta?.currentFieldPaths.includes(field)) return null
-    const url = meta?.fieldMeta?.[field]?.officialUrl || record.sourceIds.map(id => sources.get(id)).find(Boolean)
+    const url = meta?.fieldMeta?.[field]?.officialUrl || matchSourceUrl(record, field, sources)
     return url && /^https:\/\//.test(url) ? { value, url } : null
   }
   return data.admissionCycles.flatMap(cycle => {
@@ -310,6 +313,7 @@ function projectMatchCatalog(data: DataBundle, locale: LaunchLocale, today: stri
         : null
     const { qsRank, bestRank, bestRankSystem } = extractUniversityMatchRankings(school, today)
     return [{ id: p.id, slug: p.slug, cycleId: cycle.id, name: localize(p.name, locale), university: localize(school.name, locale),
+      universitySlug: school.slug,
       subjectName: p.name.en || p.name.zh,
       ...(p.degreeLevel === 'doctorate' && faculty ? { faculty } : {}),
       ...(tuitionNote ? { tuitionNote } : {}),

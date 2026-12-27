@@ -1,3 +1,5 @@
+import { releaseUrls } from './admissions-indexnow.mjs'
+
 const KEY = 'c4d91a7e5b3f8024d6a1c8e3f9b27405'
 const HOST = 'studyinchinaatlas.com'
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`
@@ -110,19 +112,7 @@ async function admissionsUrls(day) {
   const origin = `https://${HOST}`
   const sitemap = await fetch(origin + '/sitemap.xml', { redirect: 'error', signal: AbortSignal.timeout(30000) })
   if (!sitemap.ok) throw new Error('Sitemap HTTP ' + sitemap.status)
-  const urls = new Set()
-  for (const [block] of (await sitemap.text()).matchAll(/<url>[\s\S]*?<\/url>/gu)) {
-    const loc = /<loc>([^<]+)<\/loc>/u.exec(block)?.[1]
-    if (!loc?.startsWith(origin + '/')) continue
-    const path = loc.slice(origin.length)
-    const reviewed = /<lastmod>(\d{4}-\d{2}-\d{2})/u.exec(block)?.[1]
-    if (/^\/(en|zh|ru)\/cases(?:\/[a-z0-9-]+)?$/u.test(path)
-      || (reviewed === day && /^\/(en|zh|ru)\/programs\/[a-z0-9-]+$/u.test(path))) urls.add(loc)
-  }
-  if (!['en', 'zh', 'ru'].every(lang => urls.has(origin + '/' + lang + '/cases'))) {
-    throw new Error('The live sitemap does not yet contain all three case indexes')
-  }
-  return Array.from(urls)
+  return releaseUrls(await sitemap.text(), day)
 }
 
 async function main() {
@@ -131,6 +121,7 @@ async function main() {
   if (args.some(a => a !== release && a !== '--dry-run')) throw new Error('Use [--admissions=YYYY-MM-DD] [--dry-run]')
   const urlList = release ? await admissionsUrls(release.split('=')[1]) : PATHS.map((p) => `https://${HOST}${p}`)
   if (args.includes('--dry-run')) { console.log(JSON.stringify(urlList)); return }
+  if (urlList.length === 0) { console.log('No admission changes for this date. Nothing sent.'); return }
   const keyFile = await fetch(KEY_LOCATION, { redirect: 'error', signal: AbortSignal.timeout(15000) })
   if (!keyFile.ok || (await keyFile.text()).trim() !== KEY) throw new Error('IndexNow ownership key is unavailable')
   console.log('Submitting ' + urlList.length + ' canonical URLs to IndexNow')

@@ -17,6 +17,7 @@ import type {
 import type { IdentityAcceptance } from './identity-acceptance'
 import { createVerifiedProgramNameProjector } from './verified-program-name'
 import { programWithdrawalReason } from '../program-publication-policy.mjs'
+import { currentProgramGuide } from './current-program-guide'
 
 const EMPTY_IDENTITIES = Object.freeze([]) as unknown as IdentityAcceptance[]
 const EMPTY_FIELD_EVIDENCE = Object.freeze([]) as unknown as FieldVerification[]
@@ -402,7 +403,7 @@ export function selectUnifiedOfficialBundle(
         )
       : program
     programs.push({
-      ...mergedProgram,
+      ...currentProgramGuide(mergedProgram, data.sources, today),
       lifecycleState,
       needsRefresh: isNeedsRefreshRecord(program, today),
     })

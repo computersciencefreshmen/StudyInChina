@@ -1,3 +1,5 @@
+import { CatalogResetNotice } from '@/components/features/CatalogResetNotice'
+import { DirectorySchema } from '@/components/features/DirectorySchema'
 import Link from 'next/link'
 import { isVisualMediaQuery } from '@/lib/visual-media'
 import { notFound } from 'next/navigation'
@@ -52,6 +54,7 @@ export default async function ProgramsPage({
   const mastersCollection = getCollectionsHubCopy(locale).cards['english-taught-masters']
 
   return <>
+    <DirectorySchema locale={locale} section="programs" title={messages.programs.title} description={messages.programs.intro} />
     <PageHero
       variant="compact"
       className="catalog-hero"
@@ -62,6 +65,8 @@ export default async function ProgramsPage({
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section catalog-top">
+      {(filters.cursor || (filters.revision && filters.revision !== result.filters.revision))
+        && result.page === 1 && <CatalogResetNotice locale={locale} />}
       <aside className="notice catalog-shortcut-notice" aria-label={mastersCollection.eyebrow} data-testid="english-masters-collection-shortcut" style={{ marginBlockEnd: '0.65rem', paddingBlock: '0.6rem' }}>
         <Link className="text-link" href={`/${locale}/collections/english-taught-masters`}>
           {collectionsNavLabel(locale)} · {mastersCollection.title} — {mastersCollection.ctaLabel} →

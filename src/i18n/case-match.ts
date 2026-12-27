@@ -26,20 +26,20 @@ export const caseMatchCopy = {
     deadlines: 'Search across universities. Check each deadline for your funding route.',
     funding: 'Search across universities. Confirm CSC eligibility and application steps with each university.',
     language: 'Search across universities. Check which language certificates each program accepts.',
-    tuition: 'Search across universities. In More filters, enter only your annual tuition limit. Set aside housing and living costs first.',
+    tuition: 'In More filters, check or edit only your annual tuition limit. Allow separately for housing and living costs.',
   },
   zh: {
     back: '返回模拟案例',
     deadlines: '将跨校查找项目。请按自己的资助渠道逐校核对截止日期。',
     funding: '将跨校查找项目。请逐校确认 CSC 申请资格和提交步骤。',
     language: '将跨校查找项目。请逐个确认项目接受哪些语言证明。',
-    tuition: '将跨校查找项目。先从总预算扣除住宿和生活费，再在「更多筛选条件」中填写每学年的学费上限。',
+    tuition: '在「更多筛选条件」中核对或修改每学年的学费上限。住宿和生活费请单独预留。',
   },
   ru: {
     back: 'К примеру',
     deadlines: 'Поиск идёт по разным вузам. Уточните в каждом из них сроки для вашего варианта финансирования.',
     funding: 'Поиск идёт по разным вузам. Уточните в каждом из них условия участия и порядок подачи заявки на стипендию CSC.',
     language: 'Поиск идёт по разным вузам. Проверьте, какие языковые сертификаты принимает каждая программа.',
-    tuition: 'Поиск идёт по разным вузам. В дополнительных фильтрах укажите только сумму на обучение за год, вычтя расходы на жильё и питание.',
+    tuition: 'Проверьте или измените лимит на обучение за год в дополнительных фильтрах. Расходы на жильё и питание учитывайте отдельно.',
   },
 } as const satisfies Record<IndexedLocale, Record<'back' | ApplicationCase['topic'], string>>

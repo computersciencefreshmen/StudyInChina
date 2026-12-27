@@ -70,6 +70,7 @@ describe('Mobile store readiness & compliance', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
     if (origNavigatorDescriptor) {
@@ -526,6 +527,10 @@ describe('Mobile store readiness & compliance', () => {
     expect(getSiteThemeLabel(nightTheme, 'fr')).not.toBe(nightTheme.english)
     expect(getSiteThemeLabel(nightTheme, 'es')).not.toBe(nightTheme.english)
 
+    // This program was reviewed on Oct 13, with evidence expiring Nov 12.
+    // Test its active unified fallback and its later withdrawal separately.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-28T04:00:00Z'))
     const response = await compareGet(
       new Request(
         'https://studyinchinaatlas.com/api/v1/programs/compare?view=all&ids=program-tsinghua-sigs-085600-03-master&locale=en',
@@ -540,5 +545,12 @@ describe('Mobile store readiness & compliance', () => {
     }
     expect(body.data.missingIds).toEqual([])
     expect(body.data.items.some((item) => item.program.id === 'program-tsinghua-sigs-085600-03-master')).toBe(true)
+    vi.setSystemTime(new Date('2026-12-27T04:00:00Z'))
+    const expired = await compareGet(new Request(
+      'https://studyinchinaatlas.com/api/v1/programs/compare?view=all&ids=program-tsinghua-sigs-085600-03-master&locale=en',
+    ))
+    expect((await expired.json()).data).toMatchObject({
+      items: [], missingIds: ['program-tsinghua-sigs-085600-03-master'],
+    })
   }, 20_000)
 })

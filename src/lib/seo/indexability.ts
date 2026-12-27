@@ -6,7 +6,7 @@ import { getProgramCycleDisplayDetails } from '@/lib/data/program-details'
 import { hasDetailedPublicProgram } from '@/lib/data/public-program-quality'
 import { hasConfirmedProgramDuration } from '@/lib/data/duration'
 import { isNeedsRefreshRecord } from '@/lib/data/freshness'
-import { isPublicStatus, resolveProgramLifecycle } from '@/lib/data/publication'
+import { isPublicStatus, isPublicVerifiedRecord, resolveProgramLifecycle } from '@/lib/data/publication'
 import type {
   AdmissionCycle,
   City,
@@ -87,7 +87,8 @@ export function isIndexableProgram(
   return (Boolean(cycle) || lifecycle === 'cycle_closed') && Boolean(program.applyUrl)
 }
 
-export function isIndexableScholarship(scholarship: Scholarship): boolean {
+export function isIndexableScholarship(scholarship: Scholarship, today?: string): boolean {
+  if (today && !isPublicVerifiedRecord(scholarship, today)) return false
   const hasFundingFact = scholarship.coverage.tuition !== 'unknown'
     || scholarship.coverage.accommodation !== 'unknown'
     || scholarship.coverage.insurance !== 'unknown'

@@ -78,7 +78,12 @@ test('R1.1: /en/contact, ?program=..., and ?service=application-writing remove d
       submitButton.click(),
     ])
     expect(res.status()).toBe(202)
-    await expect(form.locator('.form-status--success')).toBeVisible()
+    if (res.headers()['x-atlas-receipt'] === 'simulation') {
+      await expect(form.getByTestId('contact-preview-status')).toContainText('not been sent')
+      await expect(form.locator('.form-status--success')).toHaveCount(0)
+    } else {
+      await expect(form.locator('.form-status--success')).toBeVisible()
+    }
   }
 })
 

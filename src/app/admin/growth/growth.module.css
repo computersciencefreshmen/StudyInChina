@@ -22,3 +22,15 @@
 .table thead th:first-child { z-index: 3; }
 .table small { display: block; font-weight: 400; color: var(--atlas-ink-soft); }
 .dashboard section { max-width: 64rem; padding-block: 1.3rem; }
+.dashboard .readiness { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1.5rem; max-width: none; padding: 1rem 1.2rem; background: var(--atlas-paper-deep); border-radius: .8rem; }
+.readiness p { margin: .25rem 0 0; }
+.table tbody th:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 8rem; }
+.message { max-width: 54rem; border: 1px solid var(--atlas-line); border-radius: .9rem; padding: 1rem 1.3rem; background: var(--atlas-paper-bright); overflow-wrap: anywhere; margin-block: 1rem; }
+.message h2 { font-size: 1.15rem; }
+.review { margin: 1.6rem 0; }
+.review summary { font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.review .table { max-height: min(26rem, 60vh); }
+.review table { text-align: left; }
+.review .table td { min-width: min(16rem, 56vw); white-space: normal; }
+.review .table td:nth-child(2) { width: 50%; }
+.review .table small { margin-top: .3rem; }

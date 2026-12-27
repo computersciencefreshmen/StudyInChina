@@ -1,3 +1,4 @@
+import { DirectorySchema } from '@/components/features/DirectorySchema'
 import { notFound } from 'next/navigation'
 import { caseNav, casesHref } from '@/i18n/application-cases'
 import { Badge, Card, LinkButton, PageHero, SectionHeading } from '@/components/ui'
@@ -115,6 +116,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
   }
 
   return <>
+    <DirectorySchema locale={locale} section="guides" title={messages.guide.title} description={messages.guide.intro} />
     <PageHero variant="compact" eyebrow={messages.guide.eyebrow} title={messages.guide.title} description={messages.guide.intro} />
     <section className="atlas-container atlas-section section-block--tight">
       <Card accent="jade" data-testid="guides-tools-callout">
@@ -131,6 +133,9 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
             <LinkButton href={casesHref(locale)} variant="secondary" size="small">
               {caseNav[locale]} →
             </LinkButton>
+            {locale === 'ru' && <LinkButton href="/ru/countries/russia" variant="secondary" size="small">
+              Поступление в Китай из России
+            </LinkButton>}
             <LinkButton href="/en/countries/thailand" variant="secondary" size="small">
               {toolsCallout.thailand}
             </LinkButton>

@@ -2714,11 +2714,13 @@
   },
   {
     "sourceIds": [
+      "src-shutcm-acupuncture-2027-20261227",
+      "src-shutcm-portal-20261227",
       "src-program-review-2cfe49cc8dac"
     ],
-    "verifiedAt": "2026-07-27",
-    "reviewAfter": "2026-08-26",
-    "status": "stale",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
+    "status": "verified",
     "id": "program-shanghai-university-of-traditional-chinese-medicine-traditional-chinese-",
     "slug": "shanghai-university-of-traditional-chinese-medicine-traditional-chinese-",
     "universityId": "uni-shanghai-university-of-traditional-chinese-medicine",
@@ -2732,11 +2734,28 @@
     "teachingLanguages": [
       "English"
     ],
-    "durationMonths": null,
+    "durationMonths": 60,
     "programUrl": "https://iec.shutcm.edu.cn/_upload/article/files/a5/71/79445ab949be8eef139f388941f8/4be11b16-934c-41c7-827a-85655da32576.pdf",
-    "applyUrl": "https://iec.shutcm.edu.cn/en/610/list.htm",
+    "applyUrl": "https://apply.shutcm.edu.cn/",
     "languageRequirements": [],
-    "verificationScope": "identity"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "International Education College",
+        "zh": "国际教育学院",
+        "ru": "Институт международного образования"
+      },
+      "qualification": {
+        "en": "Bachelor of Chinese Medicine in acupuncture. Five years with three terms a year. This is distinct from an MBBS.",
+        "zh": "中医学（针灸）为五年制，每学年三学期，授中医学相关医学学位。请与临床医学英语本科 MBBS 区分。",
+        "ru": "Бакалавриат по китайской медицине со специализацией в иглоукалывании. Пять лет, три триместра в год. Программа отличается от MBBS."
+      },
+      "languagePolicy": {
+        "en": "English-medium coursework with transcripts, or TOEFL above 90 or IELTS above 6 for non-native speakers. Check the required documents and any native speaker exemption with admissions.",
+        "zh": "可用英文授课经历及成绩单说明语言能力。非英语母语者走考试路径时，简章写明托福高于 90 或雅思高于 6。请向招生办确认材料和豁免条件。",
+        "ru": "Подтвердите обучение на английском выпиской с оценками. Для неносителей языка вариант с экзаменом требует TOEFL выше 90 или IELTS выше 6. Уточните документы и исключения в приёмной комиссии."
+      }
+    }
   },
   {
     "sourceIds": [
@@ -7337,17 +7356,18 @@
   },
   {
     "sourceIds": [
-      "src-program-review-7c8141250b61"
+      "src-npu-cs-undergraduate-guide-20261227",
+      "src-npu-cs-undergraduate-catalog-20261227"
     ],
-    "verifiedAt": "2026-07-26",
-    "reviewAfter": "2026-08-25",
-    "status": "stale",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
+    "status": "verified",
     "id": "program-northwestern-polytechnical-university-computer-science-and-technology-ba",
     "slug": "northwestern-polytechnical-university-computer-science-and-technology-ba",
     "universityId": "uni-northwestern-polytechnical-university",
     "name": {
       "en": "Computer Science and Technology",
-      "zh": "Computer Science and Technology",
+      "zh": "计算机科学与技术",
       "ru": "Компьютерные науки и технологии"
     },
     "degreeLevel": "bachelor",
@@ -7355,11 +7375,28 @@
     "teachingLanguages": [
       "English"
     ],
-    "durationMonths": null,
+    "durationMonths": 48,
     "programUrl": "https://studyat.nwpu.edu.cn/info/1203/5301.htm",
-    "applyUrl": "https://studyat.nwpu.edu.cn/info/1184/3541.htm",
+    "applyUrl": "https://admission.nwpu.edu.cn/",
     "languageRequirements": [],
-    "verificationScope": "identity"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Computer Science",
+        "zh": "计算机学院",
+        "ru": "Факультет компьютерных наук"
+      },
+      "qualification": {
+        "en": "Four-year bachelor’s degree, September 2027 entry",
+        "zh": "四年制本科，2027 年 9 月入学",
+        "ru": "Четыре года бакалавриата, начало в сентябре 2027 года"
+      },
+      "languagePolicy": {
+        "en": "IELTS Academic 6.0 with each component at least 5.5, TOEFL iBT 80 or Duolingo 115. See the guide for Cambridge options and native English exemptions.",
+        "zh": "雅思学术类总分至少 6.0，每项至少 5.5，或托福 iBT 至少 80、多邻国至少 115。剑桥考试及英语母语豁免条件见简章。",
+        "ru": "IELTS Academic от 6,0 при минимуме 5,5 за каждый раздел, TOEFL iBT от 80 или Duolingo от 115. Условия для носителей языка и экзаменов Cambridge указаны в правилах приёма."
+      }
+    }
   },
   {
     "sourceIds": [
@@ -73575,12 +73612,14 @@
   },
   {
     "sourceIds": [
+      "src-npu-master-cs-catalog-20261227",
+      "src-npu-master-cs-guide-20261227",
       "src-npu-master-catalogue-2027-row-22",
       "src-npu-master-catalogue-2027-program",
       "src-npu-master-guide-2027"
     ],
-    "verifiedAt": "2026-10-13",
-    "reviewAfter": "2026-11-12",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-npu-master-657e4daf6c66",
     "slug": "npu-master-657e4daf6c66",
@@ -73597,133 +73636,24 @@
     "durationMonths": 30,
     "programUrl": "https://studyat.nwpu.edu.cn/info/1203/10691.htm",
     "applyUrl": "https://admission.nwpu.edu.cn/",
-    "languageRequirements": [
-      {
-        "test": "other",
-        "minimum": "IELTS Academic Test overall 6.5 or above (no less than 5.5 in each element)TOEFL 85 or above (My best Scores, iBT home edition, Essentials, DI code C317 are accepted)Duolingo English Test (120 or above)PTE Academic (58 or above)\n\nApplicants who are Chinese native speakers and applying for Chinese medium majors.\n\nApplicants who are English native speakers and applying for English medium majors.\n\nLanguage certificates and exemptions are tied to the selected teaching medium; English."
-      }
-    ],
+    "languageRequirements": [],
     "verificationScope": "facts",
     "supplementaryDetails": {
       "faculty": {
         "en": "School of Computer Science and Technology",
-        "zh": "计算机学院"
+        "zh": "计算机学院",
+        "ru": "Факультет компьютерных наук и технологий"
       },
       "qualification": {
-        "en": "Master Degree"
+        "en": "Full-time master’s degree, two and a half years",
+        "zh": "全日制硕士，两年半",
+        "ru": "Очная магистратура, два с половиной года"
       },
       "languagePolicy": {
-        "en": "IELTS Academic Test overall 6.5 or above (no less than 5.5 in each element)TOEFL 85 or above (My best Scores, iBT home edition, Essentials, DI code C317 are accepted)Duolingo English Test (120 or above)PTE Academic (58 or above)\n\nApplicants who are Chinese native speakers and applying for Chinese medium majors.\n\nApplicants who are English native speakers and applying for English medium majors.\n\nLanguage certificates and exemptions are tied to the selected teaching medium; English."
-      },
-      "eligibility": [
-        {
-          "en": "Admission to NPU is based on academic merit and open competition. Before application, please ensure that you satisfy the admission requirements."
-        },
-        {
-          "en": "Depending on the competitiveness of each applicant cohort, admission criteria may vary from year to year."
-        },
-        {
-          "en": "1．Good physical and mental health (no infectious or contagious diseases and no physical or mental disorders that could interfere with regular study)."
-        },
-        {
-          "en": "2．Applicants for master's program should be under 30 by September 1st, 2027."
-        },
-        {
-          "en": "3．Academic Requirement: By September 1st, 2027, applicants for master's program must hold a bachelor's degree."
-        },
-        {
-          "en": "4．Learning Ability: Applicants should have good learning ability and academic performance. The requirement for previous academic grade level is an average score of 75% and above. For CSC scholarship applicants, the requirement for previous academic grade level is an average score of 80% and above."
-        },
-        {
-          "en": "Applicants may provide other evidence of academic ability, such as the GRE and GMAT scores."
-        },
-        {
-          "en": "Applicants should have Chinese or English language proficiency that meets the requirement."
-        },
-        {
-          "en": "6．Nationality Requirements: The applicants shall be non-Chinese citizens with valid passports."
-        },
-        {
-          "en": "For the applicants who used to be Chinese citizens but later immigrated to other countries, these applicants must hold the passports or citizenship certificates of their current countries for at least 4 years in addition to the 2-year “proof of residence” in recent 4 years."
-        },
-        {
-          "en": "Applicants whose one or both parents are Chinese citizens must provide one of the following supporting documents:"
-        },
-        {
-          "en": "1) The certificate proving that the applicant obtained the foreign nationality at birth;"
-        },
-        {
-          "en": "2) For applicants who used to be Chinese citizens but later immigrated to other countries, these applicants shall provide the certificates of cancellation of Chinese nationality."
-        },
-        {
-          "en": "Applicants must complete the online application and psychological evaluation in the official NPU application portal."
-        }
-      ],
-      "applicationMaterials": [
-        {
-          "en": "1. A copy of the personal information page of your valid passport.\nThe passport should be valid until December 31, 2027 at least. Applicants currently residing in Chinese mainland must also provide a scanned copy of the currently valid visa page or residence permit page.\nIf the applicant does not have a passport at the time for application, the national ID can be used instead. However the passport is one of the mandatory application documents. Applicants should apply for it and provide to Admissions Office as soon as possible."
-        },
-        {
-          "en": "2. A copy of undergraduate diploma.\nBoth degree and graduation certificate are asked to provide for applicants who finish the undergraduate program in China.\nGraduating students can provide pre-graduation certificate, indicating the expected time for graduation. The original/notarized diploma undergraduate diploma must be provided for registration after admission."
-        },
-        {
-          "en": "3. Transcripts for each semester/academic year during undergraduate period."
-        },
-        {
-          "en": "4. Recommendation letters from two professors ( associate professor or level above)."
-        },
-        {
-          "en": "5. Study plan for Master Degree program (based on given template. Please check the template by clicking here)."
-        },
-        {
-          "en": "6. Chinese (HSK)/English language certificate (IELTS or TOEFL or Duolingo or PTE).\nUnder these circumstances, the language certificate is not needed:\nApplicants who are Chinese native speakers and applying for Chinese medium majors.\nApplicants who are English native speakers and applying for English medium majors."
-        },
-        {
-          "en": "7. Non-criminal record (valid for six months)."
-        },
-        {
-          "en": "8. Acceptance letter from a supervisor (Please check the template by clicking here).\nThe below schools require that the Master Program Applicants must have the acceptance letter from supervisors to complete the application:\nSchool of Aeronautics\nSchool of Astronautics\nSchool of Materials Science and Engineering\nSchool of Mechanical Engineering\nSchool of Electronics and Information\nSchool of Automation\nSchool of Physical Science and Technology\nSchool of Chemistry and Chemical Engineering\nSchool of Life Science and Technology\nSchool of Foreign Studies\nSchool of Civil Aviation\nSchool of Flexible Electronics\nFor the applicants who apply for master majors in other schools, acceptance letter is not a must and will be a bonus point."
-        },
-        {
-          "en": "9. Officially recognized awards, scientific research achievements (if any)."
-        },
-        {
-          "en": "10. Copy of \"Physical Examination Form for Foreigners\" (valid for six months), which shall be deemed invalid if it is incomplete, lacks the applicant’s photograph, has no cross-seal on the photograph, or is not signed and sealed by the examining physician and hospital."
-        },
-        {
-          "en": "11. Bank statement (with a closing balance no less than 5000USD)."
-        },
-        {
-          "en": "12. Other supplementary materials required."
-        },
-        {
-          "en": "13. Students applying for architecture or design majors shall provide one’s own art/design portfolio."
-        },
-        {
-          "en": "1) For the list of English-speaking countries, please refer to：https://studyat.nwpu.edu.cn/info/1192/6021.htm.."
-        },
-        {
-          "en": "2)  Some schools have specific requirements on GPA or students’ language or Master program acceptance letter from professors:"
-        },
-        {
-          "en": "School of Management requires GPA of 80% and above for master applicants."
-        },
-        {
-          "en": "School of Public Policy and Administration requires HSK level 6 (180 or above) for Chinese medium major applicants."
-        },
-        {
-          "en": "3)  All the above application materials must be in English or Chinese. Notarized English or Chinese translations are required if materials are in other languages."
-        },
-        {
-          "en": "4)  All academic documents submitted by an applicant electronically are checked to ensure they are legitimate before an offer is confirmed. Once students arrive at NPU, we will re-examine all the original and hard-copy documents."
-        },
-        {
-          "en": "5) Please do not renew your passport after application submission without special reasons. Otherwise, the information on the Visa Application Form (JW202 and JW201) will be inconsistent and it would affect your visa application."
-        },
-        {
-          "en": "On-site registration originals and checks: Original Documents1. Passport 2. Bachelor degree diploma3. Transcripts for each semester/academic year during undergraduate period4. Physical Examination Form for Foreigners (Includes Blood Test Report and X-Ray Report)Notes：1.  All the aforementioned materials must be in English or Chinese. Materials in other languages must be accompanied by a notarized English or Chinese translation.2. If your undergraduate studies were completed in China, the Bachelor graduation certificate must be provided.3. Applicants who fail to provide the above materials, or whose original documents are inconsistent with the scanned copies submitted during the application, will have their admission qualification canceled.4. Applicants whose physical examination records are inconsistent with their actual health status will have their admission qualification canceled.5. For the rest of the documents required for registration, the International College will issue a registration guideline with all relevant information around July."
-        }
-      ]
+        "en": "English instruction. Use academic IELTS 6.5 or higher with every component at least 5.5, TOEFL 85, Duolingo 120 or PTE Academic 58. Check the university’s native English exemption list.",
+        "zh": "英语授课。雅思学术类总分至少 6.5、每项至少 5.5，或托福至少 85、多邻国至少 120、PTE 学术类至少 58。英语母语者按学校公布的名单确认豁免。",
+        "ru": "Обучение на английском. Требуется IELTS Academic от 6,5 с баллом от 5,5 за каждый раздел, TOEFL от 85, Duolingo от 120 или PTE Academic от 58. Для носителей английского действует список исключений вуза."
+      }
     }
   },
   {
@@ -80865,12 +80795,14 @@
   },
   {
     "sourceIds": [
+      "src-npu-doctorate-cs-catalog-20261227",
+      "src-npu-doctorate-cs-guide-20261227",
       "src-npu-doctorate-catalogue-2027-row-20",
       "src-npu-doctorate-catalogue-2027-program",
       "src-npu-doctorate-guide-2027"
     ],
-    "verifiedAt": "2026-10-13",
-    "reviewAfter": "2026-11-12",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-npu-doctorate-1b1430808351",
     "slug": "npu-doctorate-1b1430808351",
@@ -80887,130 +80819,24 @@
     "durationMonths": 48,
     "programUrl": "https://studyat.nwpu.edu.cn/info/1203/10701.htm",
     "applyUrl": "https://admission.nwpu.edu.cn/",
-    "languageRequirements": [
-      {
-        "test": "other",
-        "minimum": "IELTS Academic Test overall 6.5 or above (no less than 5.5 in each element)TOEFL 85 or above (My best Scores, iBT home edition, Essentials, DI code C317 are accepted)Duolingo English Test (120 or above)PTE Academic (58 or above)\n\nApplicants who are Chinese native speakers and applying for Chinese medium majors.\n\nApplicants who are English native speakers and applying for English medium majors.\n\nLanguage certificates and exemptions are tied to the selected teaching medium; English."
-      }
-    ],
+    "languageRequirements": [],
     "verificationScope": "facts",
     "supplementaryDetails": {
       "faculty": {
         "en": "School of Computer Science and Technology",
-        "zh": "计算机学院"
+        "zh": "计算机学院",
+        "ru": "Факультет компьютерных наук и технологий"
       },
       "qualification": {
-        "en": "Doctoral Degree"
+        "en": "Full-time doctorate, four years",
+        "zh": "全日制博士，四年",
+        "ru": "Очная докторантура, четыре года"
       },
       "languagePolicy": {
-        "en": "IELTS Academic Test overall 6.5 or above (no less than 5.5 in each element)TOEFL 85 or above (My best Scores, iBT home edition, Essentials, DI code C317 are accepted)Duolingo English Test (120 or above)PTE Academic (58 or above)\n\nApplicants who are Chinese native speakers and applying for Chinese medium majors.\n\nApplicants who are English native speakers and applying for English medium majors.\n\nLanguage certificates and exemptions are tied to the selected teaching medium; English."
-      },
-      "eligibility": [
-        {
-          "en": "Admission to NPU is based on academic merit and open competition. Before application, please ensure that you satisfy the admission requirements."
-        },
-        {
-          "en": "Depending on the competitiveness of each applicant cohort, admission criteria may vary from year to year."
-        },
-        {
-          "en": "1．Good physical and mental health (no infectious or contagious diseases and no physical or mental disorders that could interfere with regular study)."
-        },
-        {
-          "en": "2．Applicants for doctoral program should be under 35 by September 1st, 2027."
-        },
-        {
-          "en": "3．Academic Requirement: By September 1st, 2027, applicants for doctoral program must hold a master's degree."
-        },
-        {
-          "en": "4．Learning Ability: Applicants should have good learning ability and academic performance. The requirement for previous academic grade level is an average score of 75% and above. For CSC scholarship applicants, the requirement for previous academic grade level is an average score of 80% and above."
-        },
-        {
-          "en": "Applicants may provide other evidence of academic ability, such as the GRE and GMAT scores."
-        },
-        {
-          "en": "Applicants should have Chinese or English language proficiency that meets the requirement."
-        },
-        {
-          "en": "6．Nationality Requirements: The applicants shall be non-Chinese citizens with valid passports."
-        },
-        {
-          "en": "For the applicants who used to be Chinese citizens but later immigrated to other countries, these applicants must hold the passports or citizenship certificates of their current countries for at least 4 years in addition to the 2-year “proof of residence” in recent 4 years."
-        },
-        {
-          "en": "Applicants whose one or both parents are Chinese citizens must provide one of the following supporting documents:"
-        },
-        {
-          "en": "1) The certificate proving that the applicant obtained the foreign nationality at birth;"
-        },
-        {
-          "en": "2) For applicants who used to be Chinese citizens but later immigrated to other countries, these applicants shall provide the certificates of cancellation of Chinese nationality."
-        },
-        {
-          "en": "Applicants must complete the online application and psychological evaluation in the official NPU application portal."
-        }
-      ],
-      "applicationMaterials": [
-        {
-          "en": "1. A copy of the personal information page of your valid passport.\nThe passport should be valid until December 31, 2027 at least. Applicants currently residing in Chinese mainland must also provide a scanned copy of the currently valid visa page or residence permit page.\nIf the applicant does not have the passport at the time for application, the national ID can be used instead. However, the passport is one of the mandatory application documents. Applicants should apply for it and provide to Admissions Office as soon as possible."
-        },
-        {
-          "en": "2. A copy of both undergraduate and master diploma.\nBoth degree and graduation certificate are asked to provide for applicants who finish the previous degrees in China.\nGraduating students can provide a pre-graduation certificate indicating the expected graduation time. The original/notarized diploma must be provided for registration after admission."
-        },
-        {
-          "en": "3. Transcripts for each semester/academic year during both undergraduate and master periods."
-        },
-        {
-          "en": "4. Recommendation letters from two professors (associate professor or level above)."
-        },
-        {
-          "en": "5. Study plan for Doctoral Degree program (Based on given template, please check the template by clicking here)."
-        },
-        {
-          "en": "6. Chinese (HSK)/English language certificate (IELTS or TOEFL or Duolingo or PTE).\nUnder these circumstances, language certificate is not needed:\nApplicants who are Chinese native speakers and applying for Chinese medium majors.\nApplicants who are English native speakers and applying for English medium majors."
-        },
-        {
-          "en": "7. Non-criminal record (valid for six months)."
-        },
-        {
-          "en": "8. Acceptance letter from a supervisor: For PhD programs applicants, the acceptance letter is a mandatory document (Please check the template by clicking here)."
-        },
-        {
-          "en": "9. Officially recognized awards, scientific research achievements\nScientific research achievements are a must for PhD applicants, including research publications, patents and/or scientific research awards."
-        },
-        {
-          "en": "10. Copy of \"Physical Examination Form for Foreigners\" (valid for six months), which shall be deemed invalid if it is incomplete, lacks the applicant’s photograph, has no cross-seal on the photograph, or is not signed and sealed by the examining physician and hospital."
-        },
-        {
-          "en": "11. Bank statement (with a closing balance no less than 5000USD)."
-        },
-        {
-          "en": "12. Other supplementary materials required."
-        },
-        {
-          "en": "13. Students applying for architecture or design majors shall provide one’s own art/design portfolio."
-        },
-        {
-          "en": "1) For the list of English-speaking countries, please refer to https://studyat.nwpu.edu.cn/info/1192/6021.htm."
-        },
-        {
-          "en": "2) Some schools have specific requirements on GPA:"
-        },
-        {
-          "en": "School of Management requires GPA of 80% and above for PhD applicants."
-        },
-        {
-          "en": "3) All the above application materials must be in English or Chinese. Notarized English or Chinese translations is required if materials are in other languages."
-        },
-        {
-          "en": "4) All academic documents submitted by an applicant electronically are checked to ensure they are legitimate before an offer is confirmed. Once students arrive at NPU, we will re-examine all the original and hard-copy documents."
-        },
-        {
-          "en": "5) Please do not renew your passport after application submission without special reasons. Otherwise, the information on the Visa Application Form (JW202 and JW201) will be inconsistent and it would affect your visa application."
-        },
-        {
-          "en": "On-site registration originals and checks: Original Documents1. Passport 2. Bachelor and Master’s degree diplomas3. Transcripts for each semester/academic year during undergraduate and Masters’s study period4. Physical Examination Form for Foreigners ( Includes Blood Test Report and X-Ray report)Notes：1.  All the aforementioned materials must be in English or Chinese. Materials in other languages must be accompanied by a notarized English or Chinese translation.2. If your any stage of academic studies were completed in China, the graduation certificate must be provided.3. Applicants who fail to provide the above materials, or whose original documents are inconsistent with the scanned copies submitted during the application, will have their admission qualification canceled.4. Applicants whose physical examination records are inconsistent with their actual health status will have their admission qualification canceled.5. For the rest of the documents required for registration, the International College will issue a registration guideline with all relevant information around July."
-        }
-      ]
+        "en": "English instruction. Use academic IELTS 6.5 or higher with every component at least 5.5, TOEFL 85, Duolingo 120 or PTE Academic 58. Check the university’s native English exemption list.",
+        "zh": "英语授课。雅思学术类总分至少 6.5、每项至少 5.5，或托福至少 85、多邻国至少 120、PTE 学术类至少 58。英语母语者按学校公布的名单确认豁免。",
+        "ru": "Обучение на английском. Требуется IELTS Academic от 6,5 с баллом от 5,5 за каждый раздел, TOEFL от 85, Duolingo от 120 или PTE Academic от 58. Для носителей английского действует список исключений вуза."
+      }
     }
   },
   {
@@ -137223,10 +137049,16 @@
   },
   {
     "sourceIds": [
+      "src-ruc-bba-overview-20261227",
+      "src-ruc-bba-process-20261227",
+      "src-ruc-bba-fees-20261227",
+      "src-ruc-bba-dates-20261227",
+      "src-ruc-bba-requirements-20261227",
+      "src-ruc-bba-faq-20261227",
       "src-maintenance-identity-1d6a56495b6525b2d772d875"
     ],
-    "verifiedAt": "2026-10-30",
-    "reviewAfter": "2026-10-30",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-db2769189aaa7a7b1fb9241a",
     "slug": "renmin-university-of-china-bachelor-db2769189aaa7a7b1fb9241a",
@@ -137235,13 +137067,37 @@
       "en": "Global BBA Program"
     },
     "degreeLevel": "bachelor",
-    "discipline": "other",
-    "teachingLanguages": [],
-    "durationMonths": null,
+    "discipline": "business",
+    "teachingLanguages": [
+      "English"
+    ],
+    "durationMonths": 48,
     "programUrl": "https://en.rmbs.ruc.edu.cn/Media/News/79fdb16d8aab4c94bffcab87d40942a1.htm",
-    "applyUrl": null,
+    "applyUrl": "https://international.ruc.edu.cn/application",
     "languageRequirements": [],
-    "verificationScope": "identity"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "Renmin Business School",
+        "zh": "中国人民大学商学院",
+        "ru": "Школа бизнеса Китайского народного университета"
+      },
+      "qualification": {
+        "en": "Global Bachelor of Business Administration (Global BBA)",
+        "zh": "工商管理学士（Global BBA）",
+        "ru": "Бакалавр делового администрирования (Global BBA)"
+      },
+      "overview": {
+        "en": "The English-taught Global BBA is an undergraduate program in Business Administration. The first semester normally starts in September. Confirm the registration date with RUC.",
+        "zh": "Global BBA 是全英文授课的工商管理本科项目。校方常见问题说明第一学期通常从 9 月开始，实际报到日以正式通知为准。",
+        "ru": "Global BBA — программа бакалавриата по управлению бизнесом на английском языке. Первый семестр обычно начинается в сентябре. Точную дату регистрации уточните в университете."
+      },
+      "languagePolicy": {
+        "en": "IELTS Academic 6.0 or higher. TOEFL iBT minimum 90 before 21 January 2026 or 4.5 from that date. Check equivalent evidence and the exemptions for native speakers and applicants with at least three years in English-medium education.",
+        "zh": "雅思学术类总分至少 6.0。托福 iBT 于 2026 年 1 月 21 日前考试须达 90 分，当天起须达 4.5 分。英语母语者或申请时已接受至少三年英语授课的学生可按校方要求核对豁免资格，其他同等证明须另行确认。",
+        "ru": "IELTS Academic от 6,0. TOEFL iBT от 90 до 21 января 2026 года или от 4,5 начиная с этой даты. Носителям английского и тем, кто учился на английском не менее трёх лет, стоит уточнить условия освобождения от теста."
+      }
+    }
   },
   {
     "sourceIds": [
@@ -143880,11 +143736,13 @@
   },
   {
     "sourceIds": [
+      "src-shutcm-chinese-undergraduate-2027-20261227",
+      "src-shutcm-portal-20261227",
       "src-shutcm-2027-undergraduate-cn-20261123",
       "src-shutcm-application-portal-20261123"
     ],
-    "verifiedAt": "2026-11-23",
-    "reviewAfter": "2026-12-23",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-shutcm-rehabilitation-therapy-bachelor-chinese",
     "slug": "shutcm-rehabilitation-therapy-bachelor-chinese",
@@ -143901,15 +143759,34 @@
     "programUrl": "https://iec.shutcm.edu.cn/_upload/article/files/07/b1/39376d5e4d5086533aacc66a8624/50ac528d-b318-4a5c-8f61-1c7d5e9d366f.pdf",
     "applyUrl": null,
     "languageRequirements": [],
-    "verificationScope": "facts"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Rehabilitation Science",
+        "zh": "康复医学院",
+        "ru": "Институт реабилитационной медицины"
+      },
+      "qualification": {
+        "en": "Rehabilitation therapy · four-year science bachelor’s degree, taught alongside local students. The Chinese catalogue gives the official programme name.",
+        "zh": "康复治疗学专业，四年制理学学士，与中国学生合班上课。",
+        "ru": "Реабилитационная терапия · бакалавриат естественных наук, четыре года. Занятия с местными студентами. Официальное название программы дано на китайском."
+      },
+      "languagePolicy": {
+        "en": "Chinese instruction. Submit HSK 4 with at least 180 points from the last two years. The CSCA subjects are science Chinese, mathematics and physics.",
+        "zh": "中文授课，提供近两年内 HSK 四级 180 分及以上成绩。理学学位这五个专业的 CSCA 科目为理科中文、数学和物理。",
+        "ru": "Обучение на китайском языке. HSK 4 от 180 баллов за последние два года. На CSCA нужны китайский для естественных наук, математика и физика."
+      }
+    }
   },
   {
     "sourceIds": [
+      "src-shutcm-chinese-undergraduate-2027-20261227",
+      "src-shutcm-portal-20261227",
       "src-shutcm-2027-undergraduate-cn-20261123",
       "src-shutcm-application-portal-20261123"
     ],
-    "verifiedAt": "2026-11-23",
-    "reviewAfter": "2026-12-23",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-shutcm-physical-therapy-bachelor-chinese",
     "slug": "shutcm-physical-therapy-bachelor-chinese",
@@ -143926,15 +143803,34 @@
     "programUrl": "https://iec.shutcm.edu.cn/_upload/article/files/07/b1/39376d5e4d5086533aacc66a8624/50ac528d-b318-4a5c-8f61-1c7d5e9d366f.pdf",
     "applyUrl": null,
     "languageRequirements": [],
-    "verificationScope": "facts"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Rehabilitation Science",
+        "zh": "康复医学院",
+        "ru": "Институт реабилитационной медицины"
+      },
+      "qualification": {
+        "en": "Physical therapy · four-year science bachelor’s degree, taught alongside local students. The Chinese catalogue gives the official programme name.",
+        "zh": "康复物理治疗专业，四年制理学学士，与中国学生合班上课。",
+        "ru": "Физическая терапия · бакалавриат естественных наук, четыре года. Занятия с местными студентами. Официальное название программы дано на китайском."
+      },
+      "languagePolicy": {
+        "en": "Chinese instruction. Submit HSK 4 with at least 180 points from the last two years. The CSCA subjects are science Chinese, mathematics and physics.",
+        "zh": "中文授课，提供近两年内 HSK 四级 180 分及以上成绩。理学学位这五个专业的 CSCA 科目为理科中文、数学和物理。",
+        "ru": "Обучение на китайском языке. HSK 4 от 180 баллов за последние два года. На CSCA нужны китайский для естественных наук, математика и физика."
+      }
+    }
   },
   {
     "sourceIds": [
+      "src-shutcm-chinese-undergraduate-2027-20261227",
+      "src-shutcm-portal-20261227",
       "src-shutcm-2027-undergraduate-cn-20261123",
       "src-shutcm-application-portal-20261123"
     ],
-    "verifiedAt": "2026-11-23",
-    "reviewAfter": "2026-12-23",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-shutcm-occupational-therapy-bachelor-chinese",
     "slug": "shutcm-occupational-therapy-bachelor-chinese",
@@ -143951,15 +143847,34 @@
     "programUrl": "https://iec.shutcm.edu.cn/_upload/article/files/07/b1/39376d5e4d5086533aacc66a8624/50ac528d-b318-4a5c-8f61-1c7d5e9d366f.pdf",
     "applyUrl": null,
     "languageRequirements": [],
-    "verificationScope": "facts"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Rehabilitation Science",
+        "zh": "康复医学院",
+        "ru": "Институт реабилитационной медицины"
+      },
+      "qualification": {
+        "en": "Occupational therapy · four-year science bachelor’s degree, taught alongside local students. The Chinese catalogue gives the official programme name.",
+        "zh": "康复作业治疗专业，四年制理学学士，与中国学生合班上课。",
+        "ru": "Эрготерапия · бакалавриат естественных наук, четыре года. Занятия с местными студентами. Официальное название программы дано на китайском."
+      },
+      "languagePolicy": {
+        "en": "Chinese instruction. Submit HSK 4 with at least 180 points from the last two years. The CSCA subjects are science Chinese, mathematics and physics.",
+        "zh": "中文授课，提供近两年内 HSK 四级 180 分及以上成绩。理学学位这五个专业的 CSCA 科目为理科中文、数学和物理。",
+        "ru": "Обучение на китайском языке. HSK 4 от 180 баллов за последние два года. На CSCA нужны китайский для естественных наук, математика и физика."
+      }
+    }
   },
   {
     "sourceIds": [
+      "src-shutcm-chinese-undergraduate-2027-20261227",
+      "src-shutcm-portal-20261227",
       "src-shutcm-2027-undergraduate-cn-20261123",
       "src-shutcm-application-portal-20261123"
     ],
-    "verifiedAt": "2026-11-23",
-    "reviewAfter": "2026-12-23",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-shutcm-hearing-and-speech-rehabilitation-bachelor-chinese",
     "slug": "shutcm-hearing-and-speech-rehabilitation-bachelor-chinese",
@@ -143976,15 +143891,34 @@
     "programUrl": "https://iec.shutcm.edu.cn/_upload/article/files/07/b1/39376d5e4d5086533aacc66a8624/50ac528d-b318-4a5c-8f61-1c7d5e9d366f.pdf",
     "applyUrl": null,
     "languageRequirements": [],
-    "verificationScope": "facts"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Rehabilitation Science",
+        "zh": "康复医学院",
+        "ru": "Институт реабилитационной медицины"
+      },
+      "qualification": {
+        "en": "Hearing and speech rehabilitation · four-year science bachelor’s degree, taught alongside local students. The Chinese catalogue gives the official programme name.",
+        "zh": "听力与言语康复学专业，四年制理学学士，与中国学生合班上课。",
+        "ru": "Реабилитация слуха и речи · бакалавриат естественных наук, четыре года. Занятия с местными студентами. Официальное название программы дано на китайском."
+      },
+      "languagePolicy": {
+        "en": "Chinese instruction. Submit HSK 4 with at least 180 points from the last two years. The CSCA subjects are science Chinese, mathematics and physics.",
+        "zh": "中文授课，提供近两年内 HSK 四级 180 分及以上成绩。理学学位这五个专业的 CSCA 科目为理科中文、数学和物理。",
+        "ru": "Обучение на китайском языке. HSK 4 от 180 баллов за последние два года. На CSCA нужны китайский для естественных наук, математика и физика."
+      }
+    }
   },
   {
     "sourceIds": [
+      "src-shutcm-chinese-undergraduate-2027-20261227",
+      "src-shutcm-portal-20261227",
       "src-shutcm-2027-undergraduate-cn-20261123",
       "src-shutcm-application-portal-20261123"
     ],
-    "verifiedAt": "2026-11-23",
-    "reviewAfter": "2026-12-23",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-shutcm-nursing-bachelor-chinese",
     "slug": "shutcm-nursing-bachelor-chinese",
@@ -144001,7 +143935,24 @@
     "programUrl": "https://iec.shutcm.edu.cn/_upload/article/files/07/b1/39376d5e4d5086533aacc66a8624/50ac528d-b318-4a5c-8f61-1c7d5e9d366f.pdf",
     "applyUrl": null,
     "languageRequirements": [],
-    "verificationScope": "facts"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Nursing",
+        "zh": "护理学院",
+        "ru": "Институт сестринского дела"
+      },
+      "qualification": {
+        "en": "Nursing · four-year science bachelor’s degree, taught alongside local students. The Chinese catalogue gives the official programme name.",
+        "zh": "护理学专业，四年制理学学士，与中国学生合班上课。",
+        "ru": "Сестринское дело · бакалавриат естественных наук, четыре года. Занятия с местными студентами. Официальное название программы дано на китайском."
+      },
+      "languagePolicy": {
+        "en": "Chinese instruction. Submit HSK 4 with at least 180 points from the last two years. The CSCA subjects are science Chinese, mathematics and physics.",
+        "zh": "中文授课，提供近两年内 HSK 四级 180 分及以上成绩。理学学位这五个专业的 CSCA 科目为理科中文、数学和物理。",
+        "ru": "Обучение на китайском языке. HSK 4 от 180 баллов за последние два года. На CSCA нужны китайский для естественных наук, математика и физика."
+      }
+    }
   },
   {
     "sourceIds": [
@@ -147065,6 +147016,10 @@
   },
   {
     "sourceIds": [
+      "src-ujs-accounting-autumn-2027-20261227",
+      "src-ujs-calendar-autumn-2027-20261227",
+      "src-ujs-eligibility-autumn-2027-20261227",
+      "src-ujs-application-autumn-2027-20261227",
       "src-ujs-spring-2027-ujs-brochure-20261203",
       "src-ujs-spring-2027-ujs-programmes-20261203",
       "src-ujs-spring-2027-ujs-eligibility-20261203",
@@ -147078,8 +147033,8 @@
       "src-ujs-spring-2027-brochure-index-20261203",
       "src-ujs-spring-2027-application-procedure-20261203"
     ],
-    "verifiedAt": "2026-12-03",
-    "reviewAfter": "2027-01-02",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
     "status": "verified",
     "id": "program-jiangsu-university-accounting-master",
     "slug": "jiangsu-university-accounting-master",
@@ -147097,7 +147052,24 @@
     "programUrl": "https://oec.ujs.edu.cn/en/PROGRAMS/Master/Accounting.htm",
     "applyUrl": null,
     "languageRequirements": [],
-    "verificationScope": "facts"
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Finance and Economics",
+        "zh": "财经学院",
+        "ru": "Факультет финансов и экономики"
+      },
+      "qualification": {
+        "en": "Three-year master’s degree in accounting",
+        "zh": "三年制会计硕士",
+        "ru": "Трёхлетняя магистратура по бухгалтерскому учёту"
+      },
+      "languagePolicy": {
+        "en": "The school lists two teaching languages. This intake record covers the English track only.",
+        "zh": "学校列有中英文两种授课语言，本条仅核对英语授课方向。",
+        "ru": "Университет указывает два языка обучения. Эта запись относится только к англоязычной программе."
+      }
+    }
   },
   {
     "sourceIds": [
@@ -147924,5 +147896,56 @@
     "durationMonths": 72,
     "verificationScope": "facts",
     "lifecycleState": "active"
+  },
+  {
+    "id": "program-cjlu-computer-science-and-technology-bachelor",
+    "slug": "cjlu-computer-science-and-technology-bachelor",
+    "universityId": "uni-china-jiliang-university",
+    "name": {
+      "en": "Computer Science and Technology",
+      "zh": "计算机科学与技术",
+      "ru": "Компьютерные науки и технологии"
+    },
+    "discipline": "engineering",
+    "status": "verified",
+    "verifiedAt": "2026-12-27",
+    "reviewAfter": "2027-01-26",
+    "sourceIds": [
+      "src-cjlu-international-bachelor-20261227",
+      "src-cjlu-information-engineering-20261227",
+      "src-cjlu-computer-science-20261227"
+    ],
+    "programUrl": "https://sie.cjlu.edu.cn/info/1241/1911.htm",
+    "degreeLevel": "bachelor",
+    "teachingLanguages": [
+      "English",
+      "Chinese"
+    ],
+    "durationMonths": 48,
+    "applyUrl": "https://international.cjlu.edu.cn/",
+    "languageRequirements": [],
+    "verificationScope": "facts",
+    "supplementaryDetails": {
+      "faculty": {
+        "en": "School of Information Engineering",
+        "zh": "信息工程学院",
+        "ru": "Факультет информационной инженерии"
+      },
+      "qualification": {
+        "en": "Bachelor of Engineering, four years",
+        "zh": "四年制本科，工学学士",
+        "ru": "Бакалавр инженерных наук, четыре года"
+      },
+      "overview": {
+        "en": "The major covers programming, algorithms, operating systems, networks and databases. The department also lists embedded systems and software engineering. Check the course plan for your language of instruction.",
+        "zh": "该专业以编程、算法、操作系统、网络和数据库为基础，也涵盖嵌入式系统和软件工程。请按所选授课语言核对当期培养方案。",
+        "ru": "В программу входят программирование, алгоритмы, операционные системы, сети и базы данных. Кафедра также указывает встроенные системы и разработку ПО. Уточните учебный план на выбранном языке."
+      },
+      "languagePolicy": {
+        "en": "The university lists English and Chinese routes for this major. Check the proof for your chosen teaching language.",
+        "zh": "学校列出英语和汉语两条授课路径，须按所选授课语言核对证明。",
+        "ru": "В каталоге есть обучение на английском и китайском. Проверьте требования для выбранного языка."
+      }
+    }
   }
 ]

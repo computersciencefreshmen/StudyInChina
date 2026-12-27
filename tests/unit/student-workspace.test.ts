@@ -100,11 +100,27 @@ describe('student workspace data boundary', () => {
     expect(response.headers.get('set-cookie')).toMatch(/Max-Age=0/i)
   })
 
-  it('requires a verified anti-bot challenge before requesting email', async () => {
+  it('requires a verified anti-bot challenge before requesting email when TURNSTILE_INTERACTIVE_MODE=required', async () => {
+    vi.stubEnv('TURNSTILE_INTERACTIVE_MODE', 'required')
     security.challenge.mockResolvedValue(false)
     const response = await POST(request('POST', { email: 'student@example.com', turnstileToken: 'challenge' }))
     expect(response.status).toBe(403)
     expect(store.send).not.toHaveBeenCalled()
+    const missing = await POST(request('POST', { email: 'student@example.com' }))
+    expect(missing.status).toBe(403)
+    expect(store.send).not.toHaveBeenCalled()
+  })
+
+  it('rejects honeypot submissions and allows OTP requests without Turnstile by default', async () => {
+    vi.stubEnv('TURNSTILE_INTERACTIVE_MODE', '')
+    const spam = await POST(request('POST', { email: 'student@example.com', website: 'https://spam.example' }))
+    expect(spam.status).toBe(403)
+    expect(store.send).not.toHaveBeenCalled()
+    store.send.mockResolvedValueOnce('d'.repeat(43))
+    const ok = await POST(request('POST', { email: 'student@example.com' }))
+    expect(ok.status).toBe(200)
+    expect(await ok.json()).toEqual({ state: 'sent' })
+    expect(security.challenge).not.toHaveBeenCalled()
   })
 
   it('returns opaque HttpOnly authentication only after code verification', async () => {

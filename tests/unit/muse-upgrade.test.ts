@@ -88,8 +88,9 @@ describe('Muse comprehensive UX, SEO/GEO, and commercialization upgrades', () =>
     const fullText = await (await getLlmsFullTxt()).text()
 
     for (const doc of [llmsText, fullText]) {
-      expect(doc).toContain(`${projection.items.length} total indexed programs`)
-      expect(doc).toContain(`${activeVerified} active verified official-source programs + ${needsRefresh} official-source programs awaiting cycle refresh + ${collectedLeads} source-collected listings`)
+      expect(doc).toContain(`${projection.items.length} total catalog programs`)
+      expect(doc).toContain(`${activeVerified} official-source program records within review + ${needsRefresh} official-source records awaiting review + ${collectedLeads} source-collected listings`)
+      expect(doc).not.toMatch(/fully indexed|total indexed programs/i)
       expect(doc).toContain('/en/partners')
       expect(doc).toContain('/en/collections/csc-2027-deadlines')
       expect(doc).toContain('/en/collections/mbbs-in-china')

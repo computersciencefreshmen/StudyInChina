@@ -40,6 +40,7 @@ import {
   getScholarshipEnrichment,
   SCHOLARSHIP_2027_ENRICHMENT,
 } from '@/lib/data/scholarship-2027-enrichment'
+import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
 import { getCatalogData } from '@/lib/data/load'
 import { getContactFallbackChannels } from '@/lib/feedback/channels'
 import {
@@ -221,7 +222,10 @@ describe('Wave 3 Task 3: MBBS purity, Pricing JSON-LD/jargon, Contact, Tsinghua,
     )).length
     expect(enrichedPage1Count).toBeGreaterThanOrEqual(20)
 
-    const cscSample = data.scholarships.find((s) => s.providerType === 'csc')!
+    // The first CSC row in the raw directory may have expired. Use a dated
+    // reference for the positive case and exercise the stale path separately.
+    const cscSample = getMergedCatalogScholarships(data.scholarships)
+      .find(s => s.slug === 'exp-csc-type-b-high-level-postgraduate')!
     const { rerender } = render(
       <ScholarshipCard
         scholarship={{
@@ -236,7 +240,7 @@ describe('Wave 3 Task 3: MBBS purity, Pricing JSON-LD/jargon, Contact, Tsinghua,
         }}
         locale="en"
         messages={getMessages('en')}
-        today="2026-12-12"
+        today="2026-12-27"
       />,
     )
     expect(screen.getAllByText('Full tuition (CSC standard)').length).toBeGreaterThan(0)
@@ -247,10 +251,21 @@ describe('Wave 3 Task 3: MBBS purity, Pricing JSON-LD/jargon, Contact, Tsinghua,
         scholarship={cscSample}
         locale="en"
         messages={getMessages('en')}
-        today="2026-12-12"
+        today="2026-12-27"
       />,
     )
     expect(screen.getAllByText('Full').length).toBeGreaterThan(0)
     expect(screen.getAllByText('CN¥3,500/mo').length).toBeGreaterThan(0)
+    rerender(
+      <ScholarshipCard
+        scholarship={{ ...cscSample, status: 'stale' }}
+        locale="en"
+        messages={getMessages('en')}
+        today="2026-12-27"
+      />,
+    )
+    expect(screen.queryByText('CN¥3,500/mo')).not.toBeInTheDocument()
+    expect(screen.queryByText('Full tuition (CSC standard)')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Official application route/ })).not.toBeInTheDocument()
   }, 20_000)
 })

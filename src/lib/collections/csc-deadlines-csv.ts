@@ -22,6 +22,13 @@ export const CSC_DEADLINES_CSV_HEADERS = [
   'atlas_url',
 ] as const
 
+// Keep the original column order and count for existing spreadsheet imports.
+const EVIDENCE_HEADERS = [
+  ...CSC_DEADLINES_CSV_HEADERS,
+  'date_evidence',
+  'schedule_note',
+] as const
+
 const FORMULA_INJECTION_RE = /^[=+\-@\t\r]/
 
 export function csvEscape(value: string | number | null | undefined): string {
@@ -36,7 +43,7 @@ export function csvEscape(value: string | number | null | undefined): string {
   return str
 }
 
-export async function buildCscDeadlinesCsv(today = getTodayDate()): Promise<string> {
+export async function buildCscDeadlinesCsv(today = getTodayDate(), withEvidence = false): Promise<string> {
   const [collection, data] = await Promise.all([
     getCsc2027DeadlinesCollection('en', today),
     getCatalogData(),
@@ -45,7 +52,7 @@ export async function buildCscDeadlinesCsv(today = getTodayDate()): Promise<stri
   const scholarshipsById = new Map(data.scholarships.map((s) => [s.id, s]))
   const sourcesById = new Map(data.sources.map((s) => [s.id, s]))
   const seenIds = new Set<string>()
-  const rows: string[] = [CSC_DEADLINES_CSV_HEADERS.join(',')]
+  const rows: string[] = [(withEvidence ? EVIDENCE_HEADERS : CSC_DEADLINES_CSV_HEADERS).join(',')]
 
   const pushCsvRow = (fields: {
     id: string
@@ -60,6 +67,8 @@ export async function buildCscDeadlinesCsv(today = getTodayDate()): Promise<stri
     officialSourceUrl: string | null
     applicationUrl: string | null
     atlasPath: string
+    dateEvidence?: string
+    scheduleNote?: string
   }) => {
     if (seenIds.has(fields.id)) return
     seenIds.add(fields.id)
@@ -79,6 +88,10 @@ export async function buildCscDeadlinesCsv(today = getTodayDate()): Promise<stri
         csvEscape(fields.officialSourceUrl ?? ''),
         csvEscape(fields.applicationUrl ?? ''),
         csvEscape(atlasUrl),
+        ...(withEvidence ? [
+          csvEscape(fields.dateEvidence ?? 'catalog'),
+          csvEscape(fields.scheduleNote ?? ''),
+        ] : []),
       ].join(','),
     )
   }
@@ -95,6 +108,8 @@ export async function buildCscDeadlinesCsv(today = getTodayDate()): Promise<stri
       urgencyState: row.urgency.state,
       verifiedAt: row.verifiedAt,
       officialSourceUrl: row.officialSourceUrl,
+      dateEvidence: row.hasDirectNotice ? 'notice' : 'portal',
+      scheduleNote: row.checkedSourceNote,
       applicationUrl: row.officialSourceUrl,
       atlasPath: row.universityHref,
     })

@@ -111,14 +111,16 @@ describe('optional CV interpretation', () => {
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
-  it('requires consent and a valid challenge and never calls MiniMax when the shared cap is reached', async () => {
+  it('requires consent and a valid challenge when TURNSTILE_INTERACTIVE_MODE=required and never calls MiniMax when the shared cap is reached', async () => {
     vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
     vi.stubEnv('TURNSTILE_SECRET_KEY', 'synthetic-turnstile')
+    vi.stubEnv('TURNSTILE_INTERACTIVE_MODE', 'required')
     vi.stubEnv('RATE_LIMIT_SALT', 'z'.repeat(32))
     const vendor = vi.fn()
     vi.stubGlobal('fetch', vendor)
     const body = { excerpt: intakeCv, consent: true, turnstileToken: 'test' }
     expect((await POST(request({ ...body, consent: false }))).status).toBe(400)
+    expect((await POST(request({ excerpt: intakeCv, consent: true }))).status).toBe(403)
     vi.mocked(verifyTurnstileToken).mockResolvedValueOnce(false).mockResolvedValueOnce(true)
     expect((await POST(request(body))).status).toBe(403)
     vi.mocked(consumeFeedbackRateLimit)
@@ -128,6 +130,22 @@ describe('optional CV interpretation', () => {
     expect(denied.status).toBe(429)
     expect(denied.headers.get('Retry-After')).toBe('935')
     expect(vendor).not.toHaveBeenCalled()
+  })
+
+  it('allows first-party CV analysis without Turnstile by default and blocks honeypot spam', async () => {
+    vi.stubEnv('CV_MINIMAX_API_KEY', 'synthetic-key')
+    vi.stubEnv('TURNSTILE_INTERACTIVE_MODE', '')
+    vi.stubEnv('RATE_LIMIT_SALT', 'z'.repeat(32))
+    const vendor = vi.fn().mockResolvedValue(completedReply())
+    vi.stubGlobal('fetch', vendor)
+    const spam = await POST(request({ excerpt: intakeCv, consent: true, website: 'https://spam.example' }))
+    expect(spam.status).toBe(403)
+    expect(vendor).not.toHaveBeenCalled()
+    vi.mocked(consumeFeedbackRateLimit).mockResolvedValue({ allowed: true, remaining: 29, retryAfterSeconds: 3600 })
+    const ok = await POST(request({ excerpt: intakeCv, consent: true }))
+    expect(ok.status).toBe(200)
+    expect(verifyTurnstileToken).not.toHaveBeenCalled()
+    expect(vendor).toHaveBeenCalledTimes(1)
   })
 
   it('returns only an editable academic proposal to a valid request', async () => {

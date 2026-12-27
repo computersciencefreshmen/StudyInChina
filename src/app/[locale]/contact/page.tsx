@@ -3,6 +3,7 @@ import { getTodayDate } from '@/lib/data/freshness'
 import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { applicationServices, consultationLabels } from '@/i18n/program-consultation'
 import { getContactChannelCopy } from '@/i18n/contact-channels'
+import { planCopy } from '@/i18n/plan-interest'
 import { cvFeatureCopy } from '@/i18n/student-match'
 import { notFound } from 'next/navigation'
 import { Card, PageHero } from '@/components/ui'
@@ -20,11 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function ContactPage({ params, searchParams }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ program?: string | string[]; service?: string | string[] }>
+  searchParams: Promise<{ program?: string | string[]; service?: string | string[]; plan?: string | string[] }>
 }) {
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
-  const { program: ref, service: requestedService } = await searchParams
+  const { program: ref, service: requestedService, plan } = await searchParams
+  if (plan !== undefined && ((plan !== 'single' && plan !== 'season') || ref !== undefined || requestedService !== undefined)) notFound()
+  const planTitle = plan && planCopy[locale][plan]
   const messages = getMessages(locale)
   const copy = cvFeatureCopy(locale)
   const channelCopy = getContactChannelCopy(locale)
@@ -40,19 +43,21 @@ export default async function ContactPage({ params, searchParams }: {
       ? { id: result.item.collected.id, name: await collectedDisplayName(result.item.collected, locale) }
       : { id: result.item.program.id, name: await officialDisplayName(result.item.program, result.item.university, locale) }
   }
-  const channels = getContactFallbackChannels(process.env, program?.name ?? service?.label)
+  const channels = getContactFallbackChannels(process.env, program?.name ?? service?.label ?? planTitle)
   const challengeSiteKey = feedbackChallengeSiteKey()
 
   return <>
     <PageHero
       variant="compact"
       eyebrow={messages.nav.contact}
-      title={service?.label ?? (program ? consultationLabels[locale] : messages.contact.title)}
-      description={service ? copy.serviceDetail : program?.name || messages.contact.intro}
+      title={planTitle ?? service?.label ?? (program ? consultationLabels[locale] : messages.contact.title)}
+      description={plan ? planCopy[locale].intro : service ? copy.serviceDetail : program?.name || messages.contact.intro}
     />
     <section className="atlas-container atlas-section contact-layout">
       <Card accent="vermilion">
         <ContactForm
+          key={plan ?? program?.id ?? service?.category ?? 'general'}
+          plan={plan}
           messages={messages}
           program={program}
           service={service || undefined}

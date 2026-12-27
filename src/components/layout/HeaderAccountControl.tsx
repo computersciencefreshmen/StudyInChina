@@ -33,6 +33,7 @@ const dialogCopy: Record<LaunchLocale, {
   signedInStatus: string
   tierLabel: string
   remainingEvalsLabel: string
+  remainingPaidEvalsLabel: string
   quickLinksTitle: string
   matchLink: string
   favoritesLink: string
@@ -48,10 +49,11 @@ const dialogCopy: Record<LaunchLocale, {
     signedInStatus: 'Signed in',
     tierLabel: 'Current plan',
     remainingEvalsLabel: 'Remaining free AI evaluations',
+    remainingPaidEvalsLabel: 'Remaining AI evaluations',
     quickLinksTitle: 'Quick links',
     matchLink: 'AI Match',
     favoritesLink: 'Saved shortlist',
-    pricingLink: 'Plans & certainty',
+    pricingLink: 'Plans & pricing',
     localTitle: 'Local-device shortlist mode',
     localBody: 'Your saved programs and match preferences stay on this device without requiring an account.',
     signOutError: 'Could not sign out right now. Please try again.',
@@ -63,10 +65,11 @@ const dialogCopy: Record<LaunchLocale, {
     signedInStatus: '已登录',
     tierLabel: '当前方案',
     remainingEvalsLabel: '剩余免费 AI 评估次数',
+    remainingPaidEvalsLabel: '剩余 AI 评估次数',
     quickLinksTitle: '快捷入口',
     matchLink: 'AI 选校匹配',
     favoritesLink: '我的收藏清单',
-    pricingLink: '方案与服务',
+    pricingLink: '方案与价格',
     localTitle: '本机清单模式',
     localBody: '当前站点以本机模式保存收藏与匹配偏好，无需注册登录即可正常浏览和筛选。',
     signOutError: '暂时无法退出登录，请稍后重试。',
@@ -78,10 +81,11 @@ const dialogCopy: Record<LaunchLocale, {
     signedInStatus: 'Вход выполнен',
     tierLabel: 'Текущий тариф',
     remainingEvalsLabel: 'Оставшиеся бесплатные AI-оценки',
+    remainingPaidEvalsLabel: 'Оставшиеся AI-оценки',
     quickLinksTitle: 'Быстрые переходы',
     matchLink: 'AI-подбор',
     favoritesLink: 'Сохранённое',
-    pricingLink: 'Тарифы и услуги',
+    pricingLink: 'Тарифы и планы',
     localTitle: 'Локальный режим списка',
     localBody: 'Избранные программы и настройки подбора сохраняются на этом устройстве без регистрации.',
     signOutError: 'Не удалось выйти из аккаунта. Попробуйте позже.',
@@ -93,6 +97,7 @@ const dialogCopy: Record<LaunchLocale, {
     signedInStatus: 'Angemeldet',
     tierLabel: 'Aktueller Tarif',
     remainingEvalsLabel: 'Verbleibende kostenlose AI-Prüfungen',
+    remainingPaidEvalsLabel: 'Verbleibende AI-Prüfungen',
     quickLinksTitle: 'Direktzugriff',
     matchLink: 'AI-Matching',
     favoritesLink: 'Merkliste',
@@ -108,6 +113,7 @@ const dialogCopy: Record<LaunchLocale, {
     signedInStatus: 'Connecté',
     tierLabel: 'Formule actuelle',
     remainingEvalsLabel: 'Évaluations IA gratuites restantes',
+    remainingPaidEvalsLabel: 'Évaluations IA restantes',
     quickLinksTitle: 'Accès rapides',
     matchLink: 'Matching IA',
     favoritesLink: 'Ma sélection',
@@ -123,6 +129,7 @@ const dialogCopy: Record<LaunchLocale, {
     signedInStatus: 'Sesión iniciada',
     tierLabel: 'Plan actual',
     remainingEvalsLabel: 'Evaluaciones IA gratuitas restantes',
+    remainingPaidEvalsLabel: 'Evaluaciones IA restantes',
     quickLinksTitle: 'Accesos rápidos',
     matchLink: 'Emparejamiento IA',
     favoritesLink: 'Lista guardada',
@@ -308,11 +315,13 @@ function HeaderAccountModalContent({
   }
 
   const isAuthenticated = Boolean(session?.authenticated)
+  const isPaidTier = session?.tier === 'tier1_single' || session?.tier === 'tier2_season'
+  const evalLabel = isPaidTier ? copy.remainingPaidEvalsLabel : copy.remainingEvalsLabel
 
   return (
     <dialog
       ref={dialogRef}
-      className={`${styles.sheet} ${styles.inlineOtpDialog}`}
+      className={`${styles.sheet} ${styles.headerAccountDialog}`}
       data-testid="header-account-dialog"
       aria-labelledby="header-account-dialog-title"
       onClose={onClose}
@@ -324,8 +333,12 @@ function HeaderAccountModalContent({
       }}
     >
       <div className={styles.sheetInner}>
-        <header className={styles.sheetHeader}>
-          <div>
+        <header className={`${styles.sheetHeader} ${styles.inlineOtpHeader}`}>
+          <div className={styles.inlineOtpHeaderCopy}>
+            <span className={styles.inlineOtpEyebrow}>
+              <span aria-hidden="true">✦</span>
+              <span>{messages.brand}</span>
+            </span>
             <h2 id="header-account-dialog-title">
               {loading ? triggerLabels[locale].account : isAuthenticated ? copy.signedInTitle : copy.localTitle}
             </h2>
@@ -345,46 +358,60 @@ function HeaderAccountModalContent({
           </button>
         </header>
 
-        <div className={styles.sheetBody}>
+        <div className={`${styles.sheetBody} ${styles.inlineOtpBody}`}>
           {loading ? (
-            <p role="status">{copy.loading}</p>
+            <p role="status" className={styles.sheetNote}>{copy.loading}</p>
           ) : isAuthenticated ? (
             <>
-              <div className={styles.sheetMeta}>
+              <div className={styles.headerAccountStatusRow}>
                 <Badge tone="jade" dot>{copy.signedInStatus}</Badge>
-                <Badge tone="blue">{tierBadgeLabel(locale, session?.tier)}</Badge>
+                <Badge tone={session?.tier === 'tier2_season' ? 'gold' : 'blue'}>
+                  {tierBadgeLabel(locale, session?.tier)}
+                </Badge>
               </div>
-              <dl className={styles.facts}>
-                <div>
+
+              <dl className={styles.headerAccountSummary}>
+                <div className={styles.headerAccountSummaryCard}>
                   <dt>{copy.tierLabel}</dt>
                   <dd>{tierBadgeLabel(locale, session?.tier)}</dd>
                 </div>
                 {typeof session?.remainingFreeEvals === 'number' ? (
-                  <div>
-                    <dt>{copy.remainingEvalsLabel}</dt>
+                  <div className={styles.headerAccountSummaryCard}>
+                    <dt>{evalLabel}</dt>
                     <dd>{session.remainingFreeEvals}</dd>
                   </div>
                 ) : null}
               </dl>
-              <div>
-                <p className={styles.sheetNote}>{copy.quickLinksTitle}</p>
-                <div className={styles.actions}>
-                  <Link className="text-link" href={`/${locale}/match`} onClick={onClose}>
-                    {copy.matchLink} →
+
+              <div className={styles.headerAccountLinksSection}>
+                <p className={styles.headerAccountLinksTitle}>{copy.quickLinksTitle}</p>
+                <div className={styles.headerAccountLinksGrid}>
+                  <Link className={styles.headerAccountLinkCard} href={`/${locale}/match`} onClick={onClose}>
+                    <span>{copy.matchLink}</span>
+                    <span className={styles.headerAccountLinkArrow} aria-hidden="true">→</span>
                   </Link>
-                  <Link className="text-link" href={`/${locale}/favorites`} onClick={onClose}>
-                    {messages.nav.favorites} →
+                  <Link className={styles.headerAccountLinkCard} href={`/${locale}/favorites`} onClick={onClose}>
+                    <span>{copy.favoritesLink}</span>
+                    <span className={styles.headerAccountLinkArrow} aria-hidden="true">→</span>
                   </Link>
-                  <Link className="text-link" href={`/${locale}/pricing`} data-native-checkout-hide="true" onClick={onClose}>
-                    {copy.pricingLink} →
+                  <Link
+                    className={styles.headerAccountLinkCard}
+                    href={`/${locale}/pricing`}
+                    data-native-checkout-hide="true"
+                    onClick={onClose}
+                  >
+                    <span>{copy.pricingLink}</span>
+                    <span className={styles.headerAccountLinkArrow} aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
-              {error ? <p role="alert" className="form-status form-status--error">{error}</p> : null}
-              <div className={styles.statusActions}>
+
+              {error ? <p role="alert" className={styles.inlineOtpError}>{error}</p> : null}
+
+              <div className={styles.headerAccountFooter}>
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="ghost"
                   isLoading={signingOut}
                   onClick={() => void handleSignOut()}
                   data-testid="header-account-signout"
@@ -395,14 +422,21 @@ function HeaderAccountModalContent({
             </>
           ) : (
             <>
-              <p className={styles.sheetNote}>{copy.localBody}</p>
-              <div className={styles.actions}>
-                <Link className="text-link" href={`/${locale}/favorites`} onClick={onClose}>
-                  {copy.favoritesLink} →
-                </Link>
-                <Link className="text-link" href={`/${locale}/match`} onClick={onClose}>
-                  {copy.matchLink} →
-                </Link>
+              <div className={styles.headerAccountLocalCard}>
+                <p>{copy.localBody}</p>
+              </div>
+              <div className={styles.headerAccountLinksSection}>
+                <p className={styles.headerAccountLinksTitle}>{copy.quickLinksTitle}</p>
+                <div className={styles.headerAccountLinksGrid}>
+                  <Link className={styles.headerAccountLinkCard} href={`/${locale}/favorites`} onClick={onClose}>
+                    <span>{copy.favoritesLink}</span>
+                    <span className={styles.headerAccountLinkArrow} aria-hidden="true">→</span>
+                  </Link>
+                  <Link className={styles.headerAccountLinkCard} href={`/${locale}/match`} onClick={onClose}>
+                    <span>{copy.matchLink}</span>
+                    <span className={styles.headerAccountLinkArrow} aria-hidden="true">→</span>
+                  </Link>
+                </div>
               </div>
             </>
           )}

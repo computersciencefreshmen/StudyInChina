@@ -4,7 +4,7 @@ import localData from '../../content/third-party/details.json'
 import localManifest from '../../content/third-party/manifest.json'
 import type { ThirdPartyProgram } from './third-party-programs'
 import { programWithdrawalReason } from './program-publication-policy.mjs'
-import { CatalogRepositoryError } from './catalog/types'
+import { CatalogRepositoryError, ProgramFeedTransportError } from './catalog/types'
 import { programFeedRequest } from './program-feed-origin'
 
 export type ProgramFeedSummary = {
@@ -75,13 +75,14 @@ async function readFeed(path: string, descriptor?: Descriptor): Promise<unknown>
     headers,
     redirect: 'error', signal: AbortSignal.timeout(10_000),
     next: { revalidate: isManifest ? 60 : 86_400 },
-  })
-  if (!response.ok || !response.body || Number(response.headers.get('content-length') || 0) > maximum) throw new Error('program_feed_unavailable')
+  }).catch(cause => { throw new ProgramFeedTransportError('program_feed_unreachable', { cause }) })
+  if (!response.ok || !response.body) throw new ProgramFeedTransportError('program_feed_unavailable')
+  if (Number(response.headers.get('content-length') || 0) > maximum) throw new Error('program_feed_too_large')
   const reader = response.body.getReader(), chunks: Uint8Array[] = []
   let size = 0
   try {
     while (true) {
-      const part = await reader.read()
+      const part = await reader.read().catch(cause => { throw new ProgramFeedTransportError('program_feed_interrupted', { cause }) })
       if (part.done) break
       size += part.value.length
       if (size > maximum) { await reader.cancel(); throw new Error('program_feed_too_large') }
@@ -235,10 +236,10 @@ export async function getProgramFeedRecord(id: string): Promise<ThirdPartyProgra
     if (detailCache.size >= 256) detailCache.delete(detailCache.keys().next().value!)
     detailCache.set(key, record)
     return record
-  } catch {
+  } catch (cause) {
     const fallback = byId.get(id)
     if (fallback && expected && fallback.evidenceHash === expected.evidenceHash && fallback.sourceUrl === expected.sourceUrl
       && fallback.schoolId === expected.schoolId && fallback.name === expected.name) return fallback
-    throw new CatalogRepositoryError('PROGRAM_DETAIL_UNAVAILABLE', 'The indexed programme detail is temporarily unavailable.')
+    throw new CatalogRepositoryError('PROGRAM_DETAIL_UNAVAILABLE', 'The indexed programme detail is temporarily unavailable.', { cause })
   }
 }

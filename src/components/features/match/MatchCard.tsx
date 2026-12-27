@@ -32,7 +32,8 @@ export function MatchCard({ locale, match, rankPosition, selected, selectedCount
     : tier === 'partial_official'
       ? r.verificationBadges.partial
       : `${r.verificationBadges.collected}${row.evidenceLabel ? ` · ${row.evidenceLabel}` : ''}`
-  return <article className={styles.matchCard} data-testid="match-card" data-verification-tier={tier} data-selected={selected ? 'true' : undefined}>
+  return <article className={styles.matchCard} data-testid="match-card" data-verification-tier={tier}
+    data-cycle-id={row.cycleId} data-selected={selected ? 'true' : undefined}>
     <div className={styles.cardTop}>
       <p className={styles.school}>{row.university}</p>
       <div className={styles.cardTopBadges}>

@@ -5,9 +5,10 @@ export type LocalText = { en: string; zh: string; ru: string }
 
 // Cost amounts are CNY. Each fact index points to the evidence row below the calculator.
 type Cost = { amount: number; fact: number }
-export type CaseBudgetPlan = { initial: number; tuition: Cost; room: Cost } & (
-  | { kind: 'mbbs'; highRoom: Cost; zhejiangTuition: Cost }
-  | { kind: 'accounting'; booksAndFees: Cost; living: Cost; discount: Cost }
+export type CaseBudgetPlan = { initial: number; tuition: Cost } & (
+  | { kind: 'mbbs'; room: Cost; highRoom: Cost; zhejiangTuition: Cost }
+  | { kind: 'accounting'; room: Cost; booksAndFees: Cost; living: Cost; discount: Cost }
+  | { kind: 'computing'; secondTuition: Cost; application: Cost; secondApplication: Cost }
 )
 
 export type ApplicationCase = {
@@ -17,6 +18,7 @@ export type ApplicationCase = {
   validThrough: string
   budget?: CaseBudgetPlan
   programScope?: ProgramScope
+  schools: readonly string[]
   filters: {
     degree: 'master' | 'bachelor' | 'doctorate'
     language?: 'English' | 'Chinese'
@@ -59,6 +61,7 @@ const cscCalendar = { title: t('CSC deadlines by university', '逐校查看 CSC 
 export const applicationCases: readonly ApplicationCase[] = [
   {
     slug: 'donghua-masters-deadlines-2027',
+    schools: ['donghua-university'],
     searchTitle: t('Donghua University master’s deadlines 2027', '东华大学 2027 硕士申请时间与三类截止日期', 'Магистратура Дунхуа в 2027 году — сроки подачи'),
     searchDescription: t(
       'Compare Donghua’s 31 January deadline for the High-Level Postgraduate scholarship with the April and May deadlines in its 2027 guide.',
@@ -133,6 +136,7 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'csc-type-b-university-steps-2027',
+    schools: ['zhejiang-university', 'donghua-university', 'xian-jiaotong-university'],
     searchTitle: t('CSC Type B 2027 at Zhejiang, Donghua and XJTU', '2027 年 CSC B 类申请顺序对比 · 浙大、东华与西安交大', 'CSC типа B в 2027 году — подача в три вуза'),
     searchDescription: t(
       'Zhejiang and Xi’an Jiaotong start with the CSC portal. For Donghua’s High-Level Postgraduate scholarship, apply to the university first.',
@@ -228,6 +232,7 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'mbbs-tuition-xian-zhejiang-2027',
+    schools: ['xian-jiaotong-university', 'zhejiang-university'],
     searchTitle: t('MBBS fees 2027 at Xi’an Jiaotong and Zhejiang', '西安交大与浙大 2027 年英语临床医学本科学费和住宿预算', 'MBBS в Сиане и Чжэцзяне — расходы в 2027 году'),
     searchDescription: t(
       'Will CNY 65,000 cover an MBBS year? At Xi’an Jiaotong, tuition and the cheapest listed room total CNY 68,000. Zhejiang charges that for tuition alone.',
@@ -323,6 +328,7 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'donghua-english-medium-proof-2027',
+    schools: ['donghua-university'],
     searchTitle: t('Donghua IELTS waiver for 2027 admissions', '东华大学 2027 年申请 · 英语授课证明与雅思豁免', 'Дунхуа в 2027 году — освобождение от IELTS'),
     searchDescription: t(
       'A June 2026 graduate taught entirely in English can request an IELTS exemption at Donghua. Check the required letter and how the university assesses it.',
@@ -397,6 +403,7 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'jiangsu-accounting-first-year-cost',
+    schools: ['jiangsu-university'],
     searchTitle: t('Jiangsu University accounting first-year costs', '江苏大学会计专业第一年费用与学费减免测算', 'Бухучёт в Цзянсу — бюджет на первый год'),
     searchDescription: t(
       'Compare a CNY 30,000 budget with estimated first-year accounting costs of CNY 41,675 at Jiangsu University, or CNY 21,675 with a confirmed tuition discount.',
@@ -411,7 +418,7 @@ export const applicationCases: readonly ApplicationCase[] = [
     },
     programScope: 'accounting',
     topic: 'tuition',
-    reviewed: '2026-12-24',
+    reviewed: '2026-12-27',
     validThrough: '2027-06-25',
     filters: { degree: 'master', language: 'English', field: 'business-economics' },
     title: t(
@@ -471,6 +478,16 @@ export const applicationCases: readonly ApplicationCase[] = [
         ),
         source: 1,
       },
+      {
+        label: t('September 2027 application window', '2027 年 9 月入学申请窗口', 'Срок подачи на сентябрь 2027 года'),
+        value: t('1 April – 25 June 2027', '2027 年 4 月 1 日至 6 月 25 日', '1 апреля — 25 июня 2027 года'),
+        detail: t(
+          'Registration is 6–10 September. You can prepare a budget before applications open. The 25 December 2026 deadline was for the spring intake.',
+          '报到时间为 9 月 6 日至 10 日。申请开放前可先做预算。2026 年 12 月 25 日是春季入学的截止日。',
+          'Регистрация с 6 по 10 сентября. Бюджет можно рассчитать заранее. Срок 25 декабря 2026 года относился к весеннему набору.',
+        ),
+        source: 2, cutoff: '2027-06-25',
+      },
     ],
     sources: [
       {
@@ -480,6 +497,10 @@ export const applicationCases: readonly ApplicationCase[] = [
       {
         title: t('Jiangsu University · Presidential Scholarship terms', '江苏大学 · 校长奖学金申请条件', 'Университет Цзянсу · Условия президентской стипендии'),
         url: 'https://oec.ujs.edu.cn/en/SCHOLARSHIPS/JSU_Presidential_Scholarship.htm',
+      },
+      {
+        title: t('Jiangsu University · 2027 intake calendar', '江苏大学 · 2027 招生日程', 'Университет Цзянсу · Календарь приёма на 2027 год'),
+        url: 'https://oec.ujs.edu.cn/en/ADMISSIONS/Dates_and_Deadlines.htm',
       },
     ],
     nextSteps: [
@@ -498,6 +519,7 @@ export const applicationCases: readonly ApplicationCase[] = [
   },
   {
     slug: 'xjtu-chinese-doctorate-requirements-2027',
+    schools: ['xian-jiaotong-university'],
     searchTitle: t('Xi’an Jiaotong computing PhD 2027 and HSK 4', '西安交大 2027 计算机博士 · HSK 四级与导师拟接收函要求', 'Аспирантура по ИТ в Сиане — HSK 4 и письмо'),
     searchDescription: t(
       'HSK 4 with 185 meets the general cutoff at Xi’an Jiaotong. Compare supervisor letter requirements for Computer Science and Cyberspace Security.',
@@ -583,5 +605,194 @@ export const applicationCases: readonly ApplicationCase[] = [
       'Языковой минимум не гарантирует зачисление. Даже при одинаковом коде программы требования разных институтов могут отличаться.',
     ),
     links: [xjtu],
+  },
+  {
+    slug: 'npu-english-computer-science-phd-2027',
+    schools: ['northwestern-polytechnical-university'],
+    topic: 'deadlines',
+    reviewed: '2026-12-27',
+    validThrough: '2027-04-30',
+    programScope: 'computing',
+    filters: { degree: 'doctorate', language: 'English', field: 'computing-data' },
+    searchTitle: t('NPU computer science PhD deadlines 2027', '西北工业大学 2027 英文计算机博士申请时间与导师接收函', 'Аспирантура по ИТ в NPU в 2027 году'),
+    searchDescription: t(
+      'NPU closes CSC Type B on 28 February 2027 and the final PhD round on 30 April. Check supervisor consent, research evidence and tuition for computer science.',
+      '西北工业大学英文计算机博士 2027 年秋入学，CSC B 类截止日为 2 月 28 日，最后一批申请为 4 月 30 日。核对导师接收函、科研成果及 42,000 元年学费。',
+      'В NPU приём на CSC B заканчивается 28 февраля 2027 года, последний тур — 30 апреля. Какие документы нужны для аспирантуры по информатике на английском?',
+    ),
+    title: t(
+      'Can I wait until April to apply for a funded computer science PhD at NPU?',
+      '想靠 CSC B 类读西工大英文计算机博士，能等到 4 月再申请吗？',
+      'Можно ли дождаться апреля, чтобы подать на CSC B и аспирантуру по информатике в NPU?',
+    ),
+    profile: t(
+      'I have a master’s degree, an 82% average and a paper. I want to start in autumn 2027. A professor replied to my email, but I have no signed acceptance form.',
+      '我已有硕士学位，均分 82%，有一篇论文，计划 2027 年秋季入学。导师回复了邮件，但我还没拿到接收函。',
+      'У меня диплом магистра, средний балл 82% и одна статья. Планирую начать осенью 2027 года. Профессор ответил на письмо, но формы согласия у меня нет.',
+    ),
+    answer: t(
+      'No. Northwestern Polytechnical University closes CSC Type B applications at 17:00 Beijing time on 28 February 2027. The 30 April cutoff is for the final doctoral round. Ask your supervisor for the required acceptance form before submitting.',
+      '不能。西北工业大学 CSC B 类在 2027 年 2 月 28 日北京时间 17:00 截止。4 月 30 日是博士最后一批申请的截止日。先请导师按校方要求出具接收函。',
+      'Нет. В Северо-Западном политехническом университете срок CSC B истекает 28 февраля 2027 года в 17:00 по Пекину. 30 апреля закрывается последний тур аспирантуры. Попросите руководителя оформить согласие по форме вуза.',
+    ),
+    facts: [
+      {
+        label: t('Program in the 2027 catalogue', '2027 目录中的专业', 'Программа в каталоге на 2027 год'),
+        value: t('Computer Science and Technology · English', '计算机科学与技术 · 英语授课', 'Информатика и вычислительная техника · английский'),
+        detail: t(
+          'Find the School of Computer Science and Technology in the PhD list. The program is full-time for four years, with September entry only.',
+          '在博士目录中查找计算机学院的计算机科学与技术。学制四年，全日制，仅 9 月入学。',
+          'В списке докторских программ найдите факультет компьютерных наук и технологий. Учёба очная, четыре года. Начало только в сентябре.',
+        ),
+        source: 0,
+      },
+      {
+        label: t('CSC Type B', '中国政府奖学金 B 类', 'Стипендия CSC B'),
+        value: t('28 February 2027 · 17:00 Beijing', '2027 年 2 月 28 日 17:00 北京时间', '28 февраля 2027 года в 17:00 по Пекину'),
+        detail: t(
+          'The stated average is at least 80% for CSC and 75% for general admission. An 82% average clears the grade check alone.',
+          '简章要求 CSC 申请人均分至少 80%，普通申请至少 75%。模拟学生的 82% 只说明均分达到这一项要求。',
+          'Вуз указывает средний балл от 80% для CSC и от 75% для общего конкурса. Оценка 82% удовлетворяет только этому критерию.',
+        ),
+        source: 1, cutoff: '2027-02-28',
+      },
+      {
+        label: t('Last doctoral round', '博士最后一批', 'Последний тур'),
+        value: t('30 April 2027 · 17:00 Beijing', '2027 年 4 月 30 日 17:00 北京时间', '30 апреля 2027 года в 17:00 по Пекину'),
+        detail: t(
+          'There are four review batches. Check the earlier cutoffs on 31 December, 28 February and 31 March if you want a decision sooner. English-medium tuition is CNY 42,000 a year. The application fee is CNY 600.',
+          '共有四批。前三批分别于 12 月 31 日、2 月 28 日和 3 月 31 日截止。英语授课年学费 42,000 元，申请费 600 元。',
+          'Всего четыре тура. Первые три завершаются 31 декабря, 28 февраля и 31 марта. Плата за англоязычную программу — 42 000 юаней в год, сбор за подачу — 600 юаней.',
+        ),
+        source: 1, cutoff: '2027-04-30',
+      },
+      {
+        label: t('What the professor’s email leaves open', '导师回信之后还要做什么', 'Что нужно после ответа профессора'),
+        value: t('Acceptance form and research evidence', '导师接收函与科研成果', 'Согласие руководителя и результаты исследований'),
+        detail: t(
+          'Use the supervisor form linked in the PhD guide. Include research evidence such as a paper, patent or research award, plus two references from professors or associate professors.',
+          '用博士简章所附模板办理接收函，准备论文、专利或科研奖励等证明，另备两封教授或副教授推荐信。',
+          'Возьмите форму согласия из инструкции вуза. Подготовьте статью, патент или подтверждение научной награды, а также две рекомендации профессоров или доцентов.',
+        ),
+        source: 1,
+      },
+    ],
+    sources: [
+      { title: t('NPU · 2027 doctoral program catalogue', '西北工业大学 · 2027 博士专业目录', 'NPU · Каталог аспирантуры на 2027 год'), url: 'https://studyat.nwpu.edu.cn/info/1203/10701.htm' },
+      { title: t('NPU · PhD admissions and forms for 2027', '西北工业大学 · 2027 博士简章与表格', 'NPU · Правила приёма и формы на 2027 год'), url: 'https://studyat.nwpu.edu.cn/info/1313/8831.htm' },
+    ],
+    nextSteps: [
+      t('Ask the professor whether they can sign the university form in time for your funding deadline.', '请导师确认能否在资助截止日前签署校方模板。', 'Уточните, сможет ли руководитель подписать форму до срока CSC.'),
+      t('Check your English certificate. The IELTS Academic route requires 6.5 overall and at least 5.5 in each component.', '核对英语证明。若用雅思学术类，总分至少 6.5，每一项至少 5.5。', 'Проверьте сертификат. Для IELTS Academic нужно от 6,5 в целом и от 5,5 по каждому разделу.'),
+    ],
+    caution: t(
+      'Confirm both portals and the funding deadline with NPU. The match checks your selected filters. It cannot confirm a supervisor place, award or admission.',
+      '向学校确认申请系统、奖学金系统与资助截止时间。匹配只核对已填条件，导师名额、奖学金与录取结果均须另行确认。',
+      'Уточните оба портала и сроки финансирования в университете. Подбор учитывает выбранные условия и не подтверждает место у руководителя, стипендию или зачисление.',
+    ),
+    links: [
+      { title: t('English-taught computer science PhD', '英语授课计算机科学与技术博士', 'Аспирантура по информатике на английском'), path: '/programs/npu-doctorate-1b1430808351' },
+      { title: t('Northwestern Polytechnical University', '西北工业大学', 'Северо-Западный политехнический университет'), path: '/universities/northwestern-polytechnical-university' },
+    ],
+  },
+  {
+    slug: 'computer-science-bachelor-tuition-cjlu-npu-2027',
+    schools: ['china-jiliang-university', 'northwestern-polytechnical-university'],
+    topic: 'tuition',
+    reviewed: '2026-12-27',
+    validThrough: '2027-06-30',
+    programScope: 'computing',
+    filters: { degree: 'bachelor', language: 'English', field: 'computing-data' },
+    budget: {
+      kind: 'computing', initial: 20000,
+      tuition: { amount: 18000, fact: 0 }, secondTuition: { amount: 25000, fact: 1 },
+      application: { amount: 300, fact: 0 }, secondApplication: { amount: 600, fact: 1 },
+    },
+    searchTitle: t('Computer science in China under CNY 20,000', '2027 英文计算机本科年学费 2 万元预算能选哪所学校？', 'Информатика в Китае до 20 000 юаней в год'),
+    searchDescription: t(
+      'Compare English computing degrees at China Jiliang University and NPU for 2027. Check tuition, application fees, deadlines and CSCA subjects.',
+      '对比中国计量大学与西北工业大学 2027 年英语授课计算机本科，核对每年学费 18,000 和 25,000 元的差异、报名费、申请截止日和 CSCA 科目。',
+      'Сравните стоимость двух англоязычных программ бакалавриата по информатике в Ханчжоу и Сиане в 2027 году. Проверьте даты, сборы и предметы CSCA.',
+    ),
+    title: t(
+      'Can I study computer science in English with CNY 20,000 a year for tuition?',
+      '只算学费，一年 2 万元可以读英语授课的计算机本科吗？',
+      'Хватит ли 20 000 юаней в год на обучение информатике на английском?',
+    ),
+    profile: t(
+      'I am finishing high school and want to start in September 2027. My family can cover up to CNY 20,000 for tuition each year. We have a separate living budget.',
+      '我即将高中毕业，想在 2027 年 9 月入学。家里每年最多承担 2 万元学费，生活费另算。',
+      'Я заканчиваю школу и хочу начать учёбу в сентябре 2027 года. Семья может выделить до 20 000 юаней в год на обучение. На жизнь есть отдельный бюджет.',
+    ),
+    answer: t(
+      'China Jiliang University lists CNY 18,000 per year for Computer Science and Technology. That leaves CNY 2,000 in this tuition budget. Northwestern Polytechnical University charges CNY 25,000, leaving a CNY 5,000 gap.',
+      '中国计量大学的计算机科学与技术每年学费 18,000 元，预算还剩 2,000 元。西北工业大学同方向英文本科每年 25,000 元，差 5,000 元。',
+      'В Китайском университете Цзилян обучение стоит 18 000 юаней в год. В бюджете останется 2 000 юаней. В Северо-Западном политехническом университете год стоит 25 000, не хватает 5 000 юаней.',
+    ),
+    facts: [
+      {
+        label: t('China Jiliang University · Hangzhou', '中国计量大学 · 杭州', 'Университет Цзилян · Ханчжоу'),
+        value: t('CNY 18,000 a year', '每学年 18,000 元', '18 000 юаней в год'),
+        detail: t(
+          'Row 4 in section II lists Chinese and English for this four-year engineering degree. The non-refundable application fee is CNY 300. The process chart places payment after pre-admission.',
+          '简章第二部分专业表第 4 行列出中文、英文两种授课语言，学制四年，授工学学士。流程图列明预录取后支付 300 元不退申请费。',
+          'В строке 4 таблицы раздела II указаны два языка, китайский и английский. Инженерная программа длится четыре года. По схеме после предварительного зачисления вносят невозвратный сбор 300 юаней.',
+        ), source: 0,
+      },
+      {
+        label: t('Northwestern Polytechnical University · Xi’an', '西北工业大学 · 西安', 'Северо-Западный политехнический университет · Сиань'),
+        value: t('CNY 25,000 a year', '每学年 25,000 元', '25 000 юаней в год'),
+        detail: t(
+          'This is the English-medium tuition rate. The university requires a non-refundable CNY 600 fee to validate the application. Allow extra for housing and insurance.',
+          '这是英语授课的年学费。提交申请还需缴纳 600 元不退申请费，申请才生效。住宿和保险另计。',
+          'Это тариф для обучения на английском языке. Заявка действительна после уплаты невозвратного сбора 600 юаней. Жильё и страховку оплачивают отдельно.',
+        ), source: 1,
+      },
+      {
+        label: t('NPU programme catalogue', '西工大专业目录', 'Каталог NPU'),
+        value: t('Computer Science and Technology', '计算机科学与技术', 'Компьютерные науки и технологии'),
+        detail: t(
+          'Check the English entry under the School of Computer Science before choosing the language in the portal.',
+          '专业目录在计算机学院下列出英语授课的计算机科学与技术。申请时核对所选的授课语言。',
+          'В разделе факультета компьютерных наук указан английский язык. Перед отправкой проверьте язык в анкете.',
+        ), source: 2,
+      },
+      {
+        label: t('NPU final round', '西工大最后一批', 'Последний тур NPU'),
+        value: t('20 May 2027', '2027 年 5 月 20 日', '20 мая 2027 года'),
+        detail: t(
+          'The English science and engineering track requires CSCA mathematics and physics. Places can fill before the last round.',
+          '英语授课理工类要求 CSCA 数学、物理，专业满额可能提前关闭。',
+          'По техническим направлениям на английском нужны математика и физика на CSCA. Места могут закончиться до последнего тура.',
+        ), cutoff: '2027-05-20', source: 1,
+      },
+      {
+        label: t('CJLU deadline', '中国计量大学截止日', 'Срок подачи в Цзилян'),
+        value: t('30 June 2027', '2027 年 6 月 30 日', '30 июня 2027 года'),
+        detail: t(
+          'CJLU may adjust this date based on demand. No opening date appears in the guide. Check the portal before making plans.',
+          '学校可按申请量调整截止日。简章未列开放日期，先在申请系统确认当期能否提交。',
+          'Срок может измениться в зависимости от числа заявок. Дата открытия не указана, проверьте доступность формы в системе.',
+        ), cutoff: '2027-06-30', source: 0,
+      },
+    ],
+    sources: [
+      { title: t('CJLU 2027 undergraduate guide and fee table', '中国计量大学 2027 年本科招生简章与费用表', 'Цзилян · правила приёма и тарифы на 2027 год'), url: 'https://sie.cjlu.edu.cn/info/1241/1911.htm' },
+      { title: t('NPU 2027 undergraduate guide', '西北工业大学 2027 年本科招生简章', 'NPU · приём в бакалавриат в 2027 году'), url: 'https://studyat.nwpu.edu.cn/info/1089/2124.htm' },
+      { title: t('NPU 2027 undergraduate catalogue', '西北工业大学 2027 年本科专业目录', 'NPU · каталог программ бакалавриата 2027 года'), url: 'https://studyat.nwpu.edu.cn/info/1203/5301.htm' },
+    ],
+    nextSteps: [
+      t('Set your own tuition limit and compare the two annual rates.', '填入你的年度学费上限，再比较两校。', 'Задайте свой лимит на год обучения и сравните варианты.'),
+      t('Check the exam requirements and your housing budget before paying any fee.', '缴费前核对考试要求，再单独计算住宿预算。', 'Перед оплатой проверьте экзамены и отдельно рассчитайте расходы на жильё.'),
+    ],
+    caution: t(
+      'These limits cover tuition only. Application fees, living costs and any advance payments are separate. Confirm the current round with each university.',
+      '这里只比较学费，报名费、生活费和预缴款项另算。提交前向学校确认当前批次。',
+      'Сравнивается только обучение. Сборы, расходы на жизнь и авансы учитывайте отдельно. Уточните текущий тур в каждом вузе.',
+    ),
+    links: [
+      { title: t('CJLU computer science bachelor’s', '中国计量大学计算机本科', 'Информатика в Цзилян'), path: '/programs/cjlu-computer-science-and-technology-bachelor' },
+      { title: t('NPU computer science bachelor’s', '西北工业大学计算机本科', 'Информатика в NPU'), path: '/programs/northwestern-polytechnical-university-computer-science-and-technology-ba' },
+    ],
   },
 ]

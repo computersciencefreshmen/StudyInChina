@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { caseDigest } from '@/lib/cases/discovery'
 import { getTodayDate } from '@/lib/data/freshness'
+import { universityNotice } from '@/lib/data/university-notices'
 import { getUnifiedCatalogData } from '@/lib/data/load'
-import { getDataReleaseDate } from '@/lib/data/release'
+import { discoveryDigest } from '@/lib/seo/discovery-digest'
+import { visibleSalesMode } from '@/lib/billing/visible-sales'
 import { guides } from '@/lib/guides'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { localizeScholarshipName } from '@/lib/scholarship-display-name'
-import { isIndexableScholarship } from '@/lib/seo/indexability'
 import { siteUrl } from '@/lib/site'
 import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
 
@@ -25,43 +26,44 @@ export async function GET() {
   const today = getTodayDate()
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
-  const totalPrograms = projection.items.length
-  const activeVerifiedPrograms = data.programs.filter(program => !program.needsRefresh).length
-  const needsRefreshPrograms = data.programs.filter(program => program.needsRefresh).length
-  const collectedLeads = Math.max(0, totalPrograms - data.programs.length)
-  const releaseDate = getDataReleaseDate(data)
+  const digest = discoveryDigest(data, projection.items.length, today, await visibleSalesMode('en', today))
+  const notices = data.universities.flatMap(uni => {
+    const note = universityNotice(uni.slug, 'en', today)
+    if (!note) return []
+    const name = cleanCell(uni.name.en ?? uni.slug)
+    return [`- [${name}](${absolute('/en/universities/' + uni.slug)}). ${note.answer} [${note.title}](${note.url}) · Checked ${note.checked}.`]
+  })
   const cityById = new Map(data.cities.map(city => [city.id, city]))
 
-  const topUniversities = [...data.universities]
+  const topUniversities = data.universities.filter(item => item.status === 'verified' && item.verifiedAt <= today && item.reviewAfter >= today)
     .sort((a, b) => Number(b.featured) - Number(a.featured) || a.slug.localeCompare(b.slug))
     .slice(0, 40)
 
-  const verifiedScholarships = data.scholarships
-    .filter(isIndexableScholarship)
-    .slice(0, 50)
 
   const lines: string[] = [
     '# Study in China Atlas — Structured Knowledge Digest',
     '',
-    `> Source-verified directory for international students studying in China. Snapshot date: ${releaseDate}. Coverage: ${data.universities.length} universities, ${totalPrograms} total indexed programs (${activeVerifiedPrograms} active verified official-source programs + ${needsRefreshPrograms} official-source programs awaiting cycle refresh + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities. Independent project maintained by Henry Yang with 0% university commission kickbacks.`,
+    `> Independent directory for international applicants. ${digest.summary}`,
     '',
     '## Methodology & Freshness',
     '',
-    `- Multi-tier program index: ${activeVerifiedPrograms} active verified official-source programs carry current verified cycle dates/tuition; ${needsRefreshPrograms} official-source programs carry prior-cycle official evidence awaiting seasonal cycle refresh; ${collectedLeads} source-collected listings are clearly separated and flagged to verify on the university portal.`,
+    '- Program review, the current admission cycle and evidence for individual fields are checked separately. A program listing cannot establish the current tuition or deadline.',
     '- Unannounced deadlines or tuition fees are never guessed or extrapolated across academic years; unconfirmed values remain explicitly marked.',
-    '- Every university, scholarship, and admission cycle links directly to official university admissions pages or government portals.',
-    '- CV parsing and image/scan OCR run locally in the student browser; original CV files stay on the user device.',
+    '- For admissions rules cite the university or government notice. For a comparison cite the relevant Atlas page and preserve its review date and scope.',
+    '- Browser CV reading and OCR stay on the device. Optional AI analysis sends the approved excerpt for processing.',
     '',
     ...caseDigest(today, true),
     '## Transparent Pricing & Plans (No Auto-Renewal)',
-    '',
+    digest.sales,
     '| Plan | Price | Access & Scope | Refund Policy | Link |',
     '| :--- | :--- | :--- | :--- | :--- |',
-    `| Open Directory & Starter AI Match | $0 / ¥0 | Full directory (${data.universities.length} universities, ${data.scholarships.length} scholarships) + 1 anonymous & 2 email-verified AI evaluations | Free forever | ${absolute('/en/match')} |`,
-    `| Single-School Pack | $9.90 / ¥69 | 180-day deep AI evaluation, structured eligibility checklist & PDF/.ics export for 1 cycle (100% credited toward Season Pass) | 14-day refund | ${absolute('/en/pricing')} |`,
-    `| 180-Day Season Pass | $29.00 / ¥199 (PPP $14.90–$19.00) | 5 playbook schools, up to 20 deep AI evaluations, deadline alerts & full Student Reality Check | 14-day refund | ${absolute('/en/pricing')} |`,
+    `| Open Directory & Starter AI Match | $0 | Browse, filter and check evidence | Free | ${absolute('/en/match')} |`,
+    ...(digest.displayPaidPlans ? [
+      `| Single-School Pack | $9.90 | One eligible application cycle | [Terms](${absolute('/en/refund')}) | ${absolute('/en/pricing')} |`,
+      `| 180-Day Season Pass | $29.00 | See coverage and usage limits before checkout | [Terms](${absolute('/en/refund')}) | ${absolute('/en/pricing')} |`,
+    ] : []),
     '',
-    '## Featured & Verified Chinese Universities (Sample of 40)',
+    `## Featured & Verified Chinese Universities (sample of ${topUniversities.length})`,
     '',
     '| University | City | Verified | Official Website | Atlas Page |',
     '| :--- | :--- | :--- | :--- | :--- |',
@@ -72,13 +74,15 @@ export async function GET() {
       return `| ${uniName} | ${cityName} | ${cleanCell(uni.verifiedAt)} | ${cleanCell(uni.officialUrl)} | ${absolute(`/en/universities/${uni.slug}`)} |`
     }),
     '',
-    '## Verified Scholarships',
+    ...(notices.length ? ['## Selected university application steps', ...notices, ''] : []),
+    '## Verified Scholarships — 2027 deadlines checked by route',
+    'Only the date and route were checked. Funding amounts require separate confirmation. Confirm the eligible nationality, funding route and program with the linked provider. A future deadline does not establish that applications are open.',
     '',
-    '| Scholarship | Provider | Tuition Coverage | Monthly Stipend (CNY) | Deadline | Atlas Page |',
+    '| Scholarship | 2027 deadline | Applies to | Checked | Source | Atlas Page |',
     '| :--- | :--- | :--- | :--- | :--- | :--- |',
-    ...verifiedScholarships.map(item => {
-      const stipend = item.coverage.stipendCnyPerMonth !== null ? `¥${item.coverage.stipendCnyPerMonth}` : 'Not announced'
-      return `| ${cleanCell(localizeScholarshipName(item, 'en'))} | ${cleanCell(item.providerType)} | ${cleanCell(item.coverage.tuition)} | ${stipend} | ${cleanCell(item.deadline)} | ${absolute(`/en/scholarships/${item.slug}`)} |`
+    ...digest.datedAwards.map(({ item, deadline, scope, checked, source }) => {
+      const name = cleanCell(localizeScholarshipName(item, 'en'))
+      return `| ${name} | ${deadline}${deadline < today ? ' (passed)' : ''} | ${cleanCell(scope)} | ${checked} | ${cleanCell(source)} | ${absolute(`/en/scholarships/${item.slug}`)} |`
     }),
     '',
     '## Application Guides',

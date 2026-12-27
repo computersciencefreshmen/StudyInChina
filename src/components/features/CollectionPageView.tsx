@@ -9,6 +9,8 @@ import {
   type CollectionsHubCopy,
 } from '@/i18n/collections'
 import type { LaunchLocale } from '@/i18n/config'
+import { collectionExample } from '@/lib/cases/collections'
+import { getTodayDate } from '@/lib/data/freshness'
 import { formatDate } from '@/lib/data/format'
 import { serializeJsonLd } from '@/lib/seo/json-ld'
 import styles from './CollectionPageView.module.css'
@@ -87,6 +89,8 @@ export function CollectionPageView({
   jsonLd,
   children,
 }: CollectionPageViewProps) {
+  const example = collectionExample(copy.slug, locale, getTodayDate())
+  const matchEvent = primaryCtaHref.startsWith(`/${locale}/match`) ? 'collection_match_click' : undefined
   const formattedRelease = formatDate(releaseDate, locale, releaseDate)
 
   return (
@@ -117,7 +121,7 @@ export function CollectionPageView({
         description={copy.description}
         actions={
           <>
-            <LinkButton href={primaryCtaHref} variant="primary" size="medium">
+            <LinkButton href={primaryCtaHref} data-growth-event={matchEvent} variant="primary" size="medium">
               {copy.primaryCtaLabel} →
             </LinkButton>
             <LinkButton href={secondaryCtaHref} variant="ghost" size="medium">
@@ -144,7 +148,13 @@ export function CollectionPageView({
       </section>
 
       <section className="atlas-container atlas-section section-block--tight">
-        <div className="notice">{copy.methodologyNotice}</div>
+        <div className="notice">{copy.methodologyNotice}
+          {example && <p><strong>{example.label}</strong>{' · '}
+            <Link className="text-link" prefetch={false} href={example.href} data-growth-event="collection_case_click">
+              {example.title} →
+            </Link>
+          </p>}
+        </div>
       </section>
 
       {children}
@@ -187,7 +197,7 @@ export function CollectionPageView({
               <h2>{copy.bottomCta.title}</h2>
               <p>{copy.bottomCta.body}</p>
             </div>
-            <LinkButton href={primaryCtaHref} variant="primary" size="large">
+            <LinkButton href={primaryCtaHref} data-growth-event={matchEvent} variant="primary" size="large">
               {copy.bottomCta.ctaLabel} →
             </LinkButton>
           </div>

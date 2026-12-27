@@ -1,3 +1,4 @@
+import { DirectorySchema } from '@/components/features/DirectorySchema'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CityExplorer } from '@/components/features/CityExplorer'
@@ -63,6 +64,7 @@ export default async function CitiesPage({
   const topCitiesCollection = getCollectionsHubCopy(locale).cards['top-study-cities']
 
   return <>
+    <DirectorySchema locale={locale} section="cities" title={messages.cities.title} description={messages.cities.intro} />
     <PageHero
       variant="compact"
       className="catalog-hero"

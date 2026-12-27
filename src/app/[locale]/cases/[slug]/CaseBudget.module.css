@@ -1,3 +1,23 @@
+.wrap, .transfer {
+  display: grid;
+  min-width: 0;
+  gap: .65rem;
+}
+
+.transfer a {
+  justify-self: start;
+  padding: .72rem 1.1rem;
+  border-radius: .75rem;
+  background: var(--atlas-jade-dark);
+  color: var(--atlas-paper-bright);
+  line-height: 1.5;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.transfer a:hover { text-decoration: underline; }
+
 .planner {
   container-type: inline-size;
   display: grid;

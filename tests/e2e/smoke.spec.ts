@@ -4,6 +4,7 @@ import { mockMapTiles } from './map-fixture'
 test.beforeEach(async ({ page }) => { await mockMapTiles(page) })
 import { TODAY, directoryData, rawData, readPublicProgramIds } from './catalog-fixture'
 import { isCurrentVerifiedRecord } from '../../src/lib/data/freshness'
+import { getApplicationState } from '../../src/lib/data/admission'
 import { getProgramDisplayDetails } from '../../src/lib/data/program-details'
 import {
   getReleaseAnnouncement,
@@ -12,7 +13,8 @@ import {
 } from '../../src/i18n/release-announcement'
 import { isIndexableProgram } from '../../src/lib/seo/indexability'
 import { selectDetailedPublicPrograms } from '../../src/lib/data/public-program-quality'
-import { localize } from '../../src/lib/data/format'
+import { localize, localizeProgramText } from '../../src/lib/data/format'
+import { languageConditionText } from '../../src/lib/match-requirements'
 
 const locales = ['en', 'zh', 'ru', 'de', 'fr', 'es'] as const
 const coreRoutes = ['', 'universities', 'programs', 'scholarships', 'cities', 'guides'] as const
@@ -206,9 +208,20 @@ test('reviewed public programs expose their exact current annual core and offici
       expect(cycle.applyUrl).toBeTruthy()
       const track = page.locator(`[data-track-cycle="${cycle.id}"]`)
       await expect(track).toContainText(cycle.academicYear)
-      for (const requirement of cycle.languageRequirements!) await expect(track).toContainText(requirement.test)
+      for (const requirement of cycle.languageRequirements!) {
+        const expected = languageConditionText(requirement.test, requirement.minimum ? localizeProgramText(requirement.minimum, 'en') : null)
+        expect(expected.trim().length, cycle.id).toBeGreaterThan(0)
+        await expect(track).toContainText(expected)
+      }
       for (const condition of cycle.eligibility!) if (condition.en) await expect(track).toContainText(condition.en)
-      await expect(track.getByRole('link', { name: /Apply on official site/ })).toHaveAttribute('href', cycle.applyUrl!)
+      const state = getApplicationState(cycle, TODAY)
+      const submit = track.getByRole('link', { name: /Apply on official site/ })
+      if (state === 'open' || state === 'rolling') {
+        await expect(submit).toHaveAttribute('href', cycle.applyUrl!)
+        await expect(submit).toHaveAttribute('data-growth-event', 'official_open')
+      } else {
+        await expect(submit).toHaveCount(0)
+      }
       if (cycle.closesOn) await expect(track.locator(`time[datetime="${cycle.closesOn}"]`).first()).toBeVisible()
     }
     await expect(page.getByRole('link', { name: /Official source/ }).first()).toHaveAttribute('href', program.programUrl)

@@ -26,7 +26,7 @@ const widgetApi = () => (window as Window & { turnstile?: Turnstile }).turnstile
 
 export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = false, matching, onStart, onCancel, onFailure, onVerifyingChange, onProfile }: {
   locale: LaunchLocale
-  siteKey: string
+  siteKey?: string
   initialExcerpt: string
   weakFallback?: boolean
   matching: boolean
@@ -38,13 +38,16 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
 }) {
   const t = cvFeatureCopy(locale)
   const copy = cvMatchAnalysis(locale)
+  const needsChallenge = Boolean(siteKey?.trim())
   const [excerpt, setExcerpt] = useState(initialExcerpt), [consent, setConsent] = useState(false)
-  const [ready, setReady] = useState(false), [token, setToken] = useState('')
+  const [website, setWebsite] = useState('')
+  const [scriptReady, setScriptReady] = useState(false), [token, setToken] = useState('')
   const [checkSlow, setCheckSlow] = useState(false), [checkAttempt, setCheckAttempt] = useState(0)
   const [working, setWorking] = useState(false), [notice, setNotice] = useState('')
   const container = useRef<HTMLDivElement>(null), widget = useRef<string>(null)
   const active = useRef<AbortController>(null)
-  const verifying = consent && !token && !working && !matching
+  const ready = scriptReady || (typeof window !== 'undefined' && Boolean(widgetApi()))
+  const verifying = needsChallenge && consent && !token && !working && !matching
 
   useEffect(() => {
     onVerifyingChange?.(verifying)
@@ -52,7 +55,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
 
   useEffect(() => {
     const api = widgetApi()
-    if (!ready || !consent || !container.current || !api) return
+    if (!needsChallenge || !siteKey || !ready || !consent || !container.current || !api) return
     const id = api.render(container.current, {
       sitekey: siteKey, callback: setToken, 'expired-callback': () => setToken(''),
       'error-callback': () => { setToken(''); setCheckSlow(true) },
@@ -60,7 +63,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
     })
     widget.current = id
     return () => { widget.current = null; api.remove(id) }
-  }, [ready, consent, siteKey])
+  }, [needsChallenge, ready, consent, siteKey])
   useEffect(() => {
     if (!verifying) return
     const timer = window.setTimeout(() => setCheckSlow(true), 15_000)
@@ -81,7 +84,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
 
   async function analyze() {
     const safeExcerpt = stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX).trim()
-    if (!consent || !token || !safeExcerpt || active.current || matching) return
+    if (!consent || (needsChallenge && !token) || !safeExcerpt || active.current || matching) return
     const request = new AbortController()
     active.current = request
     setWorking(true)
@@ -90,7 +93,14 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
     try {
       const response = await fetch('/api/cv-analysis', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: request.signal,
-        body: JSON.stringify({ excerpt: safeExcerpt, consent, turnstileToken: token, mode: 'deep', locale }),
+        body: JSON.stringify({
+          excerpt: safeExcerpt,
+          consent,
+          ...(token ? { turnstileToken: token } : {}),
+          ...(website ? { website } : {}),
+          mode: 'deep',
+          locale,
+        }),
       })
       if (response.status === 429) {
         if (!request.signal.aborted) {
@@ -147,9 +157,14 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
         onBlur={() => setExcerpt(stripCvContacts(excerpt).slice(0, CV_EXCERPT_MAX))} /></label>
       <label className="checkbox-field"><input type="checkbox" checked={consent} disabled={working || matching}
         onChange={event => { setToken(''); setCheckSlow(false); setConsent(event.target.checked) }} /><span>{t.consent}</span></label>
-      {consent && <>
+      <div className="honeypot" aria-hidden="true">
+        <label htmlFor="cv-analysis-website">Website</label>
+        <input id="cv-analysis-website" name="website" tabIndex={-1} autoComplete="off" value={website}
+          onChange={event => setWebsite(event.target.value)} />
+      </div>
+      {needsChallenge && consent && <>
         <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive"
-          onReady={() => setReady(true)} onError={() => setCheckSlow(true)} />
+          onReady={() => setScriptReady(true)} onError={() => setCheckSlow(true)} />
         <div ref={container} />
         {verifying && <p role="status">{checkSlow ? copy.verificationSlow : copy.checking}</p>}
         {checkSlow && verifying && ready && <Button type="button" variant="secondary" size="small"
@@ -160,7 +175,7 @@ export function CvAnalysis({ locale, siteKey, initialExcerpt, weakFallback = fal
           }}>{copy.retryVerification}</Button>}
       </>}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
-        <Button type="button" disabled={!consent || !token || !excerpt.trim() || matching} isLoading={working}
+        <Button type="button" disabled={!consent || (needsChallenge && !token) || !excerpt.trim() || matching} isLoading={working}
           loadingLabel={copy.readingTitle} onClick={() => void analyze()}>{copy.submit}</Button>
         {working && <Button type="button" variant="secondary" size="small" onClick={cancelAnalysis}>{copy.cancel}</Button>}
       </div>

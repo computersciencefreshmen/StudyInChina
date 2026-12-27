@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MatchPage from '@/app/[locale]/match/page'
 import { applicationCases } from '@/lib/cases/catalog'
 import { caseMatchHref } from '@/lib/cases/discovery'
+import { schoolProgramSubject } from '@/lib/cases/program-intent'
+import { admissionsCopy } from '@/i18n/university-admissions'
+import { offerTuitionLimit, pendingTuitionLimit } from '@/lib/cases/tuition-handoff'
 import * as freshness from '@/lib/data/freshness'
 import { GrowthTracker } from '@/components/features/GrowthTracker'
 import { InlineOtpModal } from '@/components/features/InlineOtpModal'
@@ -11,6 +14,7 @@ import { PaywallPricingDrawer } from '@/components/features/PaywallPricingDrawer
 import { StudentMatch } from '@/components/features/StudentMatch'
 import { acquisitionLabels, trackGrowth } from '@/lib/growth/client'
 import { growthEventSchema } from '@/lib/growth/schema'
+import { publicMeasurement } from '@/lib/growth/privacy'
 
 vi.mock('next/navigation', () => ({ usePathname: () => window.location.pathname }))
 vi.mock('next/server', () => ({ connection: async () => undefined }))
@@ -63,7 +67,24 @@ afterEach(() => {
 })
 
 describe('acquisition and case attribution', () => {
+  it('keeps query strings, detail slugs, private pages and opt-outs out of optional performance reporting', () => {
+    const dirty = '/en/programs/test-name?email=test@example.org#token'
+    expect(publicMeasurement({ url: dirty, route: dirty })).toEqual({
+      url: window.location.origin + '/en/programs/detail', route: '/en/programs/detail',
+    })
+    for (const url of ['/en/favorites', '/en/notifications', '/admin/inbox', 'https://untrusted.example/en', '/fr/hidden']) {
+      expect(publicMeasurement({ url })).toBeNull()
+    }
+    vi.stubGlobal('navigator', { globalPrivacyControl: true })
+    expect(publicMeasurement({ url: '/ru/cases' })).toBeNull()
+  })
+
   it('only admits known campaign labels and site hosts', () => {
+    expect(acquisitionLabels('?utm_source=whatsapp', '').source).toBe('whatsapp')
+    expect(acquisitionLabels('?utm_source=personal_site&utm_campaign=first_cohort_14d', '')).toEqual({
+      source: 'personal_site', medium: 'referral', campaign: 'first_cohort_14d',
+    })
+    expect(acquisitionLabels('', 'https://t.me/shared').source).toBe('telegram')
     expect(acquisitionLabels('', 'https://gemini.google.com/app/private')).toEqual({
       source: 'gemini', medium: 'ai', campaign: '',
     })
@@ -74,6 +95,47 @@ describe('acquisition and case attribution', () => {
       .toEqual({ source: 'reddit', medium: 'organic_social', campaign: 'cases' })
     expect(acquisitionLabels('?utm_source=abc@host.com&utm_medium=secret&utm_campaign=123456789', ''))
       .toEqual({ source: 'other', medium: 'other', campaign: 'other' })
+  })
+
+  it('associates only allowlisted entry pages and never transmits a raw path or search string', () => {
+    visit('/en/universities/northwestern-polytechnical-university?email=private@example.net&utm_source=google')
+    trackGrowth('visit', { locale: 'en' })
+    visit('/en/pricing')
+    trackGrowth('pricing_view', { locale: 'en' })
+    expect(events()[0]).toMatchObject({ landing: 'university', entry: 'npu', source: 'google' })
+    expect(events()[1]).not.toHaveProperty('entry')
+    expect(JSON.stringify(request.mock.calls)).not.toMatch(/private@|northwestern-polytechnical/)
+    expect(growthEventSchema.safeParse({ ...events()[0], entry: 'private@example.net' }).success).toBe(false)
+    expect(growthEventSchema.safeParse({ ...events()[1], entry: 'match' }).success).toBe(false)
+  })
+
+  it('captures collection actions without copying the destination URL or claiming a download completed', () => {
+    visit('/en/collections/csc-2027-deadlines')
+    render(<><GrowthTracker locale="en" />
+      <a href="#sample" onClick={event => event.preventDefault()} data-growth-event="collection_case_click">Read the example</a>
+      <a href="#match" onClick={event => event.preventDefault()} data-growth-event="collection_match_click">Find matching options</a>
+      <a href="/en/guide.csv?name=private.csv" onClick={event => event.preventDefault()} data-growth-event="csc_export_click" download="private.csv">Export</a>
+    </>)
+    for (const label of ['Read the example', 'Find matching options', 'Export']) fireEvent.click(screen.getByText(label))
+    expect(names()).toEqual(['visit', 'collection_case_click', 'collection_match_click', 'csc_export_click'])
+    expect(events()[0]).toMatchObject({ landing: 'collection', entry: 'csc_guide' })
+    expect(JSON.stringify(events())).not.toContain('private.csv')
+  })
+
+  it('records only the landing category, retains the first entry and counts marked school links', () => {
+    visit('/en/universities/private-name?utm_source=reddit&utm_campaign=cs_phd_2027&email=private')
+    const view = render(<><GrowthTracker locale="en" />
+      <a href="#school-matches" onClick={event => event.preventDefault()} data-growth-event="school_match_click"><span>Find a program</span></a>
+      <a href="https://studyat.nwpu.edu.cn/" onClick={event => event.preventDefault()} data-growth-event="official_open">Check source</a></>)
+    fireEvent.click(screen.getByText('Find a program'))
+    fireEvent.click(screen.getByText('Check source'))
+    visit('/en/match?university=private-name')
+    view.rerender(<><GrowthTracker locale="en" /></>)
+    expect(names()).toEqual(['visit', 'university_view', 'school_match_click', 'official_open', 'match_view'])
+    expect(events().filter(item => item.landing)).toHaveLength(1)
+    expect(events()[0]).toMatchObject({ landing: 'university', source: 'reddit', campaign: 'cs_phd_2027' })
+    expect(events()[0]).not.toHaveProperty('entry')
+    expect(JSON.stringify(events())).not.toMatch(/private|email/)
   })
 
   it('retains first touch across navigation and counts each event once per case', () => {
@@ -94,11 +156,11 @@ describe('acquisition and case attribution', () => {
     visit('/en/cases/next')
     view.rerender(<><GrowthTracker locale="en" /><article data-case-slug="next" /></>)
     trackGrowth('match_start')
-    expect(names()).toEqual(['visit', 'case_view', 'source_open', 'case_match_click', 'match_start', 'case_view', 'match_start'])
+    expect(names()).toEqual(['visit', 'case_view', 'source_open', 'case_match_click', 'match_view', 'match_start', 'case_view', 'match_start'])
     const records = events()
     expect(records[0].caseSlug).toBe('example')
-    expect(records[4].caseSlug).toBe('example')
-    expect(records[6].caseSlug).toBe('next')
+    expect(records[5].caseSlug).toBe('example')
+    expect(records[7].caseSlug).toBe('next')
     expect(new Set(records.map(row => row.sessionId)).size).toBe(1)
     expect(records.every(row => row.source === 'chatgpt' && row.campaign === 'cases_2027')).toBe(true)
     for (const [, init] of request.mock.calls) {
@@ -151,6 +213,46 @@ describe('acquisition and case attribution', () => {
 })
 
 describe('conversion signals', () => {
+  it('offers the chosen ceiling to the matching case once without leaking it to growth or the URL', async () => {
+    const item = applicationCases.find(c => c.budget?.kind === 'computing')!
+    vi.spyOn(freshness, 'getTodayDate').mockReturnValue(item.reviewed)
+    const from = '/en/cases/' + item.slug
+    const link = new URL(caseMatchHref(item, 'en'), window.location.origin)
+    offerTuitionLimit(from, 19432)
+    expect(pendingTuitionLimit('/zh/cases/' + item.slug)).toBeUndefined()
+    expect(pendingTuitionLimit('/en/cases/other')).toBeUndefined()
+    const route = await MatchPage({
+      params: Promise.resolve({ locale: 'en' }),
+      searchParams: Promise.resolve(Object.fromEntries(link.searchParams)),
+    })
+    const view = render(<StrictMode>{route}</StrictMode>)
+    const field = view.container.querySelector('input[inputmode="numeric"]')!
+    expect(field).toHaveValue('19432')
+    expect(pendingTuitionLimit(from)).toBeUndefined()
+    fireEvent.change(field, { target: { value: '18042' } })
+    expect(field).toHaveValue('18042')
+    expect(request.mock.calls.some(([url]) => url === '/api/student-match')).toBe(false)
+    trackGrowth('match_view', { locale: 'en', caseSlug: item.slug })
+    expect(JSON.stringify(events()) + link.href).not.toMatch(/19432|18042|budget=/)
+    view.unmount()
+    const next = render(route)
+    expect(next.container.querySelector('input[inputmode="numeric"]')).toHaveValue('')
+  })
+
+  it('expires abandoned transfers and ignores invalid limits', () => {
+    vi.useFakeTimers()
+    try {
+      const from = '/en/cases/example'
+      for (const value of [0, -1, 2.5, NaN, Infinity, 1e9]) {
+        offerTuitionLimit(from, value)
+        expect(pendingTuitionLimit(from)).toBeUndefined()
+      }
+      offerTuitionLimit(from, 25000)
+      vi.advanceTimersByTime(30001)
+      expect(pendingTuitionLimit(from)).toBeUndefined()
+    } finally { vi.useRealTimers() }
+  })
+
   it('applies every case URL to the real Match route and resets stale selections', async () => {
     const today = vi.spyOn(freshness, 'getTodayDate')
     const view = render(<></>)
@@ -165,6 +267,7 @@ describe('conversion signals', () => {
       const note = view.container.querySelector('#match-filters + aside')
       expect(note?.querySelector('a')).toHaveAttribute('href', '/en/cases/' + item.slug)
       expect(note).toHaveTextContent(item.title.en)
+      expect(screen.getByRole('checkbox', { name: /Show verified matches at the schools/ })).toBeChecked()
       if (item.topic === 'tuition') expect(note).toHaveTextContent('only your annual tuition limit')
       expect(view.container.querySelector('input[inputmode="numeric"]')).toHaveValue('')
       const [degree, field, language] = view.container.querySelectorAll('select')
@@ -173,6 +276,38 @@ describe('conversion signals', () => {
       ])
     }
     expect(request).not.toHaveBeenCalled()
+  })
+
+  it('can broaden MBBS to other universities without dropping the medical subject', async () => {
+    const scroll = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = vi.fn()
+    try {
+      const filters = { degree: 'bachelor', field: 'medicine-health', language: 'English' }
+      const copy = admissionsCopy.en
+      const school = { label: 'Sichuan University', slug: 'sichuan-university', href: '/en/universities/sichuan-university',
+        back: copy.back, note: copy.note, copy }
+      const subject = schoolProgramSubject({ ...filters, subject: 'mbbs', school: school.slug }, 'en', school.slug)
+      const { container } = render(<StudentMatch locale="en" intakeOptions={[]} initialFilters={filters}
+        school={school} guideSubject={subject} />)
+      const sent = () => request.mock.calls.filter(([url]) => url === '/api/student-match')
+        .map(([, init]) => JSON.parse(String(init?.body)))
+      expect(screen.getByRole('checkbox', { name: /Only show programs at/ })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: /Filter by program name/ })).toBeChecked()
+      fireEvent.submit(container.querySelector('form')!)
+      expect(await screen.findByTestId('subject-results')).toHaveTextContent('Sichuan University · Clinical medicine / MBBS')
+      expect(sent()[0]).toMatchObject({ school: school.slug, programScope: 'mbbs' })
+      expect(sent()[0]).not.toHaveProperty('preferredCase')
+      fireEvent.click(screen.getByRole('button', { name: copy.broaden }))
+      const broaden = await screen.findByRole('button', { name: 'Search the full field' })
+      expect(sent()[1].programScope).toBe('mbbs')
+      expect(sent()[1]).not.toHaveProperty('school')
+      fireEvent.click(broaden)
+      await waitFor(() => expect(sent()).toHaveLength(3))
+      expect(sent()[2]).not.toHaveProperty('school')
+      expect(sent()[2]).not.toHaveProperty('programScope')
+      expect(sent()[2].profile.field).toBe('medicine-health')
+      expect(await screen.findByTestId('match-evidence')).toBeVisible()
+    } finally { HTMLElement.prototype.scrollIntoView = scroll }
   })
 
   it('prefills editable match filters and separates empty and successful searches', async () => {
@@ -185,7 +320,7 @@ describe('conversion signals', () => {
       const [degree, field, language] = container.querySelectorAll('select')
       expect([degree.value, field.value, language.value]).toEqual(['master', 'computing-data', 'Chinese'])
       fireEvent.submit(container.querySelector('form')!)
-      await waitFor(() => expect(names()).toEqual(['visit', 'case_view', 'match_start', 'match_complete']))
+    await waitFor(() => expect(names()).toEqual(['visit', 'case_view', 'match_start', 'match_complete', 'match_empty']))
       fireEvent.change(language, { target: { value: 'English' } })
       fireEvent.submit(container.querySelector('form')!)
       const title = await screen.findByRole('button', { name: 'Test program' })
@@ -223,6 +358,6 @@ describe('conversion signals', () => {
     await waitFor(() => expect(requireOtp).toHaveBeenCalled())
     const checkout = request.mock.calls.find(([path]) => path === '/api/billing/checkout')
     expect(JSON.parse(String(checkout?.[1]?.body)).growth).toEqual(context)
-    expect(names()).toEqual(['visit', 'case_view', 'pricing_view', 'checkout_start'])
+    expect(names()).toEqual(['visit', 'case_view', 'pricing_view', 'checkout_start', 'checkout_auth'])
   })
 })

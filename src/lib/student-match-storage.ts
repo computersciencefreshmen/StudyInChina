@@ -179,7 +179,9 @@ export function sanitizePersistedMatchState(raw: unknown): PersistedMatchWorkspa
     for (const [key, val] of Object.entries(rawChecklist.checkedItems)) {
       if (typeof val !== 'boolean') continue
       const cleanKey = key.trim()
-      if (!cleanKey || cleanKey.length > 64) continue
+      if (cleanKey.startsWith('check-source:')) {
+        if (!selectedSet.has(cleanKey.slice('check-source:'.length))) continue
+      } else if (!cleanKey || cleanKey.length > 64) continue
       checkedItems[cleanKey] = val
       if (Object.keys(checkedItems).length >= MAX_CHECKED_ITEMS) break
     }

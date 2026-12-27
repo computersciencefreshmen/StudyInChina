@@ -7,7 +7,8 @@ import { POST as paddle } from '@/app/api/billing/webhook/paddle/route'
 import { POST as creem } from '@/app/api/billing/webhook/creem/route'
 import { ADMIN_COOKIE, createAdminSession } from '@/lib/admin/auth'
 import { applicationCases } from '@/lib/cases/catalog'
-import { growthReport } from '@/lib/growth/server'
+import { growthReport, recordGrowthEvent } from '@/lib/growth/server'
+import { growthSnapshot } from '@/lib/growth/snapshot'
 
 vi.mock('@/lib/student-account', () => ({
   loadStudentSession: async () => ({ subject: 'private-student-id' }),
@@ -18,7 +19,7 @@ const secret = 'w'.repeat(40)
 const context = {
   sessionId: randomUUID(), source: 'chatgpt', medium: 'ai', campaign: 'cases_2027',
   locale: 'en', caseSlug: '',
-}
+} as const
 const first = applicationCases[0].slug
 
 function request(path: string, body: unknown, headers: Record<string, string> = {}) {
@@ -62,6 +63,8 @@ describe('first-party growth events', () => {
     for (const input of [
       { event: 'purchase' }, { event: 'purchase_test' }, { event: 'case_activated' }, { email: 'me@example.com' },
       { sessionId: 'not-a-session' }, { caseSlug: 'unknown-case' }, { campaign: 'unsafe' },
+      { landing: '/en/contact?private' }, { event: 'pricing_view', landing: 'pricing' },
+      { event: 'plan_inquiry' }, { event: 'contact_submitted' }, { event: 'program_inquiry' }, { event: 'service_inquiry' },
     ]) expect((await emit(input)).status).toBe(400)
     const oversize = ' '.repeat(4096) + JSON.stringify({ ...context, event: 'visit' })
     expect((await post(request('/api/growth/events', oversize))).status).toBe(400)
@@ -98,6 +101,87 @@ describe('first-party growth events', () => {
       source: 'chatgpt', campaign: 'cases_2027', medium: 'ai', counts: { case_view: 1, match_complete: 0 },
     })
     expect(data.rows.find(row => row.caseSlug === second)?.counts.match_complete).toBe(1)
+  })
+
+  it('attributes outcomes to first entry and intersects steps within a visit, including retries', async () => {
+    const second = randomUUID()
+    const orphan = randomUUID()
+    await emit({ landing: 'university', entry: 'npu' })
+    await emit({ landing: 'case', caseSlug: first, source: 'partner', locale: 'zh' })
+    for (const event of ['match_start', 'match_failed', 'match_empty', 'match_with_results', 'match_verified',
+      'save', 'compare', 'official_open', 'source_open',
+      'pricing_view', 'single_interest', 'season_interest', 'contact_start', 'contact_failed', 'checkout_start', 'checkout_ready']) {
+      await emit({ event, caseSlug: first })
+    }
+    await emit({ event: 'match_with_results', caseSlug: applicationCases[1].slug })
+    await emit({ sessionId: second, locale: 'ru', source: 'bing', medium: 'organic', campaign: '' })
+    for (const event of ['match_start', 'match_empty', 'compare', 'source_open']) await emit({ sessionId: second, event })
+    for (const sessionId of [context.sessionId, second]) {
+      for (const event of ['contact_submitted', 'plan_inquiry'] as const) {
+        await recordGrowthEvent({ ...context, sessionId, event })
+      }
+    }
+    for (const event of ['match_start', 'match_with_results', 'pricing_view', 'match_verified', 'save', 'official_open']) await emit({ sessionId: orphan, event })
+    const report = await growthReport(30)
+    expect(report.conversion.all).toEqual({
+      visits: 2, attempts: 2, successful: 1, results: 1, verified: 1, noResults: 1, matchErrors: 0,
+      verifiedShortlists: 1, verifiedChecks: 1, verifiedInquiries: 1,
+      resultPrices: 1, priceInterest: 1, interest: 1, interestInquiries: 1, messages: 1, received: 1, lost: 0,
+      prices: 1, inquiries: 2, priceInquiries: 1, contacts: 2, starts: 1, priceStarts: 1, ready: 1,
+      converted: 0, paid: 0,
+    })
+    expect(report.conversion.landing).toHaveLength(2)
+    expect(report.conversion.channelPage.find(row => row.label === 'chatgpt/npu')?.counts)
+      .toMatchObject({ visits: 1, messages: 1, received: 1, lost: 0, verifiedShortlists: 1, verifiedChecks: 1, verifiedInquiries: 1 })
+    expect(report.conversion.page.find(row => row.label === 'other')?.counts).toMatchObject({ visits: 1, results: 0 })
+    expect(report.conversion.landing.find(row => row.label === 'university')?.counts)
+      .toMatchObject({ visits: 1, successful: 1, noResults: 0 })
+    expect(report.conversion.landing.find(row => row.label === 'unknown')?.counts)
+      .toMatchObject({ visits: 1, noResults: 1, priceInquiries: 0, verifiedShortlists: 0, verifiedChecks: 0, verifiedInquiries: 0 })
+    expect(report.conversion.source.find(row => row.label === 'bing')?.counts.results).toEqual(0)
+    expect(report.conversion.medium.find(row => row.label === 'ai')?.counts.verified).toEqual(1)
+    expect(report.conversion.campaign.find(row => row.label === 'cases_2027')?.counts.visits).toEqual(1)
+    expect(report.conversion.locale.find(row => row.label === 'ru')?.counts.noResults).toEqual(1)
+    expect(JSON.stringify(report)).not.toMatch(/sessionId|session_key|[0-9a-f]{64}/)
+  })
+
+  it('compares the first case by acquisition source, medium and original language, including visits that never match', async () => {
+    for (const [locale, medium, entry] of [
+      ['en', 'organic_social', 'npu_phd'], ['en', 'organic_social', 'mbbs'],
+      ['zh', 'organic_social', 'mbbs'], ['en', 'paid_social', 'mbbs'], ['en', 'organic_social', 'mbbs'],
+    ]) {
+      const sessionId = randomUUID()
+      await emit({ sessionId, source: 'reddit', locale, medium, entry, landing: 'case' })
+      if (entry === 'npu_phd') continue
+      await emit({ sessionId, event: 'match_with_results', source: 'google', locale: 'ru', caseSlug: first })
+      await emit({ sessionId, event: 'match_verified', caseSlug: applicationCases[1].slug })
+    }
+    await emit({ sessionId: randomUUID(), landing: 'directory', entry: 'case_library' })
+    await emit({ sessionId: randomUUID(), landing: 'case', entry: 'npu' })
+    await emit({ sessionId: randomUUID(), landing: 'case' })
+    const report = await growthReport(14)
+    const data = report.conversion
+    expect(data.all.visits).toBe(8)
+    expect(data.firstCase).toHaveLength(4)
+    expect(data.firstCase[0]).toMatchObject({
+      label: 'reddit/en/organic_social/mbbs', counts: { visits: 2, results: 2, verified: 2 },
+    })
+    expect(data.firstCase.find(r => r.label === 'reddit/en/organic_social/npu_phd')?.counts)
+      .toMatchObject({ visits: 1, results: 0, verified: 0 })
+    expect(data.firstCase.map(r => r.label)).toContain('reddit/en/paid_social/mbbs')
+    expect(data.firstCase.map(r => r.label)).toContain('reddit/zh/organic_social/mbbs')
+    const snapshot = growthSnapshot(report)
+    expect(snapshot.format).toBe('atlas-growth-v1')
+    expect(snapshot.rows).toHaveLength(1 + data.source.length + 4)
+    expect(snapshot.rows[0]).toMatchObject({ key: 'all', counts: { visits: 8, verified: 4 } })
+    expect(snapshot.rows.find(r => r.key === 'reddit/en/organic_social/mbbs')?.counts.verified).toBe(2)
+    expect(JSON.stringify(snapshot)).not.toMatch(/session|caseSlug|ready|campaign|medium|checkout|[0-9a-f]{64}/i)
+    const unsafe = structuredClone(report)
+    unsafe.conversion.firstCase[0].label = 'reddit/en/organic_social/private@example.com'
+    expect(() => growthSnapshot(unsafe)).toThrow(/invalid_segment/)
+    unsafe.conversion.firstCase = []
+    unsafe.conversion.all.paid = -1
+    expect(() => growthSnapshot(unsafe)).toThrow(/invalid_metric/)
   })
 
   it('counts case activation only for the same session, case and time window', async () => {

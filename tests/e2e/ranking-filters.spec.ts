@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { rawData, TODAY } from './catalog-fixture'
+import { selectUnifiedOfficialBundle } from '../../src/lib/data/publication'
+import { parseScholarshipCatalogFilters, queryScholarshipCatalog } from '../../src/lib/scholarship-catalog'
 import {
   LATEST_RELEASE_ANNOUNCEMENT_ID,
   RELEASE_ANNOUNCEMENT_STORAGE_KEY,
@@ -29,7 +32,20 @@ for (const route of ['universities', 'programs', 'scholarships']) {
     const response = await page.request.get(`/api/v1/directory/${apiRoute}?${rankingKeys.map(key => `${key}=100`).join('&')}`)
     expect(response.ok()).toBe(true)
     const filtered = await response.json()
-    if (filtered.data.length === 0) {
+    expect(Array.isArray(filtered.data)).toBe(true)
+    // The reference directory includes provider-linked funding outside the
+    // narrower public API. Compare the actual cards to its four-filter query.
+    const reference = route === 'scholarships'
+      ? queryScholarshipCatalog(selectUnifiedOfficialBundle(rawData, TODAY),
+        parseScholarshipCatalogFilters(Object.fromEntries(rankingKeys.map(key => [key, '100']))), TODAY)
+      : null
+    if (reference) {
+      await expect(page.locator('.record-card')).toHaveCount(reference.items.length)
+      for (const { scholarship } of reference.items) {
+        await expect(page.locator(`.record-card a[href="/en/scholarships/${scholarship.slug}"]`).first()).toBeAttached()
+      }
+    }
+    if ((reference?.items.length ?? filtered.data.length) === 0) {
       await expect(page.locator('.record-card')).toHaveCount(0)
       await expect(page.getByText(`No ${route} match these filters.`, { exact: true })).toBeVisible()
     } else {

@@ -20,7 +20,7 @@ async function lookup(params: Props['params']) {
   const { locale: code, slug } = await params
   const locale = requireLocale(code)
   const item = applicationCases.find(entry => entry.slug === slug)
-  if (!locale || !item) notFound()
+  if (!locale || !item || item.reviewed > getTodayDate()) notFound()
   if (isBetaLocale(locale)) redirect(`/en/cases/${item.slug}`)
   return { locale, item }
 }
@@ -69,7 +69,8 @@ export default async function CasePage({ params }: Props) {
     <div className={styles.columns}>
       <div className={styles.body}>
         <p className={styles.example}><strong>{copy.sample}</strong>{item.profile[locale]}</p>
-        {current && item.budget && <CaseBudget key={item.slug} locale={locale} plan={item.budget} />}
+        {current && item.budget && <CaseBudget key={item.slug} locale={locale} plan={item.budget}
+          casePath={library + '/' + item.slug} matchHref={caseMatchHref(item, locale)} />}
         <section>
           <h2>{copy.facts}</h2>
           <dl className={styles.facts}>

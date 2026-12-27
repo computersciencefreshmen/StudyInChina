@@ -17,9 +17,24 @@ function figures() {
 }
 
 describe('case budget estimates', () => {
+  it('compares annual computer science tuition without including one-off fees or leaking the amount', async () => {
+    const page = await show('computer-science-bachelor-tuition-cjlu-npu-2027')
+    expect(figures()).toEqual(['2,000', '5,000', '20,000'])
+    const action = () => screen.queryByRole('link', { name: /Use this tuition limit/i })
+    expect(action()).toHaveTextContent('20,000 CNY')
+    expect(action()!.getAttribute('href')).not.toMatch(/budget=|20000/)
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '25000' } })
+    expect(figures()).toEqual(['7,000', '0', '25,000'])
+    expect(page.querySelector('#case-budget')).toHaveTextContent('Exact budget')
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '0' } })
+    expect(action()).toBeNull()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'invalid' } })
+    expect(action()).toBeNull()
+  })
+
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-12-25T00:00:00Z'))
+    vi.setSystemTime(new Date('2026-12-27T00:00:00Z'))
   })
   afterEach(() => { vi.useRealTimers() })
 

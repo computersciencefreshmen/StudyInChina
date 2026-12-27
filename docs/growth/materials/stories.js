@@ -53,7 +53,7 @@ window.stories = [
     "channel": "xiaohongshu",
     "zh": "学费 2.2 万，手上有 3 万，第一年能过吗？\n\n用江苏大学会计硕士做了一次模拟。住宿 4,900，杂费和书本 2,775，再按每月 1,000 算生活费，全年一共 41,675 元。还没算机票和假期房租。\n\n我把奖学金开关关掉，再去选校。真正能填进学费栏的只有 10,325 元。你会先削减哪笔支出？\n\n模拟申请，费用以学校当期通知为准。",
     "en": "Would CNY 30,000 cover year one of a CNY 22,000 accounting master’s?\n\nIn this Jiangsu University simulation, a shared room, fees, books and 12 months of living costs bring year one to CNY 41,675 before flights or holiday rent. That leaves CNY 10,325 for tuition if the total budget stays fixed.\n\nI’d keep a second budget for any award and use it only after written confirmation. Check current costs with the university.",
-    "caution": "推荐用第 1、2、4、5 张。第 2 张为假设减免，第 5 张包含历史春季批次，发布前更新。"
+    "caution": "推荐第 1、2、4 张。第 2 张是减免假设。第 5 张中的春季已截止，请勿用它宣传秋季。秋季申请在 2027 年 4 月 1 日开放，6 月 25 日截止。"
   },
   {
     "id": "d",
@@ -210,7 +210,7 @@ window.stories = [
       ]
     ],
     "path": "cases/mbbs-tuition-xian-zhejiang-2027",
-    "campaign": "cases_2027",
+    "campaign": "mbbs_2027",
     "channel": "reddit",
     "zh": "一年 65,000 元，够不够付英文临床医学的学费和住宿？\n\n在这个模拟案例里，西交学费 60,000 元，算上最低列示房费就要 68,000 元。浙大光学费就要 68,000 元。\n\n先预留 8,000 元住宿，再用 57,000 元筛学费，找到了华科、厦大和江大。下一步，逐校核对房价和床位，再留出餐费、保险和报名费。",
     "en": "Can CNY 65,000 cover MBBS tuition and housing in China?\n\nIn this simulated 2027 search, Xi’an Jiaotong reaches CNY 68,000 with the lowest listed room. Zhejiang costs that much in tuition alone.\n\nReserving CNY 8,000 for rent left CNY 57,000 for tuition. Three official listings fit that limit. HUST charges CNY 40,000, Xiamen 38,000 and Jiangsu 34,000 a year. Check each campus for available rooms and add food, insurance and fees.",
@@ -298,7 +298,7 @@ window.stories = [
       ]
     ],
     "path": "cases/xjtu-chinese-doctorate-requirements-2027",
-    "campaign": "cases_2027",
+    "campaign": "cs_phd_2027",
     "channel": "wechat",
     "zh": "HSK 四级 185 分，申请中文授课计算机博士还差什么？\n\n这个模拟申请人查了西交 2027 年目录。软件学院 081200 要提前拿到导师拟接收函，网络空间安全学院 083900 不要求这封信。两个方向都要准备两封学术推荐信。\n\n查博士材料时，把学院、专业代码、授课语言和导师要求写在同一行，再对照当年简章。",
     "en": "HSK 4 with 185 points meets Xi’an Jiaotong’s general language threshold in this simulated 2027 PhD case. What about a supervisor letter?\n\nThe School of Software requires provisional acceptance for its Chinese-taught 081200 track. The 083900 cybersecurity track does not. Both require two academic recommendations. Match the school, code and teaching language before preparing documents.",
@@ -350,6 +350,6 @@ window.stories = [
     "channel": "linkedin",
     "zh": "我用五行模拟简历测试了留学匹配。计算机本科、雅思 7.0，想申请英文硕士。先核对网站读出的背景，再自己选 2027 年秋季。\n\n打开西北工业大学的项目，四个条件相符，还有一项学历要求待确认。我先把它收藏，下一步是查学校对前置学位的具体要求。模拟演示，不代表录取判断。",
     "en": "I tested a five-line fictional CV with a computing degree and IELTS 7.0. After reviewing the extracted details, I set the intake to autumn 2027.\n\nOne program matched four preferences, but its prior-degree requirement still needed checking. I saved it with that question open. This is a product walkthrough, not an admissions decision.",
-    "caution": "推荐用第 1、2、4、5 张。这里只展示本地简历读取和目录匹配，未调用付费深度评估。"
+    "caution": "历史回放仅展示简历读取和目录匹配，未调用付费深度评估。西工大英文计算机硕士、博士在 12 月 27 日重新核验，演示新条件时请重新匹配。"
   }
 ]

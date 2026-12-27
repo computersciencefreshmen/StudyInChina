@@ -1,6 +1,6 @@
 import { invalidateEntitlementCache } from '@/lib/billing/entitlements'
 import { getDurableLedger } from '@/lib/billing/ledger'
-import { feedbackChallengeSiteKey, readFeedbackJson } from '@/lib/feedback'
+import { interactiveChallengeSiteKey, readFeedbackJson } from '@/lib/feedback'
 import {
   deleteStudentWorkspace, loadStudentSession, readStudentWorkspace, studentReply, studentWorkspaceConfigured,
   studentWorkspaceOrigin, writeStudentCookie, writeStudentWorkspace,
@@ -18,7 +18,8 @@ export async function GET(request: Request) {
   try {
     const session = await loadStudentSession(request)
     const workspace = session ? await readStudentWorkspace(session) : null
-    return studentReply({ available: true, workspace, siteKey: feedbackChallengeSiteKey() })
+    const siteKey = interactiveChallengeSiteKey()
+    return studentReply({ available: true, workspace, ...(siteKey ? { siteKey } : {}) })
   } catch {
     return studentReply({ error: 'unavailable' }, 503)
   }

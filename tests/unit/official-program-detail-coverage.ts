@@ -9,6 +9,7 @@ export { EXPECTED_ENRICHED_COUNT } from '@/lib/data/program-detail-enrichment'
 // These programmes publish their requirements per intake. Do not invent a
 // course list or a second copy of their applicant materials in a static shard.
 export const REVIEWED_SUPPLEMENTARY_SLUGS = [
+  'cjlu-computer-science-and-technology-bachelor',
   'huazhong-university-of-science-and-technology-clinical-medicine-mbbs-bachelor',
   'jiangsu-university-clinical-medicine-mbbs-bachelor',
   'xjtu-computer-science-and-technology-doctorate-school-of-software-chinese',

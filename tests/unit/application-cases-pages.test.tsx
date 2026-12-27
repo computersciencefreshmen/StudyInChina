@@ -16,7 +16,7 @@ function props(locale: string, slug = applicationCases[0].slug, query = {}) {
 describe('public application cases', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-12-24T04:00:00Z'))
+    vi.setSystemTime(new Date('2026-12-27T04:00:00Z'))
   })
   afterEach(() => { vi.useRealTimers() })
 
@@ -99,6 +99,7 @@ describe('public application cases', () => {
     const path = 'cases/' + item.slug
     const input = props('zh', item.slug)
     expect(caseSitemapPaths('2026-12-24')).toContainEqual({ path, lastModified: item.reviewed })
+    expect(caseSitemapPaths('2026-12-28')).toContainEqual({ path, lastModified: '2026-12-27' })
     for (const lang of ['en', 'zh', 'ru']) {
       expect(caseDigest('2026-12-24').join('\n')).toContain('/' + lang + '/' + path)
     }

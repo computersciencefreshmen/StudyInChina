@@ -7,7 +7,6 @@ import {
   TIER2_LIST_PRICE_CENTS,
   TIER2_PLAYBOOK_SLOTS_LIMIT,
   type BillingCurrency,
-  type EntitlementTier,
   type StudentEntitlementState,
   type UpgradeQuote,
 } from './types'
@@ -269,26 +268,11 @@ export async function mergeAnonUnlockedCycleIntoSubject(
   })
 }
 
-export interface ConsumeEntitlementQuotaInput {
-  subject: string
-  cycleId: string
-  action: 'evaluate' | 'chat'
-  ledger?: DurableLedger
-}
+export type EvaluationAction = 'evaluate' | 'chat' | 'draft'
 
-export type ConsumeEntitlementQuotaResult =
-  | {
-      allowed: true
-      tier: EntitlementTier
-      subject: string
-      entitlement: StudentEntitlementState
-      remainingFree?: number
-    }
-  | {
-      allowed: false
-      status: 402
-      body: Record<string, unknown>
-    }
+type QuotaPlan =
+  | { allowed: true; next: StudentEntitlementState }
+  | { allowed: false; status: 402; body: Record<string, unknown> }
 
 function canUseOtpFreeSlot(
   entitlement: StudentEntitlementState,
@@ -314,149 +298,80 @@ function cloneEntitlementForMutation(current: StudentEntitlementState): StudentE
   }
 }
 
-export async function tryConsumeProgramFitEntitlementQuota({
-  subject,
-  cycleId,
-  action,
-  ledger = getDurableLedger(),
-}: ConsumeEntitlementQuotaInput): Promise<ConsumeEntitlementQuotaResult> {
-  const cleanCycleId = cycleId.trim()
-
-  return withSubjectLock(subject, async () => {
-    const raw = (await ledger.getEntitlement(subject)) ?? createDefaultEntitlement(subject)
-    const entitlement = normalizeActiveExpiration(raw)
-
-    if (entitlement.status === 'suspended_clawback') {
-      return {
-        allowed: false,
-        status: 402,
-        body: { error: 'clawback_suspended', code: 'clawback_suspended' },
-      }
+// Build the exact mutation without touching storage. The delivery service commits
+// it conditionally only after the corresponding model result has been validated.
+export async function planEvaluationQuota(
+  ledger: DurableLedger,
+  current: StudentEntitlementState,
+  cycleId: string,
+  action: EvaluationAction,
+): Promise<QuotaPlan> {
+  const entitlement = normalizeActiveExpiration(current)
+  if (entitlement.status === 'suspended_clawback') {
+    return {
+      allowed: false,
+      status: 402,
+      body: { error: 'clawback_suspended', code: 'clawback_suspended' },
     }
+  }
 
-    const paidActive = Boolean(entitlement.paidUntil && Date.parse(entitlement.paidUntil) > Date.now())
-
-    if (entitlement.tier === 'tier2_season' && paidActive) {
-      const slotsLimit = entitlement.playbookSlotsLimit > 0
-        ? entitlement.playbookSlotsLimit
-        : TIER2_PLAYBOOK_SLOTS_LIMIT
-      const evalCap = entitlement.evalCap > 0 ? entitlement.evalCap : TIER2_EVAL_CAP
-
-      if (
-        !entitlement.playbookCycleIds.includes(cleanCycleId)
-        && entitlement.playbookCycleIds.length >= slotsLimit
-      ) {
+  const paidActive = Boolean(entitlement.paidUntil && Date.parse(entitlement.paidUntil) > Date.now())
+  const next = cloneEntitlementForMutation(entitlement)
+  if (entitlement.tier === 'tier2_season' && paidActive) {
+    const slotsLimit = entitlement.playbookSlotsLimit > 0
+      ? entitlement.playbookSlotsLimit
+      : TIER2_PLAYBOOK_SLOTS_LIMIT
+    const evalCap = entitlement.evalCap > 0 ? entitlement.evalCap : TIER2_EVAL_CAP
+    if (!next.playbookCycleIds.includes(cycleId)) {
+      if (next.playbookCycleIds.length >= slotsLimit) {
         return {
           allowed: false,
           status: 402,
           body: {
             error: 'playbook_slots_full',
             code: 'playbook_slots_full',
-            slotsUsed: entitlement.playbookCycleIds.length,
+            slotsUsed: next.playbookCycleIds.length,
             slotsLimit,
           },
         }
       }
-
-      if (action === 'evaluate' && entitlement.deepEvalCount >= evalCap) {
+      next.playbookCycleIds.push(cycleId)
+    }
+    if (!next.unlockedCycleIds.includes(cycleId)) next.unlockedCycleIds.push(cycleId)
+    if (action === 'evaluate') {
+      if (next.deepEvalCount >= evalCap) {
+        return {
+          allowed: false,
+          status: 402,
+          body: { error: 'season_eval_cap_reached', code: 'season_eval_cap_reached' },
+        }
+      }
+      next.deepEvalCount += 1
+    }
+  } else {
+    const single = entitlement.tier === 'tier1_single' && paidActive
+    if (!single || !next.unlockedCycleIds.includes(cycleId)) {
+      if (action !== 'draft' && canUseOtpFreeSlot(entitlement, cycleId, action)) {
+        if (!next.evalCycleIds.includes(cycleId)) next.evalCycleIds.push(cycleId)
+      } else {
+        const quote = single ? await computeUpgradeQuote(ledger, entitlement.subject) : null
         return {
           allowed: false,
           status: 402,
           body: {
-            error: 'season_eval_cap_reached',
-            code: 'season_eval_cap_reached',
+            error: 'upgrade_required',
+            code: 'upgrade_required',
+            tier: single ? 'tier1_single' : 'otp_free',
+            ...(quote
+              ? { upgradeEligible: true, unusedCreditCents: quote.unusedCreditCents }
+              : action !== 'draft' ? { remainingFree: 0 } : {}),
           },
         }
       }
-
-      const next = cloneEntitlementForMutation(entitlement)
-      if (!next.playbookCycleIds.includes(cleanCycleId) && next.playbookCycleIds.length < slotsLimit) {
-        next.playbookCycleIds.push(cleanCycleId)
-      }
-      if (!next.unlockedCycleIds.includes(cleanCycleId)) {
-        next.unlockedCycleIds.push(cleanCycleId)
-      }
-      if (action === 'evaluate') {
-        next.deepEvalCount += 1
-      } else {
-        next.chatTurnsByCycle[cleanCycleId] = (next.chatTurnsByCycle[cleanCycleId] ?? 0) + 1
-      }
-
-      const saved = await saveEntitlementAndRefreshCache(ledger, next)
-      return { allowed: true, tier: 'tier2_season', subject, entitlement: saved }
     }
-
-    if (entitlement.tier === 'tier1_single' && paidActive) {
-      if (entitlement.unlockedCycleIds.includes(cleanCycleId)) {
-        const next = cloneEntitlementForMutation(entitlement)
-        if (action === 'chat') {
-          next.chatTurnsByCycle[cleanCycleId] = (next.chatTurnsByCycle[cleanCycleId] ?? 0) + 1
-        }
-        const saved = await saveEntitlementAndRefreshCache(ledger, next)
-        return { allowed: true, tier: 'tier1_single', subject, entitlement: saved }
-      }
-
-      if (canUseOtpFreeSlot(entitlement, cleanCycleId, action)) {
-        const next = cloneEntitlementForMutation(entitlement)
-        if (!next.evalCycleIds.includes(cleanCycleId) && next.evalCycleIds.length < OTP_FREE_EVAL_LIMIT) {
-          next.evalCycleIds.push(cleanCycleId)
-        }
-        if (action === 'chat') {
-          next.chatTurnsByCycle[cleanCycleId] = (next.chatTurnsByCycle[cleanCycleId] ?? 0) + 1
-        }
-        const saved = await saveEntitlementAndRefreshCache(ledger, next)
-        return {
-          allowed: true,
-          tier: 'tier1_single',
-          subject,
-          entitlement: saved,
-          remainingFree: Math.max(0, OTP_FREE_EVAL_LIMIT - saved.evalCycleIds.length),
-        }
-      }
-
-      const quote = await computeUpgradeQuote(ledger, subject)
-      return {
-        allowed: false,
-        status: 402,
-        body: {
-          error: 'upgrade_required',
-          code: 'upgrade_required',
-          tier: 'tier1_single',
-          upgradeEligible: true,
-          unusedCreditCents: quote.unusedCreditCents,
-        },
-      }
-    }
-
-    if (canUseOtpFreeSlot(entitlement, cleanCycleId, action)) {
-      const next = cloneEntitlementForMutation(entitlement)
-      if (!next.evalCycleIds.includes(cleanCycleId) && next.evalCycleIds.length < OTP_FREE_EVAL_LIMIT) {
-        next.evalCycleIds.push(cleanCycleId)
-      }
-      if (action === 'chat') {
-        next.chatTurnsByCycle[cleanCycleId] = (next.chatTurnsByCycle[cleanCycleId] ?? 0) + 1
-      }
-      const saved = await saveEntitlementAndRefreshCache(ledger, next)
-      return {
-        allowed: true,
-        tier: 'otp_free',
-        subject,
-        entitlement: saved,
-        remainingFree: Math.max(0, OTP_FREE_EVAL_LIMIT - saved.evalCycleIds.length),
-      }
-    }
-
-    return {
-      allowed: false,
-      status: 402,
-      body: {
-        error: 'upgrade_required',
-        code: 'upgrade_required',
-        tier: 'otp_free',
-        remainingFree: 0,
-      },
-    }
-  })
+  }
+  if (action === 'chat') next.chatTurnsByCycle[cycleId] = (next.chatTurnsByCycle[cycleId] ?? 0) + 1
+  return { allowed: true, next }
 }
 
 export async function recordCycleConsumption(

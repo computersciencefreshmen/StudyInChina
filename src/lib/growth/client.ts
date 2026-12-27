@@ -1,7 +1,9 @@
 import type { LaunchLocale } from '@/i18n/config'
+import { measurementDisabled } from './privacy'
+import { entryCode } from './entries'
 import {
   growthCampaigns, growthContextSchema, growthMedia, growthSources,
-  type GrowthContext, type GrowthEventName,
+  type GrowthContext, type GrowthEventName, type LandingKind,
 } from './schema'
 
 const STORAGE_KEY = 'studycn:growth:v1'
@@ -30,6 +32,8 @@ const domains: Partial<Record<Source, string[]>> = {
   tiktok: ['tiktok.com'],
   youtube: ['youtube.com', 'youtu.be'],
   wechat: ['weixin.qq.com'],
+  whatsapp: ['whatsapp.com', 'wa.me'],
+  telegram: ['telegram.org', 't.me'],
   xiaohongshu: ['xiaohongshu.com', 'xhslink.com'],
 }
 
@@ -63,7 +67,7 @@ function defaultMedium(source: Source): GrowthContext['medium'] {
   if (source === 'newsletter') return 'email'
   if (['google', 'bing', 'baidu', 'yandex', 'duckduckgo'].includes(source)) return 'organic'
   if (['chatgpt', 'perplexity', 'claude', 'gemini', 'copilot'].includes(source)) return 'ai'
-  if (['other', 'partner'].includes(source)) return 'referral'
+  if (['other', 'partner', 'personal_site'].includes(source)) return 'referral'
   return 'social'
 }
 
@@ -95,6 +99,21 @@ function readSession(): Session | undefined {
   }
 }
 
+// Use fixed labels only. The detail segment and query may contain private input.
+const detailKinds = new Map<string, LandingKind>([
+  ['universities', 'university'], ['programs', 'program'], ['scholarships', 'scholarship'],
+  ['cases', 'case'], ['countries', 'country'], ['guides', 'guide'], ['cities', 'city'],
+  ['collections', 'collection'],
+])
+export function landingKind(pathname: string): LandingKind {
+  const [, , section, item] = pathname.split('/')
+  if (!section) return 'home'
+  const detail = detailKinds.get(section)
+  if (detail) return item ? detail : 'directory'
+  if (section === 'tools' || section === 'match' || section === 'pricing' || section === 'contact') return section
+  return 'other'
+}
+
 function recordOnce(session: Session, event: GrowthEventName) {
   const { context, sent } = session
   const key = event === 'visit' ? event : context.caseSlug + ':' + event
@@ -107,7 +126,10 @@ function recordOnce(session: Session, event: GrowthEventName) {
   void fetch('/api/growth/events', {
     method: 'POST', credentials: 'omit', referrerPolicy: 'origin', keepalive: true,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...context, event }),
+    body: JSON.stringify({ ...context, event, ...(event === 'visit' ? {
+      landing: landingKind(window.location.pathname),
+      entry: entryCode(window.location.pathname),
+    } : {}) }),
   }).catch(() => undefined)
 }
 
@@ -119,9 +141,7 @@ export function trackGrowth(
 ): GrowthContext | undefined {
   if (typeof window === 'undefined') return
   try {
-    const privacy = navigator as Navigator & { globalPrivacyControl?: boolean }
-    if (privacy.globalPrivacyControl || privacy.doNotTrack === '1' || privacy.doNotTrack === 'yes'
-      || (window as Window & { doNotTrack?: string }).doNotTrack === '1') {
+    if (measurementDisabled()) {
       sessionStorage.removeItem(STORAGE_KEY)
       return
     }

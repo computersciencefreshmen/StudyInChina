@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { mbbsMatchHref } from '@/lib/cases/collections'
+import { hecCall, hecStats, hecStatus, hecSummary } from '@/lib/collections/hec-2027'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
@@ -44,23 +46,23 @@ export default async function PakistanCscMbbsPage({
   const ui = getCollectionUiLabels(locale)
   const { releaseDate, featuredUnis } = await getPakistanPriorityPortals(locale)
 
-  const stats: [string, string, string, string] = [
-    '~61–75 seats',
-    '1 university',
-    '$0',
-    '$14.90–$19 PPP',
-  ]
-
+  const checked = releaseDate > hecCall.reviewedOn ? releaseDate : hecCall.reviewedOn
+  const hecLabel = hecStatus(locale, new Date())
   const trackRows: Array<[string, string, string, string]> = locale === 'zh' ? [
-    ['1. HEC 公派（CSC Type A）', 'FSc/本科高GPA且提早备齐材料者', '全额 CSC：免学费、住宿 + ¥2,500–¥3,500/月津贴（报名 $0）', '巴基斯坦配额极少且往往在 1 月初即截止，不能单押此通道'],
-    ['2. 高校自主招生（CSC Type B）', '目标明确且具备套磁信的硕博申请者', '与 Type A 同等全额资助（官方网申 $0；无需向中介交 $2,500）', '同一周期 CSC 仅允许 1 所高校 Type B 在审；1–3 月集中截止'],
-    ['3. 省/市/校级奖学金组合', '错失公派或同时多校保底申请者', '免学费或半奖 + 宿舍补贴；生活费约 ¥1,800–¥3,200/月', '支持同时申请多所大学提高成功率'],
-    ['4. 英文工科/计算机与 MBBS 自费', '工程、AI 或合规 PMDC 医学直申者', '自费学费约 ¥18,000–¥45,000/年；严格核对 PMDC 与学校银行对公账户', '切勿向个人中介缴纳“占座定金”'],
+    ['1. HEC 提名（CSC A 类）', '通过巴基斯坦 HEC 申请的本硕博学生', '按当期简章核对覆盖项目与个人支出', '2027 年 1 月 5 日 16 时，巴基斯坦时间'],
+    ['2. 高校申请（CSC B 类）', '已选定高校和专业的申请人', '核查学校是否另收申请费', '分别查看高校与 CSC 材料要求'],
+    ['3. 省、市和校级奖学金', '希望比较不同资助方案的学生', '核对学费减免、住宿和续领条件', '先确认资助能否与其他奖项同时领取'],
+    ['4. 自费计算机或临床医学本科', '能承担学费和日常开支的学生', '按具体专业分别列出学费、住宿、保险和生活费', '学医前请向 PMDC 核实学校及专业的当期要求'],
+  ] : locale === 'ru' ? [
+    ['1. HEC (CSC A)', 'Бакалавриат, магистратура и аспирантура через HEC', 'Проверьте покрытие и личные расходы', '5 января 2027 года, 16:00 по Пакистану'],
+    ['2. Через вуз (CSC B)', 'Если вы уже выбрали вуз и программу', 'Уточните взнос за заявку в вуз', 'Проверьте требования CSC и вуза отдельно'],
+    ['3. Стипендии города, провинции и вуза', 'Для сравнения разных вариантов', 'Уточните скидку, жильё и продление', 'Проверьте совместимость с другими стипендиями'],
+    ['4. Платное обучение', 'Информатика или медицина', 'Учтите обучение, жильё, страховку и питание', 'Уточните требования PMDC для медицинской программы'],
   ] : [
-    ['1. HEC Dispatch (CSC Type A)', 'Top GPA Pakistani nationals applying early in winter', 'Full CSC: tuition + dorm + ¥2,500–¥3,500/mo stipend ($0 portal fee)', 'National HEC quota is tightly limited (~61–75 seats) & often closes Dec–Jan'],
-    ['2. Direct University Track (CSC Type B)', 'Master’s / PhD candidates targeting 1 strategic Chinese university', 'Full CSC award administered by host university ($0 portal fee; avoid $2,500+ agents)', 'Strictly 1 active Type B application at submission; most close Jan–Mar'],
-    ['3. Provincial & University Freshman Awards', 'Applicants hedging beyond narrow CSC quotas', 'Full or partial tuition waiver + dorm allowance; monthly living ¥1,800–¥3,200', 'Can apply across multiple participating universities concurrently'],
-    ['4. Self-Funded CS, Engineering & PMDC MBBS', 'Students prioritizing predictable admission in tech or approved medical tracks', 'Typically ¥18,000–¥45,000/yr tuition paid directly to university `.edu.cn` account', 'Verify PMDC list before MBBS enrollment; never wire to agent accounts'],
+    ['1. HEC nomination (CSC Type A)', 'Bachelor’s, master’s and PhD applicants using HEC', 'Check what the current award covers and which costs remain', '5 January 2027, 16:00 Pakistan time'],
+    ['2. University route (CSC Type B)', 'Students who have selected a program', 'Check for a separate university application fee', 'Check the university and CSC submission steps separately'],
+    ['3. Provincial and university awards', 'Applicants comparing other sources of funding', 'Check tuition waivers, housing and renewal terms', 'Ask whether awards can be combined'],
+    ['4. Self-funded computing or MBBS', 'Students planning to pay tuition and living costs', 'Budget for tuition, housing, insurance and living costs separately', 'Confirm the current medical program requirements with PMDC'],
   ]
 
   const jsonLd = buildCollectionJsonLd({
@@ -68,7 +70,7 @@ export default async function PakistanCscMbbsPage({
     path: `/${locale}/collections/pakistan-csc-mbbs-2027`,
     name: copy.title,
     description: copy.description,
-    dateModified: releaseDate,
+    dateModified: checked,
     breadcrumbs: [
       { name: ui.home, path: `/${locale}` },
       { name: ui.collections, path: `/${locale}/collections` },
@@ -87,12 +89,25 @@ export default async function PakistanCscMbbsPage({
       locale={locale}
       copy={copy}
       ui={ui}
-      releaseDate={releaseDate}
-      stats={stats}
+      releaseDate={checked}
+      stats={hecStats}
       primaryCtaHref={`/${locale}/match`}
       secondaryCtaHref={`/${locale}/collections/csc-2027-deadlines`}
       jsonLd={jsonLd}
     >
+      <section className="atlas-container atlas-section section-block--tight">
+        <div className="notice">
+          <strong>{hecLabel}</strong>{' · '}
+          <time dateTime={hecCall.closesAt}>05 Jan 2027 · 16:00 PKT</time>
+          <p>{hecSummary[locale]}</p>
+          <a className="text-link" href={hecCall.url} target="_blank" rel="noreferrer" data-growth-event="official_open">
+            HEC 2027/28 · {ui.officialSource} ↗
+          </a>{' · '}
+          <Link className="text-link" href={mbbsMatchHref(locale)} data-growth-event="collection_match_click">
+            {getCollectionPageCopy('mbbs-in-china', locale).primaryCtaLabel} →
+          </Link>
+        </div>
+      </section>
       <CollectionTableSection
         id="pakistan-2027-tracks"
         title={copy.primaryTableTitle}
@@ -123,7 +138,7 @@ export default async function PakistanCscMbbsPage({
           <th scope="row">China Scholarship Council (Official)</th>
           <td>CSC Portal</td>
           <td>
-            <a href="https://www.campuschina.org/" target="_blank" rel="noreferrer">
+            <a data-growth-event="official_open" href="https://www.campuschina.org/" target="_blank" rel="noreferrer">
               campuschina.org ↗
             </a>
           </td>
@@ -138,7 +153,7 @@ export default async function PakistanCscMbbsPage({
             </th>
             <td>{ui.reviewedOfficial}</td>
             <td>
-              <a href={uni.officialUrl} target="_blank" rel="noreferrer">
+              <a href={uni.officialUrl} data-growth-event="official_open" target="_blank" rel="noreferrer">
                 {ui.admissionsPortal} ↗
               </a>
             </td>

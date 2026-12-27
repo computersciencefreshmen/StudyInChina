@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { createHash } from 'node:crypto'
-import { after } from 'next/server'
+import { background } from './background'
 import { getPublicCreemConfig } from '@/lib/billing/creem-provider'
 import { getPublicPaddleConfig } from '@/lib/billing/paddle-provider'
 import type { NormalizedPaymentEvent, OrderRecord, PaymentProviderId } from '@/lib/billing/types'
@@ -14,17 +14,6 @@ function checkoutReference(provider: PaymentProviderId, id?: string) {
   if (env === 'unconfigured') return null
   const key = createHash('sha256').update(`${provider}:${env}:${id}`).digest('hex')
   return { key, live: env === 'production' }
-}
-
-// Start immediately, but never wait for analytics before responding to a
-// customer or acknowledging a webhook. It must not trigger a payment retry.
-function background(task: () => Promise<void>) {
-  try {
-    const pending = task().catch(() => undefined)
-    after(() => pending)
-  } catch {
-    // The runtime may not have a request context (e.g. direct handler tests).
-  }
 }
 
 export function trackCheckout(

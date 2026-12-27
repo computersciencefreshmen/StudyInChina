@@ -4,7 +4,9 @@ import { useState, type Ref } from 'react'
 import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
 import type { CaseMatchContext } from '@/lib/cases/discovery'
+import type { UniversityMatchContext } from '@/lib/university-admissions'
 import { applicationChecklistCopy } from '@/i18n/application-checklist'
+import { matchEvidence } from '@/i18n/match-evidence'
 import type { MatchSortMode } from '@/i18n/match-results'
 import { cvFeatureCopy, mobileMatchCopy, studentMatchCopy } from '@/i18n/student-match'
 import { degreeLabels } from '@/lib/data/labels'
@@ -38,7 +40,7 @@ export function MatchResults({ locale, result, confirmed, headingRef, subject, o
   consentedExcerpt, sharedFacts, persistedChecklist, onChecklistChange, persistedAdvisorCache, onAdvisorCacheChange,
   onAddFacts, onRemoveFact, onReviewFilters, onPickDegree }: {
   locale: LaunchLocale; result: MatchResult; confirmed: StudentProfile | null
-  subject?: CaseMatchContext['subject']; onBroaden?: () => void
+  subject?: CaseMatchContext['subject'] | UniversityMatchContext; onBroaden?: () => void
   headingRef: Ref<HTMLHeadingElement>; serviceRequestsEnabled: boolean
   m4FitEnabled?: boolean; consentedExcerpt?: string
   sharedFacts: ProgramFitSupplementaryFact[]
@@ -133,6 +135,13 @@ export function MatchResults({ locale, result, confirmed, headingRef, subject, o
       <time dateTime={result.evaluatedOn}>{result.evaluatedOn}</time>
     </div>
     {result.evaluatedOn !== getTodayDate() && <p role="status">{m.common.stale}</p>}
+    {!subject && result.totals.matching > 0 && <div className={styles.scopeResult} data-testid="match-evidence">
+      <div role="status">
+        <strong>{matchEvidence[locale].counts(confirmedTotal, verifyTotal)}</strong>
+        {verifyTotal > 0 && <p>{matchEvidence[locale].note}</p>}
+      </div>
+      {!confirmedTotal && <Button variant="secondary" size="small" onClick={onReviewFilters}>{ui.reviewFilters}</Button>}
+    </div>}
     {subject && <div className={styles.scopeResult} data-testid="subject-results">
       <div role="status">
         <strong>{subject.label}</strong>
