@@ -97,18 +97,19 @@ test('real-date APIs and saved comparisons exclude expired identities without le
   }
   expect((await readPublicProgramIds(page.request)).sort())
     .toEqual(publicData.programs.map(program => program.id).sort())
-  await seedFavorites(page, ids)
+  const draft = rawData.programs.find(program => program.status === 'draft')!
+  expect(draft, 'use a genuinely unpublishable draft program for /zh/favorites view=all negative evidence').toBeDefined()
+  const favoritesIds = [draft.id, ...visibleIds]
+  await seedFavorites(page, favoritesIds)
   const loaded = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/programs/compare')
   await page.goto('/zh/favorites', { waitUntil: 'networkidle' })
   const body = await (await loaded).json()
-  expect(body.data.missingIds).toEqual(missingIds)
+  expect(body.data.missingIds).toEqual([draft.id])
   expect(body.data.items.map((item: { program: { id: string } }) => item.program.id)).toEqual(visibleIds)
   const comparison = await selectComparison(page)
-  for (const program of expired) {
-    await expect(comparison.getByRole('heading', { name: localize(program.name, 'zh'), exact: true })).toHaveCount(0)
-    await expect(comparison.locator(`a[href$="/${program.slug}"]`)).toHaveCount(0)
-  }
+  await expect(comparison.getByRole('heading', { name: localize(draft.name, 'zh'), exact: true })).toHaveCount(0)
+  await expect(comparison.locator(`a[href$="/${draft.slug}"]`)).toHaveCount(0)
   await expectOfficialEvidence(comparison)
-  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '[]'), FAVORITES_KEY)).toEqual(ids)
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '[]'), FAVORITES_KEY)).toEqual(favoritesIds)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
 })

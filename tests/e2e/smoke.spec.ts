@@ -5,6 +5,7 @@ test.beforeEach(async ({ page }) => { await mockMapTiles(page) })
 import { TODAY, directoryData, rawData, readPublicProgramIds } from './catalog-fixture'
 import { isCurrentVerifiedRecord } from '../../src/lib/data/freshness'
 import { getProgramDisplayDetails } from '../../src/lib/data/program-details'
+import { getProgramDetails } from '../../src/lib/data/program-detail-enrichment'
 import {
   getReleaseAnnouncement,
   LATEST_RELEASE_ANNOUNCEMENT_ID,
@@ -213,7 +214,11 @@ test('reviewed public programs expose their exact current annual core and offici
     }
     await expect(page.getByRole('link', { name: /Official source/ }).first()).toHaveAttribute('href', program.programUrl)
     // Missing marketing fragments are not invented to satisfy the core gate.
-    if (!getProgramDisplayDetails(program)?.curriculumHighlights.length) {
+    const enrichedDetails = getProgramDetails(program.slug, program.details)
+    const effectiveProgram = enrichedDetails && enrichedDetails !== program.details
+      ? { ...program, details: enrichedDetails }
+      : program
+    if (!getProgramDisplayDetails(effectiveProgram)?.curriculumHighlights.length) {
       await expect(page.getByRole('heading', { name: 'Curriculum highlights', exact: true })).toHaveCount(0)
     }
   }

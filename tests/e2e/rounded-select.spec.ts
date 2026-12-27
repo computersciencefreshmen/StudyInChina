@@ -13,6 +13,10 @@ test.beforeEach(async ({ page }) => {
 
 test('rounded ranking popup fits the viewport and supports keyboard selection', async ({ page }, testInfo) => {
   await page.goto('/en/universities', { waitUntil: 'domcontentloaded' })
+  const toggle = page.getByTestId('mobile-filter-toggle')
+  if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click()
+  }
   const field = page.getByRole('combobox', { name: 'ShanghaiRanking (ARWU)', exact: true })
   await expect(field).toBeVisible()
   await field.click()

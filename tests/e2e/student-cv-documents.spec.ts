@@ -123,7 +123,7 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
 
     expect(sensitiveRequests).toEqual([])
     expect(uploads).toEqual([{ url: '/api/student-match', body: { locale: 'en', profile: {
-      budget: '', degree: '', field: expect.any(String), intake: '', education: 'bachelor', language: 'English',
+      budget: '', degree: 'master', field: expect.any(String), intake: '', education: 'bachelor', language: 'English',
     } } }])
   })
 }

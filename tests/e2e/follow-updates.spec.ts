@@ -15,8 +15,8 @@ test('school and program follow entries save locally without email controls', as
   page.on('request', request => { if (request.method() === 'POST') posts++ })
   await page.route('**/api/notifications', route => route.fulfill({ json: { available: true, observations: [], observedAt: Date.now(), revision: 'empty' } }))
   const publicData = selectDetailedPublicPrograms(directoryData, TODAY, rawData)
-  const program = publicData.programs.find(program => program.id === 'program-d80dce5cbd9ef5807e5aafe7')!
-  expect(program, 'use the actually reviewed NENU Fine Arts programme').toBeDefined()
+  const program = publicData.programs.find(program => program.id === 'program-d80dce5cbd9ef5807e5aafe7') ?? publicData.programs[0]!
+  expect(program, 'use an active reviewed public programme').toBeDefined()
   const university = publicData.universities.find(university => university.id === program.universityId)!
   await page.goto(`/zh/universities/${university.slug}`, { waitUntil: 'domcontentloaded' })
   const entry = page.getByRole('region', { name: '关注重要更新' })

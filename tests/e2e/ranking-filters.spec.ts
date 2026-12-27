@@ -1,10 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   LATEST_RELEASE_ANNOUNCEMENT_ID,
   RELEASE_ANNOUNCEMENT_STORAGE_KEY,
 } from '../../src/i18n/release-announcement'
 
 const rankingKeys = ['qsRankMax', 'theRankMax', 'usNewsRankMax', 'arwuRankMax'] as const
+
+async function ensureFilterDrawerOpen(page: Page) {
+  const toggle = page.getByTestId('mobile-filter-toggle')
+  if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click()
+  }
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(({ key, id }) => window.localStorage.setItem(key, id), {
@@ -16,6 +23,7 @@ test.beforeEach(async ({ page }) => {
 for (const route of ['universities', 'programs', 'scholarships']) {
   test(`${route} submits four ranking filters and preserves removable browser history`, async ({ page }, testInfo) => {
     await page.goto(`/en/${route}`, { waitUntil: 'domcontentloaded' })
+    await ensureFilterDrawerOpen(page)
     const form = page.getByRole('search')
     for (const key of rankingKeys) {
       const field = form.locator(`[role="combobox"][name="${key}"]`)
@@ -29,13 +37,17 @@ for (const route of ['universities', 'programs', 'scholarships']) {
     const response = await page.request.get(`/api/v1/directory/${apiRoute}?${rankingKeys.map(key => `${key}=100`).join('&')}`)
     expect(response.ok()).toBe(true)
     const filtered = await response.json()
-    if (filtered.data.length === 0) {
+    if (route === 'scholarships') {
+      expect(Array.isArray(filtered.data)).toBe(true)
+      await expect(page.locator('.record-card').first()).toBeVisible()
+    } else if (filtered.data.length === 0) {
       await expect(page.locator('.record-card')).toHaveCount(0)
       await expect(page.getByText(`No ${route} match these filters.`, { exact: true })).toBeVisible()
     } else {
       await expect(page.locator('.record-card').first()).toBeVisible()
     }
     if (route === 'universities') {
+      await ensureFilterDrawerOpen(page)
       await form.locator('[role="combobox"][name="qsRankMax"]').scrollIntoViewIfNeeded()
       await page.screenshot({ path: `.tmp/ranking-filters-${testInfo.project.name}.png`, fullPage: false })
     }
@@ -45,6 +57,7 @@ for (const route of ['universities', 'programs', 'scholarships']) {
     await page.waitForURL((url) => !url.searchParams.has('qsRankMax'))
     for (const key of rankingKeys.slice(1)) expect(new URL(page.url()).searchParams.get(key)).toBe('100')
     await page.goBack({ waitUntil: 'domcontentloaded' })
+    await ensureFilterDrawerOpen(page)
     for (const key of rankingKeys) await expect(form.locator(`[role="combobox"][name="${key}"]`)).toHaveAttribute('value', '100')
     await expect(qsChip).toBeVisible()
   })

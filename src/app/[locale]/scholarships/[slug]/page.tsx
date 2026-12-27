@@ -39,6 +39,18 @@ async function loadScholarshipBundle(today: string): Promise<DataBundle> {
   return dataLoad.getCatalogData()
 }
 
+async function loadScholarshipDetailRecord(slug: string, today: string) {
+  const unified = await loadScholarshipBundle(today)
+  const unifiedItem = getMergedCatalogScholarships(unified.scholarships).find((scholarship) => scholarship.slug === slug)
+  if (unifiedItem) return { data: unified, item: unifiedItem }
+
+  const directory = await dataLoad.getCatalogData()
+  const directoryItem = directory.scholarships.find((scholarship) => scholarship.slug === slug)
+  if (directoryItem) return { data: directory, item: directoryItem }
+
+  return null
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -48,9 +60,9 @@ export async function generateMetadata({
   await connection()
   const { locale: raw, slug } = await params
   const locale = requireLocale(raw) || 'en'
-  const data = await loadScholarshipBundle(getTodayDate())
-  const item = getMergedCatalogScholarships(data.scholarships).find((scholarship) => scholarship.slug === slug)
-  if (!item) return {}
+  const resolved = await loadScholarshipDetailRecord(slug, getTodayDate())
+  if (!resolved) return {}
+  const { item } = resolved
 
   return pageMetadata(
     locale,
@@ -73,9 +85,9 @@ export default async function ScholarshipDetail({
   if (!locale) notFound()
 
   const today = getTodayDate()
-  const data = await loadScholarshipBundle(today)
-  const item = getMergedCatalogScholarships(data.scholarships).find((scholarship) => scholarship.slug === slug)
-  if (!item) notFound()
+  const resolved = await loadScholarshipDetailRecord(slug, today)
+  if (!resolved) notFound()
+  const { data, item } = resolved
 
   const messages = getMessages(locale)
   const decisionCopy = getDecisionExperienceCopy(locale)
@@ -87,7 +99,8 @@ export default async function ScholarshipDetail({
     ?? item.verifiedAt
   const copy = messages.scholarships
   const universityCoverage = formatUniversityCoverage(item.universityIds.length, locale, messages.common.all)
-  const enrichment = getScholarshipEnrichment(item.slug)
+  const isStaleIdentity = item.status === 'stale'
+  const enrichment = isStaleIdentity ? null : getScholarshipEnrichment(item.slug)
   const effectiveTuition = item.coverage.tuition !== 'unknown' ? item.coverage.tuition : (enrichment?.tuition ?? 'unknown')
   const effectiveStipend = item.coverage.stipendCnyPerMonth ?? enrichment?.stipendCnyPerMonth ?? null
   const effectiveAccommodation = item.coverage.accommodation !== 'unknown' ? item.coverage.accommodation : (enrichment?.accommodation ?? 'unknown')
@@ -100,7 +113,6 @@ export default async function ScholarshipDetail({
         ? (locale === 'zh' ? enrichment.stipendRangeNote.zh : enrichment.stipendRangeNote.en)
         : null,
   ].filter(value => value !== null).join(' · ')
-  const isStaleIdentity = item.status === 'stale'
   const currentCycle = selectScholarshipCurrentCycle(item, today)
   const effectiveDeadline = currentCycle.deadline ?? enrichment?.deadline2027 ?? null
   const effectiveDeadlineState = effectiveDeadline
