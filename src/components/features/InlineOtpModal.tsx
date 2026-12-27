@@ -2,6 +2,7 @@
 
 import Script from 'next/script'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
 import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
 import { getMessages } from '@/i18n/messages'
@@ -211,6 +212,7 @@ function InlineOtpModalContent({
         return
       }
 
+      trackGrowth('sign_in')
       if (reminderOptIn && email.trim()) {
         await fetch('/api/student/reminders', {
           method: 'POST',

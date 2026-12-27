@@ -58,6 +58,8 @@ export interface CheckoutSessionInput {
 export interface NormalizedPaymentEvent {
   provider: PaymentProviderId
   providerEventId: string
+  /** Creem uses distinct identifiers for the checkout and paid transaction. */
+  providerSessionId?: string
   eventType: 'checkout.completed' | 'payment.refunded' | 'dispute.created'
   sku: ProductSku
   subject: string

@@ -254,7 +254,15 @@ test('pricing Tier 2 CTA does not navigate to /match and auto-resumes Paddle San
     const { checkoutCalls, readPaddleCalls } = await setupPricingCheckoutMocks(page, false)
 
     await page.goto(`/${locale}/pricing`, { waitUntil: 'networkidle' })
-    await expect(page.locator('main')).toContainText('305')
+    const coverage = page.getByTestId('pricing-coverage')
+    await expect(coverage).toBeVisible()
+    const publicCount = Number(await coverage.getAttribute('data-public-schools'))
+    const supported = Number(await coverage.getAttribute('data-supported-schools'))
+    expect(publicCount).toBeGreaterThan(0)
+    expect(supported).toBeGreaterThan(0)
+    expect(supported).toBeLessThanOrEqual(publicCount)
+    await expect(coverage).toContainText(String(publicCount))
+    await expect(coverage).toContainText(String(supported))
 
     const tier1Cta = page.getByTestId('pricing-tier1-cta')
     const tier2Cta = page.getByTestId('pricing-tier2-cta')

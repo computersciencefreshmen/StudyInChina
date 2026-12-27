@@ -371,7 +371,7 @@ export default async function SeaCountryTrackPage({
               </th>
               <td>{lead.schoolName}</td>
               <td>{lead.provider}</td>
-              <td>{lead.tuition || ui.notAnnounced}</td>
+              <td><span data-nosnippet="">{lead.tuition || ui.notAnnounced}</span></td>
               <td>
                 <Link href={lead.href}>{ui.viewDetails} →</Link>
                 {lead.sourceUrl ? (

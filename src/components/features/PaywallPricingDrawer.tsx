@@ -2,6 +2,11 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
+import { PlanInquiry, useInquiryOnly } from './PlanAvailability'
+import { coverageCopy } from '@/i18n/coverage'
+import { hasPaidAccess, waitForPaidAccess } from '@/lib/billing/coverage'
+import { planCopy } from '@/i18n/plan-interest'
 import type { LaunchLocale } from '@/i18n/config'
 import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
 import { openPaddleOverlayCheckout } from '@/lib/billing/paddle-client'
@@ -11,6 +16,7 @@ import { shouldHideExternalWebCheckout } from '@/lib/mobile/native-bridge'
 import styles from './StudentMatch.module.css'
 
 type EntitlementsPayload = {
+  billing?: { sales?: 'inquiry' | 'live' | 'preview' }
   authenticated: boolean
   subject?: string
   entitlement: StudentEntitlementState | null
@@ -68,9 +74,10 @@ export function PaywallPricingDrawer({
   const suppressDialogCloseRef = useRef(false)
   const [loading, setLoading] = useState(false)
   const [payload, setPayload] = useState<EntitlementsPayload | null>(null)
+  const inquiryOnly = useInquiryOnly() || payload?.billing?.sales === 'inquiry'
   const [busySku, setBusySku] = useState<ProductSku | null>(null)
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null)
-  const [checkoutMessage, setCheckoutMessage] = useState('')
+  const [awaiting, setAwaiting] = useState<{ sku: ProductSku; cycle?: string } | null>(null)
   const [errorMessage, setErrorMessage] = useState('')
   const hideExternalCheckout = useSyncExternalStore(
     noopSubscribe,
@@ -96,6 +103,7 @@ export function PaywallPricingDrawer({
     const dialog = dialogRef.current
     if (!dialog) return
     if (open) {
+      trackGrowth('pricing_view')
       suppressDialogCloseRef.current = false
       if (!dialog.open && typeof dialog.showModal === 'function') {
         dialog.showModal()
@@ -127,6 +135,9 @@ export function PaywallPricingDrawer({
   if (!open) return null
 
   const entitlement = payload?.entitlement ?? null
+  const pending = awaiting && !hasPaidAccess(entitlement, awaiting.sku, awaiting.cycle)
+  const singleUnlocked = hasPaidAccess(entitlement, 'tier1_single_eval', activeCycleId)
+  const seasonUnlocked = hasPaidAccess(entitlement, 'tier2_season_pass')
   const quote = payload?.upgradeQuote ?? null
   const hasTier1UpgradeCredit = Boolean(quote?.eligible && quote.unusedCreditCents > 0)
   const canCheckoutTier1 = Boolean(activeCycleId)
@@ -143,12 +154,14 @@ export function PaywallPricingDrawer({
           : null
 
   async function startCheckout(sku: ProductSku) {
+    if (inquiryOnly || pending || busySku !== null || hasPaidAccess(entitlement, sku, activeCycleId)) return
     setLoading(true)
     setBusySku(sku)
     setErrorMessage('')
-    setCheckoutMessage('')
+    setAwaiting(null)
     setCheckoutUrl(null)
     try {
+      const growth = trackGrowth('checkout_start')
       const response = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -156,10 +169,12 @@ export function PaywallPricingDrawer({
         body: JSON.stringify({
           sku,
           locale,
+          growth,
           ...(activeCycleId ? { targetCycleIds: [activeCycleId] } : {}),
         }),
       })
       if (response.status === 401) {
+        trackGrowth('checkout_auth')
         if (onRequireOtp) {
           onRequireOtp(sku)
         } else {
@@ -169,15 +184,27 @@ export function PaywallPricingDrawer({
       }
       const data = await response.json().catch(() => ({})) as CheckoutResponse
       if (!response.ok) {
+        trackGrowth('checkout_failed')
         setErrorMessage(bp.inlineOtp.error)
         return
       }
-      if (data.instantUpgrade) {
-        const refreshed = await fetchEntitlements()
+      const confirmAccess = async () => {
+        setAwaiting({ sku, cycle: activeCycleId })
+        const refreshed = await waitForPaidAccess(fetchEntitlements, sku, activeCycleId)
         window.dispatchEvent(new Event('studycn:student-session-changed'))
-        onEntitlementChanged?.(refreshed?.entitlement ?? null)
-        setCheckoutMessage(bp.paywall.tier2Title)
-        onClose()
+        suppressDialogCloseRef.current = false
+        if (refreshed) {
+          setAwaiting(null)
+          onEntitlementChanged?.(refreshed.entitlement)
+          onClose()
+        } else {
+          trackGrowth('checkout_pending')
+          const dialog = dialogRef.current
+          if (dialog && !dialog.open) dialog.showModal?.()
+        }
+      }
+      if (data.instantUpgrade) {
+        await confirmAccess()
         return
       }
       if (
@@ -192,16 +219,9 @@ export function PaywallPricingDrawer({
         if (dialog?.open) {
           dialog.close()
         }
-        let settled = false
-        const finishOverlay = (refreshSession: boolean) => {
-          if (settled) return
-          settled = true
-          suppressDialogCloseRef.current = false
-          if (refreshSession) {
-            window.dispatchEvent(new Event('studycn:student-session-changed'))
-          }
-          onClose()
-        }
+        // Some providers emit closed immediately after completed. That close
+        // must not dismiss a still-pending entitlement check.
+        let completed = false
         const opened = await openPaddleOverlayCheckout({
           transactionId: data.providerSessionId,
           clientToken: data.paddle.clientToken,
@@ -209,25 +229,20 @@ export function PaywallPricingDrawer({
           locale,
           successUrl: data.successUrl,
           onCompleted: () => {
-            void (async () => {
-              let refreshed: EntitlementsPayload | null = null
-              for (let attempt = 0; attempt < 5; attempt += 1) {
-                refreshed = await fetchEntitlements()
-                if (
-                  refreshed?.entitlement?.tier === 'tier1_single'
-                  || refreshed?.entitlement?.tier === 'tier2_season'
-                ) {
-                  break
-                }
-                await new Promise(resolve => setTimeout(resolve, 1200))
-              }
-              onEntitlementChanged?.(refreshed?.entitlement ?? null)
-              finishOverlay(true)
-            })()
+            if (completed) return
+            completed = true
+            void confirmAccess()
           },
-          onClosed: () => finishOverlay(false),
+          onClosed: () => {
+            if (completed) return
+            suppressDialogCloseRef.current = false
+            onClose()
+          },
         })
-        if (opened) return
+        if (opened) {
+          trackGrowth('checkout_ready')
+          return
+        }
         suppressDialogCloseRef.current = false
         if (dialog && !dialog.open && typeof dialog.showModal === 'function') {
           dialog.showModal()
@@ -235,6 +250,7 @@ export function PaywallPricingDrawer({
       }
       if (data.checkoutUrl && /^https?:\/\//u.test(data.checkoutUrl)) {
         setCheckoutUrl(data.checkoutUrl)
+        trackGrowth('checkout_ready')
         if (typeof window !== 'undefined') {
           if (data.provider === 'creem') {
             window.location.assign(data.checkoutUrl)
@@ -243,9 +259,11 @@ export function PaywallPricingDrawer({
           }
         }
       } else {
+        trackGrowth('checkout_failed')
         setErrorMessage(bp.inlineOtp.error)
       }
     } catch {
+      trackGrowth('checkout_failed')
       setErrorMessage(bp.inlineOtp.error)
     } finally {
       setBusySku(null)
@@ -290,7 +308,8 @@ export function PaywallPricingDrawer({
             </div>
           )}
 
-          {!hideExternalCheckout && (
+          {!hideExternalCheckout && inquiryOnly && <p role="note" className={styles.conflictBanner}>{planCopy[locale].notice}</p>}
+          {!hideExternalCheckout && !inquiryOnly && (
             <div className={styles.antiAgencyBanner} data-testid="anti-agency-banner">
               <strong>{bp.paywall.antiAgencyBanner}</strong>
             </div>
@@ -299,8 +318,8 @@ export function PaywallPricingDrawer({
           {errorMessage && (
             <p role="alert" className={styles.m4FitErr}>{errorMessage}</p>
           )}
-          {checkoutMessage && (
-            <p role="status" className={styles.advisorMilestone}>{checkoutMessage}</p>
+          {pending && (
+            <p role="status" className={styles.advisorMilestone}>{planCopy[locale].pending}</p>
           )}
           {checkoutUrl && (
             <div className={styles.paywallCheckoutLinkBox} role="status">
@@ -372,6 +391,7 @@ export function PaywallPricingDrawer({
             <article className={styles.paywallTierCard} data-testid="paywall-tier1-card">
               <div className={styles.paywallTierHead}>
                 <h3>{bp.paywall.tier1Title}</h3>
+                {inquiryOnly && <span className={styles.sheetNote}>{coverageCopy[locale].planned}</span>}
                 <strong className={styles.paywallPrice}>{bp.paywall.tier1Price}</strong>
                 <p className={styles.sheetNote}>{bp.paywall.tier1Period}</p>
               </div>
@@ -381,16 +401,16 @@ export function PaywallPricingDrawer({
                 ))}
               </ul>
               <div className={styles.paywallTierFoot}>
-                {canCheckoutTier1 ? (
+                {inquiryOnly ? <PlanInquiry locale={locale} plan="single" onOpen={onClose} /> : canCheckoutTier1 ? (
                   <Button
                     variant="secondary"
                     size="small"
                     isLoading={busySku === 'tier1_single_eval'}
-                    disabled={loading || busySku !== null || entitlement?.tier === 'tier2_season'}
+                    disabled={loading || busySku !== null || Boolean(pending) || singleUnlocked}
                     data-testid="paywall-tier1-cta"
                     onClick={() => void startCheckout('tier1_single_eval')}
                   >
-                    {bp.paywall.tier1Cta}
+                    {singleUnlocked ? coverageCopy[locale].unlocked : bp.paywall.tier1Cta}
                   </Button>
                 ) : (
                   <Link className="atlas-button atlas-button--secondary atlas-button--small" href={`/${locale}/match`}>
@@ -403,10 +423,11 @@ export function PaywallPricingDrawer({
             <article className={`${styles.paywallTierCard} ${styles.paywallTierFeatured}`} data-testid="paywall-tier2-card">
               <div className={styles.paywallTierHead}>
                 <h3>{bp.paywall.tier2Title}</h3>
+                {inquiryOnly && <span className={styles.sheetNote}>{coverageCopy[locale].planned}</span>}
                 <strong className={styles.paywallPrice}>{bp.paywall.tier2Price}</strong>
                 <p className={styles.sheetNote}>{bp.paywall.tier2Period}</p>
-                <p className={styles.paywallPppNote}>{bp.paywall.tier2PppNote}</p>
-                {hasTier1UpgradeCredit && quote && (
+                {!inquiryOnly && <p className={styles.paywallPppNote}>{bp.paywall.tier2PppNote}</p>}
+                {!inquiryOnly && hasTier1UpgradeCredit && quote && (
                   <p className={styles.paywallCreditBadge} data-testid="paywall-upgrade-credit">
                     {bp.paywall.upgradeCreditBadge(formatMoney(quote.unusedCreditCents, quote.targetCurrency))}
                   </p>
@@ -418,17 +439,17 @@ export function PaywallPricingDrawer({
                 ))}
               </ul>
               <div className={styles.paywallTierFoot}>
-                <Button
+                {inquiryOnly ? <PlanInquiry locale={locale} plan="season" onOpen={onClose} /> : <Button
                   size="small"
                   isLoading={busySku === tier2Sku}
-                  disabled={loading || busySku !== null}
+                  disabled={loading || busySku !== null || Boolean(pending) || seasonUnlocked}
                   data-testid="paywall-tier2-cta"
                   onClick={() => void startCheckout(tier2Sku)}
                 >
-                  {hasTier1UpgradeCredit && quote
+                  {seasonUnlocked ? coverageCopy[locale].unlocked : hasTier1UpgradeCredit && quote
                     ? bp.paywall.upgradeDeltaCta(formatMoney(quote.deltaCents, quote.targetCurrency))
                     : bp.paywall.tier2Cta}
-                </Button>
+                </Button>}
               </div>
             </article>
             </div>

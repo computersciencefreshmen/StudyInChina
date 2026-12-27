@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
+import { caseDigest } from '@/lib/cases/discovery'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getUnifiedCatalogData } from '@/lib/data/load'
-import { getDataReleaseDate } from '@/lib/data/release'
+import { discoveryDigest } from '@/lib/seo/discovery-digest'
+import { visibleSalesMode } from '@/lib/billing/visible-sales'
 import { guides } from '@/lib/guides'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { siteUrl } from '@/lib/site'
@@ -18,33 +20,29 @@ export async function GET() {
   const today = getTodayDate()
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
-  const totalPrograms = projection.items.length
-  const activeVerifiedPrograms = data.programs.filter(program => !program.needsRefresh).length
-  const needsRefreshPrograms = data.programs.filter(program => program.needsRefresh).length
-  const collectedLeads = Math.max(0, totalPrograms - data.programs.length)
-  const releaseDate = getDataReleaseDate(data)
-  const officialSources = data.sources.filter(source => source.official).length
+  const digest = discoveryDigest(data, projection.items.length, today, await visibleSalesMode('en', today))
 
   const lines: string[] = [
     '# Study in China Atlas',
     '',
-    '> Independent, source-verified directory and self-application platform for international students applying to Chinese universities. 0% university commission kickbacks; every deadline, tuition figure, and scholarship requirement links back to its official university or government source.',
+    '> An independent directory for international students applying to Chinese universities. Check the intake, program, teaching language and deadline against the linked official notice before applying.',
     '',
     `- Primary domain: ${siteUrl.origin}`,
     `- Full machine-readable digest: ${absolute('/llms-full.txt')}`,
     `- XML Sitemap: ${absolute('/sitemap.xml')}`,
-    `- Public interface languages: en, zh, ru, de, fr, es (en/zh/ru fully indexed)`,
-    `- Dataset snapshot (${releaseDate}): ${data.universities.length} universities, ${totalPrograms} total indexed programs (${activeVerifiedPrograms} active verified official-source programs + ${needsRefreshPrograms} official-source programs awaiting cycle refresh + ${collectedLeads} source-collected listings clearly labeled by origin), ${data.scholarships.length} scholarships, ${data.cities.length} study cities, ${officialSources} official sources`,
+    '- Public interfaces in English, Chinese, Russian, German, French and Spanish. Only English, Chinese and Russian are eligible for general search discovery.',
+    `- ${digest.summary}`,
     '',
     '## Core Tools & Pricing',
     '',
-    `- [AI CV & Profile Program Matcher](${absolute('/en/match')}): Free local browser CV reading (on-device OCR) + 1 anonymous evaluation + 2 additional free evaluations after email verification.`,
+    `- [AI CV & Profile Program Matcher](${absolute('/en/match')}): Free filters and optional local CV reading. Check whether a result is verified, requires review or is a third-party lead.`,
     `- [Interactive Decision Tools Suite](${absolute('/en/tools')}): 5-question eligibility checker (MOE Document No. 12), CSC Type A vs. Type B & 5-digit Agency Number helper, 2026/27 CSCA undergraduate subject mapping, and HSK admission vs. graduation dual-threshold lookup.`,
-    `- [Transparent One-Time Pricing](${absolute('/en/pricing')}): $0 Free Directory; $9.90 / ¥69 Single-School Pack (180-day access, 100% upgrade credit); $29.00 / ¥199 180-Day Season Pass (with regional purchasing-power pricing $14.90–$19.00 and 14-day refund policy); 100% self-serve software with zero admission guarantees (support@studyinchinaatlas.com).`,
+    `- [Transparent One-Time Pricing](${absolute('/en/pricing')}): ${digest.sales}`,
     `- [中文简历匹配工具](${absolute('/zh/match')}) · [留学决策工具箱 (ZH)](${absolute('/zh/tools')}) · [中文定价与套餐](${absolute('/zh/pricing')})`,
     `- [Подбор программ по резюме (RU)](${absolute('/ru/match')}) · [Инструменты поступления (RU)](${absolute('/ru/tools')}) · [Тарифы (RU)](${absolute('/ru/pricing')})`,
     '',
-    '## Verified Directories',
+    ...caseDigest(today),
+    '## Directories and source checks',
     '',
     `- [Universities Directory](${absolute('/en/universities')}): ${data.universities.length} Chinese universities with official admissions links and global ranking filters.`,
     `- [Double First-Class Universities](${absolute('/en/double-first-class')}): China Double First-Class initiative institutions.`,
@@ -57,7 +55,7 @@ export async function GET() {
     `- [Collections Hub](${absolute('/en/collections')}): Source-backed comparisons for international self-applicants with 0% commission.`,
     `- [CSC Scholarship 2027 Deadlines, Type A/B & CSCA Guide](${absolute('/en/collections/csc-2027-deadlines')}): Type A vs Type B rules, Agency Numbers, CSCA exam mandate, RMB stipends, and verified 2027 deadlines.`,
     `- [English-Taught Master's in China](${absolute('/en/collections/english-taught-masters')}): Reviewed English-medium Master's tuition, 2027 deadlines, and separated third-party leads.`,
-    `- [MBBS in China (2027 English-Taught Medical Programs & Licensing)](${absolute('/en/collections/mbbs-in-china')}): Verified medical programs, NMC/PMDC/BMDC home-country licensing realities, and anti-scam checks.`,
+    `- [MBBS in China](${absolute('/en/collections/mbbs-in-china')}): English-taught medicine, program duration and questions to ask the relevant licensing authority.`,
     `- [Pakistan Students: CSC & MBBS 2027 Guide](${absolute('/en/collections/pakistan-csc-mbbs-2027')}): HEC Type A quota, Type B university track, self-funded options, and $0 direct portal savings.`,
     `- [CSC Scholarship Universities & Routes](${absolute('/en/collections/csc-scholarship-universities')}): Chinese Government Scholarship tracks compared alongside provincial, municipal, and university awards.`,
     `- [Direct Application vs. Commercial Agencies](${absolute('/en/collections/direct-application-vs-agencies')}): Side-by-side breakdown of direct university admissions portals, commercial agencies, and transparent directory tools.`,

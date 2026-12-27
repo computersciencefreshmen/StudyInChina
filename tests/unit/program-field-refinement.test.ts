@@ -26,6 +26,24 @@ function program(name: string, discipline: Program['discipline'] = 'other'): Pro
 }
 
 describe('applicant-facing program field refinement', () => {
+  it('treats standalone MBBS titles as undergraduate medicine without guessing from arbitrary text', () => {
+    const field = (name: string) => classifyProgramField({ ...program(name), degreeLevel: 'bachelor' })
+    for (const label of ['MBBS', 'M.B.B.S.', 'MBBS in English', 'MBBS - Autumn Intake']) {
+      expect(field(label)).toBe('medicine-health')
+    }
+    expect(field('XMBBS')).toBe('interdisciplinary')
+    expect(classifyProgramField(program('MBBS'))).toBe('interdisciplinary')
+  })
+
+  it('keeps a BBA-only undergraduate label in business without overriding a more specific subject', () => {
+    const field = (name: string) => classifyProgramField({ ...program(name), degreeLevel: 'bachelor' })
+    expect(field('Global BBA')).toBe('business-economics')
+    expect(field('Global B.B.A.')).toBe('business-economics')
+    expect(field('Global ABBA')).toBe('interdisciplinary')
+    expect(field('BBA – Computer Science')).toBe('computing-data')
+    expect(classifyProgramField(program('Global BBA'))).toBe('interdisciplinary')
+  })
+
   it.each([
     ['Chinese-English Bilingual Computer Science', 'engineering', 'computing-data'],
     ['Clinical Veterinary Medicine', 'medicine', 'agriculture-veterinary'],

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { mbbsMatchHref } from '@/lib/cases/collections'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
@@ -86,8 +87,8 @@ export default async function MbbsInChinaPage({
       ui={ui}
       releaseDate={data.releaseDate}
       stats={stats}
-      primaryCtaHref={`/${locale}/match?field=medicine-health`}
-      secondaryCtaHref={`/${locale}/programs?discipline=medicine-health`}
+      primaryCtaHref={mbbsMatchHref(locale)}
+      secondaryCtaHref={`/${locale}/programs?degree=bachelor&language=English&discipline=medicine-health`}
       jsonLd={jsonLd}
     >
       <CollectionTableSection
@@ -121,7 +122,7 @@ export default async function MbbsInChinaPage({
               <small>{row.englishRequirement}</small>
             </td>
             <td>
-              <a href={row.portalUrl} target="_blank" rel="noreferrer">
+              <a href={row.portalUrl} data-growth-event="official_open" target="_blank" rel="noreferrer">
                 {ui.officialSource} ↗
               </a>
               <br />
@@ -172,7 +173,7 @@ export default async function MbbsInChinaPage({
               </th>
               <td>{lead.schoolName}</td>
               <td>{lead.provider}</td>
-              <td>{lead.tuition || ui.notAnnounced}</td>
+              <td><span data-nosnippet="">{lead.tuition || ui.notAnnounced}</span></td>
               <td>
                 <Link href={lead.href}>{ui.viewDetails} →</Link>
                 {lead.sourceUrl ? (

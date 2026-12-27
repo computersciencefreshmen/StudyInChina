@@ -1,3 +1,5 @@
+import { releaseUrls } from './admissions-indexnow.mjs'
+
 const KEY = 'c4d91a7e5b3f8024d6a1c8e3f9b27405'
 const HOST = 'studyinchinaatlas.com'
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`
@@ -104,10 +106,29 @@ const PATHS = [
   '/en/cities',
 ]
 
+// For an admissions release, use only the public sitemap. Draft, expired and
+// non-indexable records from the editing catalogue must not be submitted.
+async function admissionsUrls(day) {
+  const origin = `https://${HOST}`
+  const sitemap = await fetch(origin + '/sitemap.xml', { redirect: 'error', signal: AbortSignal.timeout(30000) })
+  if (!sitemap.ok) throw new Error('Sitemap HTTP ' + sitemap.status)
+  return releaseUrls(await sitemap.text(), day)
+}
+
 async function main() {
-  const urlList = PATHS.map((p) => `https://${HOST}${p}`)
+  const args = process.argv.slice(2)
+  const release = args.find(a => /^--admissions=\d{4}-\d{2}-\d{2}$/u.test(a))
+  if (args.some(a => a !== release && a !== '--dry-run')) throw new Error('Use [--admissions=YYYY-MM-DD] [--dry-run]')
+  const urlList = release ? await admissionsUrls(release.split('=')[1]) : PATHS.map((p) => `https://${HOST}${p}`)
+  if (args.includes('--dry-run')) { console.log(JSON.stringify(urlList)); return }
+  if (urlList.length === 0) { console.log('No admission changes for this date. Nothing sent.'); return }
+  const keyFile = await fetch(KEY_LOCATION, { redirect: 'error', signal: AbortSignal.timeout(15000) })
+  if (!keyFile.ok || (await keyFile.text()).trim() !== KEY) throw new Error('IndexNow ownership key is unavailable')
+  console.log('Submitting ' + urlList.length + ' canonical URLs to IndexNow')
   const res = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(30000),
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({
       host: HOST,

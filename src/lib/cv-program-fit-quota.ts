@@ -1,7 +1,8 @@
 import 'server-only'
-import { tryConsumeProgramFitEntitlementQuota } from './billing/entitlements'
-import { getDurableLedger } from './billing/ledger'
-import { type EntitlementTier } from './billing/types'
+import { invalidateEntitlementCache, planEvaluationQuota, type EvaluationAction } from './billing/entitlements'
+import { ownsEvaluationLease, withEvaluationLease, type EvaluationLease } from './billing/evaluation-lease'
+import { createDefaultEntitlement, getDurableLedger } from './billing/ledger'
+import { redis } from './storage/redis'
 import { getTodayDate } from './data/freshness'
 import { getClientIp, hashClientIp } from './feedback/security'
 import {
@@ -13,7 +14,6 @@ import {
   saveAnonQuotaState,
 } from './student-account'
 import {
-  anonCookieName,
   createSignedAnonId,
   resolveWorkspaceSigningSecret,
   verifySignedAnonCookie,
@@ -22,60 +22,35 @@ import {
 const ANON_MAX_EVALS_PER_CYCLE = 1
 const ANON_MAX_CHATS_PER_CYCLE = 4
 const ANON_DAILY_IP_UNLOCK_CAP = 10
-const ANON_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
 const ANON_ID_TTL_SECONDS = 30 * 24 * 60 * 60
 const ANON_IP_TTL_SECONDS = 48 * 60 * 60
 
-const ANON_LOCKS_SYMBOL = Symbol.for('studyinchina.cvProgramFitQuota.anonLocks')
-
-function getAnonLockMap(): Map<string, Promise<void>> {
-  const store = globalThis as typeof globalThis & { [ANON_LOCKS_SYMBOL]?: Map<string, Promise<void>> }
-  if (!store[ANON_LOCKS_SYMBOL]) {
-    store[ANON_LOCKS_SYMBOL] = new Map()
-  }
-  return store[ANON_LOCKS_SYMBOL]
+type ProgramFitQuotaAction = 'evaluate' | 'chat'
+type Denied = {
+  allowed: false
+  status: 401 | 402 | 429 | 503
+  body: Record<string, unknown>
+  headers?: Record<string, string>
 }
+type Delivery<T> = Denied | { allowed: true; value: T; anonCookieValue?: string }
 
-async function withSingleAnonLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
-  const locks = getAnonLockMap()
-  const prev = locks.get(key) ?? Promise.resolve()
-  let release!: () => void
-  const current = new Promise<void>(resolve => {
-    release = resolve
-  })
-  const tail = prev.then(() => current, () => current)
-  locks.set(key, tail)
-  try {
-    await prev
-    return await fn()
-  } finally {
-    release()
-    if (locks.get(key) === tail) {
-      locks.delete(key)
-    }
+function busy(): Denied {
+  return {
+    allowed: false, status: 429, headers: { 'Retry-After': '5' },
+    body: { error: 'rate_limited', code: 'rate_limited', retryAfterSeconds: 5 },
   }
 }
 
-async function withAnonLocks<T>(keys: readonly string[], fn: () => Promise<T>): Promise<T> {
-  const sorted = [...new Set(keys)].sort()
-  const run = (index: number): Promise<T> => {
-    if (index >= sorted.length) return fn()
-    return withSingleAnonLock(sorted[index], () => run(index + 1))
+function otpRequired(unlockedCycleId: string | null): Denied {
+  return {
+    allowed: false, status: 402,
+    body: { error: 'otp_required', code: 'otp_required', remainingFree: 0, unlockedCycleId },
   }
-  return run(0)
-}
-
-function upstashRedisConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim().replace(/\/+$/, '')
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  return url && token ? { url, token } : null
 }
 
 async function evalUpstashAnonQuota(
-  cfg: { url: string; token: string },
-  keys: [string, string, string],
-  args: string[],
-): Promise<string[]> {
+  lease: EvaluationLease, quotaKeys: string[], args: string[], mode: 'check' | 'commit',
+) {
   const script = `
     local idKey = KEYS[1]
     local ipKey = KEYS[2]
@@ -88,6 +63,16 @@ async function evalUpstashAnonQuota(
     local dailyCap = tonumber(ARGV[6])
     local idTtl = tonumber(ARGV[7])
     local ipTtl = tonumber(ARGV[8])
+    local commit = ARGV[9] == 'commit'
+    for i = 4, #KEYS do
+      if redis.call('GET', KEYS[i]) ~= ARGV[10] then return {'BUSY'} end
+    end
+
+    local function canUnlock()
+      if (tonumber(redis.call('GET', dailyKey)) or 0) >= dailyCap then return false end
+      if commit and redis.call('INCR', dailyKey) == 1 then redis.call('EXPIRE', dailyKey, ipTtl) end
+      return true
+    end
 
     local function decodeState(raw)
       if not raw or raw == false then return nil end
@@ -129,13 +114,10 @@ async function evalUpstashAnonQuota(
         end
       end
 
-      if not idState or not idState.unlockedCycleId then
-        local n = redis.call('INCR', dailyKey)
-        if n == 1 then redis.call('EXPIRE', dailyKey, ipTtl) end
-        if n > dailyCap then
-          return {'RATE_LIMITED'}
-        end
+      if (not idState or not idState.unlockedCycleId) and not canUnlock() then
+        return {'RATE_LIMITED'}
       end
+      if not commit then return {'ALLOW'} end
 
       local nextState = {
         unlockedCycleId = cycleId,
@@ -160,6 +142,7 @@ async function evalUpstashAnonQuota(
       if action == 'chat' and ipState.chatCount >= maxChat then
         return {'DENY', cycleId}
       end
+      if not commit then return {'ALLOW'} end
       local nextState = {
         unlockedCycleId = cycleId,
         evalCount = ipState.evalCount + (action == 'evaluate' and 1 or 0),
@@ -169,11 +152,8 @@ async function evalUpstashAnonQuota(
       return {'ALLOW', '0'}
     end
 
-    local n = redis.call('INCR', dailyKey)
-    if n == 1 then redis.call('EXPIRE', dailyKey, ipTtl) end
-    if n > dailyCap then
-      return {'RATE_LIMITED'}
-    end
+    if not canUnlock() then return {'RATE_LIMITED'} end
+    if not commit then return {'ALLOW'} end
 
     local nextState = {
       unlockedCycleId = cycleId,
@@ -185,53 +165,12 @@ async function evalUpstashAnonQuota(
     redis.call('SET', ipKey, encoded, 'EX', ipTtl)
     return {'ALLOW', '1'}
   `
-  const response = await fetch(cfg.url, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${cfg.token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(['EVAL', script, String(keys.length), ...keys, ...args]),
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(5_000),
-  })
-  if (!response.ok) throw new Error('student_storage_unavailable')
-  const payload = await response.json() as { result?: unknown; error?: string }
-  if (payload.error || !Array.isArray(payload.result)) throw new Error('student_storage_unavailable')
-  return payload.result.map(item => String(item ?? ''))
-}
-
-export type ProgramFitQuotaAction = 'evaluate' | 'chat'
-
-export type ProgramFitQuotaResult =
-  | {
-      allowed: true
-      tier: EntitlementTier
-      subject?: string
-      anonCookieValue?: string
-      setCookieHeader?: string
-      remainingFree?: number
-    }
-  | {
-      allowed: false
-      status: 402 | 429 | 503
-      body: Record<string, unknown>
-      headers?: Record<string, string>
-    }
-
-function buildAnonSetCookieHeader(cookieValue: string): string {
-  const parts = [
-    `${anonCookieName()}=${cookieValue}`,
-    'Path=/',
-    `Max-Age=${ANON_COOKIE_MAX_AGE_SECONDS}`,
-    'HttpOnly',
-    'SameSite=Lax',
-  ]
-  if (process.env.NODE_ENV === 'production') {
-    parts.push('Secure')
-  }
-  return parts.join('; ')
+  const keys = [...quotaKeys, ...lease.keys]
+  const result = await redis<string[]>(['EVAL', script, String(keys.length), ...keys, ...args, mode, lease.token])
+  if (result?.[0] === 'DENY') return otpRequired(result[1] || null)
+  if (result?.[0] === 'BUSY' || result?.[0] === 'RATE_LIMITED') return busy()
+  if (result?.[0] !== 'ALLOW') throw new Error('student_storage_unavailable')
+  return { allowed: true as const, issueCookie: result[1] === '1' }
 }
 
 function resolveSessionSubject(
@@ -270,245 +209,98 @@ function nextAnonQuotaState(
   }
 }
 
-export async function checkAndConsumeProgramFitQuota({
-  request,
-  cycleId,
-  action,
+export async function deliverWithQuota<T>({
+  request, cycleId, action, generate, session: authenticated,
 }: {
   request: Request
+  session?: NonNullable<Awaited<ReturnType<typeof loadStudentSession>>>
   cycleId: string
-  action: ProgramFitQuotaAction
-}): Promise<ProgramFitQuotaResult> {
-  const cleanCycleId = cycleId.trim()
-  const session = await loadStudentSession(request).catch(() => null)
-
-  // Step 2: Authenticated session (OTP Free, Tier 1 Single, Tier 2 Season)
+  action: EvaluationAction
+  generate: () => Promise<T>
+}): Promise<Delivery<T>> {
+  const session = authenticated ?? await loadStudentSession(request)
   if (session) {
     const subject = resolveSessionSubject(session)
-    const ledger = getDurableLedger()
-    const quota = await tryConsumeProgramFitEntitlementQuota({
-      subject,
-      cycleId: cleanCycleId,
-      action,
-      ledger,
-    })
-    if (!quota.allowed) {
-      return quota
-    }
-    return {
-      allowed: true,
-      tier: quota.tier,
-      subject: quota.subject,
-      remainingFree: quota.remainingFree,
-    }
+    return await withEvaluationLease<Delivery<T>>([`subject:${subject}`], async lease => {
+      const ledger = getDurableLedger()
+      const original = await ledger.getEntitlement(subject)
+      const plan = await planEvaluationQuota(ledger, original ?? createDefaultEntitlement(subject), cycleId, action)
+      if (!plan.allowed) return plan
+
+      const value = await generate()
+      // Do not resurrect rights if the student logged out, upgraded, received a
+      // refund, exhausted a quota, or deleted their account during generation.
+      const latestSession = await loadStudentSession(request)
+      if (!latestSession || latestSession.identity !== session.identity || resolveSessionSubject(latestSession) !== subject) {
+        return { allowed: false, status: 401, body: { error: 'unauthorized', code: 'unauthorized' } }
+      }
+      if (!await ownsEvaluationLease(lease)) return busy()
+      if (plan.next.paidUntil && Date.parse(plan.next.paidUntil) <= Date.now()) return busy()
+      const next = { ...plan.next, updatedAt: new Date().toISOString() }
+      if (!await ledger.commitEvaluationQuota(original, next, lease)) return busy()
+      await invalidateEntitlementCache(subject)
+      return { allowed: true, value }
+    }) ?? busy()
+  }
+  if (action === 'draft') {
+    return { allowed: false, status: 401, body: { error: 'unauthorized', code: 'unauthorized' } }
   }
 
-  // Step 3: Anonymous (1 cycle free, 1 eval + 4 chats)
   const signingSecret = resolveWorkspaceSigningSecret()
   if (!signingSecret) {
     return {
-      allowed: false,
-      status: 503,
+      allowed: false, status: 503,
       body: { error: 'workspace_secret_unconfigured', code: 'workspace_secret_unconfigured' },
     }
   }
-
-  const rawAnonCookie = readAnonCookieValue(request)
-  const verifiedAnonId = rawAnonCookie ? verifySignedAnonCookie(rawAnonCookie, signingSecret) : null
-
+  const cookie = readAnonCookieValue(request)
+  const id = cookie ? verifySignedAnonCookie(cookie, signingSecret) : null
   const ipSalt = process.env.RATE_LIMIT_SALT && process.env.RATE_LIMIT_SALT.length >= 32
     ? process.env.RATE_LIMIT_SALT
     : signingSecret
   const hashedIp = hashClientIp(getClientIp(request.headers), ipSalt)
   const dateKey = getTodayDate()
+  const ipKey = `studyinchina:anon:ip:${hashedIp}:${dateKey}`
+  const identities = [`anon-ip:${hashedIp}`, ...(id ? [`anon-id:${id}`] : [])]
 
-  const ipQuotaKey = `studyinchina:anon:ip:${hashedIp}:${dateKey}`
-  const ipDailyKey = `studyinchina:anon:ip-ids:${hashedIp}:${dateKey}`
-  const lockKeys = verifiedAnonId ? [ipQuotaKey, `studyinchina:anon:id:${verifiedAnonId}`] : [ipQuotaKey]
+  return await withEvaluationLease<Delivery<T>>(identities, async lease => {
+    const fresh = id ? null : createSignedAnonId(signingSecret)
+    const targetId = id ?? fresh!.anonId
 
-  try {
-    return await withAnonLocks(lockKeys, async () => {
-      const redisCfg = upstashRedisConfig()
-      if (redisCfg) {
-        const fresh = verifiedAnonId ? null : createSignedAnonId(signingSecret)
-        const targetAnonId = verifiedAnonId ?? fresh!.anonId
-        const result = await evalUpstashAnonQuota(
-          redisCfg,
-          [`studyinchina:anon:id:${targetAnonId}`, ipQuotaKey, ipDailyKey],
-          [
-            verifiedAnonId ? '1' : '0',
-            cleanCycleId,
-            action,
-            String(ANON_MAX_EVALS_PER_CYCLE),
-            String(ANON_MAX_CHATS_PER_CYCLE),
-            String(ANON_DAILY_IP_UNLOCK_CAP),
-            String(ANON_ID_TTL_SECONDS),
-            String(ANON_IP_TTL_SECONDS),
-          ],
-        )
-
-        if (result[0] === 'DENY') {
-          return {
-            allowed: false,
-            status: 402,
-            body: {
-              error: 'otp_required',
-              code: 'otp_required',
-              remainingFree: 0,
-              unlockedCycleId: result[1] || null,
-            },
-          }
-        }
-
-        if (result[0] === 'RATE_LIMITED') {
-          return {
-            allowed: false,
-            status: 429,
-            body: { error: 'rate_limited', code: 'rate_limited' },
-          }
-        }
-
-        if (result[1] === '1' && fresh) {
-          return {
-            allowed: true,
-            tier: 'anon',
-            anonCookieValue: fresh.cookieValue,
-            setCookieHeader: buildAnonSetCookieHeader(fresh.cookieValue),
-            remainingFree: 0,
-          }
-        }
-
-        return {
-          allowed: true,
-          tier: 'anon',
-          remainingFree: 0,
-        }
-      }
-
-      if (verifiedAnonId) {
-        const [stateRaw, ipStateRaw] = await Promise.all([
-          getAnonQuotaState(verifiedAnonId),
-          getAnonQuotaState(ipQuotaKey),
-        ])
-        const state = stateRaw ?? emptyAnonQuotaState()
-        const ipState = ipStateRaw ?? emptyAnonQuotaState()
-
-        if (state.unlockedCycleId !== null && state.unlockedCycleId !== cleanCycleId) {
-          return {
-            allowed: false,
-            status: 402,
-            body: {
-              error: 'otp_required',
-              code: 'otp_required',
-              remainingFree: 0,
-              unlockedCycleId: state.unlockedCycleId,
-            },
-          }
-        }
-
-        const shouldMergeIpState = ipState.unlockedCycleId === cleanCycleId
-        const effectiveState: AnonQuotaState = shouldMergeIpState
-          ? {
-              unlockedCycleId: state.unlockedCycleId ?? ipState.unlockedCycleId,
-              evalCount: Math.max(state.evalCount, ipState.evalCount),
-              chatCount: Math.max(state.chatCount, ipState.chatCount),
-            }
-          : state
-
-        if (!isAnonCycleActionAllowed(effectiveState, cleanCycleId, action)) {
-          return {
-            allowed: false,
-            status: 402,
-            body: {
-              error: 'otp_required',
-              code: 'otp_required',
-              remainingFree: 0,
-              unlockedCycleId: effectiveState.unlockedCycleId,
-            },
-          }
-        }
-
-        if (state.unlockedCycleId === null) {
-          const dailyUnlocks = await incrementAnonIpDailyUnlocks(hashedIp, dateKey)
-          if (dailyUnlocks > ANON_DAILY_IP_UNLOCK_CAP) {
-            return {
-              allowed: false,
-              status: 429,
-              body: { error: 'rate_limited', code: 'rate_limited' },
-            }
-          }
-        }
-
-        const updated = nextAnonQuotaState(effectiveState, cleanCycleId, action)
-        const shouldSyncIpState = ipState.unlockedCycleId === null || ipState.unlockedCycleId === cleanCycleId
-        await Promise.all([
-          saveAnonQuotaState(verifiedAnonId, updated),
-          ...(shouldSyncIpState ? [saveAnonQuotaState(ipQuotaKey, updated)] : []),
-        ])
-        return {
-          allowed: true,
-          tier: 'anon',
-          remainingFree: 0,
-        }
-      }
-
-      // No valid signed anon cookie (e.g. first visit or cookie-dropping client):
-      // Track strictly by hashed IP + date, and issue a signed anon cookie on 1st unlock.
-      const ipState = (await getAnonQuotaState(ipQuotaKey)) ?? emptyAnonQuotaState()
-
-      if (!isAnonCycleActionAllowed(ipState, cleanCycleId, action)) {
-        return {
-          allowed: false,
-          status: 402,
-          body: {
-            error: 'otp_required',
-            code: 'otp_required',
-            remainingFree: 0,
-            unlockedCycleId: ipState.unlockedCycleId,
-          },
-        }
-      }
-
-      const isFirstUnlock = ipState.unlockedCycleId === null
-      if (isFirstUnlock) {
-        const dailyUnlocks = await incrementAnonIpDailyUnlocks(hashedIp, dateKey)
-        if (dailyUnlocks > ANON_DAILY_IP_UNLOCK_CAP) {
-          return {
-            allowed: false,
-            status: 429,
-            body: { error: 'rate_limited', code: 'rate_limited' },
-          }
-        }
-      }
-
-      const updated = nextAnonQuotaState(ipState, cleanCycleId, action)
-      if (isFirstUnlock) {
-        const { anonId, cookieValue } = createSignedAnonId(signingSecret)
-        await Promise.all([
-          saveAnonQuotaState(ipQuotaKey, updated),
-          saveAnonQuotaState(anonId, updated),
-        ])
-        return {
-          allowed: true,
-          tier: 'anon',
-          anonCookieValue: cookieValue,
-          setCookieHeader: buildAnonSetCookieHeader(cookieValue),
-          remainingFree: 0,
-        }
-      }
-
-      await saveAnonQuotaState(ipQuotaKey, updated)
-      return {
-        allowed: true,
-        tier: 'anon',
-        remainingFree: 0,
-      }
-    })
-  } catch {
-    return {
-      allowed: false,
-      status: 503,
-      body: { error: 'unavailable', code: 'unavailable' },
+    if (lease.distributed) {
+      const keys = [`studyinchina:anon:id:${targetId}`, ipKey, `studyinchina:anon:ip-ids:${hashedIp}:${dateKey}`]
+      const args = [
+        id ? '1' : '0', cycleId, action,
+        String(ANON_MAX_EVALS_PER_CYCLE), String(ANON_MAX_CHATS_PER_CYCLE), String(ANON_DAILY_IP_UNLOCK_CAP),
+        String(ANON_ID_TTL_SECONDS), String(ANON_IP_TTL_SECONDS),
+      ]
+      const check = await evalUpstashAnonQuota(lease, keys, args, 'check')
+      if (!check.allowed) return check
+      const value = await generate()
+      const committed = await evalUpstashAnonQuota(lease, keys, args, 'commit')
+      if (!committed.allowed) return committed
+      return { allowed: true, value, anonCookieValue: committed.issueCookie ? fresh?.cookieValue : undefined }
     }
-  }
+
+    // Local-only fallback. The daily IP abuse limit continues to count attempts.
+    const ipState = (await getAnonQuotaState(ipKey)) ?? emptyAnonQuotaState()
+    const own = id ? (await getAnonQuotaState(id)) ?? emptyAnonQuotaState() : ipState
+    if (own.unlockedCycleId && own.unlockedCycleId !== cycleId) return otpRequired(own.unlockedCycleId)
+    const effective = id && ipState.unlockedCycleId === cycleId
+      ? {
+          unlockedCycleId: cycleId,
+          evalCount: Math.max(own.evalCount, ipState.evalCount),
+          chatCount: Math.max(own.chatCount, ipState.chatCount),
+        }
+      : own
+    if (!isAnonCycleActionAllowed(effective, cycleId, action)) return otpRequired(effective.unlockedCycleId)
+    const first = !own.unlockedCycleId
+    if (first && await incrementAnonIpDailyUnlocks(hashedIp, dateKey) > ANON_DAILY_IP_UNLOCK_CAP) return busy()
+    const value = await generate()
+    if (!await ownsEvaluationLease(lease)) return busy()
+    const next = nextAnonQuotaState(effective, cycleId, action)
+    if (id || first) await saveAnonQuotaState(targetId, next)
+    if (!ipState.unlockedCycleId || ipState.unlockedCycleId === cycleId) await saveAnonQuotaState(ipKey, next)
+    return { allowed: true, value, anonCookieValue: first ? fresh?.cookieValue : undefined }
+  }) ?? busy()
 }

@@ -83,6 +83,8 @@ describe('detail-page canonical and locale hardening', () => {
         params: Promise.resolve({ locale, slug: ALIAS_SLUG }),
       })
       const { container, unmount } = render(page)
+      expect(container.querySelector('a[href="/' + locale + '/match?school=' + CANONICAL_SLUG + '#match-filters"]')).toBeTruthy()
+      expect(container.querySelector('#admissions-now')?.textContent).toBeTruthy()
       const detailLink = container.querySelector<HTMLAnchorElement>(
         `a[href="/${locale}/scholarships/${SCHOLARSHIP_SLUG}"]`,
       )

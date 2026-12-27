@@ -4,6 +4,7 @@ import { mockMapTiles } from './map-fixture'
 test.beforeEach(async ({ page }) => { await mockMapTiles(page) })
 import { TODAY, directoryData, rawData, readPublicProgramIds } from './catalog-fixture'
 import { isCurrentVerifiedRecord } from '../../src/lib/data/freshness'
+import { getApplicationState } from '../../src/lib/data/admission'
 import { getProgramDisplayDetails } from '../../src/lib/data/program-details'
 import { getProgramDetails } from '../../src/lib/data/program-detail-enrichment'
 import {
@@ -13,7 +14,8 @@ import {
 } from '../../src/i18n/release-announcement'
 import { isIndexableProgram } from '../../src/lib/seo/indexability'
 import { selectDetailedPublicPrograms } from '../../src/lib/data/public-program-quality'
-import { localize } from '../../src/lib/data/format'
+import { localize, localizeProgramText } from '../../src/lib/data/format'
+import { languageConditionText } from '../../src/lib/match-requirements'
 
 const locales = ['en', 'zh', 'ru', 'de', 'fr', 'es'] as const
 const coreRoutes = ['', 'universities', 'programs', 'scholarships', 'cities', 'guides'] as const
@@ -202,14 +204,35 @@ test('reviewed public programs expose their exact current annual core and offici
     expect(response?.ok(), program.slug).toBe(true)
     await expect(page.getByRole('heading', { level: 1 })).toContainText(localize(program.name, 'en'))
     for (const cycle of cycles) {
-      expect(cycle.eligibility?.length).toBeGreaterThan(0)
-      expect(cycle.languageRequirements?.length).toBeGreaterThan(0)
-      expect(cycle.applyUrl).toBeTruthy()
-      const track = page.locator(`[data-track-cycle="${cycle.id}"]`)
+      // An unscoped single-language programme keeps common terms on its
+      // programme page. Never substitute them for missing annual track facts.
+      const scoped = Boolean(cycle.teachingLanguage || cycle.applicationRound)
+      if (!scoped) {
+        expect(program.teachingLanguages, cycle.id).toHaveLength(1)
+        expect(cycles, program.id).toHaveLength(1)
+      }
+      const eligibility = scoped ? cycle.eligibility : getProgramDisplayDetails(program)?.eligibility
+      const language = scoped ? cycle.languageRequirements : program.languageRequirements
+      const applyUrl = scoped ? cycle.applyUrl : program.applyUrl
+      expect(eligibility?.length, cycle.id).toBeGreaterThan(0)
+      expect(language?.length, cycle.id).toBeGreaterThan(0)
+      expect(applyUrl, cycle.id).toBeTruthy()
+      const track = page.locator(scoped ? `[data-track-cycle="${cycle.id}"]` : '[data-program-detail]')
       await expect(track).toContainText(cycle.academicYear)
-      for (const requirement of cycle.languageRequirements!) await expect(track).toContainText(requirement.test)
-      for (const condition of cycle.eligibility!) if (condition.en) await expect(track).toContainText(condition.en)
-      await expect(track.getByRole('link', { name: /Apply on official site/ })).toHaveAttribute('href', cycle.applyUrl!)
+      for (const requirement of language!) {
+        const expected = languageConditionText(requirement.test, requirement.minimum ? localizeProgramText(requirement.minimum, 'en') : null)
+        expect(expected.trim().length, cycle.id).toBeGreaterThan(0)
+        await expect(track).toContainText(expected)
+      }
+      for (const condition of eligibility!) if (condition.en) await expect(track).toContainText(condition.en)
+      const state = getApplicationState(cycle, TODAY)
+      const submit = track.getByRole('link', { name: /Apply on official site/ })
+      if (state === 'open' || state === 'rolling') {
+        await expect(submit).toHaveAttribute('href', applyUrl!)
+        await expect(submit).toHaveAttribute('data-growth-event', 'official_open')
+      } else {
+        await expect(submit).toHaveCount(0)
+      }
       if (cycle.closesOn) await expect(track.locator(`time[datetime="${cycle.closesOn}"]`).first()).toBeVisible()
     }
     await expect(page.getByRole('link', { name: /Official source/ }).first()).toHaveAttribute('href', program.programUrl)

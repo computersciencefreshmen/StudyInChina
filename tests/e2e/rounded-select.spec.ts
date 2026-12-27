@@ -13,9 +13,16 @@ test.beforeEach(async ({ page }) => {
 
 test('rounded ranking popup fits the viewport and supports keyboard selection', async ({ page }, testInfo) => {
   await page.goto('/en/universities', { waitUntil: 'domcontentloaded' })
-  const toggle = page.getByTestId('mobile-filter-toggle')
-  if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) !== 'true') {
+  if (testInfo.project.use.isMobile) {
+    const form = page.getByRole('search')
+    const toggle = form.getByTestId('mobile-filter-toggle')
+    const drawer = form.getByTestId('collapsible-filter-drawer')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(drawer).toBeHidden()
+    await expect(drawer.locator('[role="combobox"][name="arwuRankMax"]')).toBeEnabled()
     await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(drawer).toBeVisible()
   }
   const field = page.getByRole('combobox', { name: 'ShanghaiRanking (ARWU)', exact: true })
   await expect(field).toBeVisible()

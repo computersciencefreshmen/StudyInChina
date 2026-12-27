@@ -1,10 +1,11 @@
 import 'server-only'
+import { publishedCountryLocales, type CountryTrackLocale } from './locales'
 
 import { isCurrentOfficialReferenceTuition } from '@/lib/data/admission'
 import { getDeadlineUrgency, type DeadlineUrgency } from '@/lib/data/deadline-urgency'
 import { formatDate, formatTuition, localize } from '@/lib/data/format'
 import { degreeLabels } from '@/lib/data/labels'
-import { getCatalogData } from '@/lib/data/load'
+import { getCatalogData, getUnifiedCatalogData } from '@/lib/data/load'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { getMessages } from '@/i18n/messages'
 import { parseProgramCatalogFilters, selectProgramCatalogItems } from '@/lib/program-catalog'
@@ -107,7 +108,7 @@ export const ALL_COUNTRY_SLUGS = [
 ] as const
 export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
 export type CountryTrackSlug = SeaCountrySlug
-export type CountryTrackLocale = 'en' | 'ru'
+export type { CountryTrackLocale } from './locales'
 
 export function isSeaCountrySlug(value: string): value is SeaCountrySlug {
   return (ALL_COUNTRY_SLUGS as readonly string[]).includes(value)
@@ -116,7 +117,7 @@ export function isSeaCountrySlug(value: string): value is SeaCountrySlug {
 export function getAllowedLocalesForCountrySlug(
   slug: CountryTrackSlug,
 ): readonly CountryTrackLocale[] {
-  return slug === 'russia' ? (['en', 'ru'] as const) : (['en'] as const)
+  return publishedCountryLocales(slug)
 }
 
 export function isCountryLocaleAllowed(
@@ -985,7 +986,7 @@ export async function getSeaCountryTrackData(
   today: string,
   locale: CountryTrackLocale = 'en',
 ): Promise<SeaCountryTrackData> {
-  const [data, feed] = await Promise.all([getCatalogData(), getProgramFeedIndex()])
+  const [data, feed, directory] = await Promise.all([getCatalogData(), getProgramFeedIndex(), getUnifiedCatalogData(today)])
   const messages = getMessages(locale)
   const releaseDate = getDataReleaseDate(data)
   const citiesById = new Map(data.cities.map((c) => [c.id, c]))
@@ -1154,12 +1155,13 @@ export async function getSeaCountryTrackData(
       }
     })
 
-  const revision = unifiedCatalogRevision(data, feed.revision, today)
-  const projection = combineProgramRecords(data, feed.programs, today, revision)
+  const revision = unifiedCatalogRevision(directory, feed.revision, today)
+  const projection = combineProgramRecords(directory, feed.programs, today, revision)
   const collectedEnglish = projection.items.filter(
     (item): item is CollectedProgramItem =>
       'collected' in item
       && item.languages.includes('English')
+      && item.sourceDeclared?.applicationState !== 'closed'
       && /\b(business|computer|engineering|mbbs|medicine|economics|trade|chinese)\b/i.test(
         item.collected.name,
       ),

@@ -27,6 +27,7 @@ import {
   SUPPLEMENTAL_OFFICIAL_PROGRAMS,
   SUPPLEMENTAL_OFFICIAL_SOURCES,
 } from './supplemental-official-programs'
+import { currentProgramGuide } from './current-program-guide'
 
 const EMPTY_IDENTITIES = Object.freeze([]) as unknown as IdentityAcceptance[]
 const EMPTY_FIELD_EVIDENCE = Object.freeze([]) as unknown as FieldVerification[]
@@ -414,7 +415,7 @@ export function selectUnifiedOfficialBundle(
         )
       : program
     programs.push(enrichProgramMetadata({
-      ...mergedProgram,
+      ...currentProgramGuide(mergedProgram, data.sources, today),
       lifecycleState,
       needsRefresh: isNeedsRefreshRecord(program, today),
     }, universitiesById.get(program.universityId)))

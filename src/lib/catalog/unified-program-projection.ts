@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { DataBundle } from '../data/types'
 import { buildCollectedUniversityResolver } from '../data/university-aliases'
+import { isRucBbaListing, rucBba } from '../data/ruc-global-bba'
 import { parseProgramCatalogFilters, selectProgramCatalogItems } from '../program-catalog'
 import { programWithdrawalReason } from '../program-publication-policy.mjs'
 import { publicThirdPartyProgram } from '../third-party-public'
@@ -83,12 +84,19 @@ export function combineProgramRecords(data: DataBundle, captured: ThirdPartyProg
 
     let matchedOfficial: ReviewedProgramItem | undefined
     if (university && degree && languages.length > 0) {
+      if (university.id === rucBba.universityId && degree === 'bachelor' && isRucBbaListing(record)
+        && languages.length === 1 && languages[0] === 'English') {
+        const candidates = reviewedByIdentity.get([university.id, 'global bba program', degree].join('\0'))
+        matchedOfficial = candidates?.find(candidate => candidate.program.id === rucBba.programId
+          && candidate.program.sourceIds.includes('src-ruc-bba-overview-20261227')
+          && compatibleLanguages(candidate.program.teachingLanguages, languages))
+      }
       for (const nameKey of collectedProgramNameKeys(record)) {
+        if (matchedOfficial) break
         const candidates = reviewedByIdentity.get(`${university.id}\0${nameKey}\0${degree}`)
         matchedOfficial = candidates?.find((candidate) =>
           compatibleLanguages(candidate.program.teachingLanguages, languages),
         )
-        if (matchedOfficial) break
       }
     }
     if (matchedOfficial) {

@@ -4,6 +4,7 @@ import { compareCatalogPrograms, getCatalogDirectoryService, getCatalogUnifiedSe
 import { resolveUnifiedProgram } from '@/lib/unified-programs'
 import { publicThirdPartyProgram } from '@/lib/third-party-public'
 import { getTodayDate } from '@/lib/data/freshness'
+import { isPublicVerifiedRecord } from '@/lib/data/publication'
 import {
   handleCatalogRequest,
   InvalidQueryError,
@@ -54,6 +55,12 @@ export function GET(request: Request) {
         }
         let item = service.comparePrograms([resolved.item.program.id]).data.items[0]
         if (!item) {
+          // The discovery catalog can retain a name after its evidence expires.
+          // An old bookmark or an alias must not restore withdrawn facts.
+          if (resolved.item.program.needsRefresh || !isPublicVerifiedRecord(resolved.item.program, today)) {
+            missingIds.push(id)
+            continue
+          }
           unifiedService ??= await getCatalogUnifiedService()
           item = unifiedService.comparePrograms([resolved.item.program.id]).data.items[0]
         }

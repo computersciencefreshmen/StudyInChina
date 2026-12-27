@@ -16,10 +16,7 @@ import type {
   Program,
   University,
 } from '@/lib/data/types'
-import {
-  readCatalogListCursorPageIndex,
-  validatedCatalogCursorHistory,
-} from '@/lib/catalog/list-cursor'
+import { currentDirectoryPage } from '@/lib/catalog/list-cursor'
 import type { CatalogProgramListQuery, CatalogRepository } from '@/lib/catalog/types'
 
 export const PROGRAM_CATALOG_PAGE_SIZE = 24
@@ -421,25 +418,15 @@ function repositoryProgramResult(
 /**
  * Repository-backed request path. Only a locally indexed opaque cursor can
  * select a later page. Bare page numbers and legacy cursors fail closed to
- * page one, so every request performs exactly one bounded Repository call.
+ * page one. Only an expired cursor can require a second bounded read.
  */
 export async function queryProgramCatalogRepository(
   repository: CatalogRepository,
   filters: ProgramCatalogFilters,
   today: string,
 ): Promise<ProgramCatalogResult> {
-  let cursor = filters.cursor || undefined
-  const cursorPageIndex = cursor
-    ? readCatalogListCursorPageIndex(cursor, 'programs')
-    : null
-  if (cursorPageIndex === null) cursor = undefined
-  const history = cursor
-    ? validatedCatalogCursorHistory(cursor, filters.cursorHistory, cursorPageIndex)
-    : []
-  const page = cursor && cursorPageIndex !== null ? cursorPageIndex : 1
-
-  const result = await repository.listPrograms(
-    repositoryProgramQuery(filters, today, cursor),
+  const { result, cursor, page, history } = await currentDirectoryPage(
+    'programs', filters, token => repository.listPrograms(repositoryProgramQuery(filters, today, token)),
   )
   return repositoryProgramResult(result, filters, page, cursor, history)
 }

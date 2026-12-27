@@ -14,6 +14,9 @@ import { matchOpportunity } from '@/lib/student-matching'
 import { reviewedCatalogueAt } from './reviewed-release-snapshot'
 
 const day = '2026-12-03', bundle = loadMaintenanceBundle(process.cwd())
+// Replay the December release as it shipped. The live Accounting parent was
+// reviewed again for autumn after this snapshot's evaluation day.
+const springBundle = reviewedCatalogueAt('4585bab707834188cf153d93f4ef079cf23b9395')
 const ids = Object.keys(review.programmeEvidence), oldId = 'program-jiangsu-university-business-administration-master'
 const cycleIds = new Set(fieldReceipt.accepted.map(item => item.recordId).filter(id => id.startsWith('cycle-')))
 const path = 'quality/maintenance/batches/ujs-spring-five-reviewed-20261203/field-receipt.json'
@@ -42,7 +45,7 @@ describe('five Jiangsu English Spring 2027 master scopes', () => {
       expect(a.originalSha256).toBe(a.readbackSha256)
       expect(a.originalBytes).toBe(a.readbackBytes)
     }
-    const directory = getPublicCatalogSnapshot(bundle, day).directory
+    const directory = getPublicCatalogSnapshot(springBundle, day).directory
     expect(directory.programs.filter(p => ids.includes(p.id))).toHaveLength(5)
     const cycles = directory.admissionCycles.filter(c => cycleIds.has(c.id))
     expect(cycleIds.size).toBe(5)
@@ -58,7 +61,7 @@ describe('five Jiangsu English Spring 2027 master scopes', () => {
   })
 
   it('keeps strict score OR, conflicting document scopes and supervisor sequence visible without automatic eligibility decisions', () => {
-    const directory = getPublicCatalogSnapshot(bundle, day).directory
+    const directory = getPublicCatalogSnapshot(springBundle, day).directory
     const matches = studentMatchCatalog(directory, 'en', day).filter(r => cycleIds.has(r.cycleId))
     expect(matches).toHaveLength(5)
     expect(review.commonEvidence.supervisorSequence.quote).toContain('first, the academic review')

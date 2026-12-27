@@ -30,6 +30,7 @@ import {
   getDirectComparisonRows,
 } from '@/i18n/collections'
 import { getPricingPageCopy, getRefundPageCopy, getTermsPageCopy } from '@/i18n/pricing-terms'
+import { getUnifiedCatalogData } from '@/lib/data/load'
 import { studentWorkspaceCopy } from '@/i18n/student-workspace'
 import {
   studentBillingAndReminderPrivacy,
@@ -258,19 +259,20 @@ describe('Sprint 3 Editorial Acceptance — 6-Locale Copy, OTP Email, Modals & P
     }
   })
 
-  it('renders /pricing across all 6 locales with 305 universities, zero stiff phrases, direct checkout buttons, and Paddle MoR compliance', async () => {
+  it('renders /pricing across all 6 locales with the public school count, direct checkout buttons, and Paddle MoR compliance', async () => {
+    const count = (await getUnifiedCatalogData()).universities.length
     for (const locale of launchLocales) {
-      const pricingCopy = getPricingPageCopy(locale)
+      const pricingCopy = getPricingPageCopy(locale, count)
       for (const { path: fieldPath, text } of collectStrings(pricingCopy)) {
         assertNoStiffPhrases(text, `getPricingPageCopy(${locale}).${fieldPath}`)
       }
-      expect(pricingCopy.freeTier.features[0], `${locale} freeTier.features[0]`).toContain('305')
+      expect(pricingCopy.freeTier.features[0], `${locale} freeTier.features[0]`).toContain(String(count))
 
       const markup = renderToStaticMarkup(
         await PricingPage({ params: Promise.resolve({ locale }) }),
       )
       assertNoStiffPhrases(markup, `PricingPage(${locale}) SSR`)
-      expect(markup).toContain('305')
+      expect(markup).toContain(`data-public-schools="${count}"`)
       expect(markup).toMatch(/Paddle\.com Market Limited\s*[(（]Paddle\.com[)）]/)
       if (locale === 'en') {
         expect(markup).toContain('Paddle.com Market Limited (Paddle.com)')

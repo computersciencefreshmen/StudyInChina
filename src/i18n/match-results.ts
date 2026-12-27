@@ -129,8 +129,8 @@ const copy: Record<LaunchLocale, Copy> = {
     degreePromptDetail: 'Your results currently mix degree levels.',
     confirmedHeading: n => `Confirmed matches (${n})`,
     moreConfirmedHeading: n => `More confirmed matches (${n})`,
-    topFiveHeading: 'Top 5 curated recommendations',
-    topFiveHint: 'Diversified across top-matching universities based on your background, ranking prestige, and official availability.',
+    topFiveHeading: 'Programs to review',
+    topFiveHint: 'Up to five suggestions. Check each source before relying on dates, fees or eligibility.',
     rankOrderBadge: pos => `#${pos} Pick`,
     whyTags: {
       'rank-top50': 'Top 50 global',
@@ -251,8 +251,8 @@ const copy: Record<LaunchLocale, Copy> = {
     degreePrompt: '选择目标学位，推荐会更精准', degreePromptDetail: '当前结果包含不同学位层次的项目。',
     confirmedHeading: n => `已确认满足（共 ${n} 个）`,
     moreConfirmedHeading: n => `更多已确认满足项目（${n} 个）`,
-    topFiveHeading: '精选 Top 5 推荐项目',
-    topFiveHint: '综合你的学历背景、高校学术声誉与官方招生状态，跨校精选 5 所匹配度最高的院校与项目。',
+    topFiveHeading: '候选项目',
+    topFiveHint: '优先展示最多五项。请按来源逐项核对截止日期、费用和申请资格。',
     rankOrderBadge: pos => `推荐 #${pos}`,
     whyTags: {
       'rank-top50': '全球前 50 名校',
@@ -374,8 +374,8 @@ const copy: Record<LaunchLocale, Copy> = {
     degreePrompt: 'Выберите степень, чтобы уточнить подбор', degreePromptDetail: 'Сейчас в списке программы разных уровней.',
     confirmedHeading: n => `Подтверждённые совпадения (${n})`,
     moreConfirmedHeading: n => `Другие подтверждённые программы (${n})`,
-    topFiveHeading: 'Топ-5 подобранных рекомендаций',
-    topFiveHint: 'Разные ведущие вузы с учётом вашего академического профиля, рейтинга и доступности приёма.',
+    topFiveHeading: 'Программы для проверки',
+    topFiveHint: 'До пяти вариантов. Уточните сроки, стоимость и условия приёма в первоисточниках.',
     rankOrderBadge: pos => `Выбор #${pos}`,
     whyTags: {
       'rank-top50': 'Топ-50 мира',

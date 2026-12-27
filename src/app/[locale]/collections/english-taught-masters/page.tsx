@@ -311,13 +311,13 @@ export default async function EnglishTaughtMastersCollectionPage({
               <td>
                 <div className={collectionStyles.cellStack}>
                   <span className={collectionStyles.cellMeta}>
-                    {lead.tuitionSourceText ?? ui.notAnnounced}
+                    <span data-nosnippet="">{lead.tuitionSourceText ?? ui.notAnnounced}</span>
                   </span>
                   {lead.durationSourceText ? (
                     <span className={collectionStyles.cellMuted}>{lead.durationSourceText}</span>
                   ) : null}
                   {lead.deadlineSourceText ? (
-                    <span className={collectionStyles.cellMuted}>{lead.deadlineSourceText}</span>
+                    <span data-nosnippet="" className={collectionStyles.cellMuted}>{lead.deadlineSourceText}</span>
                   ) : null}
                 </div>
               </td>

@@ -40,13 +40,13 @@ function expectSixLanguages(name: Partial<Record<typeof LOCALES[number], string>
   for (const locale of LOCALES) expect(name[locale]?.trim(), `${label}:${locale}`).toBeTruthy()
 }
 
-function expectCurrentOfficialEvidence(sourceIds: string[], label: string) {
+function expectCurrentOfficialEvidence(sourceIds: string[], label: string, reviewedOn = TODAY) {
   expect(sourceIds.length, label).toBeGreaterThan(0)
   for (const sourceId of sourceIds) {
     const source = sourceById.get(sourceId)
     expect(source, `${label}:${sourceId}`).toBeDefined()
     expect(source?.official, `${label}:${sourceId}`).toBe(true)
-    expect(source?.accessedAt, `${label}:${sourceId}`).toBe(TODAY)
+    expect(source?.accessedAt, `${label}:${sourceId}`).toBe(reviewedOn)
   }
 }
 
@@ -60,7 +60,8 @@ describe('decision-fact depth wave on 2026-08-25', () => {
       expect(program?.teachingLanguages, programId).toContain('English')
       expect(program?.applyUrl, programId).toBe('https://intlstudent.zju.edu.cn/')
       expectSixLanguages(program?.name ?? {}, programId)
-      expectCurrentOfficialEvidence(program?.sourceIds ?? [], programId)
+      // Annual program pages can move to a newer catalog. Check each program at its own review date.
+      expectCurrentOfficialEvidence(program?.sourceIds ?? [], programId, program?.verifiedAt)
 
       expect(cycle, programId).toMatchObject({
         status: expect.stringMatching(/^(verified|stale)$/u),

@@ -6,7 +6,7 @@ import scholarships from '../../content/data/scholarships.json'
 import sources from '../../content/data/sources.json'
 import universities from '../../content/data/universities.json'
 import { createJsonCatalogRepository } from '@/lib/catalog'
-import { getScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import { getPublicScholarshipEnrichment } from '@/lib/data/scholarship-notices'
 import { selectUnifiedOfficialBundle } from '@/lib/data/publication'
 import type { DataBundle, Scholarship } from '@/lib/data/types'
 import {
@@ -177,8 +177,19 @@ describe('server-side scholarship catalogue', () => {
     expect(filters.sort).toBe('default')
   })
 
-  it('merges expanded scholarships and filters/sorts across enriched degree, funding, and deadline fields', () => {
+  it('keeps new notices out of historical results while retaining prior published dates', () => {
     const today = '2026-12-19'
+    const unified = selectUnifiedOfficialBundle(data, today)
+    const filters = parseScholarshipCatalogFilters({ deadline: 'future', sort: 'deadline' })
+    const snapshot = queryScholarshipCatalog(unified, filters, today, 100)
+    const slugs = snapshot.items.map(({ scholarship }) => scholarship.slug)
+    expect(slugs).toContain('exp-csc-yes-china')
+    expect(slugs).not.toContain('exp-uni-985a-xmu-csc-high-level-postgrad')
+    expect(getPublicScholarshipEnrichment('schol-prov2027-shanghai-university-of-sport', today)).toBeNull()
+  })
+
+  it('merges expanded scholarships and filters/sorts across enriched degree, funding, and deadline fields', () => {
+    const today = '2026-12-27'
     const unified = selectUnifiedOfficialBundle(data, today)
 
     const all = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({}), today, 100)
@@ -194,7 +205,7 @@ describe('server-side scholarship catalogue', () => {
     const stipend = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({ funding: 'stipend', sort: 'stipend-desc' }), today, 100)
     expect(stipend.total).toBeGreaterThan(150)
     const stipends = stipend.items.map(({ scholarship }) => (
-      scholarship.coverage.stipendCnyPerMonth ?? getScholarshipEnrichment(scholarship.slug)?.stipendCnyPerMonth ?? 0
+      scholarship.coverage.stipendCnyPerMonth ?? getPublicScholarshipEnrichment(scholarship.slug, today)?.stipendCnyPerMonth ?? 0
     ))
     for (let i = 1; i < stipends.length; i++) {
       expect(stipends[i]!).toBeLessThanOrEqual(stipends[i - 1]!)
@@ -202,6 +213,7 @@ describe('server-side scholarship catalogue', () => {
 
     const futureDeadlines = queryScholarshipCatalog(unified, parseScholarshipCatalogFilters({ deadline: 'future', sort: 'deadline' }), today, 100)
     expect(futureDeadlines.total).toBeGreaterThanOrEqual(5)
+    expect(futureDeadlines.items.map(({ scholarship }) => scholarship.slug)).toContain('exp-uni-985a-xmu-csc-high-level-postgrad')
     expect(futureDeadlines.items.every(({ currentCycle }) => (
       currentCycle.deadline !== null && currentCycle.deadline >= today
     ))).toBe(true)

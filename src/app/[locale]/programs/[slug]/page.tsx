@@ -3,10 +3,11 @@ import { collectedDisplayName, officialDisplayName } from '@/lib/program-display
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { cookies } from 'next/headers'
-import { CollectedProgramDetail, ProgramSourceReferences } from '@/components/features/CollectedProgram'
+import { CollectedProgramDetail, ProgramSourceReferences, programSourceText } from '@/components/features/CollectedProgram'
 import { resolveUnifiedProgram } from '@/lib/unified-programs'
+import { cache } from 'react'
 import { connection } from 'next/server'
-import { AdmissionTrackCards } from '@/components/features/AdmissionTrackCards'
+import { AdmissionTrackCards, applicationStateLabels } from '@/components/features/AdmissionTrackCards'
 import { ApplicationSummaryCard } from '@/components/features/ApplicationSummaryCard'
 import { DataFreshnessPanel } from '@/components/features/DataFreshnessPanel'
 import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
@@ -19,11 +20,13 @@ import { SourceTransparency } from '@/components/features/SourceTransparency'
 import { OfficialFieldSources } from '@/components/features/OfficialFieldSources'
 import { Badge, Card, LinkButton, PageHero, SectionHeading, VerificationBadge } from '@/components/ui'
 import { indexedLocales } from '@/i18n/config'
+import { ProgramExample } from '@/components/features/ProgramExample'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getDecisionExperienceCopy } from '@/i18n/decision-experience'
 import { formatNeedsRefreshNotice, getLifecycleCopy } from '@/i18n/lifecycle'
 import { getEntitlements } from '@/lib/billing/entitlements'
 import { classifyProgramField } from '@/lib/data/fields'
+import { programMatchHref } from '@/lib/cases/program-intent'
 import { officialReferenceTuitionCopy } from '@/i18n/tuition-reference'
 import { getMessages } from '@/i18n/messages'
 import { getApplicationState, isCurrentOfficialReferenceTuition, selectAdmissionCycle } from '@/lib/data/admission'
@@ -37,11 +40,14 @@ import { selectUnifiedProgramForDetail, type UnifiedProgramDetailResult } from '
 import type { DataBundle } from '@/lib/data/types'
 import { getProgramReplacementSlug, isWithdrawnProgramRouteSlug } from '@/lib/program-lifecycle-redirects'
 import { getProgramDetails } from '@/lib/data/program-detail-enrichment'
-import { getProgramCycleDisplayDetails } from '@/lib/data/program-details'
+import { getProgramCycleDisplayDetails, getProgramDisplayDetails } from '@/lib/data/program-details'
 import { localizeProgramSource, programSourceHref } from '@/lib/data/program-source-labels'
+import { languageConditionText } from '@/lib/match-requirements'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
 import { isIndexableProgram } from '@/lib/seo/indexability'
+import { admissionSummary, withOptionalDetail } from '@/lib/seo/admission-summary'
+import { collectedProgramNotice } from '@/lib/data/university-notices'
 import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale, siteUrl } from '@/lib/site'
 import { loadStudentSession, studentWorkspaceConfigured } from '@/lib/student-account'
@@ -80,6 +86,11 @@ export function generateStaticParams() {
   return indexedLocales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
+// A single request must publish a consistent title, robots policy and body,
+// including when the remote detail service times out.
+const loadListing = cache(async (slug: string, today: string) =>
+  resolveUnifiedProgram(slug, today, await loadProgramBundle(today), { allowSummary: true }))
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   // Evaluate publication and admission dates for this request, not a cached build day.
   await connection()
@@ -91,13 +102,29 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const today = getTodayDate()
   const detail = await loadUnifiedDetail(slug, today)
   if (!detail) {
-    const data = await loadProgramBundle(today)
-    const resolved = await resolveUnifiedProgram(slug, today, data)
+    const resolved = await loadListing(slug, today)
     if (resolved && 'collected' in resolved.item) {
       const record = resolved.item.collected
-      const displayName = await collectedDisplayName(record, locale)
+      const summaryOnly = resolved.item.detailState === 'summary'
+      const displayName = summaryOnly ? localizeProgramText(record.name, locale) : await collectedDisplayName(record, locale)
       const schoolName = resolved.item.university ? localize(resolved.item.university.name, locale) : record.schoolName
-      return pageMetadata(locale, `${displayName} · ${schoolName}`, displayName, `programs/${encodeURIComponent(resolved.canonical)}`)
+      const copy = programSourceText(locale)
+      const title = [displayName, schoolName].filter(Boolean).join(' · ')
+      const confirmations: Partial<Record<typeof locale, string>> = {
+        en: 'Check current fees and dates with the university.',
+        zh: '费用和申请时间请向校方核实。',
+        ru: 'Уточните стоимость и сроки в вузе.',
+      }
+      const label = confirmations[locale] ?? copy.notice
+      const summary = [title, record.provider, copy.collected].filter(Boolean).join(' · ')
+      const notice = collectedProgramNotice(resolved.item, locale, today)
+      const description = notice
+        ? withOptionalDetail(schoolName + ' · ' + notice.answer, label)
+        : withOptionalDetail(summary + (locale === 'zh' ? '。' : '.'), label)
+      return pageMetadata(locale, title, description,
+        `programs/${encodeURIComponent(resolved.canonical)}`, {
+          indexable: !summaryOnly && resolved.item.sourceDeclared?.applicationState !== 'closed',
+        })
     }
     return {}
   }
@@ -106,29 +133,43 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
   const { program, university, bundle } = detail
   const displayName = await officialDisplayName(program, university, locale)
-  const title = university
-    ? `${displayName} — ${localize(university.name, locale)}`
-    : displayName
+  const faculty = program.degreeLevel === 'doctorate' && getProgramDisplayDetails(program, today)?.faculty
+  const degreeText = degreeLabels(locale)[program.degreeLevel]
+  const heading = locale === 'en' && /^(?:MSc|MA|MBA|BSc|BA|PhD|MBBS)\b/i.test(displayName)
+    ? displayName : [displayName, degreeText].join(' · ')
+  const baseTitle = university
+    ? `${heading} — ${localize(university.name, locale)}`
+    : heading
+  const title = faculty ? `${baseTitle} · ${localize(faculty, locale)}` : baseTitle
 
   const uniName = university ? localize(university.name, locale) : ''
-  const degreeText = degreeLabels(locale)[program.degreeLevel]
+  const programLabel = faculty ? `${displayName} · ${localize(faculty, locale)}` : displayName
   const disciplineText = disciplineLabels(locale)[program.discipline]
   const langList = program.teachingLanguages.map((lang) => languageLabel(lang, locale)).join(' / ')
   const durationText = hasConfirmedProgramDuration(program)
     ? formatProgramDuration(program, locale, getMessages(locale).common.months)
     : ''
-  const metaDescription = locale === 'zh'
-    ? `${uniName ? `${uniName} ` : ''}${displayName}（${degreeText} · ${disciplineText}${langList ? ` · ${langList}` : ''}${durationText ? ` · ${durationText}` : ''}）— 查看官方招生要求、学费与申请时间。`
-    : `${uniName ? `${uniName} — ` : ''}${displayName}: ${degreeText} in ${disciplineText}${langList ? `, ${langList}` : ''}${durationText ? `, ${durationText}` : ''}. Verified official requirements, tuition & dates.`
+  const summary = [uniName, displayName, faculty && localize(faculty, locale), degreeText, disciplineText, langList, durationText]
+    .filter(Boolean).join(' · ')
+  const metaDescription = summary + ({
+    en: '. Check entry requirements, tuition and application dates with the university.',
+    zh: '。核对校方公布的招生条件、学费与申请时间。',
+    ru: '. Уточните условия поступления, стоимость и сроки подачи на сайте вуза.',
+    de: '. Voraussetzungen, Gebühren und Fristen bei der Hochschule prüfen.',
+    fr: '. Vérifiez les conditions, les frais et les dates auprès de l’université.',
+    es: '. Consulta los requisitos, las tasas y los plazos de la universidad.',
+  })[locale]
 
   const indexable = detail.lifecycle !== 'archived'
     && !detail.needsRefresh
     && isIndexableProgram(program, bundle.admissionCycles, today)
 
+  const current = selectAdmissionCycle(bundle.admissionCycles, program.id, today)
+  const facts = indexable && admissionSummary(locale, program, current, bundle.admissionCycles, today, uniName, programLabel)
   return pageMetadata(
     locale,
     title,
-    metaDescription,
+    facts ? facts.description : metaDescription,
     `programs/${program.slug}`,
     { indexable },
   )
@@ -165,10 +206,9 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const today = getTodayDate()
   const detail = await loadUnifiedDetail(slug, today)
   if (!detail) {
-    const data = await loadProgramBundle(today)
-    const resolved = await resolveUnifiedProgram(slug, today, data)
+    const resolved = await loadListing(slug, today)
     if (resolved && resolved.canonical !== slug) permanentRedirect(`/${locale}/programs/${encodeURIComponent(resolved.canonical)}`)
-    if (resolved && 'collected' in resolved.item) return <div data-program-revision={resolved.revision}><CollectedProgramDetail item={resolved.item} locale={locale} /></div>
+    if (resolved && 'collected' in resolved.item) return <div data-program-revision={resolved.revision}><CollectedProgramDetail item={resolved.item} locale={locale} today={today} /></div>
     notFound()
   }
 
@@ -190,14 +230,21 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const decisionCopy = getDecisionExperienceCopy(locale)
   const lifecycleCopy = getLifecycleCopy(locale)
   const displayName = await officialDisplayName(program, university, locale)
+  const fitHref = programMatchHref(locale, {
+    school: university?.slug, degree: program.degreeLevel, languages: program.teachingLanguages,
+    slug: program.slug, name: program.name.en || program.name.zh || displayName,
+    field: classifyProgramField(program),
+  })
 
   const realityCheck = getUniversityRealityCheck(university.slug) ?? (city ? getCityRealityCheck(city.slug) : null)
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const cycle = selectAdmissionCycle(data.admissionCycles, program.id, today)
   const hasScopedCycles = data.admissionCycles.some(item => item.programId === program.id && (item.teachingLanguage || item.applicationRound))
-  const enrichedDetails = getProgramDetails(program.slug, program.details)
+  // Keep the reviewed catalogue intact. Filling a partial record from the static
+  // copy would give older requirements the catalogue's newer verification date.
+  const fallback = !program.details && !program.supplementaryDetails ? getProgramDetails(program.slug) : undefined
   const details = getProgramCycleDisplayDetails(
-    enrichedDetails && enrichedDetails !== program.details ? { ...program, details: enrichedDetails } : program,
+    fallback ? { ...program, details: fallback } : program,
     cycle,
     today,
     hasScopedCycles,
@@ -281,15 +328,6 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     const partialApplicationState = cycle
       ? getApplicationState(cycle, today)
       : 'not-announced'
-    const partialApplicationStateLabels = {
-      open: messages.common.openNow,
-      upcoming: messages.programs.upcoming,
-      closed: messages.programs.applicationsClosed,
-      rolling: messages.programs.rolling,
-      'dates-published': messages.programs.datePublished,
-      'not-announced': messages.programs.notAnnounced,
-      'previous-cycle': messages.programs.previousCycle,
-    }
     const partialApplicationStateTones = {
       open: 'jade',
       upcoming: 'gold',
@@ -301,7 +339,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     } as const
     const partialApplicationStateLabel = program.status === 'stale'
       ? messages.common.stale
-      : partialApplicationStateLabels[partialApplicationState]
+      : applicationStateLabels(messages)[partialApplicationState]
     const partialApplicationStateTone = program.status === 'stale' ? 'warning' as const : partialApplicationStateTones[partialApplicationState]
     const partialTuitionPeriodLabels = {
       program: messages.programs.tuitionProgram,
@@ -323,14 +361,6 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
       && isCurrentVerifiedRecord(program, today) && Boolean(cycle && isCurrentVerifiedRecord(cycle, today))
       && (partialApplicationState === 'open' || partialApplicationState === 'rolling')
       && Boolean(applicationUrl)
-    const matchQuery = new URLSearchParams({
-      degree: program.degreeLevel,
-      field: classifyProgramField(program),
-      ...(program.teachingLanguages.length === 1 && (program.teachingLanguages[0] === 'English' || program.teachingLanguages[0] === 'Chinese')
-        ? { language: program.teachingLanguages[0] }
-        : {}),
-    })
-    const programMatchHref = `/${locale}/match?${matchQuery.toString()}`
     return <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
       <PageHero
@@ -342,11 +372,11 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
           {city ? <span> {'\u00b7'} {localize(city.name, locale)}</span> : null}
         </>}
         actions={<>{partialCanApply && applicationUrl
-          ? <a className="atlas-button atlas-button--primary atlas-button--medium" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
-          : <a className="atlas-button atlas-button--secondary atlas-button--medium" href={program.programUrl} target="_blank" rel="noreferrer">
+          ? <a className="atlas-button atlas-button--primary atlas-button--medium" data-growth-event="official_open" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
+          : <a className="atlas-button atlas-button--secondary atlas-button--medium" data-growth-event="official_open" href={program.programUrl} target="_blank" rel="noreferrer">
               {messages.common.officialSource} ↗
             </a>}
-          <LinkButton href={programMatchHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
+          <LinkButton href={fitHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
           <FavoriteButton programId={program.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
           <a className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a></>}
         meta={<VerificationBadge collection="programs" recordId={program.id}
@@ -364,9 +394,10 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
       />
       <div className="atlas-container">
         {lifecycleBanner}
+        <ProgramExample locale={locale} languages={program.teachingLanguages} degree={program.degreeLevel} name={program.name.en ?? displayName} slug={program.slug} />
         <DiscoveryNotice locale={locale} />
         <DataFreshnessPanel record={program} cycle={cycle} locale={locale} today={today} />
-        <AdmissionTrackCards program={program} cycles={data.admissionCycles} sources={data.sources} locale={locale} today={today} />
+        <AdmissionTrackCards inactive={isArchived || isCycleClosed || isNeedsRefresh} program={program} cycles={data.admissionCycles} sources={data.sources} locale={locale} today={today} />
       </div>
       <section className={`atlas-container atlas-section ${styles.layout}`} data-program-detail data-program-revision={resolved?.revision}>
         <div className={styles.main}>
@@ -417,8 +448,8 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
             ]}
             notice={partialReferenceTuition ? officialReferenceTuitionCopy(locale).notice : messages.common.authoritativeNotice}
             actions={partialCanApply && applicationUrl
-              ? <a className="atlas-button atlas-button--primary atlas-button--small" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
-              : <a className="atlas-button atlas-button--secondary atlas-button--small" href={program.programUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>}
+              ? <a className="atlas-button atlas-button--primary atlas-button--small" data-growth-event="official_open" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
+              : <a className="atlas-button atlas-button--secondary atlas-button--small" data-growth-event="official_open" href={program.programUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>}
           />
           <FollowUpdates locale={locale} targets={[{ kind: 'program', id: program.id, label: displayName }]} />
           {!isCycleClosed ? (
@@ -431,7 +462,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
               {sources.map((source) => {
                 const label = localizeProgramSource(source, university, locale)
                 return <li key={source.id}>
-                  <a href={programSourceHref(source, program)} target="_blank" rel="noreferrer">{label.title}{' \u2197'}</a>
+                  <a data-growth-event={source.official ? 'official_open' : undefined} href={programSourceHref(source, program)} target="_blank" rel="noreferrer">{label.title}{' \u2197'}</a>
                   <small>{label.publisher} {'\u00b7'} {formatDate(source.accessedAt, locale, '\u2014')}</small>
                 </li>
               })}
@@ -452,15 +483,6 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   }
 
   const applicationState = getApplicationState(cycle, today)
-  const applicationStateLabels = {
-    open: messages.common.openNow,
-    upcoming: messages.programs.upcoming,
-    closed: messages.programs.applicationsClosed,
-    rolling: messages.programs.rolling,
-    'dates-published': messages.programs.datePublished,
-    'not-announced': messages.programs.notAnnounced,
-    'previous-cycle': messages.programs.previousCycle,
-  }
   const applicationStateTones = {
     open: 'jade',
     upcoming: 'gold',
@@ -470,7 +492,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
     'not-announced': 'warning',
     'previous-cycle': 'neutral',
   } as const
-  const applicationStateLabel = applicationStateLabels[applicationState]
+  const applicationStateLabel = applicationStateLabels(messages)[applicationState]
   const isAcceptingApplications = !isArchived && !isCycleClosed && !isNeedsRefresh
     && isCurrentVerifiedRecord(program, today) && isCurrentVerifiedRecord(cycle, today)
     && (applicationState === 'open' || applicationState === 'rolling')
@@ -501,9 +523,13 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const evidenceBasis = cycle.evidenceBasis === 'recurring-official-rule'
     ? messages.programs.recurringRule
     : messages.programs.cycleSpecific
-  const requirements = (cycle.teachingLanguage || cycle.applicationRound ? cycle.languageRequirements ?? [] : program.teachingLanguages.length <= 1 ? program.languageRequirements : []).filter((item) => item.test !== 'other').map((item) => (
-    `${item.test}${item.minimum ? `: ${localizeProgramText(item.minimum, locale)}` : ''}`
-  ))
+  // Alternative proof (e.g. prior English-medium education) is often stored
+  // under "other". Keep the published wording, using the same formatter as tracks.
+  const requirements = (cycle.teachingLanguage || cycle.applicationRound
+    ? cycle.languageRequirements ?? []
+    : program.teachingLanguages.length === 1 ? program.languageRequirements : [])
+    .map(item => languageConditionText(item.test, item.minimum ? localizeProgramText(item.minimum, locale) : null))
+    .filter(Boolean)
   const sourceIds = new Set([...program.sourceIds, ...cycle.sourceIds])
   const sources = data.sources.filter((source) => sourceIds.has(source.id))
   const lastSourceCheckedAt = sources.map((source) => source.accessedAt).sort().at(-1)
@@ -514,6 +540,10 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const scholarships = data.scholarships.filter((item) => scholarshipAppliesToProgram(item, program))
 
   const canonicalProgramUrl = new URL(`/${locale}/programs/${program.slug}`, siteUrl).toString()
+  const currentFacts = !isArchived && !isCycleClosed && !isNeedsRefresh
+    && isCurrentVerifiedRecord(cycle, today) && isIndexableProgram(program, data.admissionCycles, today)
+  const datedIntake = currentFacts && (applicationState === 'open' || applicationState === 'upcoming'
+    || applicationState === 'dates-published' || applicationState === 'rolling')
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'EducationalOccupationalProgram',
@@ -525,25 +555,19 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
       url: university.officialUrl,
     },
     url: program.programUrl,
-    applicationStartDate: cycle.opensOn || undefined,
-    applicationDeadline: cycle.closesOn || undefined,
+    applicationStartDate: datedIntake ? cycle.opensOn || undefined : undefined,
+    applicationDeadline: datedIntake ? cycle.closesOn || undefined : undefined,
     educationalCredentialAwarded: details.qualification ? localize(details.qualification, locale) : undefined,
     timeToComplete: programIsoDuration(program),
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': canonicalProgramUrl,
+      inLanguage: locale,
+      citation: currentFacts ? sources.filter(source => source.official && source.accessedAt <= today)
+        .map(source => ({ '@type': 'CreativeWork', name: source.title, url: source.url })) : undefined,
       breadcrumb: breadcrumbJsonLd,
     },
   }
-
-  const verifiedMatchQuery = new URLSearchParams({
-    degree: program.degreeLevel,
-    field: classifyProgramField(program),
-    ...(program.teachingLanguages.length === 1 && (program.teachingLanguages[0] === 'English' || program.teachingLanguages[0] === 'Chinese')
-      ? { language: program.teachingLanguages[0] }
-      : {}),
-  })
-  const verifiedMatchHref = `/${locale}/match?${verifiedMatchQuery.toString()}`
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
@@ -557,11 +581,11 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
       </>}
       actions={<>
         {isAcceptingApplications && applicationUrl
-          ? <a className="atlas-button atlas-button--primary atlas-button--medium" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
-          : <a className="atlas-button atlas-button--secondary atlas-button--medium" href={program.programUrl} target="_blank" rel="noreferrer">
+          ? <a className="atlas-button atlas-button--primary atlas-button--medium" data-growth-event="official_open" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
+          : <a className="atlas-button atlas-button--secondary atlas-button--medium" data-growth-event="official_open" href={program.programUrl} target="_blank" rel="noreferrer">
           {messages.common.officialSource}{' \u2197'}
           </a>}
-        <LinkButton href={verifiedMatchHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
+        <LinkButton href={fitHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
         <FavoriteButton programId={program.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
         <a className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a>
       </>}
@@ -581,9 +605,10 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
 
     <div className="atlas-container">
       {lifecycleBanner}
+      <ProgramExample locale={locale} languages={program.teachingLanguages} degree={program.degreeLevel} name={program.name.en ?? displayName} slug={program.slug} />
       <DiscoveryNotice locale={locale} />
       <DataFreshnessPanel record={program} cycle={cycle} locale={locale} today={today} />
-        <AdmissionTrackCards program={program} cycles={data.admissionCycles} sources={data.sources} locale={locale} today={today} />
+        <AdmissionTrackCards inactive={isArchived || isCycleClosed || isNeedsRefresh} program={program} cycles={data.admissionCycles} sources={data.sources} locale={locale} today={today} />
     </div>
     <section className={`atlas-container atlas-section ${styles.layout}`} data-program-detail data-program-revision={resolved?.revision}>
       <div className={styles.main}>
@@ -692,8 +717,8 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
           ]}
           notice={referenceTuition ? officialReferenceTuitionCopy(locale).notice : messages.common.authoritativeNotice}
           actions={isAcceptingApplications && applicationUrl
-            ? <a className="atlas-button atlas-button--primary atlas-button--small" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
-            : <a className="atlas-button atlas-button--secondary atlas-button--small" href={program.programUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>}
+            ? <a className="atlas-button atlas-button--primary atlas-button--small" data-growth-event="official_open" href={applicationUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a>
+            : <a className="atlas-button atlas-button--secondary atlas-button--small" data-growth-event="official_open" href={program.programUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>}
         />
         <FollowUpdates locale={locale} targets={[{ kind: 'program', id: program.id, label: displayName }]} />
         {!isCycleClosed ? (
@@ -710,7 +735,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
             {sources.map((source) => {
               const label = localizeProgramSource(source, university, locale)
               return <li key={source.id}>
-                <a href={programSourceHref(source, program)} target="_blank" rel="noreferrer">{label.title} ↗</a>
+                <a data-growth-event={source.official ? 'official_open' : undefined} href={programSourceHref(source, program)} target="_blank" rel="noreferrer">{label.title} ↗</a>
                 <small>{label.publisher} · {formatDate(source.accessedAt, locale, '—')}</small>
               </li>
             })}

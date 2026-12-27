@@ -51,14 +51,14 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'No card required',
       features: [
-        'Full access to 305 Chinese universities, official links, deadlines, and scholarships',
+        'Full access to {schools} Chinese universities, official links, deadlines, and scholarships',
         'Local browser CV reading (on-device OCR) and baseline program matching',
         '1 anonymous AI Agent evaluation + 2 additional free evaluations after email sign-in',
         'No ads, no university commission kickbacks, and 1-click account export or deletion',
       ],
       cta: 'Start free matching',
     },
-    featuredBadge: 'Most popular · 100% upgrade credit',
+    featuredBadge: '180 days · Upgrade credit available',
     billingFactsTitle: 'How billing, taxes, and refunds work',
     billingFacts: [
       {
@@ -96,14 +96,14 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0 / ¥0',
       period: '无需绑定银行卡',
       features: [
-        '免费查询 305 所中国高校、官方招生入口、截止窗口与奖学金目录',
+        '免费查询 {schools} 所中国高校、官方招生入口、截止窗口与奖学金目录',
         '本机浏览器简历解析（内置本地 OCR，原始简历文件不上传第三方）',
         '免登录体验 1 次 + 邮箱验证码登录后再免费解锁 2 次 Atlas AI 深度评估',
         '零广告、零院校返佣，支持一键导出或彻底注销同步账户',
       ],
       cta: '免费开始匹配',
     },
-    featuredBadge: '最受欢迎 · 首单 100% 抵扣升级',
+    featuredBadge: '180 天 · 可使用升级抵扣',
     billingFactsTitle: '结算方式、税费与 14 天退款说明',
     billingFacts: [
       {
@@ -141,14 +141,14 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Без карты',
       features: [
-        'Полный доступ к 305 вузам Китая, официальным ссылкам, срокам и стипендиям',
+        'Полный доступ к {schools} вузам Китая, официальным ссылкам, срокам и стипендиям',
         'Локальное чтение резюме и OCR прямо в браузере без загрузки исходного файла',
         '1 оценка AI-агента без входа + ещё 2 бесплатные оценки после входа по коду email',
         'Без рекламы и комиссий вузов; удаление аккаунта и данных в один клик',
       ],
       cta: 'Начать бесплатно',
     },
-    featuredBadge: 'Популярный выбор · Зачёт 100% оплаты',
+    featuredBadge: '180 дней · Зачёт при переходе',
     billingFactsTitle: 'Оплата, налоги и возврат средств',
     billingFacts: [
       {
@@ -186,14 +186,14 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Keine Karte nötig',
       features: [
-        'Voller Zugriff auf 305 chinesische Hochschulen, offizielle Links, Fristen und Stipendien',
+        'Voller Zugriff auf {schools} chinesische Hochschulen, offizielle Links, Fristen und Stipendien',
         'Lokale Lebenslauf-Erkennung (OCR im Browser), Ihre Originaldatei bleibt auf Ihrem Gerät',
         '1 anonyme AI-Auswertung + 2 weitere kostenlose Auswertungen nach E-Mail-Code',
         'Keine Werbung, keine Hochschulprovisionen, jederzeit löschbares Konto',
       ],
       cta: 'Kostenlos starten',
     },
-    featuredBadge: 'Beliebteste Wahl · 100 % Anrechnung',
+    featuredBadge: '180 Tage · Gutschrift beim Upgrade',
     billingFactsTitle: 'Abrechnung, Steuern und 14-Tage-Erstattung',
     billingFacts: [
       {
@@ -231,14 +231,14 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Sans carte bancaire',
       features: [
-        'Accès complet à 305 universités chinoises, liens officiels, dates et bourses',
+        'Accès complet à {schools} universités chinoises, liens officiels, dates et bourses',
         'Lecture locale du CV (OCR sur appareil) : votre fichier reste sur votre navigateur',
         '1 évaluation IA sans compte + 2 évaluations gratuites après vérification par e-mail',
         'Zéro publicité, zéro commission universitaire, suppression du compte en un clic',
       ],
       cta: 'Commencer gratuitement',
     },
-    featuredBadge: 'Le plus choisi · Crédit 100 % déduit',
+    featuredBadge: '180 jours · Crédit de mise à niveau',
     billingFactsTitle: 'Paiement, taxes et remboursement sous 14 jours',
     billingFacts: [
       {
@@ -276,14 +276,14 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       price: '$0',
       period: 'Sin tarjeta',
       features: [
-        'Acceso total a 305 universidades chinas, enlaces oficiales, plazos y becas',
+        'Acceso total a {schools} universidades chinas, enlaces oficiales, plazos y becas',
         'Lectura local de CV (OCR en tu dispositivo) sin subir tu archivo original',
         '1 evaluación con Agente IA sin registro + 2 evaluaciones gratis tras verificar tu correo',
         'Sin anuncios ni comisiones universitarias; elimina tu cuenta con un clic',
       ],
       cta: 'Empezar gratis',
     },
-    featuredBadge: 'Más elegido · 100 % acumulable',
+    featuredBadge: '180 días · Crédito al cambiar de plan',
     billingFactsTitle: 'Pagos, impuestos y garantía de 14 días',
     billingFacts: [
       {
@@ -890,7 +890,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     selectorTitle: 'Choose your target university & program cycle',
     selectorSubtitle: 'Select one verified admissions cycle to unlock unlimited Atlas AI evaluations, prerequisite gap checks, and timeline exports for 180 days.',
     selectorClose: 'Close',
-    searchLabel: 'Search 305 Chinese universities',
+    searchLabel: 'Search {schools} Chinese universities',
     searchPlaceholder: 'Search by university or city (e.g. Tsinghua, Beijing)...',
     verifiedOnlyLabel: 'Only show universities with active verified cycles',
     universityCountTemplate: '{count} universities',
@@ -913,7 +913,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     checkoutSuccessBody: 'Your payment is confirmed and your account access has been updated. You can launch deep evaluations and readiness checklists immediately.',
     checkoutSuccessInstantBody: 'Your Season Pass upgrade is active immediately using your 100% Single-School Pack credit.',
     checkoutSuccessMatchCta: 'Open AI Match',
-    checkoutSuccessUniversitiesCta: 'Browse 305 universities',
+    checkoutSuccessUniversitiesCta: 'Browse {schools} universities',
     checkoutFallbackLinkLabel: 'Open Paddle checkout',
     checkoutErrorGeneric: 'Could not start checkout right now. Please try again in a moment.',
     otpCheckoutTitle: 'Sign in to complete checkout',
@@ -928,7 +928,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     selectorTitle: '选择目标大学与招生批次',
     selectorSubtitle: '选定 1 个已核验招生批次，即可解锁 180 天内不限次 Atlas AI 深度评估、门槛差距诊断与申请时间线导出。',
     selectorClose: '关闭',
-    searchLabel: '搜索 305 所中国高校',
+    searchLabel: '搜索 {schools} 所中国高校',
     searchPlaceholder: '输入学校或城市名称（如：清华、北京）…',
     verifiedOnlyLabel: '仅显示当前有已核验招生批次的高校',
     universityCountTemplate: '共 {count} 所高校',
@@ -951,7 +951,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     checkoutSuccessBody: '你的订单已确认，账户权益已同步刷新。现在即可前往进行深度项目评估与申请准备核查。',
     checkoutSuccessInstantBody: '已使用单校包 100% 余额抵扣并立即升级为 180 天申请季通行证。',
     checkoutSuccessMatchCta: '开始 AI 匹配评估',
-    checkoutSuccessUniversitiesCta: '浏览 305 所高校',
+    checkoutSuccessUniversitiesCta: '浏览 {schools} 所高校',
     checkoutFallbackLinkLabel: '前往 Paddle 安全结账页',
     checkoutErrorGeneric: '暂时无法拉起结账，请稍后重试。',
     otpCheckoutTitle: '验证邮箱以完成购买',
@@ -966,7 +966,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     selectorTitle: 'Выберите целевой вуз и набор программы',
     selectorSubtitle: 'Выберите 1 проверенный цикл поступления, чтобы открыть безлимитные оценки Atlas AI, проверку требований и экспорт сроков на 180 дней.',
     selectorClose: 'Закрыть',
-    searchLabel: 'Поиск среди 305 вузов Китая',
+    searchLabel: 'Поиск среди {schools} вузов Китая',
     searchPlaceholder: 'Название вуза или город (напр. Цинхуа, Пекин)…',
     verifiedOnlyLabel: 'Показывать только вузы с активными проверенными наборами',
     universityCountTemplate: 'Вузов: {count}',
@@ -989,7 +989,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     checkoutSuccessBody: 'Оплата подтверждена, а права доступа обновлены. Вы можете сразу переходить к глубокому AI-разбору и чек-листам.',
     checkoutSuccessInstantBody: 'Переход на Сезонный абонемент выполнен мгновенно с полным зачётом Пакета на 1 вуз.',
     checkoutSuccessMatchCta: 'Открыть AI-подбор',
-    checkoutSuccessUniversitiesCta: 'Смотреть 305 вузов',
+    checkoutSuccessUniversitiesCta: 'Смотреть {schools} вузов',
     checkoutFallbackLinkLabel: 'Открыть оплату Paddle',
     checkoutErrorGeneric: 'Не удалось открыть оплату. Попробуйте ещё раз через несколько секунд.',
     otpCheckoutTitle: 'Войдите для завершения оплаты',
@@ -1004,7 +1004,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     selectorTitle: 'Zielhochschule & Bewerbungsrunde wählen',
     selectorSubtitle: 'Wählen Sie eine geprüfte Bewerbungsrunde aus, um 180 Tage lang unbegrenzte Atlas-AI-Prüfungen, Anforderungs-Checks und Zeitplan-Exporte freizuschalten.',
     selectorClose: 'Schließen',
-    searchLabel: '305 chinesische Hochschulen durchsuchen',
+    searchLabel: '{schools} chinesische Hochschulen durchsuchen',
     searchPlaceholder: 'Nach Hochschule oder Stadt suchen (z. B. Tsinghua, Peking)…',
     verifiedOnlyLabel: 'Nur Hochschulen mit aktiven geprüften Runden anzeigen',
     universityCountTemplate: '{count} Hochschulen',
@@ -1027,7 +1027,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     checkoutSuccessBody: 'Ihre Zahlung wurde bestätigt und Ihr Konto aktualisiert. Sie können sofort mit den AI-Auswertungen und Checklisten starten.',
     checkoutSuccessInstantBody: 'Ihr Season-Pass-Upgrade wurde mit 100 % Anrechnung Ihres Einzelpakets sofort aktiviert.',
     checkoutSuccessMatchCta: 'AI-Match öffnen',
-    checkoutSuccessUniversitiesCta: '305 Hochschulen ansehen',
+    checkoutSuccessUniversitiesCta: '{schools} Hochschulen ansehen',
     checkoutFallbackLinkLabel: 'Paddle-Checkout öffnen',
     checkoutErrorGeneric: 'Der Checkout konnte gerade nicht gestartet werden. Bitte versuchen Sie es gleich noch einmal.',
     otpCheckoutTitle: 'Anmelden, um den Kauf abzuschließen',
@@ -1042,7 +1042,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     selectorTitle: 'Choisissez votre université et session cible',
     selectorSubtitle: 'Sélectionnez une session d’admission vérifiée pour débloquer pendant 180 jours les évaluations Atlas AI illimitées, les contrôles de prérequis et les exports.',
     selectorClose: 'Fermer',
-    searchLabel: 'Rechercher parmi 305 universités chinoises',
+    searchLabel: 'Rechercher parmi {schools} universités chinoises',
     searchPlaceholder: 'Filtrer par université ou ville (ex. Tsinghua, Pékin)…',
     verifiedOnlyLabel: 'Afficher uniquement les universités avec sessions vérifiées actives',
     universityCountTemplate: '{count} universités',
@@ -1065,7 +1065,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     checkoutSuccessBody: 'Votre paiement est confirmé et vos accès ont été mis à jour. Vous pouvez démarrer vos évaluations et listes de contrôle dès maintenant.',
     checkoutSuccessInstantBody: 'Votre passage au Pass Saison est actif immédiatement grâce au crédit à 100 % de votre Pack 1 Université.',
     checkoutSuccessMatchCta: 'Ouvrir AI Match',
-    checkoutSuccessUniversitiesCta: 'Parcourir les 305 universités',
+    checkoutSuccessUniversitiesCta: 'Parcourir les {schools} universités',
     checkoutFallbackLinkLabel: 'Ouvrir le paiement Paddle',
     checkoutErrorGeneric: 'Impossible de lancer le paiement pour le moment. Veuillez réessayer.',
     otpCheckoutTitle: 'Connectez-vous pour finaliser le paiement',
@@ -1080,7 +1080,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     selectorTitle: 'Elige tu universidad y convocatoria objetivo',
     selectorSubtitle: 'Selecciona una convocatoria verificada para desbloquear durante 180 días evaluaciones ilimitadas con Atlas AI, análisis de requisitos y exportación de plazos.',
     selectorClose: 'Cerrar',
-    searchLabel: 'Buscar entre 305 universidades chinas',
+    searchLabel: 'Buscar entre {schools} universidades chinas',
     searchPlaceholder: 'Filtrar por universidad o ciudad (ej. Tsinghua, Pekín)…',
     verifiedOnlyLabel: 'Mostrar solo universidades con convocatorias verificadas activas',
     universityCountTemplate: '{count} universidades',
@@ -1103,7 +1103,7 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
     checkoutSuccessBody: 'Tu pago se ha confirmado y tus accesos ya están actualizados. Puedes comenzar tus evaluaciones y listas de verificación ahora mismo.',
     checkoutSuccessInstantBody: 'Tu mejora al Pase de Temporada ya está activa de inmediato usando el crédito del 100 % de tu Pack 1 Universidad.',
     checkoutSuccessMatchCta: 'Abrir AI Match',
-    checkoutSuccessUniversitiesCta: 'Explorar 305 universidades',
+    checkoutSuccessUniversitiesCta: 'Explorar {schools} universidades',
     checkoutFallbackLinkLabel: 'Abrir pago de Paddle',
     checkoutErrorGeneric: 'No se pudo iniciar el pago en este momento. Inténtalo de nuevo en unos segundos.',
     otpCheckoutTitle: 'Inicia sesión para completar el pago',
@@ -1112,16 +1112,29 @@ const pricingCheckoutByLocale: Record<LaunchLocale, PricingCheckoutCopy> = {
 }
 
 /** Return localized public Pricing page copy merged with canonical paywall prices/features. */
-export function getPricingPageCopy(locale: LaunchLocale) {
+export function getPricingPageCopy(locale: LaunchLocale, publicCount?: number) {
+  const base = pricingBase[locale]
   return {
-    ...pricingBase[locale],
+    ...base,
+    freeTier: { ...base.freeTier, features: base.freeTier.features.map(value => schoolCount(value, publicCount)) },
     paywall: getBillingPlaybookCopy(locale).paywall,
   }
 }
 
 /** Return localized direct-checkout and school-selector UI copy for /{locale}/pricing. */
-export function getPricingCheckoutCopy(locale: LaunchLocale): PricingCheckoutCopy {
-  return pricingCheckoutByLocale[locale]
+export function getPricingCheckoutCopy(locale: LaunchLocale, publicCount?: number): PricingCheckoutCopy {
+  const base = pricingCheckoutByLocale[locale]
+  return {
+    ...base,
+    searchLabel: schoolCount(base.searchLabel, publicCount),
+    checkoutSuccessUniversitiesCta: schoolCount(base.checkoutSuccessUniversitiesCta, publicCount),
+  }
+}
+
+function schoolCount(template: string, total?: number) {
+  return total === undefined
+    ? template.replace(/\{schools\} 所?/g, '').trim()
+    : template.replace('{schools}', String(total))
 }
 
 /** Return localized public Terms of Service page copy. */

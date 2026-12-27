@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
 import { connection } from 'next/server'
 import { ApplicationSummaryCard } from '@/components/features/ApplicationSummaryCard'
 import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
@@ -10,16 +11,18 @@ import { Badge, Card, PageHero, VerificationBadge } from '@/components/ui'
 import { formatUniversityCoverage, getDecisionExperienceCopy } from '@/i18n/decision-experience'
 import { getMessages } from '@/i18n/messages'
 import { formatCny, formatDate, localize } from '@/lib/data/format'
-import { getTodayDate } from '@/lib/data/freshness'
+import { getTodayDate, isCurrentVerifiedRecord } from '@/lib/data/freshness'
 import * as dataLoad from '@/lib/data/load'
 import { coverageLabel, providerLabel } from '@/lib/data/scholarship'
-import { getScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import { getPublicScholarshipEnrichment, scholarshipReferenceLabel, scholarshipTiming } from '@/lib/data/scholarship-notices'
 import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
 import type { DataBundle } from '@/lib/data/types'
 import { isIndexableScholarship } from '@/lib/seo/indexability'
 import { buildBreadcrumbJsonLd, buildScholarshipJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { selectScholarshipCurrentCycle } from '@/lib/scholarship-catalog'
 import { localizeScholarshipName } from '@/lib/scholarship-display-name'
+import { comparableScholarships, scholarshipNavigation, scholarshipSnippet, scholarshipSummary } from '@/lib/scholarship-discovery'
+import { universityMatchHref } from '@/lib/university-admissions'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
 export const dynamicParams = true
@@ -39,16 +42,23 @@ async function loadScholarshipBundle(today: string): Promise<DataBundle> {
   return dataLoad.getCatalogData()
 }
 
-async function loadScholarshipDetailRecord(slug: string, today: string) {
-  const unified = await loadScholarshipBundle(today)
-  const unifiedItem = getMergedCatalogScholarships(unified.scholarships).find((scholarship) => scholarship.slug === slug)
-  if (unifiedItem) return { data: unified, item: unifiedItem }
-
+async function scholarshipDetail(slug: string, today: string) {
+  const data = await loadScholarshipBundle(today)
+  const catalog = getMergedCatalogScholarships(data.scholarships)
+  const item = catalog.find(entry => entry.slug === slug)
+  if (item && isCurrentVerifiedRecord(item, today) && item.verifiedAt <= today) {
+    return { data, item, catalog }
+  }
+  // An expired round can disappear from the current list while the public
+  // directory still accepts its identity. Only the sanitised record is safe.
   const directory = await dataLoad.getCatalogData()
-  const directoryItem = directory.scholarships.find((scholarship) => scholarship.slug === slug)
-  if (directoryItem) return { data: directory, item: directoryItem }
-
-  return null
+  const identity = directory.scholarships.find(entry => entry.slug === slug && entry.status === 'stale')
+  if (identity) return { data: directory, item: identity, catalog }
+  if (!item || item.verifiedAt > today || item.status === 'archived' || item.status === 'draft') return
+  return { data, catalog, item: {
+    ...item, status: 'stale' as const, deadline: null, applicationUrl: null, summary: null, eligibility: [],
+    coverage: { tuition: 'unknown' as const, accommodation: 'unknown' as const, insurance: 'unknown' as const, stipendCnyPerMonth: null },
+  } }
 }
 
 export async function generateMetadata({
@@ -60,16 +70,19 @@ export async function generateMetadata({
   await connection()
   const { locale: raw, slug } = await params
   const locale = requireLocale(raw) || 'en'
-  const resolved = await loadScholarshipDetailRecord(slug, getTodayDate())
-  if (!resolved) return {}
-  const { item } = resolved
+  const today = getTodayDate()
+  const item = (await scholarshipDetail(slug, today))?.item
+  if (!item) return {}
 
+  const name = localizeScholarshipName(item, locale)
+  const title = locale === 'ru' && !/\p{Script=Cyrillic}/u.test(name)
+    ? 'Условия стипендии · ' + name : name
   return pageMetadata(
     locale,
-    localizeScholarshipName(item, locale),
-    localize(item.summary, locale),
+    title,
+    scholarshipSnippet(item, locale, today),
     `scholarships/${slug}`,
-    { indexable: isIndexableScholarship(item) },
+    { indexable: isIndexableScholarship(item, today) },
   )
 }
 
@@ -85,9 +98,12 @@ export default async function ScholarshipDetail({
   if (!locale) notFound()
 
   const today = getTodayDate()
-  const resolved = await loadScholarshipDetailRecord(slug, today)
-  if (!resolved) notFound()
-  const { data, item } = resolved
+  const detail = await scholarshipDetail(slug, today)
+  if (!detail) notFound()
+  const { data, item, catalog } = detail
+  const related = comparableScholarships(item, catalog, today)
+  const navigation = scholarshipNavigation[locale]
+  const summary = scholarshipSummary(item, locale, today)
 
   const messages = getMessages(locale)
   const decisionCopy = getDecisionExperienceCopy(locale)
@@ -95,12 +111,12 @@ export default async function ScholarshipDetail({
     item.universityIds.includes(university.id)
   ))
   const sources = data.sources.filter((source) => item.sourceIds.includes(source.id))
-  const lastSourceCheckedAt = sources.map((source) => source.accessedAt).sort().at(-1)
-    ?? item.verifiedAt
   const copy = messages.scholarships
   const universityCoverage = formatUniversityCoverage(item.universityIds.length, locale, messages.common.all)
-  const isStaleIdentity = item.status === 'stale'
-  const enrichment = isStaleIdentity ? null : getScholarshipEnrichment(item.slug)
+  const enrichment = item.status === 'stale' ? null : getPublicScholarshipEnrichment(item.slug, today)
+  const lastSourceCheckedAt = sources.map((source) => source.accessedAt).sort().at(-1)
+    ?? enrichment?.dateReview?.reviewedOn ?? enrichment?.verifiedAt ?? item.verifiedAt
+  const referenceOnly = sources.length === 0 && Boolean(enrichment?.officialSourceUrl)
   const effectiveTuition = item.coverage.tuition !== 'unknown' ? item.coverage.tuition : (enrichment?.tuition ?? 'unknown')
   const effectiveStipend = item.coverage.stipendCnyPerMonth ?? enrichment?.stipendCnyPerMonth ?? null
   const effectiveAccommodation = item.coverage.accommodation !== 'unknown' ? item.coverage.accommodation : (enrichment?.accommodation ?? 'unknown')
@@ -113,6 +129,7 @@ export default async function ScholarshipDetail({
         ? (locale === 'zh' ? enrichment.stipendRangeNote.zh : enrichment.stipendRangeNote.en)
         : null,
   ].filter(value => value !== null).join(' · ')
+  const isStaleIdentity = item.status === 'stale'
   const currentCycle = selectScholarshipCurrentCycle(item, today)
   const effectiveDeadline = currentCycle.deadline ?? enrichment?.deadline2027 ?? null
   const effectiveDeadlineState = effectiveDeadline
@@ -138,7 +155,7 @@ export default async function ScholarshipDetail({
     : isStaleIdentity
       ? 'warning' as const
       : deadlineTones[currentCycle.deadlineState]
-  const officialActionHref = item.status === 'verified' && item.applicationUrl
+  const officialActionHref = !referenceOnly && item.status === 'verified' && item.applicationUrl
     ? item.applicationUrl
     : enrichment?.officialSourceUrl ?? sources[0]?.url ?? null
 
@@ -150,8 +167,13 @@ export default async function ScholarshipDetail({
   ])
   const scholarshipJsonLd = {
     ...buildScholarshipJsonLd(locale, item, `/${locale}/scholarships/${item.slug}`),
+    name: displayTitle,
+    description: summary,
+    sameAs: referenceOnly ? undefined : item.applicationUrl || undefined,
     mainEntityOfPage: {
       '@type': 'WebPage',
+      inLanguage: locale,
+      citation: enrichment?.officialSourceUrl || sources[0]?.url,
       breadcrumb: breadcrumbJsonLd,
     },
   }
@@ -162,18 +184,19 @@ export default async function ScholarshipDetail({
       variant="compact"
       eyebrow={providerLabel(item.providerType, locale)}
       title={displayTitle}
-      description={item.summary ? localize(item.summary, locale) : undefined}
+      description={summary}
       actions={officialActionHref ? (
         <a
           className="atlas-button atlas-button--secondary atlas-button--medium"
           href={officialActionHref}
+          data-growth-event="official_open"
           target="_blank"
           rel="noreferrer"
         >
-          {item.status === 'verified' && item.applicationUrl ? decisionCopy.officialApplicationRoute : messages.common.officialSource} ↗
+          {referenceOnly ? navigation.official : item.status === 'verified' && item.applicationUrl ? decisionCopy.officialApplicationRoute : messages.common.officialSource} ↗
         </a>
       ) : undefined}
-      meta={(
+      meta={referenceOnly ? <Badge tone="neutral">{scholarshipReferenceLabel[locale]}</Badge> : (
         <VerificationBadge collection="scholarships" recordId={item.id}
           status={item.status}
           verifiedAt={enrichment?.verifiedAt ?? item.verifiedAt}
@@ -190,7 +213,11 @@ export default async function ScholarshipDetail({
     />
     <div className="atlas-container">
       <DiscoveryNotice locale={locale} />
-      <DataFreshnessPanel record={item} locale={locale} today={today} />
+      {referenceOnly && <p className="notice">{navigation.check}{' '}
+        <a className="text-link" href="#official-evidence">{copy.sources} ↓</a>
+      </p>}
+      {enrichment?.dateReview && effectiveDeadline && <p>{scholarshipTiming(enrichment, locale)}</p>}
+      {!referenceOnly && <DataFreshnessPanel record={item} locale={locale} today={today} />}
     </div>
     <section className="atlas-container atlas-section detail-layout" data-scholarship-detail>
       <div className="detail-main">
@@ -219,7 +246,7 @@ export default async function ScholarshipDetail({
               <dd>{formatDate(effectiveDeadline, locale, messages.common.unknown)}</dd>
             </div> : enrichment?.cycleWindowHint ? <div>
               <dt>{messages.common.deadline}</dt>
-              <dd>{locale === 'zh' ? enrichment.cycleWindowHint.zh : enrichment.cycleWindowHint.en}</dd>
+              <dd>{scholarshipTiming(enrichment, locale) ?? null}</dd>
             </div> : null}
             {enrichment?.degreeScope ? <div>
               <dt>{locale === 'zh' ? '适用层次' : 'Degree Scope'}</dt>
@@ -253,7 +280,19 @@ export default async function ScholarshipDetail({
               ))}
             </ul>
           ) : <p>{messages.common.unknown}</p>}
+          {universities.length === 1 && !isStaleIdentity && <Link
+            className="atlas-button atlas-button--secondary atlas-button--small"
+            href={universityMatchHref(locale, universities[0].slug)} prefetch={false}
+          >{navigation.match} →</Link>}
         </div>
+        {related.length > 0 && <section className="prose-panel">
+          <h2>{navigation.related}</h2>
+          <ul className="link-list">{related.map(other => <li key={other.id}>
+            <Link prefetch={false} href={`/${locale}/scholarships/${other.slug}`}>
+              {localizeScholarshipName(other, locale)} →
+            </Link>
+          </li>)}</ul>
+        </section>}
       </div>
       <aside className="detail-aside">
         <DeadlineAlertCapture locale={locale} targetType="scholarship" targetId={item.slug} targetLabel={displayTitle} compact />
@@ -266,7 +305,7 @@ export default async function ScholarshipDetail({
             { label: messages.common.deadline, value: effectiveDeadline
               ? <time dateTime={effectiveDeadline}>{formatDate(effectiveDeadline, locale, messages.common.unknown)}</time>
               : enrichment?.cycleWindowHint
-                ? (locale === 'zh' ? enrichment.cycleWindowHint.zh : enrichment.cycleWindowHint.en)
+                ? (scholarshipTiming(enrichment, locale) ?? null)
                 : null },
             { label: decisionCopy.fundingHighlights, value: fundingHighlights },
             { label: copy.accommodation, value: effectiveAccommodation !== 'unknown' ? coverageLabel(effectiveAccommodation, locale) : null },
@@ -276,7 +315,7 @@ export default async function ScholarshipDetail({
           notice={messages.common.authoritativeNotice}
           actions={officialActionHref
             ? <a className="atlas-button atlas-button--secondary atlas-button--small" href={officialActionHref} target="_blank" rel="noreferrer">
-                {item.status === 'verified' && item.applicationUrl ? decisionCopy.officialApplicationRoute : messages.common.officialSource} ↗
+                {referenceOnly ? navigation.official : item.status === 'verified' && item.applicationUrl ? decisionCopy.officialApplicationRoute : messages.common.officialSource} ↗
               </a>
             : undefined}
         />
@@ -284,6 +323,7 @@ export default async function ScholarshipDetail({
           <h2 className="atlas-card__title">{copy.sources}</h2>
           <OfficialFieldSources locale={locale} records={[item]} />
           <div className="tag-list">
+            {referenceOnly ? <Badge tone="neutral">{scholarshipReferenceLabel[locale]}</Badge> :
             <VerificationBadge collection="scholarships" recordId={item.id}
               status={item.status}
               locale={locale}
@@ -294,20 +334,20 @@ export default async function ScholarshipDetail({
                 archived: messages.common.archived,
               }}
               showDate={false}
-            />
-            <Badge tone="neutral">{formatDate(enrichment?.verifiedAt ?? item.verifiedAt, locale, '—')}</Badge>
+            />}
+            <Badge tone="neutral">{formatDate(lastSourceCheckedAt, locale, '—')}</Badge>
           </div>
           <ul className="source-list">
             {sources.map((source) => (
               <li key={source.id}>
-                <a href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>
+                <a data-growth-event="official_open" href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>
                 <small>{source.publisher} · {formatDate(source.accessedAt, locale, '—')}</small>
               </li>
             ))}
             {sources.length === 0 && enrichment?.officialSourceUrl ? (
               <li>
-                <a href={enrichment.officialSourceUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>
-                <small>{providerLabel(item.providerType, locale)} · {formatDate(enrichment.verifiedAt, locale, '—')}</small>
+                <a data-growth-event="official_open" href={enrichment.officialSourceUrl} target="_blank" rel="noreferrer">{messages.common.officialSource} ↗</a>
+                <small>{providerLabel(item.providerType, locale)} · {formatDate(lastSourceCheckedAt, locale, '—')}</small>
               </li>
             ) : null}
           </ul>

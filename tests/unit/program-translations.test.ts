@@ -209,6 +209,43 @@ describe('source-bound programme translation reader', () => {
 })
 
 describe('translated detail presentation and locale API overlay', () => {
+  it('keeps the RUC deadline visible in the fallback reader and suppresses notices on expiry or changed identities', async () => {
+    const { CollectedProgramDetail } = await import('@/components/features/CollectedProgram')
+    const { getUnifiedCatalogData } = await import('@/lib/data/load')
+    const { collectedProgramNotice } = await import('@/lib/data/university-notices')
+    const date = '2026-12-27'
+    const entry = item()
+    entry.university = (await getUnifiedCatalogData(date)).universities.find(u => u.slug === 'renmin-university-of-china')
+    entry.languages = ['English']
+    entry.collected = {
+      ...entry.collected, name: 'Global BBA', id: 'cucas-61336', sourceId: '61336', schoolId: 'cucas-ruc',
+      schoolName: 'Renmin University of China', sourceUrl: 'https://ruc.cucas.cn/program/Global-BBA-61336.html',
+      fields: { degree: 'Bachelor', language: 'English', applicationFee: 'USD 113', providerServiceFee: 'USD 200' },
+    }
+    entry.sources = [entry.collected]
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })))
+    for (const locale of ['en', 'zh', 'ru'] as const) {
+      const container = document.createElement('div')
+      container.innerHTML = renderToStaticMarkup(await CollectedProgramDetail({ item: entry, locale, today: date }))
+      const note = container.querySelector('[data-program-official-note]')
+      expect(note?.textContent).toContain('2027')
+      expect(note?.textContent).toContain('17:00')
+      expect(note?.textContent).not.toContain('USD')
+      const link = note?.querySelector('a[data-growth-event="official_open"]')
+      expect(link?.getAttribute('href')).toContain('https://globalbba.rmbs.ruc.edu.cn/')
+      const ref = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!)
+      expect(ref.citation.url).toBe(link?.getAttribute('href'))
+      expect(ref.isBasedOn).toBe(entry.collected.sourceUrl)
+      expect(container.querySelector('[data-testid="program-attribution"]')?.textContent).toContain('CUCAS')
+      expect(container.querySelector('dl [data-nosnippet]')?.parentElement?.textContent).toContain('USD 113')
+    }
+    expect(collectedProgramNotice(entry, 'zh', '2027-01-27')).toBeUndefined()
+    expect(collectedProgramNotice({ ...entry, languages: ['Chinese'] }, 'en', date)).toBeUndefined()
+    expect(collectedProgramNotice({ ...entry, university: undefined }, 'en', date)).toBeUndefined()
+    entry.collected.name = 'Other degree'
+    expect(collectedProgramNotice(entry, 'zh', date)).toBeUndefined()
+  })
+
   it.each(proseRegressions.cases)('keeps original wording in the reader, detail and API for the scoped bad PASS $id', async entry => {
     const subject = item(), scope = entry.scope
     subject.collected = { ...subject.collected, id: scope.program, schoolId: scope.school, name: scope.name, schoolName: scope.schoolName,

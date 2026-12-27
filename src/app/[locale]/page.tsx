@@ -1,4 +1,5 @@
 import { LocalizedProgramCard } from '@/components/features/LocalizedProgramCard'
+import { caseNav, casesHref } from '@/i18n/application-cases'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
@@ -100,7 +101,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     </section>
 
     <section className={styles.section} aria-labelledby="quick-starts-2027-title">
-      <header className={styles.sectionHeading}><span className={styles.eyebrow}>{quickStarts.eyebrow}</span><h2 id="quick-starts-2027-title">{quickStarts.title}</h2><p>{quickStarts.intro}</p><Link href={`/${locale}/collections`}>{messages.common.explore} ↗</Link></header>
+      <header className={styles.sectionHeading}>
+        <span className={styles.eyebrow}>{quickStarts.eyebrow}</span>
+        <h2 id="quick-starts-2027-title">{quickStarts.title}</h2>
+        <p>{quickStarts.intro}</p>
+        <Link href={`/${locale}/collections`}>{messages.common.explore} ↗</Link>
+        <span aria-hidden="true">　·　</span>
+        <Link href={casesHref(locale)}>{caseNav[locale]} ↗</Link>
+      </header>
       <div className={`${styles.guideGrid} ${styles.guideGridFour}`}>{quickStarts.cards.map((card, index) => <Link className={styles.guideCard} href={`/${locale}/${card.href}`} key={card.href}><span className={styles.guideNumber}>0{index + 1}</span><h3>{card.title}</h3><p>{card.description}</p><span>{card.cta}<span aria-hidden="true">↗</span></span></Link>)}</div>
     </section>
 

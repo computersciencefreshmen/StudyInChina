@@ -2,6 +2,7 @@
 
 import Script from 'next/script'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { trackGrowth } from '@/lib/growth/client'
 import type { LaunchLocale } from '@/i18n/config'
 import { studentWorkspaceCopy } from '@/i18n/student-workspace'
 import { FAVORITES_EVENT, FAVORITES_KEY, parseFavorites } from '@/lib/favorites'
@@ -49,6 +50,11 @@ export function StudentWorkspace({
   const [mustRestore, setMustRestore] = useState(false)
   const active = useRef(false)
   const ignoreSessionEvent = useRef(false)
+  // A login elsewhere can finish before the first workspace read returns.
+  // Listen from mount, but keep this panel lazy until it is first opened.
+  const requested = useRef(false)
+  const sessionVersion = useRef(0)
+  const invalidateSession = useCallback(() => { sessionVersion.current += 1 }, [])
   const challengeContainer = useRef<HTMLDivElement>(null)
   const siteKey = current?.available && !current.workspace && !sent ? current.siteKey : undefined
   const needsChallenge = Boolean(siteKey?.trim())
@@ -64,24 +70,39 @@ export function StudentWorkspace({
   }, [ready, siteKey, widgetVersion])
 
   const refresh = useCallback(async () => {
+    requested.current = true
+    const version = sessionVersion.current
     const response = await fetch('/api/student/workspace', { cache: 'no-store' })
     if (!response.ok) throw new Error()
     const payload = await response.json() as Availability
+    if (version !== sessionVersion.current) return null
     setCurrent(payload)
     setMustRestore(payload.available && (payload.workspace?.revision ?? 0) > 0)
     return payload
   }, [])
 
-  const hasLoaded = current !== null
+  // Changes from another sign-in control invalidate earlier reads and drafts.
   useEffect(() => {
-    if (!hasLoaded || enabled === false) return
+    if (enabled === false) return
     const onSessionChanged = () => {
-      if (ignoreSessionEvent.current) return
-      void refresh().catch(() => undefined)
+      if (!requested.current || ignoreSessionEvent.current) return
+      invalidateSession()
+      setCurrent(null)
+      setConfirmation(null)
+      setMustRestore(false)
+      setNotice('')
+      setEmail('')
+      setCode('')
+      setTurnstile('')
+      setSent(false)
+      void refresh().catch(() => { /* The panel offers a retry when the workspace is unknown. */ })
     }
     window.addEventListener('studycn:student-session-changed', onSessionChanged)
-    return () => window.removeEventListener('studycn:student-session-changed', onSessionChanged)
-  }, [hasLoaded, enabled, refresh])
+    return () => {
+      invalidateSession()
+      window.removeEventListener('studycn:student-session-changed', onSessionChanged)
+    }
+  }, [enabled, refresh, invalidateSession])
 
   function emitSessionChanged() {
     if (typeof window === 'undefined') return
@@ -95,13 +116,14 @@ export function StudentWorkspace({
 
   async function run(action: () => Promise<void>) {
     if (active.current) return
+    const version = sessionVersion.current
     active.current = true
     setBusy(true)
     setNotice('')
     try {
       await action()
     } catch {
-      setNotice(t.error)
+      if (sessionVersion.current === version) setNotice(t.error)
     } finally {
       active.current = false
       setBusy(false)
@@ -109,6 +131,7 @@ export function StudentWorkspace({
   }
 
   async function signIn() {
+    const version = sessionVersion.current
     const response = await fetch('/api/student/session', {
       method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(
@@ -121,6 +144,7 @@ export function StudentWorkspace({
             },
       ),
     })
+    if (sessionVersion.current !== version) return
     if (!sent) {
       setTurnstile('')
       setWidgetVersion(version => version + 1)
@@ -132,14 +156,16 @@ export function StudentWorkspace({
       setSent(true)
       return
     }
+    trackGrowth('sign_in')
     setEmail('')
     setCode('')
     setSent(false)
-    await refresh()
+    if (!(await refresh())) return
     emitSessionChanged()
   }
 
   async function save(workspace: StudentWorkspaceData, clear: boolean) {
+    const version = sessionVersion.current
     const sanitizedMatch = !clear && matchState ? sanitizePersistedMatchState(matchState) : null
     const next = clear ? { revision: workspace.revision, favorites: [], preferences: {} } : {
       revision: workspace.revision,
@@ -152,8 +178,9 @@ export function StudentWorkspace({
     const response = await fetch('/api/student/workspace', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next),
     })
+    if (sessionVersion.current !== version) return
     if (response.status === 409) {
-      await refresh()
+      if (!(await refresh())) return
       setConfirmation(null)
       setMustRestore(true)
       setNotice(t.conflict)
@@ -165,6 +192,7 @@ export function StudentWorkspace({
     }
     if (!response.ok) throw new Error()
     const data = await response.json() as { workspace: unknown }
+    if (sessionVersion.current !== version) return
     const saved = studentWorkspaceSchema.parse(data.workspace)
     setCurrent(value => value?.available ? { ...value, workspace: saved } : value)
     setConfirmation(null)
@@ -173,7 +201,7 @@ export function StudentWorkspace({
 
   async function restore() {
     const payload = await refresh()
-    if (!payload.available || !payload.workspace) return
+    if (!payload?.available || !payload.workspace) return
     const local = parseFavorites(window.localStorage.getItem(FAVORITES_KEY))
     const merged = [...new Set([...local, ...payload.workspace.favorites])]
     if (merged.length) window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(merged))
@@ -189,8 +217,11 @@ export function StudentWorkspace({
   }
 
   async function signOut(remove: boolean) {
+    const version = sessionVersion.current
     const response = await fetch(remove ? '/api/student/workspace' : '/api/student/session', { method: 'DELETE' })
+    if (sessionVersion.current !== version) return
     if (!response.ok && response.status !== 401) throw new Error()
+    invalidateSession()
     setCurrent(value => value?.available ? { ...value, workspace: null } : value)
     setConfirmation(null)
     setMustRestore(false)

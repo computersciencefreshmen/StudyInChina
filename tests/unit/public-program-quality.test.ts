@@ -219,23 +219,35 @@ describe('unified official projection, lifecycle, aliases and noise withdrawal',
     scholarships: scholarshipsData,
   } as unknown as DataBundle
 
-  it('revives expired verified and stale official programs while excluding draft, archived, and withdrawn', () => {
-    const unified = selectUnifiedOfficialBundle(realBundle, realToday)
+  it.each([realToday, '2026-12-25'])('projects the eligible official IDs and review states as of %s', (asOf) => {
+    const unified = selectUnifiedOfficialBundle(realBundle, asOf)
     expect(unified.universities).toHaveLength(296)
-    expect(unified.programs).toHaveLength(2449)
-    expect(unified.programs.filter((item) => item.status === 'verified' && !item.needsRefresh)).toHaveLength(139)
-    expect(unified.programs.filter((item) => item.status === 'verified' && item.needsRefresh)).toHaveLength(1055)
-    expect(unified.programs.filter((item) => item.status === 'stale' && item.needsRefresh)).toHaveLength(1255)
+    // Programme rows are renewed in place. A later verification cannot be replayed on the earlier date.
+    const official = new Set(realBundle.sources.filter(s => s.official).map(s => s.id))
+    const eligible = realBundle.programs.filter(p =>
+      (p.status === 'verified' || p.status === 'stale') && p.verifiedAt <= asOf
+      && p.sourceIds.length > 0 && p.sourceIds.every(id => official.has(id))
+      && p.lifecycleState !== 'withdrawn' && p.lifecycleState !== 'archived'
+      && !programWithdrawalReason({ id: p.id, name: p.name.en || p.name.zh || '', schoolId: p.universityId, provider: 'official' }),
+    )
+    const byId = (a: Program, b: Program) => a.id.localeCompare(b.id)
+    expect([...unified.programs].sort(byId).map(({ id, status, needsRefresh }) => ({ id, status, needsRefresh })))
+      .toEqual(eligible.sort(byId).map(({ id, status, reviewAfter }) => ({
+        id, status, needsRefresh: status === 'stale' || reviewAfter < asOf,
+      })))
+    expect(eligible.some(p => p.status === 'verified' && p.reviewAfter >= asOf)).toBe(true)
+    expect(eligible.some(p => p.status === 'verified' && p.reviewAfter < asOf)).toBe(true)
+    expect(eligible.some(p => p.status === 'stale')).toBe(true)
     expect(unified.programs.some((item) => item.status === 'draft' || item.status === 'archived')).toBe(false)
     expect(unified.programs.some((item) => item.lifecycleState === 'cycle_closed')).toBe(true)
     expect(unified.scholarships.length).toBeGreaterThanOrEqual(350)
 
-    const archived = selectArchivedOfficialPrograms(realBundle, realToday)
+    const archived = selectArchivedOfficialPrograms(realBundle, asOf)
     expect(archived.map((item) => item.id)).toContain('program-tsinghua-university-business-administration-master')
     const detail = selectUnifiedProgramForDetail(
       realBundle,
       'tsinghua-university-business-administration-master',
-      realToday,
+      asOf,
       unified,
     )
     expect(detail?.lifecycle).toBe('archived')

@@ -43,16 +43,24 @@ function deriveKey(secret: string, purpose: string): Buffer {
 }
 
 export function encryptStudentEmail(email: string, secret?: string): string {
+  return sealText(email, 'email-aes-256-gcm', secret)
+}
+
+export function sealInquiry(value: string, secret: string) {
+  return sealText(value, 'support-inbox-v1', secret)
+}
+
+function sealText(value: string, purpose: string, secret?: string): string {
   const resolved = resolveRequiredSecret(secret)
   if (!resolved) {
     throw new Error('student_crypto_unavailable')
   }
-  const normalized = email.trim()
+  const normalized = value.trim()
   if (!normalized) {
     throw new Error('invalid_student_email')
   }
 
-  const key = deriveKey(resolved, 'email-aes-256-gcm')
+  const key = deriveKey(resolved, purpose)
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', key, iv)
   const ciphertext = Buffer.concat([cipher.update(normalized, 'utf8'), cipher.final()])
@@ -61,6 +69,14 @@ export function encryptStudentEmail(email: string, secret?: string): string {
 }
 
 export function decryptStudentEmail(payload: string, secret?: string): string | null {
+  return openText(payload, 'email-aes-256-gcm', secret)
+}
+
+export function openInquiry(payload: string, secret: string) {
+  return openText(payload, 'support-inbox-v1', secret)
+}
+
+function openText(payload: string, purpose: string, secret?: string): string | null {
   if (typeof payload !== 'string') return null
   const resolved = resolveRequiredSecret(secret)
   if (!resolved) return null
@@ -80,7 +96,7 @@ export function decryptStudentEmail(payload: string, secret?: string): string | 
   }
 
   try {
-    const key = deriveKey(resolved, 'email-aes-256-gcm')
+    const key = deriveKey(resolved, purpose)
     const decipher = createDecipheriv('aes-256-gcm', key, iv)
     decipher.setAuthTag(tag)
     const plaintext = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8')

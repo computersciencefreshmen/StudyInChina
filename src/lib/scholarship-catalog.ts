@@ -8,10 +8,12 @@ import type {
 } from '@/lib/data/types'
 import { hasCurrentDirectoryField } from '@/lib/data/discovery-state'
 import { selectUnifiedOfficialBundle } from '@/lib/data/publication'
-import { getScholarshipEnrichment, type ScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import type { ScholarshipEnrichment } from '@/lib/data/scholarship-2027-enrichment'
+import { getPublicScholarshipEnrichment } from '@/lib/data/scholarship-notices'
 import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
 import { hasRankingFilters, matchesUniversityRankings, parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/lib/data/rankings'
 import {
+  currentDirectoryPage,
   decodeJsonListCursor,
   encodeJsonListCursor,
   readCatalogListCursorPageIndex,
@@ -324,15 +326,15 @@ function deadlineSortKey(item: ScholarshipCatalogItem, today: string): string {
   return '2:9999-12-31'
 }
 
-function effectiveStipendSortValue(scholarship: Scholarship): number {
+function effectiveStipendSortValue(scholarship: Scholarship, today: string): number {
   return scholarship.coverage.stipendCnyPerMonth
-    ?? getScholarshipEnrichment(scholarship.slug)?.stipendCnyPerMonth
+    ?? (scholarship.status === 'stale' ? null : getPublicScholarshipEnrichment(scholarship.slug, today)?.stipendCnyPerMonth)
     ?? -1
 }
 
 function defaultScholarshipRichnessScore(item: ScholarshipCatalogItem, today: string): number {
   const s = item.scholarship
-  const enrichment = getScholarshipEnrichment(s.slug)
+  const enrichment = getPublicScholarshipEnrichment(s.slug, today)
   let score = 0
   if (s.status === 'verified') score += 100
   if (enrichment) {
@@ -375,8 +377,8 @@ function sortEntries(
     } else if (sort === 'deadline') {
       order = deadlineSortKey(left, today).localeCompare(deadlineSortKey(right, today))
     } else {
-      order = effectiveStipendSortValue(right.scholarship)
-        - effectiveStipendSortValue(left.scholarship)
+      order = effectiveStipendSortValue(right.scholarship, today)
+        - effectiveStipendSortValue(left.scholarship, today)
     }
     return order || left.scholarship.slug.localeCompare(right.scholarship.slug, 'en')
   })
@@ -411,7 +413,7 @@ export function queryScholarshipCatalog(
   const catalogScholarships = resolveCatalogScholarships(data)
 
   const matching = catalogScholarships.flatMap((scholarship): ScholarshipCatalogItem[] => {
-    const enrichment = getScholarshipEnrichment(scholarship.slug)
+    const enrichment = scholarship.status === 'stale' ? null : getPublicScholarshipEnrichment(scholarship.slug, today)
     const universities = scholarship.universityIds.flatMap((id) => {
       const university = universitiesById.get(id)
       return university ? [university] : []
@@ -570,13 +572,15 @@ export async function queryScholarshipCatalogRepository(
     } else {
       cursor = undefined
     }
-    const history = cursor
-      ? validatedCatalogCursorHistory(cursor, filters.cursorHistory, cursorPageIndex)
-      : []
     const page = cursor && cursorPageIndex !== null ? cursorPageIndex : 1
     const rawBundle = await repository.getBundle()
     const unifiedBundle = selectUnifiedOfficialBundle(rawBundle, today)
-    const result = queryScholarshipCatalog(unifiedBundle, { ...filters, page }, today)
+    let result = queryScholarshipCatalog(unifiedBundle, { ...filters, page }, today)
+    if (result.page !== page) {
+      cursor = undefined
+      result = queryScholarshipCatalog(unifiedBundle, { ...filters, page: 1 }, today)
+    }
+    const history = cursor ? validatedCatalogCursorHistory(cursor, filters.cursorHistory, cursorPageIndex) : []
     const nextCursor = result.page < result.pageCount
       ? encodeJsonListCursor('scholarships', fingerprint, result.page + 1)
       : undefined
@@ -591,17 +595,8 @@ export async function queryScholarshipCatalogRepository(
     }
   }
 
-  let cursor = filters.cursor || undefined
-  const cursorPageIndex = cursor
-    ? readCatalogListCursorPageIndex(cursor, 'scholarships')
-    : null
-  if (cursorPageIndex === null) cursor = undefined
-  const history = cursor
-    ? validatedCatalogCursorHistory(cursor, filters.cursorHistory, cursorPageIndex)
-    : []
-  const page = cursor && cursorPageIndex !== null ? cursorPageIndex : 1
-  const result = await repository.listScholarships(
-    repositoryScholarshipQuery(filters, today, cursor),
+  const { result, cursor, page, history } = await currentDirectoryPage(
+    'scholarships', filters, token => repository.listScholarships(repositoryScholarshipQuery(filters, today, token)),
   )
   return repositoryScholarshipResult(result, filters, page, cursor, history)
 }

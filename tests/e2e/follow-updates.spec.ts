@@ -3,6 +3,7 @@ import { LATEST_RELEASE_ANNOUNCEMENT_ID, RELEASE_ANNOUNCEMENT_STORAGE_KEY } from
 import { SITE_NOTIFICATIONS_KEY } from '../../src/lib/site-notifications'
 import { directoryData, rawData, TODAY } from './catalog-fixture'
 import { selectDetailedPublicPrograms } from '../../src/lib/data/public-program-quality'
+import { openUniversityRounds } from '../../src/lib/university-admissions'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(({ key, id }) => window.localStorage.setItem(key, id), {
@@ -11,12 +12,15 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('school and program follow entries save locally without email controls', async ({ page }, testInfo) => {
+  // A local-only visit must not send even the optional measurement beacon.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'doNotTrack', { value: '1' }))
   let posts = 0
   page.on('request', request => { if (request.method() === 'POST') posts++ })
   await page.route('**/api/notifications', route => route.fulfill({ json: { available: true, observations: [], observedAt: Date.now(), revision: 'empty' } }))
   const publicData = selectDetailedPublicPrograms(directoryData, TODAY, rawData)
-  const program = publicData.programs.find(program => program.id === 'program-d80dce5cbd9ef5807e5aafe7') ?? publicData.programs[0]!
-  expect(program, 'use an active reviewed public programme').toBeDefined()
+  const program = openUniversityRounds(publicData.programs, publicData.admissionCycles, TODAY)
+    .find(round => round.cycle.closesOn)?.program ?? publicData.programs[0]
+  expect(program, 'use a program from the current reviewed directory').toBeDefined()
   const university = publicData.universities.find(university => university.id === program.universityId)!
   await page.goto(`/zh/universities/${university.slug}`, { waitUntil: 'domcontentloaded' })
   const entry = page.getByRole('region', { name: '关注重要更新' })

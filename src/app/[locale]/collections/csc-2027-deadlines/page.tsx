@@ -71,21 +71,21 @@ export default async function Csc2027DeadlinesPage({
     en: {
       badge: 'Export & interactive tools',
       title: 'Download CSC 2027 deadline dataset (CSV) & check Type A/B rules',
-      description: 'Open-data CSV snapshot with verified dates, monthly stipends, and official source URLs, plus our interactive Type A vs. Type B & Agency Number checker.',
+      description: 'Compare application dates and funding references. The CSV distinguishes a linked schedule from an admissions portal. Check the current notice before applying.',
       csvLabel: 'Download CSC 2027 Deadlines CSV',
       toolsLabel: 'Open Type A/B & Agency Number Tool',
     },
     zh: {
       badge: '开放数据导出与交互工具',
       title: '下载 CSC 2027 截止日 CSV 数据表 & 核验 Type A/B 机构代码',
-      description: '一键导出含官方来源 URL、月津贴标准与核验日期的开放 CSV 表，并可进入交互工具核对 Type A/B 限报与机构代码。',
+      description: '表中列出申请日期、津贴参考和校方链接。下载后可按 date_evidence 区分具体简章和招生入口，按 schedule_note 核对适用范围。',
       csvLabel: '下载 CSC 2027 截止日 CSV',
       toolsLabel: '打开 Type A/B 与机构代码工具',
     },
     ru: {
       badge: 'Экспорт данных и инструменты',
       title: 'Скачать таблицу сроков CSC 2027 (CSV) и проверить Type A/B',
-      description: 'Открытый CSV-снимок с подтверждёнными датами, стипендиями и официальными URL, а также калькулятор Type A/B и Agency Number.',
+      description: 'Таблица содержит даты и справочные суммы. В столбце date_evidence указано, ведёт ссылка на объявление или приёмный портал.',
       csvLabel: 'Скачать CSV сроков CSC 2027',
       toolsLabel: 'Инструмент Type A/B и Agency Number',
     },
@@ -140,18 +140,27 @@ export default async function Csc2027DeadlinesPage({
   )
 
   const universityTableCopy = locale === 'zh' ? {
-    title: '2027 届高校 CSC 逐校截止日期、机构代码与导师函要求（.edu.cn 官方核验）',
-    description: `已核查 ${uniCount} 所重点 CSC Type B 高校、共 ${uniTrackCount} 条申请赛道（含 ${uniDatedCount} 条精确 2027 截止批次与导师接收函指引）；暂未公布具体日历日的高校均已如实标注核查门户页面（不编造日期）。`,
-    headings: ['接收高校与 5 位代码', '奖学金通道与导师接收函', '月度津贴（CSC 标准）', '2027 截止日期与倒计时', '官方 .edu.cn 简章与核查记录'],
-    badge: `${uniCount} 所高校 · ${uniTrackCount} 条赛道`,
-    verifyOnPortal: '未公布具体日（见右侧官网核查）',
+    title: '2027 年 CSC 高校申请日期、机构代码与导师函要求',
+    description: `共 ${uniCount} 所高校、${uniTrackCount} 条申请记录，其中 ${uniDatedCount} 条列出参考日期。请核对具体奖项、申请系统和本轮截止时刻。标有“招生入口”的记录请到校方查找最新简章。`,
+    headings: ['高校与机构代码', '通道与导师接收函', '月度津贴参考', '2027 申请日期', '校方来源与核对记录'],
+    badge: `${uniCount} 所高校 · ${uniTrackCount} 条记录`,
+    verifyOnPortal: '具体日期请向学校确认',
+  } : locale === 'ru' ? {
+    title: 'Сроки CSC 2027, коды вузов и письма научных руководителей',
+    description: `Вузов в списке — ${uniCount}, вариантов подачи — ${uniTrackCount}, из них с датой — ${uniDatedCount}. Сверьте срок по своей программе в объявлении вуза. Часть ссылок ведёт на общий портал.`,
+    headings: ['Вуз и код', 'Программа и письмо', 'Стипендия в месяц', 'Срок подачи', 'Официальный источник'],
+    badge: `${uniCount} вузов · ${uniTrackCount} вариантов`,
+    verifyOnPortal: 'Уточните дату в вузе',
   } : {
-    title: 'Verified 2027 CSC Deadlines, Agency Numbers & Professor Letter Rules (.edu.cn)',
-    description: `${uniTrackCount} CSC Type B tracks across ${uniCount} universities checked against official .edu.cn / .ac.cn portals through ${latestUniVerifiedAt} (${uniDatedCount} explicit 2027 cutoffs + honest portal-check audit logs for unannounced calendars — never an invented deadline).`,
-    headings: ['University & Agency Code', 'CSC Track, Degree & Supervisor Letter', 'Monthly Stipend', '2027 Deadline & Countdown', 'Official .edu.cn Source & Audit Note'],
+    title: '2027 CSC deadlines, agency numbers and supervisor letters',
+    description: `${uniTrackCount} routes at ${uniCount} universities, including ${uniDatedCount} reference dates. Last update ${latestUniVerifiedAt}. A portal link is a starting point. Check the notice for your award, intake and submission system.`,
+    headings: ['University and agency code', 'Route, degree and supervisor letter', 'Monthly stipend guide', '2027 application date', 'Official source and review note'],
     badge: `${uniCount} Universities · ${uniTrackCount} Tracks`,
-    verifyOnPortal: 'Not announced (verify on .edu.cn)',
+    verifyOnPortal: 'Confirm the date with the university',
   }
+
+  const schedule = locale === 'zh' ? '校方简章' : locale === 'ru' ? 'Объявление вуза' : 'University notice'
+  const portal = locale === 'zh' ? '招生入口' : locale === 'ru' ? 'Портал приёма' : 'Admissions portal'
 
   return (
     <CollectionPageView
@@ -174,9 +183,18 @@ export default async function Csc2027DeadlinesPage({
               href="/api/collections/csc-2027-deadlines/csv"
               download="csc-2027-deadlines.csv"
               data-testid="csc-csv-download"
+              data-growth-event="csc_export_click"
               className="atlas-button atlas-button--primary atlas-button--small"
             >
               {toolbarCopy.csvLabel} ↓
+            </a>
+            <a
+              href="/api/collections/csc-2027-deadlines/csv?evidence=1"
+              download="csc-2027-deadlines-sources.csv"
+              data-growth-event="csc_export_click"
+              className="atlas-button atlas-button--secondary atlas-button--small"
+            >
+              {locale === 'zh' ? '含来源说明的 CSV' : locale === 'ru' ? 'CSV с пояснениями' : 'CSV with source notes'} ↓
             </a>
             <Link
               href={`/${locale}/tools#agency-type-ab`}
@@ -212,7 +230,7 @@ export default async function Csc2027DeadlinesPage({
             <td>
               {row.deadlineFormatted ? (
                 <>
-                  <time dateTime={row.deadline!}>{row.deadlineFormatted}</time>{' '}
+                  <span data-nosnippet={row.hasDirectNotice ? undefined : true}><time dateTime={row.deadline!}>{row.deadlineFormatted}</time>{' '}</span>
                   <Badge tone={row.urgency.tone}>{row.urgency.label}</Badge>
                 </>
               ) : (
@@ -220,8 +238,8 @@ export default async function Csc2027DeadlinesPage({
               )}
             </td>
             <td>
-              <a href={row.officialSourceUrl} target="_blank" rel="noreferrer">
-                {ui.officialSource} ↗
+              <a data-growth-event="official_open" href={row.officialSourceUrl} target="_blank" rel="noreferrer">
+                {row.hasDirectNotice ? schedule : portal} ↗
               </a>
               <br />
               <small>{row.checkedSourceNote} ({formatDate(row.verifiedAt, locale, row.verifiedAt)})</small>
@@ -283,7 +301,7 @@ export default async function Csc2027DeadlinesPage({
               {row.officialSourceUrl ? (
                 <>
                   {' · '}
-                  <a href={row.officialSourceUrl} target="_blank" rel="noreferrer">
+                  <a data-growth-event="official_open" href={row.officialSourceUrl} target="_blank" rel="noreferrer">
                     {ui.officialSource} ↗
                   </a>
                 </>

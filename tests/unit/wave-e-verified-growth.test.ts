@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import { resolveActivePaymentProviderId } from '@/lib/billing/provider'
 import { CSC_2027_UNIVERSITY_DEADLINES } from '@/lib/collections/csc-2027-university-deadlines'
@@ -57,7 +58,7 @@ describe('wave E verified content growth', () => {
     }
   })
 
-  it('ENRICHED_PROGRAM_DETAILS has 2465 unique keys (shards 1-7 contribute 520 with zero overlap) and all real programs.json slugs', () => {
+  it('ENRICHED_PROGRAM_DETAILS has unique keys (shards 1-7 contribute 518 with zero overlap) and all real programs.json slugs', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -78,9 +79,9 @@ describe('wave E verified content growth', () => {
     }
 
     const enrichedKeys = Object.keys(ENRICHED_PROGRAM_DETAILS)
-    expect(totalRaw).toBe(520)
-    expect(seen.size).toBe(520)
-    expect(enrichedKeys).toHaveLength(2465)
+    expect(totalRaw).toBe(518)
+    expect(seen.size).toBe(518)
+    expect(enrichedKeys).toHaveLength(EXPECTED_ENRICHED_COUNT)
     for (const slug of enrichedKeys) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
     }

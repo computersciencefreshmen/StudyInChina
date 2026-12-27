@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT, EXPECTED_PROGRAM_COUNT, hasOfficialProgramDetails } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import universities from '../../content/data/universities.json'
 import { CSC_2027_UNIVERSITY_DEADLINES } from '@/lib/collections/csc-2027-university-deadlines'
@@ -101,7 +102,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave K deep collection integration', () => {
-  it('wires prog-detail-22..25 (+560) and Wave L shards to 2,465 enriched program details (2,486 total), 0 dupes, 0 overlap with program.details, and 0 uncovered official programs in a-r', () => {
+  it('wires prog-detail-22..25 (+559) and Wave L shards with 0 dupes, 0 overlap with program.details, and 0 uncovered official programs in a-r', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -140,15 +141,15 @@ describe('wave K deep collection integration', () => {
       }
     }
 
-    expect(Object.keys(PROGRAM_DETAIL_SHARD_22)).toHaveLength(134)
+    expect(Object.keys(PROGRAM_DETAIL_SHARD_22)).toHaveLength(133)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_23)).toHaveLength(85)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_24)).toHaveLength(201)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_25)).toHaveLength(140)
-    expect(rawCount).toBe(1909)
-    expect(seen.size).toBe(1909)
+    expect(rawCount).toBe(1906)
+    expect(seen.size).toBe(1906)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(2465)
+    expect(enrichedEntries).toHaveLength(EXPECTED_ENRICHED_COUNT)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(programsWithDetailsSlugs.has(slug), `Enrichment overlaps program.details for ${slug}`).toBe(false)
@@ -159,15 +160,13 @@ describe('wave K deep collection integration', () => {
       expect(details.applicationMaterials.length, `${slug} materials`).toBeGreaterThan(0)
     }
 
-    const totalWithDetails = rawPrograms.filter(
-      (p) => p.details || Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
-    ).length
-    expect(totalWithDetails).toBe(2486)
+    const totalWithDetails = rawPrograms.filter(hasOfficialProgramDetails).length
+    expect(totalWithDetails).toBe(EXPECTED_PROGRAM_COUNT)
 
     const uncoveredAR = rawPrograms
       .filter((p) => {
         const uSlug = universitySlugById.get(p.universityId) ?? ''
-        return /^[a-r]/i.test(uSlug) && !p.details && !Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug)
+        return /^[a-r]/i.test(uSlug) && !hasOfficialProgramDetails(p)
       })
       .map((p) => p.slug)
     expect(uncoveredAR).toEqual([])

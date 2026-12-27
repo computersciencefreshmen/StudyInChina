@@ -18,8 +18,9 @@ import { formatCny, formatDate, localize } from '@/lib/data/format'
 import { formatProgramDuration } from '@/lib/data/duration'
 import { getApplicationState, type ApplicationState } from '@/lib/data/admission'
 import { isCurrentAdmissionYear, trackMatchesProgram } from '@/lib/data/cycle-scope'
-import { degreeLabels, disciplineLabels, languageLabel } from '@/lib/data/labels'
+import { checkDatesInDetails, degreeLabels, disciplineLabels, languageLabel } from '@/lib/data/labels'
 import { getTodayDate, isCurrentVerifiedRecord } from '@/lib/data/freshness'
+import { trackGrowth } from '@/lib/growth/client'
 import { MAX_COMPARE } from '@/lib/favorites'
 import { useFavorites } from './useFavorites'
 import { FavoriteButton } from './FavoriteButton'
@@ -264,6 +265,11 @@ export function FavoritesView({
     return () => controller.abort()
   }, [favorites, ready, retryKey, locale])
 
+  const compareCount = compared.length + comparedCollected.length
+  useEffect(() => {
+    if (compareCount >= 2) trackGrowth('compare')
+  }, [compareCount])
+
   const toggleCompare = (id: string) => setSelected((current) => {
     const available = current.filter((item) => favorites.includes(item))
     if (available.includes(id)) return available.filter((item) => item !== id)
@@ -297,10 +303,10 @@ export function FavoritesView({
           <div className="tag-list">
             <Badge tone={isCurrentVerifiedRecord(program, today) && (!currentCycle || isCurrentVerifiedRecord(currentCycle, today)) ? 'neutral' : 'warning'}>
               {!isCurrentVerifiedRecord(program, today) || (currentCycle && !isCurrentVerifiedRecord(currentCycle, today))
-                ? messages.common.stale : applicationStateLabel(currentCycle, messages, today)}
+                ? messages.common.stale : currentCycle ? applicationStateLabel(currentCycle, messages, today) : checkDatesInDetails(locale)}
             </Badge>
             <span>{degreeLabels(locale)[program.degreeLevel]}</span>
-            <span>{program.discipline ? disciplineLabels(locale)[program.discipline] : messages.common.unknown}</span>
+            {program.discipline && <span>{disciplineLabels(locale)[program.discipline]}</span>}
           </div>
           <div className="record-card__actions">
             <LinkButton href={`/${locale}/programs/${program.slug}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
@@ -396,7 +402,7 @@ export function FavoritesView({
               <div><dt>{messages.programs.degree}</dt><dd>{degreeLabels(locale)[program.degreeLevel]}</dd></div>
               <div><dt>{messages.common.language}</dt><dd><FactValue locale={locale} status={programStatus('teachingLanguages', program.teachingLanguages?.length ? program.teachingLanguages : null)} value={program.teachingLanguages?.length ? program.teachingLanguages.map((item) => languageLabel(item, locale)).join(', ') : undefined} /></dd></div>
               <div><dt>{messages.common.duration}</dt><dd><FactValue locale={locale} status={programStatus(program.durationText ? 'durationText' : 'durationMonths', program.durationText ?? program.durationMonths)} value={durationLabel(duration, locale, messages)} /></dd></div>
-              <div><dt>{messages.programs.applicationStatus}</dt><dd>{needsReview && applicationState === 'not-announced' ? messages.common.stale : applicationStateLabel(currentCycle, messages, today, evaluatedForDate, programNeedsReview)}</dd></div>
+              <div><dt>{messages.programs.applicationStatus}</dt><dd>{needsReview && applicationState === 'not-announced' ? messages.common.stale : currentCycle ? applicationStateLabel(currentCycle, messages, today, evaluatedForDate, programNeedsReview) : checkDatesInDetails(locale)}</dd></div>
               <div><dt>{decision.currentCycle}</dt><dd>{currentCycle?.academicYear ?? messages.common.unknown}</dd></div>
               <div><dt>{messages.common.tuition}</dt><dd><FactValue locale={locale} status={cycleStatus('tuitionCny', currentTuition)} value={currentTuition == null ? undefined : tuitionLabel(currentCycle, locale, messages)} /></dd></div>
               <div><dt>{messages.programs.fee}</dt><dd><FactValue locale={locale} status={cycleStatus('applicationFeeCny', currentCycle?.applicationFeeCny)} value={currentCycle?.applicationFeeCny == null ? undefined : formatCny(currentCycle.applicationFeeCny, locale, messages.common.unknown)} /></dd></div>

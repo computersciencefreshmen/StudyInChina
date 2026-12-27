@@ -1,4 +1,5 @@
 import { concreteProgramKeys } from './concrete-majors'
+import { currentProgramGuide } from './current-program-guide'
 import { supportsField as supports, applicationRoute as route, hasList } from './decision-evidence'
 import { isCurrentAdmissionYear } from './cycle-scope'
 import type { AdmissionCycle, AuditMeta, DataBundle, Program } from './types'
@@ -46,6 +47,7 @@ export function selectDetailedPublicPrograms<T extends DataBundle>(bundle: T, to
   const proven = (record: AuditMeta) => record.sourceIds.length > 0 && record.sourceIds.every(id => official.has(id))
   const candidateCycles = bundle.admissionCycles.filter(proven)
   const programs = bundle.programs.filter(program => proven(program) && hasDetailedPublicProgram(program, candidateCycles, today))
+    .map(program => currentProgramGuide(program, bundle.sources, today))
   const ids = new Set(programs.map(program => program.id))
   const byId = new Map(programs.map(program => [program.id, program]))
   const rawAwards = new Map(raw.scholarships.map(award => [award.id, award]))

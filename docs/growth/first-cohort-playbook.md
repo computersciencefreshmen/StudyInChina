@@ -1,5 +1,7 @@
 # 第一批真实用户推广与访谈手册
 
+> 2026 年 12 月 27 日更新　建议从[分渠道案例素材](materials/channels.html)挑选本轮问题，复核官方截止日期并按[发布检查](qa-2026-12-27/README.md)实测落地页。下文保留原先的访谈设计，不能用作最新项目数量或已上线功能的证明。
+
 状态：供项目所有者审核和自行分发的草稿。编写日期：2026-10-17。
 
 时点说明：本手册保留下述早期研究的验证范围。随后本轮已完成正式网站接口、255所候选学校页面、六语种与手机端检查，并发布755个当前项目（覆盖7校）；实际发布与剩余覆盖缺口见[运维记录](../operations/national-program-maintenance-2026-10-17.md)。这不代表已经完成社群投放或用户访谈。
@@ -55,13 +57,13 @@
 >
 > Could you try finding two possible programs, compare them, and tell me what you still need before deciding where to apply?
 >
-> [Browse programs](https://studyinchina.vercel.app/en/programs?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d&utm_content=intro)
+> [Browse programs](https://studyinchinaatlas.com/en/programs?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d)
 >
 > I made the site and would also welcome a voluntary 25-minute feedback conversation. No CV, passport or application documents are needed.
 >
 > This is an independent directory. Please confirm deadlines, fees and eligibility with the official university or scholarship provider.
 
-若使用个人主页，把链接换成下一节的 `personal_site` 版本。若所有者尚不能安排访谈，删去访谈邀请；不要发出无法履行的邀请。
+若使用个人主页，改用下表的 `personal_site` 链接。无法安排访谈时删去访谈邀请。
 
 ## 5. 三篇教育内容提纲
 
@@ -75,21 +77,20 @@
 
 ## 6. 可直接检查的 UTM 链接
 
-UTM 是附在网址后的渠道标签，用于保持分发命名一致；它本身不是统计系统，也不会自动记录一次浏览或完成一次比较。仓库引入了 Vercel Analytics，不足以证明生产后台已经按 UTM 归因、具备转化事件或能关联单个受访者。本轮以手工记录和受访者自述来源为准。
+UTM 是网址中的渠道标签。只有发布带来源统计的版本并确认事件可写入、可读取，才可以从看板了解访问和咨询。访谈记录另行保管，不能按联系人去反查匿名会话。
 
-固定 campaign 为 `first_cohort_14d`。下面的 source、medium、content 都是新设计的标签，不是既有统计结果。所有链接均指向仓库已知的 `/en/programs`；没有姓名、邮箱、学校编号、简历信息或个人受访者 ID。
+2026 年 12 月 27 日更新。此处以 `first_cohort_14d` 标记访谈招募，用来源、媒介和实际落地页区分。统计只保留预定义的标签，忽略 `utm_content` 及自由文本。获准发帖后按实际平台使用对应链接。所有新案例须先确认正式域名可读取。
 
 | 使用位置 | 链接 |
 | --- | --- |
-| LinkedIn 介绍 | [linkedin / organic_social / intro](https://studyinchina.vercel.app/en/programs?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d&utm_content=intro) |
-| LinkedIn 核对清单 | [linkedin / organic_social / checklist](https://studyinchina.vercel.app/en/programs?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d&utm_content=checklist) |
-| LinkedIn 信息状态解释 | [linkedin / organic_social / uncertainty](https://studyinchina.vercel.app/en/programs?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d&utm_content=uncertainty) |
-| LinkedIn 奖学金条件核对 | [linkedin / organic_social / scholarship_scope](https://studyinchina.vercel.app/en/programs?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d&utm_content=scholarship_scope) |
-| 个人主页 | [personal_site / referral / intro](https://studyinchina.vercel.app/en/programs?utm_source=personal_site&utm_medium=referral&utm_campaign=first_cohort_14d&utm_content=intro) |
-| 已获许可的第一个学生社群 | [student_community_a / community / approved_intro](https://studyinchina.vercel.app/en/programs?utm_source=student_community_a&utm_medium=community&utm_campaign=first_cohort_14d&utm_content=approved_intro) |
-| 已获许可的第二个学生社群 | [student_community_b / community / approved_intro](https://studyinchina.vercel.app/en/programs?utm_source=student_community_b&utm_medium=community&utm_campaign=first_cohort_14d&utm_content=approved_intro) |
+| LinkedIn 介绍 | [项目目录](https://studyinchinaatlas.com/en/programs?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d) |
+| LinkedIn 学费核对 | [英语临床医学本科预算](https://studyinchinaatlas.com/en/cases/mbbs-tuition-xian-zhejiang-2027?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d) |
+| LinkedIn 奖学金准备 | [英语计算机博士截止时间](https://studyinchinaatlas.com/en/cases/npu-english-computer-science-phd-2027?utm_source=linkedin&utm_medium=organic_social&utm_campaign=first_cohort_14d) |
+| 个人网站介绍 | [个人网站进入目录](https://studyinchinaatlas.com/en/programs?utm_source=personal_site&utm_medium=referral&utm_campaign=first_cohort_14d) |
+| 获准分享的 Telegram 社群 | [英语临床医学本科预算](https://studyinchinaatlas.com/en/cases/mbbs-tuition-xian-zhejiang-2027?utm_source=telegram&utm_medium=organic_social&utm_campaign=first_cohort_14d) |
+| 获准分享的 WhatsApp 社群 | [英语计算机博士截止时间](https://studyinchinaatlas.com/en/cases/npu-english-computer-science-phd-2027?utm_source=whatsapp&utm_medium=organic_social&utm_campaign=first_cohort_14d) |
 
-所有者在私有工作记录中写明 community_a/b 对应哪个已许可社群即可，不把群成员或私人群链接写进公开材料。同一内容在同一渠道复用同一标签。不要为了“更精准”生成带个人标识的追踪链接。
+同一平台下的不同社群使用同一来源代号，内部只记分享日期和经许可的渠道类型。避免在链接或公开材料中写入群名、群成员、申请材料或个人标识。有需要时在[渠道素材库](materials/channels.html)生成独立的案例活动链接，保留它的活动名。
 
 ## 7. 20 场任务访谈怎么招募、怎么完成
 
@@ -169,6 +170,6 @@ UTM 是附在网址后的渠道标签，用于保持分发命名一致；它本�
 
 搜索是长期发现渠道，本轮访谈不能用搜索排名代替。仓库已生成 sitemap 和 robots 路由，并对部分薄内容设置索引门槛；不要为了增加可索引页数移除这些门槛。
 
-所有者可在完成 Search Console 所有权验证后，检查并提交 [sitemap.xml](https://studyinchina.vercel.app/sitemap.xml)，再对首页、项目目录和一篇资料完整的指南使用 [URL Inspection](https://support.google.com/webmasters/answer/9012289/)。这些是待执行动作，本文不声称已提交或已收录。
+核对正式站的所有权、[站点地图](https://studyinchinaatlas.com/sitemap.xml)和最近读取时间。通过 [URL Inspection](https://support.google.com/webmasters/answer/9012289/) 分别查看案例、院校和项目的索引状态、上次抓取时间及搜索引擎选择的规范网址。记录页面更新和搜索可见性的时间差。
 
 [Google 官方 sitemap 指南](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)说明 sitemap 提交只是抓取线索，不保证抓取或收录；`lastmod` 应反映真实的重要更新，Google 忽略 `priority` 和 `changefreq`。不要购买“保证收录”，不要把改日期作为内容更新，也不要在未进入 Search Console 查看之前声称已获得自然搜索流量。

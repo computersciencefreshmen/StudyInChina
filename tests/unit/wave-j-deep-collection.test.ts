@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { EXPECTED_ENRICHED_COUNT, EXPECTED_PROGRAM_COUNT, hasOfficialProgramDetails } from './official-program-detail-coverage'
 import programs from '../../content/data/programs.json'
 import universities from '../../content/data/universities.json'
 import { CSC_2027_UNIVERSITY_DEADLINES } from '@/lib/collections/csc-2027-university-deadlines'
@@ -96,7 +97,7 @@ function stripComments(source: string): string {
 }
 
 describe('wave J deep collection integration', () => {
-  it('wires prog-detail-18..21 (+240) and Wave K/L shards to 2,465 enriched program details with 0 dupes, 0 backticks, and 0 overlap with program.details', () => {
+  it('wires prog-detail-18..21 (+240) and Wave K/L shards with 0 dupes, 0 backticks, and 0 overlap with program.details', () => {
     const shards = [
       PROGRAM_DETAIL_SHARD_1,
       PROGRAM_DETAIL_SHARD_2,
@@ -135,11 +136,11 @@ describe('wave J deep collection integration', () => {
     expect(Object.keys(PROGRAM_DETAIL_SHARD_19)).toHaveLength(60)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_20)).toHaveLength(60)
     expect(Object.keys(PROGRAM_DETAIL_SHARD_21)).toHaveLength(60)
-    expect(rawCount).toBe(1349)
-    expect(seen.size).toBe(1349)
+    expect(rawCount).toBe(1347)
+    expect(seen.size).toBe(1347)
 
     const enrichedEntries = Object.entries(ENRICHED_PROGRAM_DETAILS)
-    expect(enrichedEntries).toHaveLength(2465)
+    expect(enrichedEntries).toHaveLength(EXPECTED_ENRICHED_COUNT)
     for (const [slug, details] of enrichedEntries) {
       expect(programSlugs.has(slug), `Unknown program slug: ${slug}`).toBe(true)
       expect(programsWithDetailsSlugs.has(slug), `Enrichment overlaps program.details for ${slug}`).toBe(false)
@@ -150,10 +151,8 @@ describe('wave J deep collection integration', () => {
       expect(details.applicationMaterials.length, `${slug} materials`).toBeGreaterThan(0)
     }
 
-    const totalWithDetails = rawPrograms.filter(
-      (p) => p.details || Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
-    ).length
-    expect(totalWithDetails).toBe(2486)
+    const totalWithDetails = rawPrograms.filter(hasOfficialProgramDetails).length
+    expect(totalWithDetails).toBe(EXPECTED_PROGRAM_COUNT)
   })
 
   it('CSC_2027_UNIVERSITY_DEADLINES has 274 tracks, 261 unique unis, >= 91 valid dated official deadlines, and 0 malformed dates', () => {

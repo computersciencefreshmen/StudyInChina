@@ -211,6 +211,14 @@ describe('Phase 2 SEO/GEO catalog collection queries', () => {
   }, 20_000)
 
   it('returns non-fabricated city living costs, reality checks, and null livingCost on additional hub cities', async () => {
+    // Exercise the fallback even when all current cities have reviewed cost data.
+    const catalog = await dataLoad.getCatalogData()
+    const seed = dataLoad.getData()
+    const hub = { ...seed.cities[0], id: 'city-no-cost-fixture', slug: 'no-cost-fixture' }
+    const school = { ...seed.universities[0], id: 'school-no-cost-fixture', cityId: hub.id }
+    vi.spyOn(dataLoad, 'getCatalogData').mockResolvedValueOnce({
+      ...catalog, cities: [...catalog.cities, hub], universities: [...catalog.universities, school],
+    })
     const result = await getTopStudyCitiesCollection('en')
 
     expect(result.realityCheckedCount).toBe(Object.keys(CITY_REALITY_CHECKS).length)

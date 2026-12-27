@@ -1,4 +1,5 @@
 import type { LaunchLocale } from './config'
+import { hecSummary } from '@/lib/collections/hec-2027'
 import type {
   AgencyCountryOrRegion,
   AgencyDegreeLevel,
@@ -304,7 +305,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       countryHintHeading: 'Regional dispatch note',
       countryHints: {
         dispatch_hint_pakistan:
-          'Pakistan HEC Type A seats (~61–75 annually) close early (Dec–Jan). Strong Master’s/PhD candidates often hedge with 1 strategic Type B university + provincial waivers.',
+          hecSummary.en,
         dispatch_hint_thailand:
           'Thai applicants frequently combine CSC Type A/B nominations with university tuition waivers or self-funded English/Chinese business & engineering tracks.',
         dispatch_hint_vietnam:
@@ -631,7 +632,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       countryHintHeading: '地区派出提醒',
       countryHints: {
         dispatch_hint_pakistan:
-          '巴基斯坦 HEC Type A 配额仅约 61–75 人且通常 12–1 月早早截止；硕博申请者建议同步重点准备 1 所高匹配 Type B 高校或省级奖学金。',
+          hecSummary.zh,
         dispatch_hint_thailand:
           '泰国申请者除关注使馆推荐外，常结合高校学费减免或高性价比自费商科/工科/医学直申通道。',
         dispatch_hint_vietnam:
@@ -943,7 +944,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       countryHintHeading: 'Региональная заметка',
       countryHints: {
         dispatch_hint_pakistan:
-          'Квота HEC Type A (~61–75 мест) закрывается рано (дек.–янв.). Магистрантам и PhD стоит дополнительно готовить 1 сильный вуз по Type B.',
+          hecSummary.ru,
         dispatch_hint_thailand:
           'Кандидаты из Таиланда часто сочетают заявки на гранты со скидками вузов или доступным контрактом в инженерии и бизнесе.',
         dispatch_hint_vietnam:
@@ -1261,7 +1262,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       countryHintHeading: 'Regionaler Hinweis',
       countryHints: {
         dispatch_hint_pakistan:
-          'Das HEC-Kontingent (~61–75 Plätze) schließt früh (Dez.–Jan.). Master-/PhD-Bewerber kombinieren oft mit 1 gezielten Typ-B-Bewerbung.',
+          hecSummary.de,
         dispatch_hint_thailand:
           'Bewerber aus Thailand kombinieren häufig Typ-A/B-Nominierungen mit Hochschul-Teilfreistellungen oder englischen/chinesischen Selbstzahlerprogrammen.',
         dispatch_hint_vietnam:
@@ -1579,7 +1580,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       countryHintHeading: 'Note régionale',
       countryHints: {
         dispatch_hint_pakistan:
-          'Le quota HEC (~61–75 places) ferme tôt (déc.–janv.). En Master/PhD, complétez souvent avec 1 dossier ciblé en Type B.',
+          hecSummary.fr,
         dispatch_hint_thailand:
           'Les candidats thaïlandais associent souvent bourses locales, exonérations universitaires ou parcours autofinancés.',
         dispatch_hint_vietnam:
@@ -1897,7 +1898,7 @@ const toolsCopyByLocale: Record<LaunchLocale, ToolsCopy> = {
       countryHintHeading: 'Nota regional',
       countryHints: {
         dispatch_hint_pakistan:
-          'El cupo HEC (~61–75 plazas) cierra temprano (dic.–ene.). En Máster/PhD conviene preparar 1 solicitud estratégica en Tipo B.',
+          hecSummary.es,
         dispatch_hint_thailand:
           'Los solicitantes tailandeses suelen combinar nominaciones con exenciones universitarias o vías autofinanciadas.',
         dispatch_hint_vietnam:

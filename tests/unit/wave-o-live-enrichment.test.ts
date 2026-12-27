@@ -36,6 +36,7 @@ import {
 } from '@/lib/data/scholarship-shards/shard-25-clec-talent-2027'
 import { UNIVERSITY_RANKINGS_SUPPLEMENT } from '@/lib/data/university-rankings-supplement'
 import type { Program, University } from '@/lib/data/types'
+import { EXPECTED_ENRICHED_COUNT, EXPECTED_PROGRAM_COUNT, hasOfficialProgramDetails } from './official-program-detail-coverage'
 import { isIndexableScholarship } from '@/lib/seo/indexability'
 
 const TODAY = '2026-12-23'
@@ -221,7 +222,7 @@ describe('wave O live enrichment & expansion integration', () => {
     }
   })
 
-  it('keeps 143 ranking supplements (164 ranked unis), 2,486/2,486 official program details, and mbbs-sjtu verify flag intact', () => {
+  it('keeps 143 ranking supplements (164 ranked unis), full program coverage and the mbbs-sjtu verification flag', () => {
     const supplementSlugs = Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)
     expect(supplementSlugs).toHaveLength(143)
     for (const slug of supplementSlugs) {
@@ -233,13 +234,9 @@ describe('wave O live enrichment & expansion integration', () => {
     ).length
     expect(totalRanked).toBe(164)
 
-    expect(rawPrograms).toHaveLength(2486)
-    expect(Object.keys(ENRICHED_PROGRAM_DETAILS)).toHaveLength(2465)
-
-    const uncoveredOfficialPrograms = rawPrograms.filter(
-      (p) => !p.details && !Object.hasOwn(ENRICHED_PROGRAM_DETAILS, p.slug),
-    ).length
-    expect(uncoveredOfficialPrograms).toBe(0)
+    expect(rawPrograms).toHaveLength(EXPECTED_PROGRAM_COUNT)
+    expect(Object.keys(ENRICHED_PROGRAM_DETAILS)).toHaveLength(EXPECTED_ENRICHED_COUNT)
+    expect(rawPrograms.filter(p => !hasOfficialProgramDetails(p)).map(p => p.slug)).toEqual([])
 
     expect(MBBS_2027_OFFICIAL_RECORDS).toHaveLength(43)
     const sjtu = MBBS_2027_OFFICIAL_RECORDS.find((entry) => entry.id === 'mbbs-sjtu')

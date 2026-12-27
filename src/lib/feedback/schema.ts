@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { applicationServices } from '@/i18n/program-consultation'
+import { growthContextSchema } from '@/lib/growth/schema'
 
 export const FEEDBACK_MESSAGE_MAX_LENGTH = 2_000
 export const FEEDBACK_BODY_MAX_BYTES = 16 * 1024
@@ -30,6 +31,7 @@ export const feedbackRequestSchema = z
       'broken-link',
       'suggest-program',
       'program-inquiry',
+      'plan-inquiry',
       ...applicationServices,
       'other',
     ]),
@@ -53,12 +55,17 @@ export const feedbackRequestSchema = z
         .regex(/^[A-Za-z0-9:_-]+$/),
     ),
     consent: z.literal(true),
+    growth: growthContextSchema.optional().catch(undefined),
     turnstileToken: z.string().trim().max(2_048).optional().default(''),
     website: z.string().trim().max(256).optional().default(''),
   })
   .strict()
   .refine(data => data.category !== 'program-inquiry' || Boolean(data.recordId && data.replyEmail), {
     message: 'A program inquiry needs the selected program and a reply address.',
+  })
+  .refine(data => data.category !== 'plan-inquiry'
+    || Boolean((data.recordId === 'single' || data.recordId === 'season') && data.replyEmail), {
+    message: 'A pricing question needs a supported plan and reply address.',
   })
   .refine(data => !applicationServices.some(service => service === data.category) || Boolean(data.replyEmail), {
     message: 'A service request needs a reply address.',

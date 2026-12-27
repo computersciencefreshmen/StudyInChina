@@ -5,6 +5,7 @@ import { parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/l
 import type { DataBundle, Region } from '@/lib/data/types'
 import { institutionProgramCount, selectInstitutionListItems } from '@/lib/catalog/institution-selection'
 import {
+  currentDirectoryPage,
   decodeJsonListCursor,
   encodeJsonListCursor,
   readCatalogListCursorPageIndex,
@@ -193,7 +194,7 @@ function repositoryInstitutionQuery(
 }
 
 /**
- * Executes exactly one bounded Repository request. Cursor-based pagination is
+ * Valid links use one bounded repository request. Cursor-based pagination is
  * intentionally not replayed from page one: a page number without its cursor
  * is normalized to page one, while normal next/previous links carry both the
  * current cursor and the cursor stack in the URL.
@@ -202,17 +203,8 @@ export async function queryUniversityCatalogRepository(
   repository: CatalogRepository,
   filters: UniversityCatalogFilters,
 ): Promise<UniversityCatalogResult> {
-  let cursor = filters.cursor || undefined
-  const cursorPageIndex = cursor
-    ? readCatalogListCursorPageIndex(cursor, 'institutions')
-    : null
-  if (cursorPageIndex === null) cursor = undefined
-  const history = cursor
-    ? validatedCatalogCursorHistory(cursor, filters.cursorHistory, cursorPageIndex)
-    : []
-  const page = cursor && cursorPageIndex !== null ? cursorPageIndex : 1
-  const pageResult = await repository.listInstitutions(
-    repositoryInstitutionQuery(filters, cursor),
+  const { result: pageResult, cursor, page, history } = await currentDirectoryPage(
+    'institutions', filters, token => repository.listInstitutions(repositoryInstitutionQuery(filters, token)),
   )
   const lowerBound = (page - 1) * UNIVERSITY_CATALOG_PAGE_SIZE
     + pageResult.items.length

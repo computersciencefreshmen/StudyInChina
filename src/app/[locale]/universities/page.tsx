@@ -1,3 +1,5 @@
+import { CatalogResetNotice } from '@/components/features/CatalogResetNotice'
+import { DirectorySchema } from '@/components/features/DirectorySchema'
 import { notFound } from 'next/navigation'
 import { UniversityExplorerV2 } from '@/components/features/UniversityExplorerV2'
 import { LinkButton, PageHero } from '@/components/ui'
@@ -70,6 +72,7 @@ export default async function UniversitiesPage({
   const totalLabel = `${result.total.toLocaleString(locale)}${result.totalExact ? '' : '+'}`
 
   return <>
+    <DirectorySchema locale={locale} section="universities" title={messages.universities.title} description={messages.universities.intro} />
     <PageHero
       variant="compact"
       className="catalog-hero"
@@ -80,6 +83,7 @@ export default async function UniversitiesPage({
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section catalog-top">
+      {filters.cursor && result.page === 1 && !result.filters.cursor && <CatalogResetNotice locale={locale} />}
       <UniversityExplorerV2 result={result} locale={locale} messages={messages} />
     </section>
   </>

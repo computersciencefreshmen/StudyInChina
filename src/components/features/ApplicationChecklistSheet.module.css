@@ -1,0 +1,83 @@
+.dialog section[aria-labelledby^='checklist-'] {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dialog .tier {
+  margin-top: .4rem;
+  letter-spacing: normal;
+}
+
+.dialog .timeline td,
+.dialog .timeline th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dialog .timeline time {
+  white-space: nowrap;
+}
+
+/* Let the program name wrap before a fee breaks in the middle of a number. */
+@media (min-width: 45.01rem) {
+  .dialog .timeline td:nth-child(3),
+  .dialog .timeline td:nth-child(4) {
+    overflow-wrap: normal;
+  }
+}
+
+.dialog .timeline td:last-child > div {
+  white-space: normal;
+}
+
+@media (max-width: 45rem) {
+  .dialog .timeline {
+    display: block;
+    min-width: 0;
+  }
+
+  .timeline thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .timeline tbody {
+    display: block;
+  }
+
+  .timeline tr {
+    display: grid;
+    gap: .5rem 1rem;
+    padding: .85rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .timeline tr + tr {
+    border-top: 1px solid var(--atlas-line);
+  }
+
+  .dialog .timeline td {
+    padding: 0;
+    border: none;
+  }
+
+  .timeline td:first-child,
+  .timeline td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .timeline [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--atlas-muted);
+    font-size: .76rem;
+  }
+
+  .dialog .timeline td:last-child > div {
+    flex-flow: row wrap;
+    gap: .2rem 1rem;
+  }
+}

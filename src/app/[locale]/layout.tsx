@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from 'next'
+import { Suspense } from 'react'
+import { GrowthTracker } from '@/components/features/GrowthTracker'
+import { PlanAvailability } from '@/components/features/PlanAvailability'
+import { visibleSalesMode } from '@/lib/billing/visible-sales'
+import { caseNav, casesHref } from '@/i18n/application-cases'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import { PrivacyAnalytics } from '@/components/features/PrivacyAnalytics'
 import { SiteFooter } from '@/components/layout'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { MobileAppShellBridge } from '@/components/layout/MobileAppShellBridge'
@@ -129,7 +133,9 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
     <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
     <body className="atlas-public">
       <AppHeader locale={locale} />
-      <main id="main-content" className="atlas-main" tabIndex={-1}>{children}</main>
+      <main id="main-content" className="atlas-main" tabIndex={-1}>
+        <PlanAvailability inquiryOnly={await visibleSalesMode(locale) === 'inquiry'}>{children}</PlanAvailability>
+      </main>
       <SiteFooter
         locale={locale}
         homeHref={`/${locale}`}
@@ -141,6 +147,7 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
           { title: messages.shell.footerExplore, links: [
             { label: matchNavCopy(locale).navLabel, href: `/${locale}/match` },
             { label: toolsFooterLabel, href: `/${locale}/tools` },
+            { label: caseNav[locale], href: casesHref(locale) },
             { label: messages.nav.universities, href: `/${locale}/universities` },
             { label: messages.nav.programs, href: `/${locale}/programs` },
             { label: messages.nav.scholarships, href: `/${locale}/scholarships` },
@@ -201,8 +208,8 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
       />
       <MobileBottomNav locale={locale} />
       <MobileAppShellBridge />
-      <Analytics />
-      <SpeedInsights />
+      <Suspense fallback={null}><GrowthTracker locale={locale} /></Suspense>
+      <Suspense fallback={null}><PrivacyAnalytics /></Suspense>
     </body>
   </html>
 }

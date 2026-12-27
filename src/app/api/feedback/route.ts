@@ -1,4 +1,9 @@
 import { NextResponse } from 'next/server'
+import { saveInquiry } from '@/lib/feedback/inbox'
+import { deliverySettings } from '@/lib/feedback/delivery'
+import { optedOut, recordGrowthEvent, validCaseSlug } from '@/lib/growth/server'
+import { background } from '@/lib/growth/background'
+import { applicationServices } from '@/i18n/program-consultation'
 import {
   MemoryFeedbackRateLimiter,
   consumeFeedbackRateLimit,
@@ -54,7 +59,20 @@ export async function POST(request: Request) {
 
   const parsed = feedbackRequestSchema.safeParse(rawBody)
   if (!parsed.success) return errorResponse('invalid_request', 400)
-  const feedback = parsed.data
+  // Always separate attribution before passing anything to email or storage.
+  const { growth, ...feedback } = parsed.data
+  const category = feedback.category
+  function acknowledge() {
+    if (!growth || optedOut(request.headers) || !validCaseSlug(growth.caseSlug)) return
+    const context = growth
+    background(async () => {
+      await recordGrowthEvent({ ...context, event: 'contact_submitted' })
+      const event = category === 'plan-inquiry' ? 'plan_inquiry'
+        : category === 'program-inquiry' ? 'program_inquiry'
+        : applicationServices.some(value => value === category) ? 'service_inquiry' : null
+      if (event) await recordGrowthEvent({ ...context, event })
+    })
+  }
 
   // A populated hidden field identifies simple form bots. A generic accepted
   // response prevents the endpoint from teaching bots how to bypass the trap.
@@ -113,31 +131,38 @@ export async function POST(request: Request) {
     if (!captchaIsValid) return errorResponse('forbidden', 403)
   }
 
-  const hasEmailDelivery = Boolean(
-    process.env.RESEND_API_KEY?.trim()
-    && process.env.RESEND_FROM?.trim()
-    && process.env.CONTACT_RECIPIENT?.trim(),
-  )
-
-  if (hasEmailDelivery) {
+  if (deliverySettings().email) {
     try {
       await sendFeedbackEmail(feedback)
+      acknowledge()
+      return NextResponse.json(
+        { ok: true, delivered: true },
+        { status: 202, headers: responseHeaders },
+      )
+    } catch {
+      // Only confirm receipt when the private fallback also acknowledges it.
+      if (process.env.VERCEL_ENV !== 'production') return errorResponse('service_unavailable', 502)
+    }
+  }
+
+  if (process.env.VERCEL_ENV === 'production') {
+    try {
+      await saveInquiry(feedback)
+      acknowledge()
+      return NextResponse.json(
+        { ok: true, delivered: false, stored: true },
+        { status: 202, headers: responseHeaders },
+      )
     } catch {
       return errorResponse('service_unavailable', 502)
     }
-    return NextResponse.json(
-      { ok: true, delivered: true },
-      { status: 202, headers: responseHeaders },
-    )
   }
 
-  if (process.env.VERCEL_ENV !== 'production') {
-    recordLocalFeedbackInquiry(feedback)
-    return NextResponse.json(
-      { ok: true, delivered: false, stored: true },
-      { status: 202, headers: responseHeaders },
-    )
-  }
-
-  return errorResponse('service_unavailable', 502)
+  // The local receipt retains only metadata. No team member can read or
+  // reply to the question, so do not acknowledge it as a conversion.
+  recordLocalFeedbackInquiry(feedback)
+  return NextResponse.json(
+    { ok: true, delivered: false, stored: true },
+    { status: 202, headers: { ...responseHeaders, 'X-Atlas-Receipt': 'simulation' } },
+  )
 }
