@@ -181,6 +181,7 @@ export const UNIVERSITY_TIER_TAGS: Record<string, UniversityTierTag> = {
 const CHECKED_AT = '2026-12-20'
 const WAVE_M_CHECKED_AT = '2026-12-22'
 const WAVE_N_CHECKED_AT = '2026-12-22'
+const WAVE_Q2_CHECKED_AT = '2026-12-27'
 const REVIEW_AFTER = '2027-06-30'
 
 function qs(rankMin: number, rankMax: number, rankLabel = `${rankMin}–${rankMax}`, checkedAt = CHECKED_AT): UniversityRanking {
@@ -393,4 +394,22 @@ export const UNIVERSITY_RANKINGS_SUPPLEMENT: Record<string, UniversityRanking[]>
   'changsha-university-of-science-and-technology': [the(1001, 1200, '1001–1200', WAVE_N_CHECKED_AT), arwu(801, 900, '801–900', WAVE_N_CHECKED_AT), usnews(501, 650, '501–650', WAVE_N_CHECKED_AT)],
   'beijing-foreign-studies-university': [qs(1201, 1400, '1201–1400', WAVE_N_CHECKED_AT)],
   'shanghai-international-studies-university': [qs(1201, 1400, '1201–1400', WAVE_N_CHECKED_AT)],
+
+  // Wave Q2 live-verified ARWU globally ranked universities (+16 entries; 2026-12-27)
+  'guangdong-university-of-technology': [arwu(301, 400, '301–400', WAVE_Q2_CHECKED_AT)],
+  'fujian-medical-university': [arwu(301, 400, '301–400', WAVE_Q2_CHECKED_AT)],
+  'nanjing-university-of-chinese-medicine': [arwu(401, 500, '401–500', WAVE_Q2_CHECKED_AT)],
+  'china-medical-university': [arwu(501, 600, '501–600', WAVE_Q2_CHECKED_AT)],
+  'jiangsu-university-of-science-and-technology': [arwu(501, 600, '501–600', WAVE_Q2_CHECKED_AT)],
+  'harbin-medical-university': [arwu(601, 700, '601–700', WAVE_Q2_CHECKED_AT)],
+  'xuzhou-medical-university': [arwu(601, 700, '601–700', WAVE_Q2_CHECKED_AT)],
+  'southwestern-university-of-finance-and-economics': [arwu(701, 800, '701–800', WAVE_Q2_CHECKED_AT)],
+  'guangxi-medical-university': [arwu(701, 800, '701–800', WAVE_Q2_CHECKED_AT)],
+  'shenyang-pharmaceutical-university': [arwu(701, 800, '701–800', WAVE_Q2_CHECKED_AT)],
+  'central-university-of-finance-and-economics': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
+  'ningxia-university': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
+  'beijing-university-of-chinese-medicine': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
+  'qinghai-university': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
+  'shihezi-university': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
+  'hainan-medical-university': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
 }

@@ -146,7 +146,7 @@ describe('wave N 1,000 scholarships & 52 countries integration', () => {
 
   it('UNIVERSITY_RANKINGS_SUPPLEMENT has 143 entries and 164 union ranked universities total', () => {
     const supplementSlugs = Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)
-    expect(supplementSlugs).toHaveLength(143)
+    expect(supplementSlugs).toHaveLength(159)
     for (const slug of supplementSlugs) {
       expect(universitySlugs.has(slug), `Unknown ranking supplement slug: ${slug}`).toBe(true)
     }
@@ -154,13 +154,13 @@ describe('wave N 1,000 scholarships & 52 countries integration', () => {
     const totalRanked = typedUniversities.filter(
       (uni) => effectiveUniversityRankings(uni).length > 0,
     ).length
-    expect(totalRanked).toBe(164)
+    expect(totalRanked).toBe(180)
   })
 
   it('exposes 60 source countries including united-arab-emirates, mexico, colombia, poland and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

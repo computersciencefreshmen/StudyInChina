@@ -240,8 +240,8 @@ describe('wave K deep collection integration', () => {
 
   it('exposes 60 source countries including pakistan, south-korea, japan, singapore, wires SEO & IndexNow routes, and uses pmdc.pk (0 pmc.gov.pk) for pakistan', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

@@ -74,6 +74,11 @@ import {
   EURASIA_GULF_AF_PREFERRED_UNIVERSITIES,
 } from './country-shard-eurasia-gulf-af'
 import {
+  WAVE_Q_GLOBAL_COUNTRY_PROFILES,
+  WAVE_Q_GLOBAL_COUNTRY_SLUGS,
+  WAVE_Q_GLOBAL_PREFERRED_UNIVERSITIES,
+} from './country-shard-wave-q-global'
+import {
   combineProgramRecords,
   unifiedCatalogRevision,
   type CollectedProgramItem,
@@ -105,6 +110,7 @@ export const ALL_COUNTRY_SLUGS = [
   ...GLOBAL_GROWTH_COUNTRY_SLUGS,
   ...NORDIC_LATAM_COUNTRY_SLUGS,
   ...EURASIA_GULF_AF_COUNTRY_SLUGS,
+  ...WAVE_Q_GLOBAL_COUNTRY_SLUGS,
 ] as const
 export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
 export type CountryTrackSlug = SeaCountrySlug
@@ -171,6 +177,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
   ...GLOBAL_GROWTH_COUNTRY_PROFILES,
   ...NORDIC_LATAM_COUNTRY_PROFILES,
   ...EURASIA_GULF_AF_COUNTRY_PROFILES,
+  ...WAVE_Q_GLOBAL_COUNTRY_PROFILES,
   thailand: {
     slug: 'thailand',
     countryName: 'Thailand',
@@ -286,7 +293,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
     description:
       'Explore direct-entry English degrees, 1-year Chinese language prep, border-province waivers, and verified 2027 admission checklists for Vietnamese students.',
     quickAnswer:
-      'Approximately 28,000 Vietnamese students study across China, favoring Business, International Trade, Computer Science, Engineering, Chinese Language, and Medical tracks. Self-funded tuition at public universities commonly runs ¥12,000–¥32,000/year, with living costs of ¥1,800–¥3,000/month in major regional hubs such as Guangzhou, Nanning, Kunming, Wuhan, Nanjing, and Xi’an. Apply directly through `.edu.cn` university admissions portals without agency markups, prepare JW201/JW202 documents for an X1 (>180 days) or X2 (≤180 days) visa, and verify HSK and CSCA rules early.',
+      'Approximately 28,000 Vietnamese students study across China, favoring Business, International Trade, Computer Science, Engineering, Chinese Language, and Medical tracks. Self-funded tuition at public universities commonly runs ¥12,000–¥32,000/year, with living costs of ¥1,800–¥3,000/month in major regional hubs such as Guangzhou, Nanning, Kunming, Wuhan, Nanjing, and Xi’an. For 2027, monitor the Vietnam bilateral CSC Type A window (reference cutoff: 2027-02-10; verify MOET and embassy notices for exact cycle dates). Apply directly through `.edu.cn` university admissions portals without agency markups, prepare JW201/JW202 documents for an X1 (>180 days) or X2 (≤180 days) visa, and verify HSK and CSCA rules early.',
     stats: ['~28,000', '¥12k–¥32k/yr', 'X1 (>180d) / X2', '$0 Portal Fee'],
     statLabels: [
       'Vietnamese students in China (est.)',
@@ -390,7 +397,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
     description:
       'Compare English-taught degrees, Chinese language tracks, provincial tuition waivers, and verified campus cost & visa checklists for Indonesian applicants.',
     quickAnswer:
-      'Around 18,000 Indonesian students pursue degrees and language programs in China, led by Business, Computer Science, Engineering, MBBS, and Chinese Language / TCSOL. Self-funded tuition at public universities typically ranges from ¥15,000 to ¥35,000/year, with living costs of ¥2,000–¥3,200/month in cities with well-established Muslim/halal dining infrastructure such as Beijing, Shanghai, Xi’an, Wuhan, Guangzhou, and Kunming. Apply directly on `.edu.cn` portals ($0 agent fee), use JW201/JW202 for X1 (>180 days) or X2 (≤180 days) visas, and plan for HSK 4 graduation rules.',
+      'Around 18,000 Indonesian students pursue degrees and language programs in China, led by Business, Computer Science, Engineering, MBBS, and Chinese Language / TCSOL. Self-funded tuition at public universities typically ranges from ¥15,000 to ¥35,000/year, with living costs of ¥2,000–¥3,200/month in cities with well-established Muslim/halal dining infrastructure such as Beijing, Shanghai, Xi’an, Wuhan, Guangzhou, and Kunming. For 2027, monitor bilateral CSC Type A embassy notices (reference cutoff: 2027-02-14; confirm exact cycle deadline on campuschina.org and the Jakarta embassy site). Apply directly on `.edu.cn` portals ($0 agent fee), use JW201/JW202 for X1 (>180 days) or X2 (≤180 days) visas, and plan for HSK 4 graduation rules.',
     stats: ['~18,000', '¥15k–¥35k/yr', 'X1 (>180d) / X2', '$0 Portal Fee'],
     statLabels: [
       'Indonesian students in China (est.)',
@@ -493,7 +500,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
     description:
       'Navigate the Bangladesh bilateral CSC Type A deadline, university Type B quotas, mandatory CSCA undergrad exams, and BMDC medical licensing before paying any agent.',
     quickAnswer:
-      'Bangladeshi students target both CSC scholarships and affordable English-taught MBBS, Engineering, and Computer Science degrees in China. For 2027, confirm your CSC Type A bilateral submission deadline directly with the Chinese Embassy in Dhaka and Ministry of Education (historically around Jan 10), check whether CSC undergraduate applicants must sit the mandatory CSCA exam, and remember CSC Type B allows only one active university choice on campuschina.org. For MBBS, check Bangladesh Medical and Dental Council (BMDC) foreign school eligibility and SSC/HSC GPA rules before enrolling; apply directly via .edu.cn portals ($0 agent markup) and verify X1 visas (>180 days) with genuine JW201/JW202 forms.',
+      'Bangladeshi students target both CSC scholarships and affordable English-taught MBBS, Engineering, and Computer Science degrees in China. For 2027, the Bangladesh bilateral CSC Type A reference cutoff is 2027-01-10—confirm the exact current submission deadline directly with the Chinese Embassy in Dhaka and Ministry of Education, check whether CSC undergraduate applicants must sit the mandatory CSCA exam, and remember CSC Type B allows only one active university choice on campuschina.org. For MBBS, check Bangladesh Medical and Dental Council (BMDC) foreign school eligibility and SSC/HSC GPA rules before enrolling; apply directly via .edu.cn portals ($0 agent markup) and verify X1 visas (>180 days) with genuine JW201/JW202 forms.',
     stats: ['Jan 10 Window', 'BMDC Verify', '1 Active Type B', '$0 CSC / Portal'],
     statLabels: [
       'Typical Dhaka CSC Type A cutoff',
@@ -1068,6 +1075,7 @@ export async function getSeaCountryTrackData(
     ...GLOBAL_GROWTH_PREFERRED_UNIVERSITIES,
     ...NORDIC_LATAM_PREFERRED_UNIVERSITIES,
     ...EURASIA_GULF_AF_PREFERRED_UNIVERSITIES,
+    ...WAVE_Q_GLOBAL_PREFERRED_UNIVERSITIES,
     thailand: [
       'sun-yat-sen-university',
       'zhejiang-university',

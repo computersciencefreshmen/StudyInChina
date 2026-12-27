@@ -27,6 +27,7 @@ import {
   SUPPLEMENTAL_OFFICIAL_PROGRAMS,
   SUPPLEMENTAL_OFFICIAL_SOURCES,
 } from './supplemental-official-programs'
+import { buildLive2027CscSupplementalCycles } from './cycle-2027-live-overrides'
 import { currentProgramGuide } from './current-program-guide'
 
 const EMPTY_IDENTITIES = Object.freeze([]) as unknown as IdentityAcceptance[]
@@ -479,6 +480,18 @@ export function selectUnifiedOfficialBundle(
     seenCycleIds.add(suppCycle.id)
   }
 
+  const liveCsc = buildLive2027CscSupplementalCycles(programs, universities, admissionCycles, today)
+  for (const liveCycle of liveCsc.cycles) {
+    if (!programIds.has(liveCycle.programId) || seenCycleIds.has(liveCycle.id)) continue
+    const parentProgram = programsById.get(liveCycle.programId)
+    admissionCycles.push(enrichAdmissionCycleMetadata(
+      liveCycle,
+      parentProgram,
+      parentProgram ? universitiesById.get(parentProgram.universityId) : undefined,
+    ))
+    seenCycleIds.add(liveCycle.id)
+  }
+
   const scholarships = data.scholarships.flatMap((item) => {
     if (
       !isEligibleScholarship(item, today)
@@ -521,6 +534,11 @@ export function selectUnifiedOfficialBundle(
   for (const suppSource of SUPPLEMENTAL_OFFICIAL_SOURCES) {
     if (sourceIds.has(suppSource.id) && !sourceMap.has(suppSource.id)) {
       sourceMap.set(suppSource.id, suppSource)
+    }
+  }
+  for (const liveSource of liveCsc.sources) {
+    if (sourceIds.has(liveSource.id) && !sourceMap.has(liveSource.id)) {
+      sourceMap.set(liveSource.id, liveSource)
     }
   }
 
