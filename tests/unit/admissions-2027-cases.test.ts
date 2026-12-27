@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import ProgramDetailPage from '@/app/[locale]/programs/[slug]/page'
-import { localize } from '@/lib/data/format'
+import { localize, localizeProgramText } from '@/lib/data/format'
+import { languageConditionText } from '@/lib/match-requirements'
 import { applicationCases } from '@/lib/cases/catalog'
 import { matchesProgramScope } from '@/lib/cases/program-scope'
 import { getApplicationState } from '@/lib/data/admission'
@@ -91,6 +92,17 @@ describe('2027 application cases against the official admissions catalogue', () 
         expect(panel, cycle.id).not.toBeNull()
         const items = Array.from(panel!.querySelectorAll('li'), item => item.textContent?.trim())
         const facts = scoped ? cycle : program.supplementaryDetails!
+        const requirements = scoped ? cycle.languageRequirements : program.languageRequirements
+        for (const rule of requirements ?? []) {
+          const text = languageConditionText(rule.test, rule.minimum ? localizeProgramText(rule.minimum, locale) : null)
+          if (text) expect(panel!.textContent, cycle.id).toContain(text)
+        }
+        if (!scoped && getApplicationState(cycle, today) === 'open') {
+          const links = Array.from(panel!.querySelectorAll('a[data-growth-event="official_open"]'), a => a.getAttribute('href'))
+          expect(links, cycle.id).toContain(program.applyUrl)
+          expect(panel!.textContent, cycle.id).toContain(cycle.academicYear)
+          expect(panel!.querySelector(`time[datetime="${cycle.closesOn}"]`), cycle.id).not.toBeNull()
+        }
         for (const clause of [...facts.eligibility!, ...facts.applicationMaterials!]) {
           expect(items, cycle.id).toContain(localize(clause, locale))
         }

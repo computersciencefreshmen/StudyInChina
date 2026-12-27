@@ -42,6 +42,7 @@ import { getProgramReplacementSlug, isWithdrawnProgramRouteSlug } from '@/lib/pr
 import { getProgramDetails } from '@/lib/data/program-detail-enrichment'
 import { getProgramCycleDisplayDetails, getProgramDisplayDetails } from '@/lib/data/program-details'
 import { localizeProgramSource, programSourceHref } from '@/lib/data/program-source-labels'
+import { languageConditionText } from '@/lib/match-requirements'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { scholarshipAppliesToProgram } from '@/lib/data/scholarship-scope'
 import { isIndexableProgram } from '@/lib/seo/indexability'
@@ -522,9 +523,13 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const evidenceBasis = cycle.evidenceBasis === 'recurring-official-rule'
     ? messages.programs.recurringRule
     : messages.programs.cycleSpecific
-  const requirements = (cycle.teachingLanguage || cycle.applicationRound ? cycle.languageRequirements ?? [] : program.teachingLanguages.length <= 1 ? program.languageRequirements : []).filter((item) => item.test !== 'other').map((item) => (
-    `${item.test}${item.minimum ? `: ${localizeProgramText(item.minimum, locale)}` : ''}`
-  ))
+  // Alternative proof (e.g. prior English-medium education) is often stored
+  // under "other". Keep the published wording, using the same formatter as tracks.
+  const requirements = (cycle.teachingLanguage || cycle.applicationRound
+    ? cycle.languageRequirements ?? []
+    : program.teachingLanguages.length === 1 ? program.languageRequirements : [])
+    .map(item => languageConditionText(item.test, item.minimum ? localizeProgramText(item.minimum, locale) : null))
+    .filter(Boolean)
   const sourceIds = new Set([...program.sourceIds, ...cycle.sourceIds])
   const sources = data.sources.filter((source) => sourceIds.has(source.id))
   const lastSourceCheckedAt = sources.map((source) => source.accessedAt).sort().at(-1)

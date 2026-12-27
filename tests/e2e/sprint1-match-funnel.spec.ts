@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { launchLocales } from '../../src/i18n/config'
+import { supportsEvaluation } from '../../src/lib/billing/coverage'
+import type { StudentMatchEntry } from '../../src/lib/student-matching'
 import {
   LATEST_RELEASE_ANNOUNCEMENT_ID,
   RELEASE_ANNOUNCEMENT_STORAGE_KEY,
@@ -121,9 +123,11 @@ test('enforces school diversity, badges for each supported rank and bilingual ma
 
 test('opens advisor section from card CTA, strips PII in manual note, and persists checklist + advisorCache across filter changes and reload', async ({ page }) => {
   let fitRequests = 0
+  let evaluatedCycleId: string | undefined
   await page.route('**/api/cv-program-fit', async route => {
     fitRequests++
     const body = route.request().postDataJSON() as { cycleId?: string }
+    evaluatedCycleId = body.cycleId
     await route.fulfill({
       json: {
         evaluation: {
@@ -187,33 +191,47 @@ test('opens advisor section from card CTA, strips PII in manual note, and persis
   await checklistDialog.getByRole('button', { name: 'Close' }).click()
   await expect(checklistDialog).toBeHidden()
 
-  // 3. Apply a tight budget so nearMatches populates, evaluate a near-match card via mocked /api/cv-program-fit,
-  //    and verify the verdict badge appears directly on the near-match card.
+  // 3. Broad searches can return ten partial leads. Ask for computing and
+  // select a verified cycle that remains over budget after the next filter.
+  await form.getByLabel('Field of study').selectOption('computing-data')
   await form.locator('details summary').click()
   await form.getByLabel('Annual tuition budget (CNY)').fill('1000')
-  await submitProfile(page)
+  const response = await submitProfile(page)
+  const { nearMatches }: { nearMatches: StudentMatchEntry[] } = await response.json()
+  const eligible = nearMatches.find(({ row, reasons }) => supportsEvaluation(row)
+    && (row.budget?.value ?? 0) > 5000
+    && reasons.some(reason => reason.key === 'budget' && reason.state === 'conflict'))
+  expect(eligible, 'Expected an AI-eligible computing alternative above both budgets').toBeDefined()
+  const { cycleId, name } = eligible!.row
 
+  // A different degree or school can have the same name. Track the exact
+  // cycle through rerenders and the reload, just like the advisor cache does.
   const nearDetails = page.locator('details').filter({ hasText: 'Other options to consider' })
-  await nearDetails.locator('summary').click()
-  const nearCards = nearDetails.locator('[data-testid="match-card"]')
-  await expect(nearCards.first()).toBeVisible()
-  const nearProgramName = (await nearCards.first().locator('h3').innerText()).trim()
-
-  await nearCards.first().getByTestId('card-ask-atlas').click()
+  const nearCard = nearDetails.locator(`[data-testid="match-card"][data-cycle-id="${cycleId}"]`)
+  async function showNearCard() {
+    await expect(nearDetails).toBeVisible()
+    if (await nearDetails.getAttribute('open') === null) await nearDetails.locator('summary').click()
+    await expect(nearCard).toBeVisible()
+    await expect(nearCard).toHaveAttribute('data-verification-tier', 'verified')
+    await expect(nearCard.locator('h3')).toHaveText(name)
+  }
+  await showNearCard()
+  await nearCard.getByTestId('card-ask-atlas').click()
   const advisorDialog = page.getByRole('dialog')
   await expect(advisorDialog.locator('#match-detail-m4')).toBeInViewport()
   await advisorDialog.getByRole('button', { name: 'Evaluate fit with AI Agent' }).click()
   await expect(advisorDialog.getByTestId('m4-fit-result')).toContainText('Good fit · verify details')
   expect(fitRequests).toBe(1)
+  expect(evaluatedCycleId).toBe(cycleId)
   await advisorDialog.getByRole('button', { name: 'Close' }).click()
 
-  await expect(nearCards.first()).toContainText('Good fit · verify details')
+  await expect(nearCard).toContainText('Good fit · verify details')
 
   // 4. Tweak budget filter without losing cached evaluation on the near-match card.
   await form.getByLabel('Annual tuition budget (CNY)').fill('5000')
   await submitProfile(page)
-  const nearCardAfterFilter = nearDetails.locator('[data-testid="match-card"]').filter({ hasText: nearProgramName }).first()
-  await expect(nearCardAfterFilter).toContainText('Good fit · verify details')
+  await showNearCard()
+  await expect(nearCard).toContainText('Good fit · verify details')
 
   // 5. Reload page and verify checklist selection/items, advisorCache, and sharedFacts all persist.
   await page.reload({ waitUntil: 'domcontentloaded' })
@@ -231,17 +249,17 @@ test('opens advisor section from card CTA, strips PII in manual note, and persis
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
 
   // Verify near-match verdict badge and manual note persisted after reload.
+  await reloadedForm.getByLabel('Field of study').selectOption('computing-data')
   await reloadedForm.locator('details summary').click()
   await reloadedForm.getByLabel('Annual tuition budget (CNY)').fill('5000')
   await submitProfile(page)
 
-  const reloadedNear = page.locator('details').filter({ hasText: 'Other options to consider' })
-  await reloadedNear.locator('summary').click()
-  const reloadedNearCard = reloadedNear.locator('[data-testid="match-card"]').filter({ hasText: nearProgramName }).first()
-  await expect(reloadedNearCard).toContainText('Good fit · verify details')
+  await showNearCard()
+  await expect(nearCard).toContainText('Good fit · verify details')
 
-  await reloadedNearCard.getByTestId('card-ask-atlas').click()
+  await nearCard.getByTestId('card-ask-atlas').click()
   await expect(page.getByRole('dialog').getByTestId('advisor-facts')).toContainText('GPA 3.85 email [removed] phone [removed]')
+  expect(fitRequests).toBe(1)
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
 })
 

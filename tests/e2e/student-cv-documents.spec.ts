@@ -98,6 +98,8 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
     await expect(page.getByText(document, { exact: true })).toBeVisible()
     await expect(page.getByRole('status').filter({ hasText: /CV read/i })).toBeVisible({ timeout: 15_000 })
     await expect(form.getByLabel('Highest completed qualification')).toHaveValue('bachelor')
+    // The suggested next degree must be visible for review before submission.
+    await expect(form.getByLabel('Target degree')).toHaveValue('master')
     await expect(form.getByLabel('Teaching language')).toHaveValue('English')
     await expect(cards).toHaveCount(0)
     expect(uploads).toEqual([])
@@ -126,7 +128,7 @@ for (const document of ['text-layer.pdf', 'education-table.docx']) {
 
     expect(sensitiveRequests).toEqual([])
     expect(uploads).toEqual([{ url: '/api/student-match', body: { locale: 'en', profile: {
-      budget: '', degree: '', field: expect.any(String), intake: '', education: 'bachelor', language: 'English',
+      budget: '', degree: 'master', field: expect.any(String), intake: '', education: 'bachelor', language: 'English',
     } } }])
   })
 }

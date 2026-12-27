@@ -20,6 +20,20 @@ for (const route of ['universities', 'programs', 'scholarships']) {
   test(`${route} submits four ranking filters and preserves removable browser history`, async ({ page }, testInfo) => {
     await page.goto(`/en/${route}`, { waitUntil: 'domcontentloaded' })
     const form = page.getByRole('search')
+    const openRankingFilters = async () => {
+      const drawer = form.getByTestId('collapsible-filter-drawer')
+      if (testInfo.project.use.isMobile) {
+        const toggle = form.getByTestId('mobile-filter-toggle')
+        await expect(toggle).toBeVisible()
+        // RoundedSelect enables its trigger after hydration, even inside a closed drawer.
+        await expect(drawer.locator('[role="combobox"][name="qsRankMax"]')).toBeEnabled()
+        // A GET submission remounts the drawer. Back navigation can restore it open.
+        if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      }
+      await expect(drawer).toBeVisible()
+    }
+    await openRankingFilters()
     for (const key of rankingKeys) {
       const field = form.locator(`[role="combobox"][name="${key}"]`)
       await expect(field).toBeVisible()
@@ -52,6 +66,7 @@ for (const route of ['universities', 'programs', 'scholarships']) {
       await expect(page.locator('.record-card').first()).toBeVisible()
     }
     if (route === 'universities') {
+      await openRankingFilters()
       await form.locator('[role="combobox"][name="qsRankMax"]').scrollIntoViewIfNeeded()
       await page.screenshot({ path: `.tmp/ranking-filters-${testInfo.project.name}.png`, fullPage: false })
     }
@@ -61,6 +76,7 @@ for (const route of ['universities', 'programs', 'scholarships']) {
     await page.waitForURL((url) => !url.searchParams.has('qsRankMax'))
     for (const key of rankingKeys.slice(1)) expect(new URL(page.url()).searchParams.get(key)).toBe('100')
     await page.goBack({ waitUntil: 'domcontentloaded' })
+    await openRankingFilters()
     for (const key of rankingKeys) await expect(form.locator(`[role="combobox"][name="${key}"]`)).toHaveAttribute('value', '100')
     await expect(qsChip).toBeVisible()
   })
