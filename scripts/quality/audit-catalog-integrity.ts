@@ -139,7 +139,7 @@ export async function runCatalogIntegrityAudit(
     .map((university) => university.slug)
 
   const scholarshipErrors: string[] = []
-  if (mergedScholarships.length !== 1100) scholarshipErrors.push(`Expected 1100 merged scholarships, got ${mergedScholarships.length}`)
+  if (mergedScholarships.length !== 1107) scholarshipErrors.push(`Expected 1107 merged scholarships, got ${mergedScholarships.length}`)
   if (unified.universities.length !== 296) scholarshipErrors.push(`Expected 296 unified universities, got ${unified.universities.length}`)
   if (uncoveredUniversities.length > 0) scholarshipErrors.push(`Uncovered universities: ${uncoveredUniversities.join(', ')}`)
   if (dupScholarshipIds.length > 0) scholarshipErrors.push(`Duplicate IDs: ${dupScholarshipIds.join(', ')}`)

@@ -190,13 +190,13 @@ describe('wave J deep collection integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(744)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1100)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(751)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1107)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1100)
+    expect(merged).toHaveLength(1107)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()

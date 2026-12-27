@@ -206,7 +206,7 @@ describe('wave H 100% coverage & live verification', () => {
   it('merges 1100 scholarships and shard-11 has exactly 2 dated 2027 rows (2027-06-15, 2027-04-30)', async () => {
     const unified = await getUnifiedCatalogData(TODAY)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1100)
+    expect(merged).toHaveLength(1107)
 
     expect(SHARD_11_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)

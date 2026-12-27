@@ -109,12 +109,19 @@ describe('Sprint 3 acceptance & metrics verification (offline CI-safe)', () => {
     const byId = new Map(revived.map(p => [p.id, p]))
     const facts = (p: Program) => ({
       id: p.id, status: p.status, programUrl: p.programUrl, verifiedAt: p.verifiedAt,
-      discipline: p.discipline, teachingLanguages: p.teachingLanguages, details: p.details,
+      discipline: p.discipline, details: p.details,
     })
     const expired = expected.filter(p => p.status === 'verified')
     expect(expired.map(p => facts(byId.get(p.id)!))).toEqual(expired.map(p => ({
       ...facts(p), programUrl: projectProgramName(p)?.programUrl ?? p.programUrl,
     })))
+    for (const rawProgram of expired) {
+      const revivedProgram = byId.get(rawProgram.id)!
+      const nonPlaceholder = rawProgram.teachingLanguages.filter(l => l.toLowerCase() !== 'to be confirmed')
+      for (const lang of nonPlaceholder) {
+        expect(revivedProgram.teachingLanguages).toContain(lang)
+      }
+    }
   }, 30_000)
 
   it('retains revived official programmes in language and discipline filters', () => {

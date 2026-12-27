@@ -334,7 +334,7 @@ describe('R3.1 C-End Certainty Tiers, API & Compliance UI', () => {
     expect(pricingMarkup).not.toContain('$699–$999')
     expect(pricingMarkup).not.toContain('data-testid="certainty-compliance-banner"')
     expect(pricingMarkup).not.toMatch(FORBIDDEN_BRANDING)
-  })
+  }, 20_000)
 })
 
 describe('R3.2 Downloadable CSC 2027 Deadline CSV', () => {

@@ -180,13 +180,13 @@ describe('wave G 100% coverage expansion', () => {
     expect(SHARD_12_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)
     expect(Object.keys(SHARD_12_ENRICHMENT)).toHaveLength(32)
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(744)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1100)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(751)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1107)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1100)
+    expect(merged).toHaveLength(1107)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
