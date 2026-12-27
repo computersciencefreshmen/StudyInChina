@@ -76,9 +76,19 @@ export async function validateDirectory(root: string, today = getTodayDate()) {
   if (/"(?:receiptPath|objectKey|promptSha256|reviewerId|quote)"\s*:/u.test(JSON.stringify(directory))) throw new Error('directory_private_provenance_leak')
   const bySchool = new Map(directory.universities.map(university => [university.id, 0]))
   for (const program of directory.programs) bySchool.set(program.universityId, (bySchool.get(program.universityId) ?? 0) + 1)
+  const officialSourceIds = new Set(bundle.sources.filter(source => source.official).map(source => source.id))
   const originalSchoolIds = new Set(scope.schools.map(school => school.universityId))
+  const hasExpiredVerifiedOfficialProgram = (universityId: string) => bundle.programs.some(program => (
+    program.universityId === universityId
+    && program.status === 'verified'
+    && program.verifiedAt <= today
+    && program.reviewAfter < today
+    && program.sourceIds.length > 0
+    && program.sourceIds.every(id => officialSourceIds.has(id))
+  ))
   if (directory.universities.some(university => !originalSchoolIds.has(university.id)
-    && (bySchool.get(university.id) ?? 0) < 1)) throw new Error('directory_new_school_requires_program')
+    && (bySchool.get(university.id) ?? 0) < 1
+    && !hasExpiredVerifiedOfficialProgram(university.id))) throw new Error('directory_new_school_requires_program')
   const allProgramCount = new Map(bundle.universities.map(university => [university.id, 0]))
   for (const program of bundle.programs) allProgramCount.set(program.universityId, (allProgramCount.get(program.universityId) ?? 0) + 1)
   return { format: 'studyinchina.directory-validation', formatVersion: 1, evaluatedForDate: today,

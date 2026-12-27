@@ -245,7 +245,7 @@ describe('Phase 2 SEO/GEO catalog collection queries', () => {
     expect(bySlug.get('xiamen')?.isIndexable).toBe(false)
     expect(bySlug.get('fuzhou')?.isIndexable).toBe(false)
 
-    expect(result.additionalHubCities.length).toBeGreaterThan(0)
+    expect(result.realityCheckedCities.length).toBeGreaterThanOrEqual(65)
     for (let index = 0; index < result.additionalHubCities.length; index++) {
       const city = result.additionalHubCities[index]
       expect(city.livingCost).toBeNull()

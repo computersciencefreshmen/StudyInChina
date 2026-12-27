@@ -802,7 +802,7 @@ describe('Gate 2 Probe 3: Decision Tools & SEA English-Only Probes', () => {
       await expect(SeaCountryTrackPage({ params: Promise.resolve({ locale, slug: 'thailand' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     }
 
-    for (const invalidSlug of ['pakistan', '../etc', 'malaysia', '']) {
+    for (const invalidSlug of ['antarctica', '../etc', 'atlantis', '']) {
       await expect(seaMetadata({ params: Promise.resolve({ locale: 'en', slug: invalidSlug }) })).resolves.toEqual({})
       await expect(SeaCountryTrackPage({ params: Promise.resolve({ locale: 'en', slug: invalidSlug }) })).rejects.toThrow('NEXT_NOT_FOUND')
     }

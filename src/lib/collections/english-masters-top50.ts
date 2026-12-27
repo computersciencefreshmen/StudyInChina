@@ -7,7 +7,7 @@ import type { LanguageRequirement } from '@/lib/data/types'
  * Always presented with an explicit instruction to verify program-level nuances
  * on the linked `.edu.cn` notice.
  */
-const UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>> = {
+export const UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>> = {
   'tsinghua-university': 'TOEFL 85 / IELTS 6.5 (university graduate baseline — verify school notice)',
   'peking-university': 'TOEFL 90 / IELTS 6.5 (university graduate baseline — verify school notice)',
   'fudan-university': 'IELTS 6.5 / TOEFL 90 (university graduate baseline — verify school notice)',

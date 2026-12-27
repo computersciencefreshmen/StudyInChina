@@ -28,6 +28,7 @@ import { resolveProgramLifecycle } from '@/lib/data/publication'
 import type { DataBundle } from '@/lib/data/types'
 import { getCityRealityCheck, getUniversityRealityCheck } from '@/lib/data/reality-checks'
 import { getUniversitySummary } from '@/lib/data/university-enrichment'
+import { getUniversityTuitionAudit } from '@/lib/data/university-tuition-audit'
 import { universityTierBadges } from '@/lib/data/university-tier-badges'
 import { providerLabel } from '@/lib/data/scholarship'
 import { EXPANDED_SCHOLARSHIPS } from '@/lib/data/scholarship-expanded-catalog'
@@ -130,6 +131,16 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     || programs.some((program) => visibleProgramIds.has(program.id) && program.sourceIds.includes(source.id))
   ))
   const copy = messages.universities
+  const tuitionAudit = getUniversityTuitionAudit(university.slug)
+  const hasTuitionFacts = Boolean(
+    tuitionAudit && (
+      tuitionAudit.bachelorTuitionCnyYr
+      || tuitionAudit.masterTuitionCnyYr
+      || tuitionAudit.phdTuitionCnyYr
+      || tuitionAudit.applicationFeeCny
+      || tuitionAudit.dormRangeCny
+    ),
+  )
   const realityCheck = getUniversityRealityCheck(university.slug) ?? (city ? getCityRealityCheck(city.slug) : null)
   const isTier2Unlocked = realityCheck ? await checkServerTier2Unlocked() : false
   const uniName = localize(university.name, locale)
@@ -172,6 +183,29 @@ export default async function UniversityDetailPage({ params }: { params: Promise
     <section className="atlas-container section-block--tight detail-layout">
       <div className="detail-main">
         <div className="prose-panel"><h2>{copy.facts}</h2><p>{localize(getUniversitySummary(university.slug, university.summary), locale)}</p>{universityTierBadges(university.slug, locale).length ? <div className="tag-list" data-testid="university-tier-tags">{universityTierBadges(university.slug, locale).map((label) => <Badge key={label} tone="gold">{label}</Badge>)}</div> : null}<div className="tag-list">{fields.map((field) => <Badge key={field} tone="neutral">{disciplineLabels(locale)[field]}</Badge>)}</div></div>
+        {hasTuitionFacts && tuitionAudit ? <Card data-testid="university-tuition-audit">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem' }}>
+            <h2 className="atlas-card__title" style={{ margin: 0 }}>
+              {locale === 'zh' ? '学费与住宿费用参考（官网核验）' : locale === 'ru' ? 'Ориентир по стоимости обучения и проживания' : locale === 'de' ? 'Studien- und Wohnheimgebühren (Referenz)' : locale === 'fr' ? 'Frais de scolarité et logement (référence)' : locale === 'es' ? 'Tasas académicas y residencia (referencia)' : 'Tuition & Campus Fees Reference'}
+            </h2>
+            <Badge tone={tuitionAudit.verificationStatus === 'verified_edu_cn' ? 'jade' : 'neutral'}>
+              {tuitionAudit.verificationStatus === 'verified_edu_cn'
+                ? (locale === 'zh' ? '官方已核验' : 'Official Verified')
+                : (locale === 'zh' ? '部分已核验' : 'Partial Verified')}
+            </Badge>
+          </div>
+          <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem', margin: 0 }}>
+            {tuitionAudit.bachelorTuitionCnyYr ? <div><dt style={{ fontSize: '0.78rem', opacity: 0.72 }}>{locale === 'zh' ? '本科（CNY/年）' : 'Bachelor (CNY/yr)'}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}>{tuitionAudit.bachelorTuitionCnyYr}</dd></div> : null}
+            {tuitionAudit.masterTuitionCnyYr ? <div><dt style={{ fontSize: '0.78rem', opacity: 0.72 }}>{locale === 'zh' ? '硕士（CNY/年）' : 'Master (CNY/yr)'}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}>{tuitionAudit.masterTuitionCnyYr}</dd></div> : null}
+            {tuitionAudit.phdTuitionCnyYr ? <div><dt style={{ fontSize: '0.78rem', opacity: 0.72 }}>{locale === 'zh' ? '博士（CNY/年）' : 'PhD (CNY/yr)'}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}>{tuitionAudit.phdTuitionCnyYr}</dd></div> : null}
+            {tuitionAudit.applicationFeeCny ? <div><dt style={{ fontSize: '0.78rem', opacity: 0.72 }}>{locale === 'zh' ? '申请费（CNY）' : 'Application Fee (CNY)'}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}>{tuitionAudit.applicationFeeCny}</dd></div> : null}
+            {tuitionAudit.dormRangeCny ? <div><dt style={{ fontSize: '0.78rem', opacity: 0.72 }}>{locale === 'zh' ? '校内宿舍参考' : 'Dormitory Reference'}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}>{tuitionAudit.dormRangeCny}</dd></div> : null}
+          </dl>
+          <p style={{ margin: '0.75rem 0 0', fontSize: '0.82rem', opacity: 0.75 }}>
+            {locale === 'zh' ? `核验日期：${tuitionAudit.checkedAt} · 具体标准请以学校当年简章为准：` : `Checked ${tuitionAudit.checkedAt} · Confirm current-cycle figures on the official portal: `}
+            <a href={tuitionAudit.officialEduCnUrl} target="_blank" rel="noreferrer">{new URL(tuitionAudit.officialEduCnUrl).hostname} ↗</a>
+          </p>
+        </Card> : null}
         <div>
           <SectionHeading title={copy.programs} level={2} />
           {unifiedPrograms.items.length ? <div className="content-grid content-grid--two">

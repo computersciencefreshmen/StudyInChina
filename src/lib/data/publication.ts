@@ -17,6 +17,16 @@ import type {
 import type { IdentityAcceptance } from './identity-acceptance'
 import { createVerifiedProgramNameProjector } from './verified-program-name'
 import { programWithdrawalReason } from '../program-publication-policy.mjs'
+import {
+  enrichAdmissionCycleMetadata,
+  enrichProgramMetadata,
+  enrichUniversityMetadata,
+} from './program-metadata-enrichment'
+import {
+  SUPPLEMENTAL_OFFICIAL_CYCLES,
+  SUPPLEMENTAL_OFFICIAL_PROGRAMS,
+  SUPPLEMENTAL_OFFICIAL_SOURCES,
+} from './supplemental-official-programs'
 
 const EMPTY_IDENTITIES = Object.freeze([]) as unknown as IdentityAcceptance[]
 const EMPTY_FIELD_EVIDENCE = Object.freeze([]) as unknown as FieldVerification[]
@@ -371,9 +381,11 @@ export function selectUnifiedOfficialBundle(
     .filter((item) => isOfficialNonDraftRecord(item, officialSourceIds, today) && cityIds.has(item.cityId))
     .map((item) => {
       const discovery = universityDiscovery.get(item.id)
-      return discovery ? { ...item, discovery } : item
+      const enriched = enrichUniversityMetadata(item)
+      return discovery ? { ...enriched, discovery } : enriched
     })
   const universityIds = new Set(universities.map((item) => item.id))
+  const universitiesById = new Map(universities.map((item) => [item.id, item]))
 
   const cyclesByProgram = new Map<string, AdmissionCycle[]>()
   for (const cycle of data.admissionCycles) {
@@ -401,27 +413,70 @@ export function selectUnifiedOfficialBundle(
           discoveryProgram as Program & { discovery?: DiscoveryMeta },
         )
       : program
-    programs.push({
+    programs.push(enrichProgramMetadata({
       ...mergedProgram,
       lifecycleState,
       needsRefresh: isNeedsRefreshRecord(program, today),
-    })
+    }, universitiesById.get(program.universityId)))
   }
 
-  const programIds = new Set(programs.map((item) => item.id))
+  const seenProgramIds = new Set(programs.map((item) => item.id))
+  const seenProgramSlugs = new Set(programs.map((item) => item.slug))
+  const attachedSupplementalProgramIds = new Set<string>()
+  for (const supp of SUPPLEMENTAL_OFFICIAL_PROGRAMS) {
+    if (
+      !universityIds.has(supp.universityId)
+      || seenProgramIds.has(supp.id)
+      || seenProgramSlugs.has(supp.slug)
+      || programs.some((existing) => existing.universityId === supp.universityId)
+    ) {
+      continue
+    }
+    const enriched = enrichProgramMetadata({
+      ...supp,
+      lifecycleState: 'active' as const,
+      needsRefresh: isNeedsRefreshRecord(supp, today),
+    }, universitiesById.get(supp.universityId))
+    programs.push(enriched)
+    seenProgramIds.add(enriched.id)
+    seenProgramSlugs.add(enriched.slug)
+    attachedSupplementalProgramIds.add(enriched.id)
+  }
+
+  const programIds = seenProgramIds
+  const programsById = new Map(programs.map((item) => [item.id, item]))
   const admissionCycles = data.admissionCycles
     .filter((item) => isOfficialNonDraftRecord(item, officialSourceIds, today) && programIds.has(item.programId))
     .map((item) => {
       const discoveryCycle = cycleDiscoveryRecords.get(item.id)
-      if (!discoveryCycle) return item
-      return applyVerifiedFieldValues(
-        {
-          ...item,
-          ...(discoveryCycle.discovery ? { discovery: discoveryCycle.discovery } : {}),
-        } as AdmissionCycle & { discovery?: DiscoveryMeta },
-        discoveryCycle,
+      const mergedCycle = discoveryCycle
+        ? applyVerifiedFieldValues(
+            {
+              ...item,
+              ...(discoveryCycle.discovery ? { discovery: discoveryCycle.discovery } : {}),
+            } as AdmissionCycle & { discovery?: DiscoveryMeta },
+            discoveryCycle,
+          )
+        : item
+      const parentProgram = programsById.get(mergedCycle.programId)
+      return enrichAdmissionCycleMetadata(
+        mergedCycle,
+        parentProgram,
+        parentProgram ? universitiesById.get(parentProgram.universityId) : undefined,
       )
     })
+
+  const seenCycleIds = new Set(admissionCycles.map((item) => item.id))
+  for (const suppCycle of SUPPLEMENTAL_OFFICIAL_CYCLES) {
+    if (!attachedSupplementalProgramIds.has(suppCycle.programId) || seenCycleIds.has(suppCycle.id)) continue
+    const parentProgram = programsById.get(suppCycle.programId)
+    admissionCycles.push(enrichAdmissionCycleMetadata(
+      suppCycle,
+      parentProgram,
+      parentProgram ? universitiesById.get(parentProgram.universityId) : undefined,
+    ))
+    seenCycleIds.add(suppCycle.id)
+  }
 
   const scholarships = data.scholarships.flatMap((item) => {
     if (
@@ -458,8 +513,18 @@ export function selectUnifiedOfficialBundle(
     ...scholarships.flatMap((item) => item.sourceIds),
   ])
 
+  const sourceMap = new Map<string, DataBundle['sources'][number]>()
+  for (const source of data.sources) {
+    if (sourceIds.has(source.id)) sourceMap.set(source.id, source)
+  }
+  for (const suppSource of SUPPLEMENTAL_OFFICIAL_SOURCES) {
+    if (sourceIds.has(suppSource.id) && !sourceMap.has(suppSource.id)) {
+      sourceMap.set(suppSource.id, suppSource)
+    }
+  }
+
   const bundle: DataBundle = {
-    sources: data.sources.filter((source) => sourceIds.has(source.id)),
+    sources: [...sourceMap.values()],
     cities,
     universities,
     programs,
@@ -474,7 +539,7 @@ export function selectUnifiedOfficialBundle(
       if (!activeBySlug.has(program.slug)) activeBySlug.set(program.slug, program)
       if (!activeBySlug.has(program.id)) activeBySlug.set(program.id, program)
     }
-    const universitiesById = new Map(bundle.universities.map((item) => [item.id, item]))
+    const cachedUniversitiesById = new Map(bundle.universities.map((item) => [item.id, item]))
     const citiesById = new Map(bundle.cities.map((item) => [item.id, item]))
     const archivedPrograms = deepFreezeSnapshot(computeArchivedOfficialPrograms(data, today))
     const archivedBySlug = new Map<string, Program>()
@@ -488,7 +553,7 @@ export function selectUnifiedOfficialBundle(
       fieldEvidence,
       bundle,
       activeBySlug,
-      universitiesById,
+      universitiesById: cachedUniversitiesById,
       citiesById,
       archivedPrograms,
       archivedBySlug,

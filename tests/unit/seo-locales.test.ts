@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import sitemap from '@/app/sitemap'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getCatalogData } from '@/lib/data/load'
+import { getMergedCatalogScholarships } from '@/lib/data/scholarship-expanded-catalog'
 import {
   isIndexableCity,
   isIndexableProgram,
@@ -47,7 +48,7 @@ describe('localized sitemap', () => {
     const indexablePrograms = data.programs.filter((program) => (
       isIndexableProgram(program, data.admissionCycles, today)
     )).length
-    const indexableScholarships = data.scholarships.filter(isIndexableScholarship).length
+    const indexableScholarships = getMergedCatalogScholarships(data.scholarships).filter(isIndexableScholarship).length
     const indexableCities = data.cities.filter((city) => (
       isIndexableCity(city, data.universities)
     )).length
