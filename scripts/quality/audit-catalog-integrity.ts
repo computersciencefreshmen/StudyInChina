@@ -261,11 +261,11 @@ export async function runCatalogIntegrityAudit(
     }
   }
 
-  // 7. Source country guides: 60 countries, all resolving via getSeaCountryProfile
+  // 7. Source country guides: 75 countries, all resolving via getSeaCountryProfile
   const countryErrors: string[] = []
   const uniqueCountries = new Set(ALL_COUNTRY_SLUGS)
-  if (ALL_COUNTRY_SLUGS.length !== 60 || uniqueCountries.size !== 60) {
-    countryErrors.push(`Expected 60 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
+  if (ALL_COUNTRY_SLUGS.length !== 75 || uniqueCountries.size !== 75) {
+    countryErrors.push(`Expected 75 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
   }
   for (const slug of ALL_COUNTRY_SLUGS) {
     const profile = getSeaCountryProfile(slug)

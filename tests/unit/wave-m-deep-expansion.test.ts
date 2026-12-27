@@ -159,7 +159,7 @@ describe('wave M deep expansion integration', () => {
       }))
       .filter((entry) => entry.baseline !== null)
 
-    expect(resolved).toHaveLength(102)
+    expect(resolved).toHaveLength(135)
     for (const entry of resolved) {
       expect(entry.baseline!.trim().length).toBeGreaterThan(0)
       expect(entry.baseline!).not.toContain('`')
@@ -168,8 +168,8 @@ describe('wave M deep expansion integration', () => {
 
   it('exposes 60 source countries including canada, australia, spain, italy and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

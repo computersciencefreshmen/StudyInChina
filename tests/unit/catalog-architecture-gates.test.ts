@@ -60,12 +60,12 @@ describe('Catalog architecture & referential integrity gates', () => {
       rawUniversities: 305,
       universitiesMissingSummaries: 0,
       enrichedProgramDetails: EXPECTED_ENRICHED_COUNT,
-      countryGuides: 60,
+      countryGuides: 75,
       placeholderContactHits: 0,
     })
     expect(report.metrics.universitiesWithRealityChecks).toBe(305)
     expect(report.metrics.universityTierTags).toBeGreaterThanOrEqual(154)
-    expect(report.metrics.universityRankingSupplements).toBeGreaterThanOrEqual(143)
+    expect(report.metrics.universityRankingSupplements).toBeGreaterThanOrEqual(159)
     expect(report.metrics.csc2027Deadlines).toBeGreaterThanOrEqual(274)
     expect(report.metrics.mbbs2027Records).toBeGreaterThanOrEqual(43)
   }, 20_000)

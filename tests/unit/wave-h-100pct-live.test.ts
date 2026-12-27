@@ -225,8 +225,8 @@ describe('wave H 100% coverage & live verification', () => {
 
   it('exposes 60 unique country tracks including south-africa, kyrgyzstan, algeria, cameroon', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
 
     for (const slug of WAVE_H_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

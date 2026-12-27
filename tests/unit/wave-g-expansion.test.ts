@@ -210,8 +210,8 @@ describe('wave G 100% coverage expansion', () => {
 
   it('exposes 60 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(60)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(60)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
 
     for (const slug of WAVE_G_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)
