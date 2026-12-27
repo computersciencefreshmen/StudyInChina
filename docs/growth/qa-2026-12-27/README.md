@@ -57,7 +57,7 @@ npm.cmd run typecheck
 npm.cmd run lint
 $env:NEXT_PUBLIC_SITE_URL='https://studyinchinaatlas.com'
 $env:VERCEL_ENV='production'
-npm.cmd run build
+npm.cmd run build -- --webpack
 node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3196
 ```
 

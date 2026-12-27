@@ -505,7 +505,7 @@ describe('Gate 2 Probe 1: Boundary & Negative API Probes', () => {
     expect(csvEscape('\t=1')).toBe("'\t=1")
     expect(csvEscape('\r=1')).toBe('"\'\r=1"')
 
-    const res = await cscCsvGet()
+    const res = await cscCsvGet(new Request('https://studyinchinaatlas.com/api/collections/csc-2027-deadlines/csv'))
     expect(res.status).toBe(200)
     const csvText = await res.text()
     expect(csvText).not.toMatch(FORBIDDEN_BRANDING)

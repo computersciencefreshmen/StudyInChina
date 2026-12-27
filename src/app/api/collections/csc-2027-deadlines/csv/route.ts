@@ -5,8 +5,8 @@ import { getTodayDate } from '@/lib/data/freshness'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-export async function GET(request?: Request) {
-  const withEvidence = Boolean(request && new URL(request.url).searchParams.get('evidence') === '1')
+export async function GET(request: Request) {
+  const withEvidence = new URL(request.url).searchParams.get('evidence') === '1'
   const csv = await buildCscDeadlinesCsv(getTodayDate(), withEvidence)
 
   return new NextResponse(csv, {

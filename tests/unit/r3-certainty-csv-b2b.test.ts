@@ -351,7 +351,10 @@ describe('R3.2 Downloadable CSC 2027 Deadline CSV', () => {
   })
 
   it('returns valid CSV from GET /api/collections/csc-2027-deadlines/csv with required headers and zero forbidden branding', async () => {
-    const [resp, data] = await Promise.all([cscCsvGet(), getCatalogData()])
+    const [resp, data] = await Promise.all([
+      cscCsvGet(new Request('https://studyinchinaatlas.com/api/collections/csc-2027-deadlines/csv')),
+      getCatalogData(),
+    ])
     expect(resp.status).toBe(200)
     expect(resp.headers.get('content-type')).toBe('text/csv; charset=utf-8')
     expect(resp.headers.get('content-disposition')).toBe('attachment; filename="csc-2027-deadlines.csv"')

@@ -139,7 +139,7 @@ describe('R4 invariants: data integrity, zero vendor branding, zero leaked secre
     const csvRoutePath = path.join(ROOT, 'src/app/api/collections/csc-2027-deadlines/csv/route.ts')
     if (existsSync(csvRoutePath)) {
       const mod = await import('@/app/api/collections/csc-2027-deadlines/csv/route')
-      const res = await mod.GET()
+      const res = await mod.GET(new Request('https://studyinchinaatlas.com/api/collections/csc-2027-deadlines/csv'))
       expect(res.status).toBe(200)
       const csvText = await res.text()
       expect(csvText).not.toMatch(FORBIDDEN_BRANDING)

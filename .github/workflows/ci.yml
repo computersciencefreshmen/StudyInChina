@@ -149,7 +149,8 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://studyinchinaatlas.com
           PROGRAM_FEED_ENABLED: "false"
-        run: npm run build
+        # Match the Vercel project's build, including its generated route checks.
+        run: npm run build -- --webpack
 
       - name: Verify discovery, official evidence and matching paths
         timeout-minutes: 5
