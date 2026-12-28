@@ -139,7 +139,7 @@ export async function runCatalogIntegrityAudit(
     .map((university) => university.slug)
 
   const scholarshipErrors: string[] = []
-  if (mergedScholarships.length !== 1107) scholarshipErrors.push(`Expected 1107 merged scholarships, got ${mergedScholarships.length}`)
+  if (mergedScholarships.length !== 1157) scholarshipErrors.push(`Expected 1157 merged scholarships, got ${mergedScholarships.length}`)
   if (unified.universities.length !== 296) scholarshipErrors.push(`Expected 296 unified universities, got ${unified.universities.length}`)
   if (uncoveredUniversities.length > 0) scholarshipErrors.push(`Uncovered universities: ${uncoveredUniversities.join(', ')}`)
   if (dupScholarshipIds.length > 0) scholarshipErrors.push(`Duplicate IDs: ${dupScholarshipIds.join(', ')}`)
@@ -264,8 +264,8 @@ export async function runCatalogIntegrityAudit(
   // 7. Source country guides: 75 countries, all resolving via getSeaCountryProfile
   const countryErrors: string[] = []
   const uniqueCountries = new Set(ALL_COUNTRY_SLUGS)
-  if (ALL_COUNTRY_SLUGS.length !== 75 || uniqueCountries.size !== 75) {
-    countryErrors.push(`Expected 75 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
+  if (ALL_COUNTRY_SLUGS.length !== 90 || uniqueCountries.size !== 90) {
+    countryErrors.push(`Expected 90 unique country slugs, got ${ALL_COUNTRY_SLUGS.length}`)
   }
   for (const slug of ALL_COUNTRY_SLUGS) {
     const profile = getSeaCountryProfile(slug)

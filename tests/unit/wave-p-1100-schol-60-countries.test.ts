@@ -144,13 +144,13 @@ describe('wave P 1,100 scholarships, 100% tuition CSVs & 60 countries integratio
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(751)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1107)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(801)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1157)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1107)
+    expect(merged).toHaveLength(1157)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -214,8 +214,8 @@ describe('wave P 1,100 scholarships, 100% tuition CSVs & 60 countries integratio
 
   it('exposes 60 source countries including azerbaijan, belarus, uganda, oman and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(90)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(90)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')
@@ -319,7 +319,7 @@ describe('wave P 1,100 scholarships, 100% tuition CSVs & 60 countries integratio
 
   it('keeps 143 ranking supplements (164 ranked unis), full program coverage, 102 EN-grad baselines and the mbbs-sjtu verification flag', () => {
     const supplementSlugs = Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)
-    expect(supplementSlugs).toHaveLength(159)
+    expect(supplementSlugs).toHaveLength(172)
     for (const slug of supplementSlugs) {
       expect(universitySlugs.has(slug), `Unknown ranking supplement slug: ${slug}`).toBe(true)
     }
@@ -327,7 +327,7 @@ describe('wave P 1,100 scholarships, 100% tuition CSVs & 60 countries integratio
     const totalRanked = typedUniversities.filter(
       (uni) => effectiveUniversityRankings(uni).length > 0,
     ).length
-    expect(totalRanked).toBe(180)
+    expect(totalRanked).toBe(193)
 
     expect(rawPrograms).toHaveLength(EXPECTED_PROGRAM_COUNT)
     expect(Object.keys(ENRICHED_PROGRAM_DETAILS)).toHaveLength(EXPECTED_ENRICHED_COUNT)
@@ -339,7 +339,7 @@ describe('wave P 1,100 scholarships, 100% tuition CSVs & 60 countries integratio
         baseline: formatEnglishMasterLanguageThreshold([], uni.slug),
       }))
       .filter((entry) => entry.baseline !== null)
-    expect(resolvedBaselines).toHaveLength(135)
+    expect(resolvedBaselines).toHaveLength(144)
 
     expect(MBBS_2027_OFFICIAL_RECORDS).toHaveLength(43)
     const sjtu = MBBS_2027_OFFICIAL_RECORDS.find((entry) => entry.id === 'mbbs-sjtu')

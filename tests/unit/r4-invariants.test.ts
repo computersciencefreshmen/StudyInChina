@@ -292,6 +292,21 @@ describe('R4 invariants: data integrity, zero vendor branding, zero leaked secre
           { locale: 'en', slug: 'kuwait' },
           { locale: 'en', slug: 'new-zealand' },
           { locale: 'en', slug: 'romania' },
+          { locale: 'en', slug: 'portugal' },
+          { locale: 'en', slug: 'belgium' },
+          { locale: 'en', slug: 'switzerland' },
+          { locale: 'en', slug: 'austria' },
+          { locale: 'en', slug: 'ireland' },
+          { locale: 'en', slug: 'norway' },
+          { locale: 'en', slug: 'finland' },
+          { locale: 'en', slug: 'denmark' },
+          { locale: 'en', slug: 'greece' },
+          { locale: 'en', slug: 'czech-republic' },
+          { locale: 'en', slug: 'brunei' },
+          { locale: 'en', slug: 'mauritius' },
+          { locale: 'en', slug: 'mozambique' },
+          { locale: 'en', slug: 'angola' },
+          { locale: 'en', slug: 'uruguay' },
         ])
       }
 

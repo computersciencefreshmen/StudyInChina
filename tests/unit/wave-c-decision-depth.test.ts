@@ -77,8 +77,8 @@ describe('wave C decision depth', () => {
   })
 
   it('exposes 60 country guides that all resolve', () => {
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(90)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(90)
     for (const slug of NEW_COUNTRIES) expect(ALL_COUNTRY_SLUGS).toContain(slug)
     for (const slug of ALL_COUNTRY_SLUGS) {
       expect(isSeaCountrySlug(slug)).toBe(true)
