@@ -182,6 +182,7 @@ const CHECKED_AT = '2026-12-20'
 const WAVE_M_CHECKED_AT = '2026-12-22'
 const WAVE_N_CHECKED_AT = '2026-12-22'
 const WAVE_Q2_CHECKED_AT = '2026-12-27'
+const WAVE_Q3_CHECKED_AT = '2026-12-28'
 const REVIEW_AFTER = '2027-06-30'
 
 function qs(rankMin: number, rankMax: number, rankLabel = `${rankMin}–${rankMax}`, checkedAt = CHECKED_AT): UniversityRanking {
@@ -412,4 +413,19 @@ export const UNIVERSITY_RANKINGS_SUPPLEMENT: Record<string, UniversityRanking[]>
   'qinghai-university': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
   'shihezi-university': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
   'hainan-medical-university': [arwu(901, 1000, '901–1000', WAVE_Q2_CHECKED_AT)],
+
+  // Wave Q3 live-verified globally ranked universities (+13 entries; 2026-12-28)
+  'peking-union-medical-college': [arwu(151, 200, '151–200', WAVE_Q3_CHECKED_AT)],
+  'tianjin-medical-university': [arwu(501, 600, '501–600', WAVE_Q3_CHECKED_AT)],
+  'china-university-of-mining-and-technology-beijing': [arwu(501, 600, '501–600', WAVE_Q3_CHECKED_AT)],
+  'hebei-university': [arwu(501, 600, '501–600', WAVE_Q3_CHECKED_AT)],
+  'xian-university-of-technology': [arwu(501, 600, '501–600', WAVE_Q3_CHECKED_AT)],
+  'zhejiang-chinese-medical-university': [arwu(601, 700, '601–700', WAVE_Q3_CHECKED_AT)],
+  'guangzhou-university-of-chinese-medicine': [arwu(701, 800, '701–800', WAVE_Q3_CHECKED_AT)],
+  'wuhan-textile-university': [arwu(801, 900, '801–900', WAVE_Q3_CHECKED_AT)],
+  'china-university-of-political-science-and-law': [qs(1201, 1400, '1201–1400', WAVE_Q3_CHECKED_AT)],
+  'guangdong-ocean-university': [usnews(1401, 1500, '1401–1500', WAVE_Q3_CHECKED_AT)],
+  'guangdong-medical-university': [usnews(1501, 1600, '1501–1600', WAVE_Q3_CHECKED_AT)],
+  'guilin-university-of-technology': [usnews(1601, 1700, '1601–1700', WAVE_Q3_CHECKED_AT)],
+  'hebei-medical-university': [usnews(1901, 2000, '1901–2000', WAVE_Q3_CHECKED_AT)],
 }

@@ -1,6 +1,9 @@
 import type { LaunchLocale } from '@/i18n/config'
 import type { LanguageRequirement } from '@/lib/data/types'
-import { WAVE_Q_ENGLISH_GRADUATE_MINIMUMS } from '../data/english-grad-baselines'
+import {
+  WAVE_Q_ENGLISH_GRADUATE_MINIMUMS,
+  WAVE_Q3_ENGLISH_GRADUATE_MINIMUMS,
+} from '../data/english-grad-baselines'
 
 /**
  * Verified `.edu.cn` university-level graduate English-taught minimum scores
@@ -9,6 +12,7 @@ import { WAVE_Q_ENGLISH_GRADUATE_MINIMUMS } from '../data/english-grad-baselines
  * on the linked `.edu.cn` notice.
  */
 export const UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>> = {
+  ...WAVE_Q3_ENGLISH_GRADUATE_MINIMUMS,
   ...WAVE_Q_ENGLISH_GRADUATE_MINIMUMS,
   'tsinghua-university': 'TOEFL 85 / IELTS 6.5 (university graduate baseline — verify school notice)',
   'peking-university': 'TOEFL 90 / IELTS 6.5 (university graduate baseline — verify school notice)',

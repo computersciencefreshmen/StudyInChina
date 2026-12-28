@@ -207,13 +207,13 @@ describe('wave K deep collection integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(751)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1107)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(801)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1157)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1107)
+    expect(merged).toHaveLength(1157)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -240,8 +240,8 @@ describe('wave K deep collection integration', () => {
 
   it('exposes 60 source countries including pakistan, south-korea, japan, singapore, wires SEO & IndexNow routes, and uses pmdc.pk (0 pmc.gov.pk) for pakistan', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(90)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(90)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

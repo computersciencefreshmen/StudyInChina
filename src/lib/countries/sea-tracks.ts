@@ -79,6 +79,11 @@ import {
   WAVE_Q_GLOBAL_PREFERRED_UNIVERSITIES,
 } from './country-shard-wave-q-global'
 import {
+  WAVE_Q3_GLOBAL_COUNTRY_PROFILES,
+  WAVE_Q3_GLOBAL_COUNTRY_SLUGS,
+  WAVE_Q3_GLOBAL_PREFERRED_UNIVERSITIES,
+} from './country-shard-wave-q3-global'
+import {
   combineProgramRecords,
   unifiedCatalogRevision,
   type CollectedProgramItem,
@@ -111,6 +116,7 @@ export const ALL_COUNTRY_SLUGS = [
   ...NORDIC_LATAM_COUNTRY_SLUGS,
   ...EURASIA_GULF_AF_COUNTRY_SLUGS,
   ...WAVE_Q_GLOBAL_COUNTRY_SLUGS,
+  ...WAVE_Q3_GLOBAL_COUNTRY_SLUGS,
 ] as const
 export type SeaCountrySlug = (typeof ALL_COUNTRY_SLUGS)[number]
 export type CountryTrackSlug = SeaCountrySlug
@@ -178,6 +184,7 @@ const SEA_COUNTRY_PROFILES: Record<SeaCountrySlug, SeaCountryProfile> = {
   ...NORDIC_LATAM_COUNTRY_PROFILES,
   ...EURASIA_GULF_AF_COUNTRY_PROFILES,
   ...WAVE_Q_GLOBAL_COUNTRY_PROFILES,
+  ...WAVE_Q3_GLOBAL_COUNTRY_PROFILES,
   thailand: {
     slug: 'thailand',
     countryName: 'Thailand',
@@ -1076,6 +1083,7 @@ export async function getSeaCountryTrackData(
     ...NORDIC_LATAM_PREFERRED_UNIVERSITIES,
     ...EURASIA_GULF_AF_PREFERRED_UNIVERSITIES,
     ...WAVE_Q_GLOBAL_PREFERRED_UNIVERSITIES,
+    ...WAVE_Q3_GLOBAL_PREFERRED_UNIVERSITIES,
     thailand: [
       'sun-yat-sen-university',
       'zhejiang-university',
