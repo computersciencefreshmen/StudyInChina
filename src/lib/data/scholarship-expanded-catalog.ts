@@ -112,6 +112,10 @@ import {
   SHARD_ADDITIONS as SHARD_28_ADDITIONS,
   SHARD_ENRICHMENT as SHARD_28_ENRICHMENT,
 } from './scholarship-shards/shard-28-doctoral-merit-2027'
+import {
+  SHARD_ADDITIONS as SHARD_29_ADDITIONS,
+  SHARD_ENRICHMENT as SHARD_29_ENRICHMENT,
+} from './scholarship-shards/shard-29-masters-excellence-2027'
 
 function dedupeScholarships(items: readonly Scholarship[]): Scholarship[] {
   const seenIds = new Set<string>()
@@ -160,6 +164,7 @@ export const SHARD_SCHOLARSHIP_ENRICHMENT: Record<string, ScholarshipEnrichment>
   ...SHARD_26_ENRICHMENT,
   ...SHARD_27_ENRICHMENT,
   ...SHARD_28_ENRICHMENT,
+  ...SHARD_29_ENRICHMENT,
 }
 
 /**
@@ -195,6 +200,7 @@ export const EXPANDED_SCHOLARSHIPS: Scholarship[] = dedupeScholarships([
   ...SHARD_26_ADDITIONS,
   ...SHARD_27_ADDITIONS,
   ...SHARD_28_ADDITIONS,
+  ...SHARD_29_ADDITIONS,
 ])
 
 const EXPANDED_SCHOLARSHIPS_BY_SLUG = new Map<string, Scholarship>(

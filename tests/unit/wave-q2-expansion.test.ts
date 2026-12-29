@@ -107,26 +107,26 @@ describe('Wave Q2 live 2027 expansion', () => {
   })
 
   it('expands rankings to 159 supplements (180 total ranked) and EN-grad baselines to 135', () => {
-    expect(Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)).toHaveLength(172)
+    expect(Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)).toHaveLength(185)
     const totalRanked = raw.universities.filter(
       (u) => Boolean((u as { rankings?: unknown[] }).rankings?.length)
         || Object.hasOwn(UNIVERSITY_RANKINGS_SUPPLEMENT, u.slug),
     ).length
-    expect(totalRanked).toBe(193)
+    expect(totalRanked).toBe(206)
 
     expect(Object.keys(WAVE_Q_ENGLISH_GRADUATE_MINIMUMS)).toHaveLength(33)
-    expect(Object.keys(UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS)).toHaveLength(144)
+    expect(Object.keys(UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS)).toHaveLength(154)
     const resolved = raw.universities.filter((u) => {
       const val = formatEnglishMasterLanguageThreshold([], u.slug)
       return Boolean(val)
     })
-    expect(resolved).toHaveLength(144)
+    expect(resolved).toHaveLength(154)
   })
 
   it('expands source countries from 60 to 75 with verified program/university refs and full SEO wiring', () => {
     expect(WAVE_Q_GLOBAL_COUNTRY_SLUGS).toHaveLength(15)
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(90)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(90)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(105)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(105)
 
     const uniSlugs = new Set(raw.universities.map((u) => u.slug))
     const progSlugs = new Set(raw.programs.map((p) => p.slug))

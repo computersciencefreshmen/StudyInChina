@@ -3,6 +3,7 @@ import type { LanguageRequirement } from '@/lib/data/types'
 import {
   WAVE_Q_ENGLISH_GRADUATE_MINIMUMS,
   WAVE_Q3_ENGLISH_GRADUATE_MINIMUMS,
+  WAVE_Q4_ENGLISH_GRADUATE_MINIMUMS,
 } from '../data/english-grad-baselines'
 
 /**
@@ -12,6 +13,7 @@ import {
  * on the linked `.edu.cn` notice.
  */
 export const UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>> = {
+  ...WAVE_Q4_ENGLISH_GRADUATE_MINIMUMS,
   ...WAVE_Q3_ENGLISH_GRADUATE_MINIMUMS,
   ...WAVE_Q_ENGLISH_GRADUATE_MINIMUMS,
   'tsinghua-university': 'TOEFL 85 / IELTS 6.5 (university graduate baseline — verify school notice)',

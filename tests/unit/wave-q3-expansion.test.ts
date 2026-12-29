@@ -77,11 +77,11 @@ describe('Wave Q3 deep 2027 expansion', () => {
     const unified = selectUnifiedOfficialBundle(raw, TODAY)
     expect(SHARD_28_ADDITIONS).toHaveLength(50)
     expect(Object.keys(SHARD_28_ENRICHMENT)).toHaveLength(50)
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(801)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1157)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(851)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1207)
 
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1157)
+    expect(merged).toHaveLength(1207)
     const uniIds = new Set(raw.universities.map((u) => u.id))
     for (const item of SHARD_28_ADDITIONS) {
       expect(item.id.startsWith('schol-doc2027-')).toBe(true)
@@ -113,26 +113,26 @@ describe('Wave Q3 deep 2027 expansion', () => {
   })
 
   it('expands rankings to 172 supplements (193 ranked) and EN-grad baselines to 144', () => {
-    expect(Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)).toHaveLength(172)
+    expect(Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)).toHaveLength(185)
     const totalRanked = raw.universities.filter(
       (u) => Boolean((u as { rankings?: unknown[] }).rankings?.length)
         || Object.hasOwn(UNIVERSITY_RANKINGS_SUPPLEMENT, u.slug),
     ).length
-    expect(totalRanked).toBe(193)
+    expect(totalRanked).toBe(206)
 
     expect(Object.keys(WAVE_Q_ENGLISH_GRADUATE_MINIMUMS)).toHaveLength(33)
     expect(Object.keys(WAVE_Q3_ENGLISH_GRADUATE_MINIMUMS)).toHaveLength(9)
     for (const slug of Object.keys(WAVE_Q3_ENGLISH_GRADUATE_MINIMUMS)) {
       expect(Object.hasOwn(WAVE_Q_ENGLISH_GRADUATE_MINIMUMS, slug)).toBe(false)
     }
-    expect(Object.keys(UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS)).toHaveLength(144)
-    expect(raw.universities.filter((u) => Boolean(formatEnglishMasterLanguageThreshold([], u.slug)))).toHaveLength(144)
+    expect(Object.keys(UNIVERSITY_ENGLISH_GRADUATE_MINIMUMS)).toHaveLength(154)
+    expect(raw.universities.filter((u) => Boolean(formatEnglishMasterLanguageThreshold([], u.slug)))).toHaveLength(154)
   })
 
   it('expands source countries from 75 to 90 with valid refs and complete SEO wiring', () => {
     expect(WAVE_Q3_GLOBAL_COUNTRY_SLUGS).toHaveLength(15)
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(90)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(90)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(105)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(105)
 
     const uniSlugs = new Set(raw.universities.map((u) => u.slug))
     const progSlugs = new Set(raw.programs.map((p) => p.slug))

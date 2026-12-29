@@ -183,6 +183,7 @@ const WAVE_M_CHECKED_AT = '2026-12-22'
 const WAVE_N_CHECKED_AT = '2026-12-22'
 const WAVE_Q2_CHECKED_AT = '2026-12-27'
 const WAVE_Q3_CHECKED_AT = '2026-12-28'
+const WAVE_Q4_CHECKED_AT = '2026-12-29'
 const REVIEW_AFTER = '2027-06-30'
 
 function qs(rankMin: number, rankMax: number, rankLabel = `${rankMin}–${rankMax}`, checkedAt = CHECKED_AT): UniversityRanking {
@@ -428,4 +429,19 @@ export const UNIVERSITY_RANKINGS_SUPPLEMENT: Record<string, UniversityRanking[]>
   'guangdong-medical-university': [usnews(1501, 1600, '1501–1600', WAVE_Q3_CHECKED_AT)],
   'guilin-university-of-technology': [usnews(1601, 1700, '1601–1700', WAVE_Q3_CHECKED_AT)],
   'hebei-medical-university': [usnews(1901, 2000, '1901–2000', WAVE_Q3_CHECKED_AT)],
+
+  // Wave Q4 live-verified globally ranked universities (+13 entries; 2026-12-29 — crosses 200+ total ranked)
+  'kunming-medical-university': [arwu(701, 800, '701–800', WAVE_Q4_CHECKED_AT), usnews(951, 1000, '951–1000', WAVE_Q4_CHECKED_AT)],
+  'yantai-university': [arwu(901, 1000, '901–1000', WAVE_Q4_CHECKED_AT), usnews(1351, 1400, '1351–1400', WAVE_Q4_CHECKED_AT)],
+  'northwest-normal-university': [arwu(901, 1000, '901–1000', WAVE_Q4_CHECKED_AT), usnews(951, 1000, '951–1000', WAVE_Q4_CHECKED_AT)],
+  'beijing-technology-and-business-university': [usnews(731, 850, '731–850', WAVE_Q4_CHECKED_AT)],
+  'shanghai-maritime-university': [usnews(901, 1010, '901–1010', WAVE_Q4_CHECKED_AT)],
+  'guangdong-university-of-foreign-studies': [usnews(951, 1000, '951–1000', WAVE_Q4_CHECKED_AT)],
+  'shanghai-university-of-electric-power': [usnews(1201, 1300, '1201–1300', WAVE_Q4_CHECKED_AT)],
+  'zhongnan-university-of-economics-and-law': [usnews(1201, 1300, '1201–1300', WAVE_Q4_CHECKED_AT)],
+  'tianjin-normal-university': [usnews(1201, 1465, '1201–1465', WAVE_Q4_CHECKED_AT)],
+  'liaoning-university': [usnews(1401, 1550, '1401–1550', WAVE_Q4_CHECKED_AT)],
+  'jiangsu-normal-university': [usnews(1101, 1400, '1101–1400', WAVE_Q4_CHECKED_AT)],
+  'sichuan-normal-university': [usnews(1151, 1400, '1151–1400', WAVE_Q4_CHECKED_AT)],
+  'chongqing-normal-university': [usnews(1301, 1400, '1301–1400', WAVE_Q4_CHECKED_AT)],
 }
