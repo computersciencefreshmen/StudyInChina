@@ -578,6 +578,21 @@ describe('R2.2 English-only Southeast Asia country tracks (/en/countries/{thaila
       { locale: 'en', slug: 'mozambique' },
       { locale: 'en', slug: 'angola' },
       { locale: 'en', slug: 'uruguay' },
+      { locale: 'en', slug: 'slovakia' },
+      { locale: 'en', slug: 'croatia' },
+      { locale: 'en', slug: 'bulgaria' },
+      { locale: 'en', slug: 'slovenia' },
+      { locale: 'en', slug: 'lithuania' },
+      { locale: 'en', slug: 'latvia' },
+      { locale: 'en', slug: 'estonia' },
+      { locale: 'en', slug: 'costa-rica' },
+      { locale: 'en', slug: 'panama' },
+      { locale: 'en', slug: 'bolivia' },
+      { locale: 'en', slug: 'jamaica' },
+      { locale: 'en', slug: 'namibia' },
+      { locale: 'en', slug: 'botswana' },
+      { locale: 'en', slug: 'lebanon' },
+      { locale: 'en', slug: 'fiji' },
     ])
 
     for (const nonEnLocale of ['zh', 'ru', 'de', 'fr', 'es']) {

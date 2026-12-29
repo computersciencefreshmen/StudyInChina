@@ -180,13 +180,13 @@ describe('wave G 100% coverage expansion', () => {
     expect(SHARD_12_ADDITIONS).toHaveLength(32)
     expect(Object.keys(SHARD_11_ENRICHMENT)).toHaveLength(32)
     expect(Object.keys(SHARD_12_ENRICHMENT)).toHaveLength(32)
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(801)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1157)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(851)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1207)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1157)
+    expect(merged).toHaveLength(1207)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -210,8 +210,8 @@ describe('wave G 100% coverage expansion', () => {
 
   it('exposes 60 unique country tracks including laos, sri-lanka, zimbabwe, saudi-arabia', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(90)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(90)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(105)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(105)
 
     for (const slug of WAVE_G_COUNTRIES) {
       expect(ALL_COUNTRY_SLUGS).toContain(slug)

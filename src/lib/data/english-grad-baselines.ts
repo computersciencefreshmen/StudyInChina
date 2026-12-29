@@ -60,3 +60,21 @@ export const WAVE_Q3_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>>
   'nanjing-tech-university': 'IELTS 6.5 (grad exemption / joint track — verify school notice)',
   'nanjing-university-of-information-science-and-technology': 'IELTS 6.0 / TOEFL 80 (university English baseline — verify school notice)',
 }
+
+/**
+ * Wave Q4 verified official-domain (`.edu.cn`) graduate English-taught
+ * minimum scores (0 overlap with the prior 144 entries; crosses 150+).
+ * See `docs/audits/wave-q4-english-grad-baselines-20261229.md`.
+ */
+export const WAVE_Q4_ENGLISH_GRADUATE_MINIMUMS: Readonly<Record<string, string>> = {
+  'university-of-science-and-technology-beijing': 'IELTS 6.0 / TOEFL 80 or prior English-medium instruction proof (verify school notice)',
+  'lanzhou-university': 'IELTS 5.5+ / TOEFL 80+ (select graduate/doctoral tracks IELTS 6.5 / TOEFL 90 — verify school notice)',
+  'hohai-university': 'IELTS 6.5 / TOEFL 82+ (joint/English graduate tracks — verify school notice)',
+  'communication-university-of-china': 'IELTS 6.0 / TOEFL 79+ or prior English-medium instruction proof',
+  'nanjing-university-of-chinese-medicine': 'IELTS 6.0 / TOEFL 85 (doctoral application-evaluation / English tracks — verify school notice)',
+  'beijing-university-of-chinese-medicine': 'IELTS 6.0 / TOEFL 90 (English-taught / doctoral tracks — verify school notice)',
+  'northeastern-university-china': 'IELTS 6.0 / TOEFL 85 (graduate exemption / English tracks — verify school notice)',
+  'anhui-university': 'IELTS 6.0 / TOEFL 80 (doctoral application-evaluation / English tracks — verify school notice)',
+  'yunnan-university': 'IELTS 6.0 / TOEFL 85 (doctoral) or IELTS 6.5 / TOEFL 90 (English-taught master tracks — verify school notice)',
+  'wenzhou-kean-university': 'IELTS 6.5 / TOEFL 79 (graduate direct-entry benchmark — verify school notice)',
+}

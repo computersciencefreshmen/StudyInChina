@@ -51,10 +51,10 @@ describe('Wave B data depth', () => {
   it('merges 26 scholarship shards without duplicate ids or slugs', async () => {
     const data = await getUnifiedCatalogData(TODAY)
     const merged = getMergedCatalogScholarships(data.scholarships)
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(801)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(851)
     expect(new Set(merged.map((item) => item.id)).size).toBe(merged.length)
     expect(new Set(merged.map((item) => item.slug)).size).toBe(merged.length)
-    expect(merged).toHaveLength(1157)
+    expect(merged).toHaveLength(1207)
     expect(JSON.stringify(EXPANDED_SCHOLARSHIPS)).not.toMatch(FORBIDDEN)
   })
 
