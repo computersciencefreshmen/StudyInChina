@@ -1,5 +1,5 @@
 import 'server-only'
-import { getPublicCreemConfig } from './creem-provider'
+import { getPublicCreemConfig, isCreemTestKey } from './creem-provider'
 import { getPublicPaddleConfig } from './paddle-provider'
 import { resolveActivePaymentProviderId } from './provider'
 import { getDurableLedger } from './ledger'
@@ -19,11 +19,27 @@ export function evaluationOnSale(mode: ReturnType<typeof salesMode>, supportedCy
   return mode === 'preview' || (mode === 'live' && (supportedCycles ?? 0) > 0)
 }
 
-// The browser and API must agree. Preview deployments keep their sandbox
-// workflow. On the public production site missing or mixed settings fail closed.
+// Never start a live purchase where its completion webhook would be ignored.
+// Local fixtures can run without credentials. With keys, the selected adapter
+// must route to its test endpoint even if the deployment inherited live settings.
+function previewCheckoutAllowed(env: NodeJS.ProcessEnv) {
+  if (resolveActivePaymentProviderId(env) === 'creem') {
+    const mode = env.CREEM_ENV?.trim().toLowerCase()
+    return (!mode || mode === 'test' || mode === 'sandbox')
+      && (!env.CREEM_API_KEY?.trim() || isCreemTestKey(env.CREEM_API_KEY))
+  }
+  const mode = env.PADDLE_ENV?.trim()
+  const key = env.PADDLE_API_KEY?.trim()
+  // PaddlePaymentProvider defaults to the live endpoint unless explicitly sandboxed.
+  return (mode === 'sandbox' || (!mode && !key))
+    && !key?.startsWith('pdl_live_')
+    && !getPublicPaddleConfig(env).clientToken?.startsWith('live_')
+}
+
+// The browser and API must agree on which plans can be purchased.
 export function salesMode(): 'live' | 'preview' | 'inquiry' {
   const env = process.env
-  if (env.VERCEL_ENV !== 'production') return 'preview'
+  if (env.VERCEL_ENV !== 'production') return previewCheckoutAllowed(env) ? 'preview' : 'inquiry'
   if (env.BILLING_MOCK_MODE === 'true' || getDurableLedger().kind === 'memory'
     || !studentWorkspaceConfigured() || !evaluationConfigured()) return 'inquiry'
   const selected = env.BILLING_PROVIDER?.trim().toLowerCase()

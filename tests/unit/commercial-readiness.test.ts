@@ -95,6 +95,41 @@ describe('commercial availability', () => {
     expect(salesMode()).toBe('preview')
   })
 
+  it.each([
+    { PADDLE_ENV: 'production', PADDLE_API_KEY: 'pdl_live_apikey_fixture', NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: 'live_fixture' },
+    { PADDLE_ENV: 'live' },
+    { PADDLE_ENV: '' },
+    { PADDLE_API_KEY: 'pdl_live_apikey_fixture' },
+    { NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: 'live_fixture' },
+    { NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: '', PADDLE_CLIENT_TOKEN: 'live_fixture' },
+    { BILLING_PROVIDER: 'creem', CREEM_ENV: 'production', CREEM_API_KEY: 'creem_live_fixture' },
+    { BILLING_PROVIDER: 'creem', CREEM_ENV: '', CREEM_API_KEY: 'creem_live_fixture' },
+    { BILLING_PROVIDER: 'creem', CREEM_ENV: 'test', CREEM_API_KEY: 'creem_live_fixture' },
+    { BILLING_PROVIDER: 'creem', CREEM_ENV: 'production', CREEM_API_KEY: 'creem_test_fixture' },
+  ])('closes preview checkout before any external call with unsafe merchant settings (#%#)', async overrides => {
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    for (const [key, value] of Object.entries(overrides)) vi.stubEnv(key, value)
+    expect(salesMode()).toBe('inquiry')
+    const response = await checkout(post(origin + '/api/billing/checkout', { sku: 'tier2_season_pass', locale: 'en' }))
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({ error: 'checkout_not_open' })
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('allows isolated test merchants and credential-free fixtures outside production', () => {
+    vi.stubEnv('VERCEL_ENV', 'development')
+    vi.stubEnv('PADDLE_ENV', '')
+    vi.stubEnv('PADDLE_API_KEY', '')
+    vi.stubEnv('NEXT_PUBLIC_PADDLE_CLIENT_TOKEN', '')
+    expect(salesMode()).toBe('preview')
+    vi.stubEnv('BILLING_PROVIDER', 'creem')
+    vi.stubEnv('CREEM_API_KEY', 'creem_test_fixture')
+    vi.stubEnv('CREEM_ENV', 'test')
+    expect(salesMode()).toBe('preview')
+    vi.stubEnv('CREEM_ENV', 'production')
+    expect(salesMode()).toBe('inquiry')
+  })
+
   it('needs an explicit live environment for Creem and an unambiguous provider', () => {
     for (const [key, value] of Object.entries({
       BILLING_PROVIDER: 'creem', CREEM_API_KEY: 'creem_placeholder', CREEM_PRODUCT_TIER1: 'product_a',
