@@ -54,14 +54,20 @@ async function currentWriter(clients: GithubWriterClients) {
 async function makeRoom(clients: GithubWriterClients, initial: Awaited<ReturnType<typeof currentWriter>>) {
   if (initial.state.registry.versions.length < 20) return initial
   const beforeCompaction = initial.state.registry
+  let rejection: unknown
   try {
     await clients.writer('PUT', { action: 'compact-registry', expectedCurrentId: beforeCompaction.currentId,
       expectedRevision: beforeCompaction.revision, expectedRegistrySha256: initial.registrySha256 })
-  } catch {
+  } catch (error) {
+    rejection = error
     // Metadata-only compaction can have committed before its reply was lost.
     // Never resend it; confirm the one permitted transition with a fresh read.
   }
   const compacted = await currentWriter(clients), registry = compacted.state.registry
+  if (compacted.registrySha256 === initial.registrySha256 &&
+    (rejection instanceof ResponseFailure || (rejection instanceof Error && workerErrors.has(rejection.message)))) {
+    throw rejection
+  }
   const oldest = beforeCompaction.versions.filter(value => value.id !== beforeCompaction.currentId)
     .sort((left, right) => Date.parse(left.createdAt) - Date.parse(right.createdAt) || Date.parse(left.registeredAt) - Date.parse(right.registeredAt)
       || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0))[0]

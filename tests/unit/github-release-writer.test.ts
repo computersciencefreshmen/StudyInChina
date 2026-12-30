@@ -139,6 +139,15 @@ describe('bounded hot-registry capacity during promotion reservation',()=>{
     expect(operation.registry.versions.some(value=>value.id===f.operation.target.id)).toBe(true)
     expect(f.clients.assignAlias).not.toHaveBeenCalled()
   })
+  it('reports a verified receipt conflict when compaction left the registry unchanged',async()=>{
+    const f=reservationFixture(),writer=f.clients.writer
+    f.clients.writer=vi.fn(async(method,payload)=>{
+      if(payload?.action==='compact-registry') throw new Error('release_receipt_conflict')
+      return writer(method,payload)
+    })
+    await expect(reserveGithubPromotion(f.clients,`https://${f.operation.target.url}`,'b'.repeat(40),Date.parse(time))).rejects.toThrow('release_receipt_conflict')
+    expect(vi.mocked(f.clients.writer).mock.calls.filter(([method])=>method==='PUT')).toHaveLength(1)
+  })
   it('recovers a lost compaction response by one state read, without repeating the metadata action',async()=>{
     const f=reservationFixture(),writer=f.clients.writer
     f.clients.writer=vi.fn(async(method,payload)=>{const result=await writer(method,payload);if(payload?.action==='compact-registry')throw new Error('reply lost after commit');return result})
