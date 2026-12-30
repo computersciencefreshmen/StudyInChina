@@ -68,8 +68,15 @@ export async function checkPublishingAuthentication(environment = process.env, t
     commandValid: status !== 'invalid',
   }
   if (!Object.values(checks).every(Boolean)) {
+    const deploymentId = value => typeof value === 'string' && /^dpl_[A-Za-z0-9]{24,32}$/u.test(value) ? value : null
+    const versions = Array.isArray(registry?.versions) ? registry.versions : []
     throw new PublishingCheckError('publishing_registry_or_live_alias_mismatch', {
-      ...checks, commandStatus: status, versions: Array.isArray(registry?.versions) ? registry.versions.length : null,
+      ...checks, commandStatus: status, versions: versions.length,
+      revision: checks.revisionValid ? registry.revision : null,
+      registeredId: checks.projectMatches && checks.aliasMatches ? deploymentId(registry.currentId) : null,
+      observedId: checks.aliasValid ? deploymentId(alias.deploymentId) : null,
+      observedRegistered: checks.aliasValid && versions.some(entry => entry?.id === alias.deploymentId),
+      priorOutcomeMatches: command?.result?.actualCurrentId === registry?.currentId && status === 'completed',
     })
   }
   return { authenticatedReadsPassed: true, checkedAt: new Date().toISOString(), projectId: PROJECT, ownerId: TEAM,

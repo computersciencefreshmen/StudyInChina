@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   promote:
-    name: Point studyinchina.vercel.app to the successful main deployment
+    name: Promote studyinchinaatlas.com and studyinchina.vercel.app together
     if: >-
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.environment == 'Production'
@@ -244,12 +244,14 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           ADMIN_TELEMETRY_URL: ${{ secrets.ADMIN_TELEMETRY_URL }}
           ADMIN_TELEMETRY_TOKEN: ${{ secrets.ADMIN_TELEMETRY_TOKEN }}
+          ADMIN_TELEMETRY_TOKEN_HOST: ${{ vars.ADMIN_TELEMETRY_TOKEN_HOST }}
         run: |
           set -euo pipefail
 
           previous_target=''
           mutation_attempted=false
           transaction_committed=false
+          finalization_started=false
 
           github_main_sha() {
             printf 'header = "Authorization: Bearer %s"\n' "${GITHUB_TOKEN}" | curl --config - --fail --silent --show-error \
@@ -266,6 +268,10 @@ jobs:
           rollback_on_failure() {
             status=$?
             trap - EXIT
+            if [[ "${finalization_started}" == 'true' && "${transaction_committed}" != 'true' ]]; then
+              echo '::error title=Release completion unknown::Check the private writer and both Vercel alias targets before any new write.'
+              exit 1
+            fi
             if [[ "${status}" -eq 0 || "${mutation_attempted}" != 'true' || "${transaction_committed}" == 'true' ]]; then
               if [[ "${transaction_committed}" != 'true' && -f '.github-release-writer/operation.json' ]]; then
                 if ! node --import tsx scripts/operations/github-release-writer.ts finish failed; then
@@ -284,7 +290,7 @@ jobs:
               exit 1
             fi
 
-            echo "::error title=Stable alias transaction failed::Rolling studyinchina.vercel.app back to ${previous_target}."
+            echo "::error title=Stable alias transaction failed::Restoring verified previous targets for accepted writes. Previous stable target was ${previous_target}."
             if ! node --import tsx scripts/operations/github-release-writer.ts guard compensate; then
               node --import tsx scripts/operations/github-release-writer.ts finish uncertain || true
               echo '::error title=Stable alias rollback blocked::The exact common writer or current target could not be confirmed; no unguarded alias write is allowed.'
@@ -305,7 +311,7 @@ jobs:
                   echo '::error title=Release writer outcome unconfirmed::The previous target was read back, but the immutable completion receipt was not acknowledged.'
                   exit 1
                 fi
-                echo "::notice title=Stable alias rollback verified::studyinchina.vercel.app again targets ${previous_target}."
+                echo "::notice title=Stable alias rollback verified::Both aliases match their saved targets. The stable alias points to ${previous_target}."
                 exit "${status}"
               fi
               sleep 10
@@ -346,18 +352,29 @@ jobs:
             exit 1
           fi
 
+          check_public_release() {
+            # Require a direct response from the named host. A redirect to the
+            # other domain must not turn a stale release into a passing check.
+            curl --fail --silent --show-error --location --max-redirs 0 \
+              --connect-timeout 10 --max-time 20 "$1" \
+              | node scripts/operations/check-release-smoke.mjs "${DEPLOYMENT_SHA}"
+          }
           for attempt in 1 2 3 4 5 6; do
-            if curl --fail --silent --show-error \
-              https://studyinchina.vercel.app/api/v1/releases/current \
-              | node scripts/operations/check-release-smoke.mjs "${DEPLOYMENT_SHA}"; then
+            if check_public_release https://studyinchina.vercel.app/api/v1/releases/current && \
+              check_public_release https://studyinchinaatlas.com/api/v1/releases/current; then
+              if [[ "$(github_main_sha || true)" != "${DEPLOYMENT_SHA}" ]]; then
+                echo '::error title=Production promotion raced with main::The expected commit is no longer current after both public checks.'
+                exit 1
+              fi
+              finalization_started=true
               node --import tsx scripts/operations/github-release-writer.ts finish completed
               transaction_committed=true
-              echo "::notice title=Stable alias promotion verified::studyinchina.vercel.app serves deployment ${DEPLOYMENT_SHA}."
+              echo "::notice title=Stable alias promotion verified::studyinchinaatlas.com and studyinchina.vercel.app serve deployment ${DEPLOYMENT_SHA}."
               exit 0
             fi
             sleep 10
           done
-          echo 'The stable production alias did not pass the release API smoke test; the previous immutable target will be restored.' >&2
+          echo 'One or both public hosts failed verification. Restoring their saved targets under the original claim.' >&2
           exit 1
 
       - name: Preserve common-writer operation receipts
