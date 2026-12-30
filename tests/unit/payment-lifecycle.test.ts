@@ -1,4 +1,5 @@
 import { createHash, createHmac } from 'node:crypto'
+import { computeUpgradeQuote } from '@/lib/billing/entitlements'
 import { PaddlePaymentProvider } from '@/lib/billing/paddle-provider'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST as paddle } from '@/app/api/billing/webhook/paddle/route'
@@ -80,6 +81,24 @@ function upgrade() {
 }
 
 describe('settled payments and reversals', () => {
+  it.each([
+    { total: '1078', tax: '88', credit: '0', grand_total: '1078', grand_total_tax: '88', net: 990 },
+    { total: '1078', tax: '88', credit: '539', grand_total: '539', grand_total_tax: '44', net: 495 },
+    { total: '990', tax: '81', credit: '0', grand_total: '990', grand_total_tax: '81', net: 909 },
+    { total: '1078', tax: '88', credit: '0', grand_total: '1078', grand_total_tax: undefined, net: 990 },
+  ])('uses the tax included in the settled amount for upgrade credit (#%#)', async ({ net, ...totals }) => {
+    const receipt = await send('evt_tax', 'transaction.completed', {
+      id: 'txn_tax', currency_code: 'USD', details: { totals },
+      items: [{ price: { id: 'pri_single' }, quantity: 1 }],
+      custom_data: { subject, sku: 'tier1_single_eval', cycleIds: ['cycle-test'] },
+    })
+    expect(receipt).toMatchObject({ http: 200, status: 'paid' })
+    expect((await ledger.findOrderById(receipt.orderId))?.netAmountCents).toBe(net)
+    expect(await computeUpgradeQuote(ledger, subject, 2900, 'USD')).toMatchObject({
+      sourceNetPaidCents: net, unusedCreditCents: net, deltaCents: 2900 - net,
+    })
+  })
+
   it('retains a signed reversal delivered before the checkout, even on redelivery', async () => {
     expect(await adjustment('evt_early')).toMatchObject({ deferred: true })
     expect(await pay()).toMatchObject({ ignored: true, status: 'refunded' })

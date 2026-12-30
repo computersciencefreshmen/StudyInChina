@@ -1,0 +1,65 @@
+name: Reconcile observed Vercel deployment in release registry
+
+on:
+  workflow_dispatch:
+    inputs:
+      registered_id:
+        description: Current deployment ID reported by the release registry
+        required: true
+        type: string
+      revision:
+        description: Exact revision reported by the release registry
+        required: true
+        type: string
+      observed_id:
+        description: Deployment ID currently serving studyinchina.vercel.app
+        required: true
+        type: string
+      commit:
+        description: Full main-branch commit SHA served by that deployment
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reconcile-release-registry
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Confirm the public deployment is from main
+        shell: bash
+        env:
+          OBSERVED_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          [[ "$OBSERVED_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$OBSERVED_COMMIT" HEAD
+          curl --fail --silent --show-error --location --max-redirs 0 --max-time 20 \
+            https://studyinchina.vercel.app/api/v1/releases/current \
+            | node scripts/operations/check-release-smoke.mjs "$OBSERVED_COMMIT"
+      - run: npm ci --ignore-scripts
+      - name: Register the observed deployment without changing either alias
+        env:
+          REGISTERED_ID: ${{ inputs.registered_id }}
+          OBSERVED_ID: ${{ inputs.observed_id }}
+          OBSERVED_COMMIT: ${{ inputs.commit }}
+          REGISTRY_REVISION: ${{ inputs.revision }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ADMIN_TELEMETRY_URL: ${{ secrets.ADMIN_TELEMETRY_URL }}
+          ADMIN_TELEMETRY_TOKEN: ${{ secrets.ADMIN_TELEMETRY_TOKEN }}
+          ADMIN_TELEMETRY_TOKEN_HOST: ${{ vars.ADMIN_TELEMETRY_TOKEN_HOST }}
+        run: node --import tsx scripts/operations/reconcile-release-registry.ts

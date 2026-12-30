@@ -370,7 +370,10 @@ export class PaddlePaymentProvider implements PaymentProvider {
       const currency = normalizeCurrency(currencyCode)
       if (currencyCode !== currency) throw new BillingUnavailableError('paddle_currency_unsupported')
       const grossAmountCents = parseMinorUnits(totals.grand_total ?? totals.total ?? totals.subtotal)
-      const taxAmountCents = parseMinorUnits(totals.tax)
+      // Paddle balance credits reduce both the amount due and its included tax.
+      // Keep the original tax fallback for receipts without grand_total_tax.
+      const taxAmountCents = parseMinorUnits(totals.grand_total == null
+        ? totals.tax : totals.grand_total_tax ?? totals.tax)
       const buyerEmail = typeof customer.email === 'string' ? customer.email.trim().toLowerCase() : ''
       const paymentCountry = typeof address.country_code === 'string'
         ? address.country_code.trim().toUpperCase()

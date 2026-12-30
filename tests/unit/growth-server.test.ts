@@ -8,6 +8,7 @@ import { POST as creem } from '@/app/api/billing/webhook/creem/route'
 import { ADMIN_COOKIE, createAdminSession } from '@/lib/admin/auth'
 import { applicationCases } from '@/lib/cases/catalog'
 import { growthReport, recordGrowthEvent } from '@/lib/growth/server'
+import { trackCheckout } from '@/lib/growth/server-billing'
 import { growthSnapshot } from '@/lib/growth/snapshot'
 
 vi.mock('@/lib/student-account', () => ({
@@ -266,22 +267,25 @@ describe('payment attribution', () => {
 
   beforeEach(() => {
     vi.stubEnv('BILLING_PROVIDER', 'paddle')
+    vi.stubEnv('PADDLE_ENV', 'sandbox')
     vi.stubEnv('PADDLE_API_KEY', 'test-fixture')
     vi.stubEnv('PADDLE_WEBHOOK_SECRET', secret)
     vi.stubEnv('PADDLE_PRICE_TIER2', 'price-fixture')
   })
 
-  it('counts positive, verified paid sessions once and isolates sandbox checkouts', async () => {
+  it('counts positive, verified live sessions once and isolates sandbox checkouts', async () => {
     const id = 'txn_' + randomUUID()
-    const provider = vi.fn(async () => Response.json({ data: { id } }))
+    const sandboxId = 'txn_' + randomUUID()
+    const provider = vi.fn(async () => Response.json({ data: { id: sandboxId } }))
     vi.stubGlobal('fetch', provider)
     expect((await start({ ...context, caseSlug: first })).status).toBe(200)
     expect(JSON.stringify(provider.mock.calls)).not.toContain(context.sessionId)
-    // The checkout fixture uses preview settings. Exercise the callback under
-    // explicit production settings so only its confirmed delivery counts.
+    // A production notification cannot claim a checkout linked in sandbox.
     vi.stubEnv('VERCEL_ENV', 'production')
     vi.stubEnv('PADDLE_ENV', 'production')
     vi.stubEnv('PADDLE_API_KEY', 'pdl_live_apikey_placeholder')
+    expect((await completed(sandboxId)).status).toBe(200)
+    trackCheckout(new Headers(), { ...context, caseSlug: first }, 'paddle', id)
     expect((await completed(id, '2900', true)).status).toBe(401)
     expect((await growthReport(30)).totals.purchase).toBe(0)
     expect((await completed(id)).status).toBe(200)
@@ -316,8 +320,13 @@ describe('payment attribution', () => {
   it('never books a preview Paddle transaction as revenue when its environment is unspecified', async () => {
     const id = 'txn_' + randomUUID()
     vi.stubEnv('VERCEL_ENV', 'preview')
-    vi.stubGlobal('fetch', async () => Response.json({ data: { id } }))
-    expect((await start(context)).status).toBe(200)
+    vi.stubEnv('PADDLE_ENV', '')
+    const provider = vi.fn(async () => Response.json({ data: { id } }))
+    vi.stubGlobal('fetch', provider)
+    // Pending notifications for existing orders can arrive after a configuration change.
+    trackCheckout(new Headers(), context, 'paddle', id)
+    expect((await start(context)).status).toBe(503)
+    expect(provider).not.toHaveBeenCalled()
     expect((await completed(id)).status).toBe(200)
     expect((await growthReport(30)).totals).toMatchObject({ purchase: 0, purchase_test: 1 })
   })

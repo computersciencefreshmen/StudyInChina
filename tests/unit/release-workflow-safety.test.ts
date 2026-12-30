@@ -92,6 +92,20 @@ describe('production release workflow safety', () => {
     expect(transaction).not.toMatch(/\b(?:npx|vercel@)[^\n]*\balias\s+(?:list|set)\b/u)
   })
 
+  it('requires direct checks on both public domains and a fresh main SHA before completion', () => {
+    const workflow = readWorkflow('vercel-production-alias.yml')
+    const check = workflow.slice(workflow.indexOf('check_public_release()'), workflow.indexOf('transaction_committed=true'))
+    expect(workflow.slice(workflow.indexOf('Promote stable production alias transaction'))).toContain('ADMIN_TELEMETRY_TOKEN_HOST: ${{ vars.ADMIN_TELEMETRY_TOKEN_HOST }}')
+    expect(check).toContain('--location --max-redirs 0')
+    expect(check).toContain('node scripts/operations/check-release-smoke.mjs "${DEPLOYMENT_SHA}"')
+    expect(check).toMatch(/if check_public_release https:\/\/studyinchina\.vercel\.app\/api\/v1\/releases\/current &&\s*\\\s*check_public_release https:\/\/studyinchinaatlas\.com\/api\/v1\/releases\/current; then/u)
+    const canonical = check.indexOf('https://studyinchinaatlas.com/')
+    expect(check.indexOf('github_main_sha')).toBeGreaterThan(canonical)
+    expect(check.indexOf('finalization_started=true')).toBeGreaterThan(check.indexOf('github_main_sha'))
+    expect(check.indexOf('github-release-writer.ts finish completed')).toBeGreaterThan(check.indexOf('finalization_started=true'))
+    expect(workflow.indexOf('Release completion unknown')).toBeLessThan(workflow.indexOf('github-release-writer.ts guard compensate'))
+  })
+
   it('fails closed when the stable-alias credential is unavailable', () => {
     const workflow = readWorkflow('vercel-production-alias.yml')
     const credentialGate = workflow.indexOf('Require stable-alias credential')
