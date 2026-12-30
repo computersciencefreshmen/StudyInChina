@@ -39,6 +39,12 @@ The active registry holds at most 20 versions. At capacity, the publisher reques
 
 The actuator must leave `deployment-promotion` commands to the GitHub owner and retain/requalify newly registered CI versions when refreshing its registry. All participating publishers must acquire this same writer; a local or legacy direct alias command is outside its serialization guarantee.
 
+## Reconciling deployment drift
+
+Run **Verify publishing authentication** to compare the observed Vercel alias with the registry. A mismatch blocks promotion. Check the last completed command, the Vercel project and the commit served directly by the stable alias before reconciling. Investigate unexpected or unauthorized movements first.
+
+For a confirmed out-of-band deployment, run **Reconcile observed Vercel deployment in release registry** on main with the exact revision, registered deployment ID, observed deployment ID and full observed commit SHA. This manual action verifies ancestry, checks the public release response and reads the project and deployment again before syncing. At capacity it archives one eligible entry through the normal compaction protocol. It does not assign aliases, clear a lock or start a promotion. A lost reply requires an exact readback. Verify publishing authentication again before promotion.
+
 ## GitHub production promotion
 
 `.github/workflows/vercel-production-alias.yml` requires successful CI for the current main commit and verifies the immutable deployment before reserving the common writer. It promotes exactly two hosts, `studyinchina.vercel.app` and `studyinchinaatlas.com`. Other project domains and the project's automatic assignment setting stay outside this operation.

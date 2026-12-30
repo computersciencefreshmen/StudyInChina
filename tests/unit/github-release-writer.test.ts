@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { describe,expect,it,vi } from 'vitest'
 import {
   assignGithubAlias, createVercelAliasClients, currentGithubAliasTarget, environmentClients, finishGithubPromotion,
-  githubAliasMutationStatus, promotionReason, releaseDiagnostic, reserveGithubPromotion,
+  githubAliasMutationStatus, promotionReason, reconcileGithubRegistry, releaseDiagnostic, reserveGithubPromotion,
   type GithubWriterClients, type PromotionOperation, type AliasAttemptReceipt,
 } from '../../scripts/operations/github-release-writer'
 import { deploymentWriterCommandSchema, type DeploymentWriterState } from '../../src/lib/admin/deployment-release-contract'
@@ -67,6 +67,65 @@ function reservationFixture(count=20,registered=false){
     })}
   return{...f,clients,state}
 }
+
+function driftFixture() {
+  const f = reservationFixture()
+  const { previous, target, command } = f.operation
+  f.assignments[alias] = target.id
+  f.state.command = { ...command, status: 'completed', targetId: previous.id, expectedCurrentId: 'dpl_older12345',
+    result: { outcome: 'completed', actualPreviousId: 'dpl_older12345', actualCurrentId: previous.id,
+      readbackAt: time, error: null, proofSha256: 'a'.repeat(64) } }
+  return { ...f, pins: { registeredId: previous.id, observedId: target.id, revision: 1, commitSha: 'b'.repeat(40) } }
+}
+
+describe('operator reconciliation of an observed deployment', () => {
+  it('makes room and records the verified deployment without moving either domain or changing command history', async () => {
+    const f = driftFixture()
+    const before = structuredClone(f.state.command)
+    await expect(reconcileGithubRegistry(f.clients, f.pins)).resolves.toMatchObject({ revision: 3, aliasWrites: 0 })
+    expect(f.state.registry.currentId).toBe(f.pins.observedId)
+    expect(f.state.registry.versions).toHaveLength(20)
+    expect(f.state.command).toEqual(before)
+    expect(f.clients.assignAlias).not.toHaveBeenCalled()
+    await expect(reconcileGithubRegistry(f.clients, f.pins)).rejects.toThrow()
+  })
+
+  it.each(['registry', 'revision', 'observed', 'commit', 'pending', 'recent', 'withdrawn'] as const)(
+    'blocks a mismatched or unsafe %s before any metadata write', async fault => {
+      const f = driftFixture()
+      if (fault === 'registry') f.pins.registeredId = 'dpl_wrong12345'
+      if (fault === 'revision') f.pins.revision++
+      if (fault === 'observed') f.assignments[alias] = f.pins.registeredId
+      if (fault === 'commit') f.pins.commitSha = 'f'.repeat(40)
+      if (fault === 'pending') f.state.command!.status = 'pending'
+      if (fault === 'recent') f.state.recentCommands = [f.operation.command]
+      if (fault === 'withdrawn') f.pins.observedId = 'dpl_CJMi3PjUjKSeL7oRFRgNvDyC5vqf'
+      await expect(reconcileGithubRegistry(f.clients, f.pins)).rejects.toThrow()
+      expect(vi.mocked(f.clients.writer).mock.calls.every(([method]) => method === 'GET')).toBe(true)
+      expect(f.clients.assignAlias).not.toHaveBeenCalled()
+    })
+
+  it('stops on alias movement after compaction and never resends a lost sync response', async () => {
+    for (const moved of [true, false]) {
+      const f = driftFixture()
+      const writer = f.clients.writer
+      let syncs = 0
+      f.clients.writer = async (method, payload) => {
+        const result = await writer(method, payload)
+        if (moved && payload?.action === 'compact-registry') f.assignments[alias] = f.pins.registeredId
+        if (payload?.action === 'sync-registry') {
+          syncs++
+          throw new Error('lost reply')
+        }
+        return result
+      }
+      const check = expect(reconcileGithubRegistry(f.clients, f.pins))
+      if (moved) await check.rejects.toThrow('release_current_changed')
+      else await check.resolves.toMatchObject({ revision: 3 })
+      expect(syncs).toBe(moved ? 0 : 1)
+    }
+  })
+})
 
 describe('bounded hot-registry capacity during promotion reservation',()=>{
   it('requests one server-selected archive with exact CAS then re-reads before registering a 21st deployment',async()=>{

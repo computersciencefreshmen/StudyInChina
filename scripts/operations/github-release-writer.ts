@@ -51,6 +51,79 @@ async function currentWriter(clients: GithubWriterClients) {
   if (digest(state.registry) !== raw.registrySha256 || state.registry.projectId !== PROJECT || state.registry.alias !== ALIAS) throw new Error('release_registry_invalid')
   return { state, registrySha256: raw.registrySha256 }
 }
+async function makeRoom(clients: GithubWriterClients, initial: Awaited<ReturnType<typeof currentWriter>>) {
+  if (initial.state.registry.versions.length < 20) return initial
+  const beforeCompaction = initial.state.registry
+  try {
+    await clients.writer('PUT', { action: 'compact-registry', expectedCurrentId: beforeCompaction.currentId,
+      expectedRevision: beforeCompaction.revision, expectedRegistrySha256: initial.registrySha256 })
+  } catch {
+    // Metadata-only compaction can have committed before its reply was lost.
+    // Never resend it; confirm the one permitted transition with a fresh read.
+  }
+  const compacted = await currentWriter(clients), registry = compacted.state.registry
+  const oldest = beforeCompaction.versions.filter(value => value.id !== beforeCompaction.currentId)
+    .sort((left, right) => Date.parse(left.createdAt) - Date.parse(right.createdAt) || Date.parse(left.registeredAt) - Date.parse(right.registeredAt)
+      || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0))[0]
+  const retainedIds = new Set(registry.versions.map(value => value.id))
+  const removed = beforeCompaction.versions.filter(value => !retainedIds.has(value.id))
+  if (registry.currentId !== beforeCompaction.currentId || registry.revision !== beforeCompaction.revision + 1 || registry.observedAt !== beforeCompaction.observedAt
+    || compacted.state.command && ['pending', 'claimed', 'uncertain'].includes(compacted.state.command.status)
+    || compacted.state.recentCommands.some(command => ['pending', 'claimed', 'uncertain'].includes(command.status))
+    || registry.versions.length !== 19 || removed.length !== 1 || removed[0].id !== oldest.id
+    || registry.versions.some(value => !beforeCompaction.versions.some(old => old.id === value.id && digest(old) === digest(value)))) throw new Error('release_compaction_unconfirmed')
+  return compacted
+}
+
+// Operator-only recovery for out-of-band movement. Never called by reserve.
+// Only change the observation in the writer. No Vercel write or command claim.
+export async function reconcileGithubRegistry(clients: Omit<GithubWriterClients, 'assignAlias'>,
+  pins: { registeredId: string; revision: number; observedId: string; commitSha: string }) {
+  const { registeredId, revision, observedId, commitSha } = pins
+  if (![registeredId, observedId].every(id => /^dpl_[a-zA-Z0-9]{8,100}$/.test(id) && id !== WITHDRAWN)
+    || registeredId === observedId || !Number.isSafeInteger(revision) || revision < 0
+    || !/^[a-f0-9]{40}$/.test(commitSha)) throw new Error('release_input_invalid')
+  const initial = await currentWriter(clients)
+  const { registry, command, recentCommands } = initial.state
+  if (registry.revision !== revision || registry.currentId !== registeredId ||
+    command?.status !== 'completed' || command.targetId !== registeredId || command.result?.actualCurrentId !== registeredId ||
+    command.result.outcome !== 'completed' || recentCommands.some(c => ['pending', 'claimed', 'uncertain'].includes(c.status))) {
+    throw new Error('release_registry_invalid')
+  }
+  const observe = async () => {
+    const actual = await clients.alias(ALIAS)
+    if (actual.projectId !== PROJECT || actual.deploymentId !== observedId) throw new Error('release_current_changed')
+    const deployment = await clients.metadata(observedId)
+    qualify(deployment, observedId)
+    if (deployment.commitSha !== commitSha) throw new Error('release_commit_mismatch')
+    return deployment
+  }
+  const target = await observe()
+  const existing = registry.versions.find(v => v.id === observedId)
+  const createdAt = new Date(target.createdAt).toISOString()
+  const deploymentUrl = `https://${target.url}/`
+  if (existing && (existing.commitSha !== commitSha || existing.createdAt !== createdAt || existing.deploymentUrl !== deploymentUrl)) {
+    throw new Error('release_registration_conflict')
+  }
+  const prepared = existing ? initial : await makeRoom(clients, initial)
+  const fresh = await currentWriter(clients)
+  if (digest(fresh.state) !== digest(prepared.state) || digest(fresh.state.command) !== digest(command) ||
+    digest(await observe()) !== digest(target)) throw new Error('release_current_changed')
+  const observedAt = new Date().toISOString()
+  const versions = [...fresh.state.registry.versions]
+  if (!existing) versions.push({ id: observedId, projectId: PROJECT, ready: true, deploymentUrl, createdAt,
+    registeredAt: observedAt, commitSha, proofSha256: digest({ operation: 'reconcile-observation-v1', pins, target, observedAt }) })
+  const next = { ...fresh.state.registry, currentId: observedId, versions, observedAt }
+  // An interrupted reply may still have committed. Check the exact transition once.
+  let failure: unknown
+  try { await clients.writer('PUT', { action: 'sync-registry', registry: next }) }
+  catch (error) { failure = error }
+  const after = await currentWriter(clients)
+  if (digest(after.state) !== digest({ ...fresh.state, registry: { ...next, revision: next.revision + 1 } }) ||
+    digest(await observe()) !== digest(target)) throw failure ?? new Error('release_current_changed')
+  return { registeredId, observedId, commitSha, revision: after.state.registry.revision, aliasWrites: 0 }
+}
+
 export async function reserveGithubPromotion(clients: GithubWriterClients, deploymentUrl: string, deploymentSha: string, now = Date.now()): Promise<PromotionOperation> {
   if (!/^https:\/\/studyinchina-[a-z0-9-]+\.vercel\.app\/?$/.test(deploymentUrl) || !/^[a-f0-9]{40}$/.test(deploymentSha)) throw new Error('release_input_invalid')
   let initial = await currentWriter(clients)
@@ -67,28 +140,7 @@ export async function reserveGithubPromotion(clients: GithubWriterClients, deplo
   if (!initial.state.registry.versions.some(version => version.id === previous.id && version.deploymentUrl === `https://${previous.url}/`)) throw new Error('release_previous_unregistered')
   const version = initial.state.registry.versions.find(value => value.id === target.id)
   if (version && (version.deploymentUrl !== `https://${target.url}/` || version.commitSha !== target.commitSha || version.createdAt !== new Date(target.createdAt).toISOString())) throw new Error('release_registration_conflict')
-  if (!version && initial.state.registry.versions.length === 20) {
-    const beforeCompaction = initial.state.registry
-    try {
-      await clients.writer('PUT', { action: 'compact-registry', expectedCurrentId: beforeCompaction.currentId,
-        expectedRevision: beforeCompaction.revision, expectedRegistrySha256: initial.registrySha256 })
-    } catch {
-      // Metadata-only compaction can have committed before its reply was lost.
-      // Never resend it; confirm the one permitted transition with a fresh read.
-    }
-    const compacted = await currentWriter(clients), registry = compacted.state.registry
-    const oldest = beforeCompaction.versions.filter(value => value.id !== previous.id)
-      .sort((left, right) => Date.parse(left.createdAt) - Date.parse(right.createdAt) || Date.parse(left.registeredAt) - Date.parse(right.registeredAt)
-        || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0))[0]
-    const retainedIds = new Set(registry.versions.map(value => value.id))
-    const removed = beforeCompaction.versions.filter(value => !retainedIds.has(value.id))
-    if (registry.currentId !== previous.id || registry.revision !== beforeCompaction.revision + 1 || registry.observedAt !== beforeCompaction.observedAt
-      || compacted.state.command && ['pending', 'claimed', 'uncertain'].includes(compacted.state.command.status)
-      || compacted.state.recentCommands.some(command => ['pending', 'claimed', 'uncertain'].includes(command.status))
-      || registry.versions.length !== 19 || removed.length !== 1 || removed[0].id !== oldest.id
-      || registry.versions.some(value => !beforeCompaction.versions.some(old => old.id === value.id && digest(old) === digest(value)))) throw new Error('release_compaction_unconfirmed')
-    initial = compacted
-  }
+  if (!version) initial = await makeRoom(clients, initial)
   const stamp = new Date(now).toISOString()
   const proofSha256 = digest({ operation: 'github-ready-production-registration-v1', target, deploymentSha })
   const versions = version ? initial.state.registry.versions : [...initial.state.registry.versions, { id: target.id, projectId: PROJECT, ready: true as const,
