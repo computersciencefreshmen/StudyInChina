@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { evaluationOnSale, salesMode } from '@/lib/billing/availability'
 import { getEvaluationCatalog } from '@/lib/billing/evaluation-catalog'
+import { NativeCheckoutHide } from '@/components/features/NativeComplianceGuards'
 import { PlanAvailability } from '@/components/features/PlanAvailability'
 import { isBetaLocale, type LaunchLocale } from '@/i18n/config'
 import { planCopy } from '@/i18n/plan-interest'
@@ -133,18 +134,17 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
       </section>}
 
       <section className="atlas-container atlas-section section-block--tight">
-        {!inquiryOnly && <>
-        <SectionHeading title={copy.billingFactsTitle} />
-        <div className="content-grid content-grid--two">
-          {copy.billingFacts.map((fact) => (
-            <Card key={fact.title}>
-              <h3 className="atlas-card__title">{fact.title}</h3>
-              <p>{fact.body}</p>
-            </Card>
-          ))}
-        </div>
-
-        </>}
+        <NativeCheckoutHide>
+          <SectionHeading title={inquiryOnly ? copy.billingPreviewTitle : copy.billingFactsTitle} />
+          <div className="content-grid content-grid--two">
+            {copy.billingFacts.map((fact) => (
+              <Card key={fact.title}>
+                <h3 className="atlas-card__title">{fact.title}</h3>
+                <p>{fact.body}</p>
+              </Card>
+            ))}
+          </div>
+        </NativeCheckoutHide>
         <Card className="legal-list" style={{ marginTop: '1.25rem' }}>
           <p>{inquiryOnly ? planCopy[locale].intro : copy.waveOneNote}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'center' }}>
