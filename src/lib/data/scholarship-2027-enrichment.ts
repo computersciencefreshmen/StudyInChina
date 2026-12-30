@@ -2,6 +2,8 @@ import { SHARD_SCHOLARSHIP_ENRICHMENT } from './scholarship-expanded-catalog'
 import { LIVE_2027_SCHOLARSHIP_ENRICHMENT_O } from './scholarship-live-2027-o'
 import { LIVE_2027_SCHOLARSHIP_ENRICHMENT_P } from './scholarship-live-2027-p'
 import { LIVE_2027_SCHOLARSHIP_ENRICHMENT_Q } from './scholarship-live-2027-q'
+import { LIVE_2027_SCHOLARSHIP_ENRICHMENT_R } from './scholarship-live-2027-r'
+import { LIVE_2027_SCHOLARSHIP_ENRICHMENT_S } from './scholarship-live-2027-s'
 
 export type ScholarshipEnrichment = {
   tuition?: 'full' | 'partial' | 'none' | 'unknown'
@@ -451,12 +453,16 @@ export const SCHOLARSHIP_2027_ENRICHMENT: Record<string, ScholarshipEnrichment> 
   ...LIVE_2027_SCHOLARSHIP_ENRICHMENT_O,
   ...LIVE_2027_SCHOLARSHIP_ENRICHMENT_P,
   ...LIVE_2027_SCHOLARSHIP_ENRICHMENT_Q,
+  ...LIVE_2027_SCHOLARSHIP_ENRICHMENT_R,
+  ...LIVE_2027_SCHOLARSHIP_ENRICHMENT_S,
   ...BASE_SCHOLARSHIP_2027_ENRICHMENT,
 }
 
 export function getScholarshipEnrichment(slug: string): ScholarshipEnrichment | null {
   return (
     BASE_SCHOLARSHIP_2027_ENRICHMENT[slug]
+    ?? LIVE_2027_SCHOLARSHIP_ENRICHMENT_S[slug]
+    ?? LIVE_2027_SCHOLARSHIP_ENRICHMENT_R[slug]
     ?? LIVE_2027_SCHOLARSHIP_ENRICHMENT_Q[slug]
     ?? LIVE_2027_SCHOLARSHIP_ENRICHMENT_P[slug]
     ?? LIVE_2027_SCHOLARSHIP_ENRICHMENT_O[slug]

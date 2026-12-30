@@ -1450,8 +1450,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Yunnan University', zh: '云南大学' },
     agencyNumber: '10673',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -1460,10 +1460,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-02-26',
     officialSourceUrl: 'https://english.ynu.edu.cn/',
-    checkedSourceNote: 'Re-checked ynu.edu.cn on 2026-12-22 — 2027 High-Level Postgraduate guide live on sie.ynu.edu.cn; exact cutoff date not directly indexed',
-    verifiedAt: '2026-12-23',
+    checkedSourceNote: '2027 CSC High-Level Postgraduate guide on ynu.edu.cn (school pre-review Dec 31, 2026; CSC system cutoff Feb 26, 2027; Agency 10673).',
+    verifiedAt: '2026-12-28',
   },
   {
     id: 'csc-2027-gzu-portal',
@@ -3153,8 +3153,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Nanjing University of Chinese Medicine', zh: '南京中医药大学' },
     agencyNumber: '10315',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -3163,10 +3163,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-03-10',
     officialSourceUrl: 'https://iec.njucm.edu.cn/',
-    checkedSourceNote: 'Checked njucm.edu.cn on 2026-12-22 — agency 10315 verified & 2027 High-Level Postgraduate guide launched; explicit 2027 cutoff date not directly indexed',
-    verifiedAt: '2026-12-23',
+    checkedSourceNote: '2027 CSC High-Level Postgraduate guide on njucm.edu.cn (cutoff 2027-03-10 12:00 Beijing time).',
+    verifiedAt: '2026-12-28',
   },
   {
     id: 'csc-2027-jxnu-portal',
@@ -3216,8 +3216,8 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     universityName: { en: 'Jiangsu Normal University', zh: '江苏师范大学' },
     agencyNumber: '10320',
     trackLabel: {
-      en: 'CSC Type B Portal (Verify 2027 Cutoff on Official Site)',
-      zh: 'CSC Type B 招生门户（请在官网核对 2027 截止日）',
+      en: 'High-Level Postgraduate Program (Type B)',
+      zh: '高水平研究生项目（Type B）',
     },
     degreeScope: { en: 'Master / PhD', zh: '硕士 / 博士' },
     professorLetter: {
@@ -3226,10 +3226,10 @@ export const CSC_2027_UNIVERSITY_DEADLINES: readonly Csc2027UniversityDeadline[]
     },
     stipendDisplay: '¥3,000–¥3,500/mo',
     stipendCnyPerMonth: 3500,
-    deadline: null,
+    deadline: '2027-03-03',
     officialSourceUrl: 'https://international.jsnu.edu.cn/',
-    checkedSourceNote: 'Checked jsnu.edu.cn on 2026-12-22 — agency 10320 & 2027–2028 High-Level Postgraduate brochure published Dec 21, 2026 on jsnu.edu.cn; cutoff date not directly indexed',
-    verifiedAt: '2026-12-23',
+    checkedSourceNote: '2027-2028 CSC High-Level Postgraduate call published Dec 2026 on jsnu.edu.cn (window Jan 1 – Mar 3, 2027; Agency 10320).',
+    verifiedAt: '2026-12-28',
   },
   {
     id: 'csc-2027-zstu-portal',

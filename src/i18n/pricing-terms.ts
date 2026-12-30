@@ -15,6 +15,7 @@ export interface PricingPageCopy {
     cta: string
   }
   featuredBadge: string
+  billingPreviewTitle: string
   billingFactsTitle: string
   billingFacts: Array<{ title: string; body: string }>
   waveOneNote: string
@@ -40,6 +41,16 @@ export interface RefundPageCopy {
   sections: PolicySection[]
 }
 
+// The contracting Paddle entity varies by transaction. Keep all three public pages consistent.
+const paddleMerchant: Record<LaunchLocale, string> = {
+  en: 'For purchases through Paddle, the seller shown at checkout, such as Paddle.com Market Limited (Paddle.com), is the Merchant of Record. It handles payments and refunds, calculates taxes and issues receipts.',
+  zh: '通过 Paddle 购买时，交易主体（Merchant of Record）以结账页列明的销售方为准，例如 Paddle.com Market Limited（Paddle.com）。该销售方负责收款、退款、计算税费并开具收据。',
+  ru: 'При покупке через Paddle продавцом (Merchant of Record) выступает компания, указанная при оплате, например Paddle.com Market Limited (Paddle.com). Она принимает платежи, оформляет возвраты, рассчитывает налоги и выдаёт квитанции.',
+  de: 'Bei Käufen über Paddle ist das an der Kasse genannte Unternehmen, etwa Paddle.com Market Limited (Paddle.com), der Verkäufer (Merchant of Record). Es wickelt Zahlungen und Erstattungen ab, berechnet Steuern und stellt Belege aus.',
+  fr: 'Pour un achat via Paddle, le vendeur indiqué au moment du paiement, par exemple Paddle.com Market Limited (Paddle.com), est le Merchant of Record. Il gère les paiements et remboursements, calcule les taxes et délivre les reçus.',
+  es: 'En las compras a través de Paddle, la empresa indicada al pagar, como Paddle.com Market Limited (Paddle.com), es el vendedor (Merchant of Record). Gestiona los cobros y reembolsos, calcula los impuestos y emite los recibos.',
+}
+
 const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
   en: {
     eyebrow: 'Transparent Pricing · No Auto-Renewal',
@@ -59,6 +70,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       cta: 'Start free matching',
     },
     featuredBadge: '180 days · Upgrade credit available',
+    billingPreviewTitle: 'How billing and refunds will work when sales open',
     billingFactsTitle: 'How billing, taxes, and refunds work',
     billingFacts: [
       {
@@ -66,16 +78,16 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'All packs are single-payment 180-day passes with zero automatic renewals or surprise subscriptions.',
       },
       {
-        title: 'Authorized Merchant of Record',
-        body: 'Checkout, card/wallet/local payments, VAT/sales tax calculation, and official buyer receipts are processed by Paddle.com Market Limited (Paddle.com), our authorized Merchant of Record.',
+        title: 'Who handles payments?',
+        body: paddleMerchant.en,
       },
       {
-        title: '14-day refund guarantee',
-        body: 'Request a refund within 14 days of purchase via support@studyinchinaatlas.com or your Paddle receipt; approved refunds revoke paid credits.',
+        title: '14-day refund window',
+        body: 'You can request a full refund within 14 days of purchase by emailing support@studyinchinaatlas.com or using your Paddle receipt. A refund ends access to the paid pass.',
       },
       {
         title: 'Transparent regional pricing',
-        body: 'Eligible regions may receive localized purchasing-power pricing ($14.90–$19.00) or multi-currency settlement automatically at checkout.',
+        body: 'In eligible regions, the 180-Day Season Pass may cost $14.90–$19.00. Confirm the final price and currency at checkout.',
       },
     ],
     waveOneNote: 'Study in China Atlas is 100% self-serve SaaS and official admissions data software—no admissions brokerage, no manual writing services, and zero admission guarantees. Questions or refund requests: support@studyinchinaatlas.com.',
@@ -104,6 +116,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       cta: '免费开始匹配',
     },
     featuredBadge: '180 天 · 可使用升级抵扣',
+    billingPreviewTitle: '开售后的结算方式、税费与 14 天退款政策',
     billingFactsTitle: '结算方式、税费与 14 天退款说明',
     billingFacts: [
       {
@@ -111,12 +124,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: '所有付费方案均为 180 天单次买断权限，不包含任何自动扣款或隐藏订阅。',
       },
       {
-        title: 'Paddle 官方交易主体（Merchant of Record）结算',
-        body: '线上支付、多币种/本地税费计算与正式电子收据由授权交易主体 Paddle.com Market Limited（Paddle.com）统一处理。',
+        title: '谁负责收款和开具收据？',
+        body: paddleMerchant.zh,
       },
       {
-        title: '14 天退款保障',
-        body: '购买后 14 天内可通过 support@studyinchinaatlas.com 或 Paddle 付款收据申请退款；退款完成后对应付费权限将自动回收。',
+        title: '14 天内可申请退款',
+        body: '购买后 14 天内可发邮件至 support@studyinchinaatlas.com，或通过 Paddle 付款收据申请全额退款。退款完成后，对应付费权益将失效。',
       },
       {
         title: '透明地区购买力定价',
@@ -149,6 +162,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       cta: 'Начать бесплатно',
     },
     featuredBadge: '180 дней · Зачёт при переходе',
+    billingPreviewTitle: 'Как будут работать оплата и возврат после начала продаж',
     billingFactsTitle: 'Оплата, налоги и возврат средств',
     billingFacts: [
       {
@@ -156,12 +170,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Все пакеты — это разовый доступ на 180 дней без автопродления и подписок.',
       },
       {
-        title: 'Официальный оператор расчётов Paddle (MoR)',
-        body: 'Оплата, расчёт налогов (НДС) и квитанции обрабатываются авторизованным оператором Paddle.com Market Limited (Paddle.com).',
+        title: 'Кто принимает оплату?',
+        body: paddleMerchant.ru,
       },
       {
-        title: 'Гарантия возврата 14 дней',
-        body: 'Запросите возврат в течение 14 дней на support@studyinchinaatlas.com или через квитанцию Paddle; после возврата платный доступ отзывается.',
+        title: '14 дней на запрос возврата',
+        body: 'В течение 14 дней после покупки можно запросить полный возврат по адресу support@studyinchinaatlas.com или по ссылке в квитанции Paddle. После возврата платный доступ прекращается.',
       },
       {
         title: 'Региональные цены',
@@ -194,6 +208,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       cta: 'Kostenlos starten',
     },
     featuredBadge: '180 Tage · Gutschrift beim Upgrade',
+    billingPreviewTitle: 'Zahlung und Erstattung ab Verkaufsstart',
     billingFactsTitle: 'Abrechnung, Steuern und 14-Tage-Erstattung',
     billingFacts: [
       {
@@ -201,12 +216,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Alle Pakete bieten 180 Tage Zugang gegen Einmalzahlung – keine laufenden Abos.',
       },
       {
-        title: 'Autorisierter Merchant of Record: Paddle',
-        body: 'Zahlungsabwicklung, lokale Steuern (MwSt.) und Belege erfolgen über Paddle.com Market Limited (Paddle.com) als autorisierten Merchant of Record.',
+        title: 'Wer wickelt die Zahlung ab?',
+        body: paddleMerchant.de,
       },
       {
         title: '14-Tage-Erstattungsrichtlinie',
-        body: 'Erstattungen können innerhalb von 14 Tagen über support@studyinchinaatlas.com oder Ihren Paddle-Beleg beantragt werden; danach erlöschen die Credits.',
+        body: 'Sie können innerhalb von 14 Tagen nach dem Kauf über support@studyinchinaatlas.com oder Ihren Paddle-Beleg eine vollständige Erstattung beantragen. Mit der Erstattung endet der kostenpflichtige Zugang.',
       },
       {
         title: 'Regionale Kaufkraftpreise',
@@ -239,6 +254,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       cta: 'Commencer gratuitement',
     },
     featuredBadge: '180 jours · Crédit de mise à niveau',
+    billingPreviewTitle: 'Paiement et remboursement dès l’ouverture des ventes',
     billingFactsTitle: 'Paiement, taxes et remboursement sous 14 jours',
     billingFacts: [
       {
@@ -246,12 +262,12 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
         body: 'Chaque pass dure 180 jours avec un paiement unique, sans renouvellement automatique.',
       },
       {
-        title: 'Merchant of Record officiel : Paddle',
-        body: 'Le paiement, le calcul des taxes locales et les reçus officiels sont gérés par Paddle.com Market Limited (Paddle.com) en tant que Merchant of Record.',
+        title: 'Qui traite le paiement ?',
+        body: paddleMerchant.fr,
       },
       {
-        title: 'Remboursement sous 14 jours',
-        body: 'Demandez un remboursement dans les 14 jours via support@studyinchinaatlas.com ou votre reçu Paddle ; les accès associés sont alors révoqués.',
+        title: '14 jours pour demander un remboursement',
+        body: 'Vous pouvez demander un remboursement intégral dans les 14 jours suivant l’achat à support@studyinchinaatlas.com ou via votre reçu Paddle. Le remboursement met fin à l’accès payant.',
       },
       {
         title: 'Tarification adaptée au pouvoir d’achat',
@@ -284,19 +300,20 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
       cta: 'Empezar gratis',
     },
     featuredBadge: '180 días · Crédito al cambiar de plan',
-    billingFactsTitle: 'Pagos, impuestos y garantía de 14 días',
+    billingPreviewTitle: 'Cómo funcionarán los pagos y reembolsos cuando se abran las ventas',
+    billingFactsTitle: 'Pagos, impuestos y reembolsos',
     billingFacts: [
       {
         title: 'Pago único sin suscripción',
         body: 'Todos los pases duran 180 días con un único cobro transparente y sin renovaciones automáticas.',
       },
       {
-        title: 'Merchant of Record autorizado: Paddle',
-        body: 'El cobro, los impuestos locales y las facturas oficiales son gestionados por Paddle.com Market Limited (Paddle.com) como Merchant of Record.',
+        title: '¿Quién gestiona el pago?',
+        body: paddleMerchant.es,
       },
       {
-        title: 'Reembolso en 14 días',
-        body: 'Solicita el reembolso dentro de los 14 días posteriores a la compra en support@studyinchinaatlas.com o desde tu recibo de Paddle.',
+        title: '14 días para solicitar un reembolso',
+        body: 'Puedes solicitar un reembolso completo en los 14 días posteriores a la compra escribiendo a support@studyinchinaatlas.com o desde tu recibo de Paddle. El reembolso pone fin al acceso de pago.',
       },
       {
         title: 'Precios locales por paridad',
@@ -315,7 +332,7 @@ const pricingBase: Record<LaunchLocale, PricingPageCopy> = {
 
 const termsBase: Record<LaunchLocale, TermsPageCopy> = {
   en: {
-    eyebrow: 'Last updated: 24 December 2026',
+    eyebrow: 'Last updated: 30 December 2026',
     title: 'Terms of Service',
     intro: 'These Terms govern your access to Study in China Atlas (studyinchinaatlas.com), including the free directory, optional AI application tools, and one-time paid digital passes operated by Hanyu Yang (Henry Yang), sole proprietor of Study in China Atlas.',
     sections: [
@@ -337,7 +354,8 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '3. Paid digital passes & Merchant of Record',
         paragraphs: [
           'Single-School Pack ($9.90 / ¥69) and 180-Day Season Pass ($29.00 / ¥199, with automatic regional pricing where applicable) are one-time digital purchases valid for 180 days from activation, with no automatic recurring billing.',
-          'All online payments, applicable taxes/VAT, and official buyer receipts are handled by Paddle.com Market Limited (Paddle.com) as authorized Merchant of Record. If you purchase a Single-School Pack first, its unused net amount is credited 100% toward a Season Pass upgrade.',
+          paddleMerchant.en,
+          'If you purchase a Single-School Pack first, its unused net amount is credited 100% toward a Season Pass upgrade.',
         ],
       },
       {
@@ -362,7 +380,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   zh: {
-    eyebrow: '最后更新：2026-12-24',
+    eyebrow: '最后更新：2026-12-30',
     title: '服务条款',
     intro: '本服务条款适用于由 Hanyu Yang（Henry Yang）个人独立运营的「中国留学指南 / Study in China Atlas」(studyinchinaatlas.com)，涵盖免费目录查询、可选 AI 匹配工具及一次性付费数字方案。',
     sections: [
@@ -384,7 +402,8 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '三、一次性付费数字服务与收款方',
         paragraphs: [
           '「单校深度解锁包」（$9.90 / ¥69）与「180 天申请季通行证」（$29.00 / ¥199，适用地区自动匹配购买力优惠价）均为自购买起 180 天有效的一次性买断权限，不含自动续费。',
-          '全部线上收款、税费计算与正式电子收据均由授权交易主体 Paddle.com Market Limited（Paddle.com）作为 Merchant of Record 负责处理。购买单校解锁包后再升级通行证时，原单校订单净实付金额可 100% 自动抵扣差价。',
+          paddleMerchant.zh,
+          '购买单校解锁包后再升级通行证时，原单校订单净实付金额可 100% 自动抵扣差价。',
         ],
       },
       {
@@ -409,7 +428,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   ru: {
-    eyebrow: 'Обновлено: 24.12.2026',
+    eyebrow: 'Обновлено: 30.12.2026',
     title: 'Условия использования',
     intro: 'Настоящие Условия регулируют использование независимого сервиса Study in China Atlas (studyinchinaatlas.com), принадлежащего индивидуальному предпринимателю Hanyu Yang (Henry Yang), включая бесплатный каталог и платные цифровые пакеты.',
     sections: [
@@ -431,7 +450,8 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '3. Платные пакеты и оператор расчётов Paddle (MoR)',
         paragraphs: [
           'Пакет для одного вуза ($9.90) и Сезонный пропуск на 180 дней ($29.00) оплачиваются разово на 180 дней без автопродления.',
-          'Все онлайн-платежи, налоги и квитанции обрабатываются авторизованным Merchant of Record Paddle.com Market Limited (Paddle.com). При переходе на Сезонный пропуск неиспользованная стоимость первого пакета засчитывается на 100%.',
+          paddleMerchant.ru,
+          'При переходе на Сезонный пропуск неиспользованная стоимость первого пакета засчитывается на 100%.',
         ],
       },
       {
@@ -456,7 +476,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   de: {
-    eyebrow: 'Stand: 24. Dezember 2026',
+    eyebrow: 'Stand: 30. Dezember 2026',
     title: 'Nutzungsbedingungen',
     intro: 'Diese Bedingungen regeln die Nutzung von Study in China Atlas (studyinchinaatlas.com), betrieben von Hanyu Yang (Henry Yang) als Einzelunternehmer, einschließlich des kostenlosen Verzeichnisses und optionaler kostenpflichtiger Einmalpakete.',
     sections: [
@@ -478,7 +498,8 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '3. Kostenpflichtige Pakete & Paddle (Merchant of Record)',
         paragraphs: [
           'Das Einzelhochschul-Paket ($9.90) und der 180-Tage-Saisonpass ($29.00) sind einmalige Käufe mit 180 Tagen Laufzeit ohne automatische Verlängerung.',
-          'Alle Zahlungen, Steuern/MwSt. und Belege werden über Paddle.com Market Limited (Paddle.com) als autorisierten Merchant of Record abgewickelt; ein Einzelhochschul-Paket wird beim Upgrade zu 100 % angerechnet.',
+          paddleMerchant.de,
+          'Ein Einzelhochschul-Paket wird beim Upgrade zu 100 % angerechnet.',
         ],
       },
       {
@@ -503,7 +524,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   fr: {
-    eyebrow: 'Mise à jour : 24 décembre 2026',
+    eyebrow: 'Mise à jour : 30 décembre 2026',
     title: 'Conditions d’utilisation',
     intro: 'Les présentes Conditions régissent l’accès à Study in China Atlas (studyinchinaatlas.com), exploité à titre individuel par Hanyu Yang (Henry Yang), y compris l’annuaire gratuit et les packs numériques payants à paiement unique.',
     sections: [
@@ -525,7 +546,8 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '3. Packs payants et Paddle (Merchant of Record)',
         paragraphs: [
           'Le Pack 1 École ($9.90) et le Pass Saison 180 jours ($29.00) sont des achats uniques valables 180 jours sans renouvellement automatique.',
-          'Paddle.com Market Limited (Paddle.com) gère les paiements, taxes applicables et reçus en qualité de Merchant of Record ; un Pack 1 École est crédité à 100 % lors du passage au Pass Saison.',
+          paddleMerchant.fr,
+          'Un Pack 1 École est crédité à 100 % lors du passage au Pass Saison.',
         ],
       },
       {
@@ -550,7 +572,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
     ],
   },
   es: {
-    eyebrow: 'Última actualización: 24 de diciembre de 2026',
+    eyebrow: 'Última actualización: 30 de diciembre de 2026',
     title: 'Términos de servicio',
     intro: 'Estos Términos regulan el uso de Study in China Atlas (studyinchinaatlas.com), operado a título individual por Hanyu Yang (Henry Yang), incluyendo el directorio gratuito y los pases digitales opcionales de pago único.',
     sections: [
@@ -572,7 +594,8 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
         title: '3. Pases de pago único y Paddle (Merchant of Record)',
         paragraphs: [
           'El Pack 1 Universidad ($9.90) y el Pase de Temporada de 180 días ($29.00) son compras únicas válidas por 180 días sin renovación automática.',
-          'Todos los pagos, impuestos aplicables y recibos son procesados por Paddle.com Market Limited (Paddle.com) como Merchant of Record; el importe neto del Pack 1 Universidad se descuenta al 100 % al mejorar al Pase de Temporada.',
+          paddleMerchant.es,
+          'El importe neto del Pack 1 Universidad se descuenta al 100 % al mejorar al Pase de Temporada.',
         ],
       },
       {
@@ -600,7 +623,7 @@ const termsBase: Record<LaunchLocale, TermsPageCopy> = {
 
 const refundBase: Record<LaunchLocale, RefundPageCopy> = {
   en: {
-    eyebrow: 'Last updated: 24 December 2026',
+    eyebrow: 'Last updated: 30 December 2026',
     title: 'Refund Policy',
     intro: 'This Refund Policy applies to all one-time digital passes sold on Study in China Atlas (studyinchinaatlas.com), operated by Hanyu Yang (Henry Yang) as sole proprietor.',
     sections: [
@@ -612,9 +635,9 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
         ],
       },
       {
-        title: '2. Authorized Merchant of Record',
+        title: '2. Merchant of Record',
         paragraphs: [
-          'All online payments, applicable taxes/VAT, buyer receipts, and refunds are processed by Paddle.com Market Limited (Paddle.com), our authorized Merchant of Record.',
+          paddleMerchant.en,
         ],
       },
       {
@@ -640,7 +663,7 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
     ],
   },
   zh: {
-    eyebrow: '最后更新：2026-12-24',
+    eyebrow: '最后更新：2026-12-30',
     title: '退款政策',
     intro: '本退款政策适用于由 Hanyu Yang（Henry Yang）个人独立运营的「中国留学指南 / Study in China Atlas」(studyinchinaatlas.com) 上的全部一次性付费数字通行证。',
     sections: [
@@ -652,9 +675,9 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
         ],
       },
       {
-        title: '二、授权交易主体（Merchant of Record）',
+        title: '二、交易主体（Merchant of Record）',
         paragraphs: [
-          '全部线上付款、适用税费/VAT 计算、正式电子收据及退款处理均由授权交易主体 Paddle.com Market Limited（Paddle.com）统一负责。',
+          paddleMerchant.zh,
         ],
       },
       {
@@ -680,7 +703,7 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
     ],
   },
   ru: {
-    eyebrow: 'Обновлено: 24.12.2026',
+    eyebrow: 'Обновлено: 30.12.2026',
     title: 'Политика возврата средств',
     intro: 'Настоящая Политика возврата распространяется на все разовые цифровые пакеты Study in China Atlas (studyinchinaatlas.com), принадлежащего Hanyu Yang (Henry Yang).',
     sections: [
@@ -692,9 +715,9 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
         ],
       },
       {
-        title: '2. Авторизованный оператор расчётов (Merchant of Record)',
+        title: '2. Продавец (Merchant of Record)',
         paragraphs: [
-          'Все онлайн-платежи, налоги/НДС, квитанции и возвраты обрабатываются Paddle.com Market Limited (Paddle.com) в качестве авторизованного Merchant of Record.',
+          paddleMerchant.ru,
         ],
       },
       {
@@ -720,7 +743,7 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
     ],
   },
   de: {
-    eyebrow: 'Stand: 24. Dezember 2026',
+    eyebrow: 'Stand: 30. Dezember 2026',
     title: 'Rückerstattungsrichtlinie',
     intro: 'Diese Rückerstattungsrichtlinie gilt für alle einmaligen digitalen Pakete von Study in China Atlas (studyinchinaatlas.com), betrieben von Hanyu Yang (Henry Yang).',
     sections: [
@@ -732,9 +755,9 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
         ],
       },
       {
-        title: '2. Autorisierter Merchant of Record',
+        title: '2. Verkäufer (Merchant of Record)',
         paragraphs: [
-          'Alle Online-Zahlungen, anfallenden Steuern/MwSt., Belege und Erstattungen werden von Paddle.com Market Limited (Paddle.com) als autorisiertem Merchant of Record abgewickelt.',
+          paddleMerchant.de,
         ],
       },
       {
@@ -760,7 +783,7 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
     ],
   },
   fr: {
-    eyebrow: 'Mise à jour : 24 décembre 2026',
+    eyebrow: 'Mise à jour : 30 décembre 2026',
     title: 'Politique de remboursement',
     intro: 'La présente Politique de remboursement s’applique à tous les pass numériques à paiement unique proposés sur Study in China Atlas (studyinchinaatlas.com), exploité par Hanyu Yang (Henry Yang).',
     sections: [
@@ -772,9 +795,9 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
         ],
       },
       {
-        title: '2. Merchant of Record autorisé',
+        title: '2. Vendeur (Merchant of Record)',
         paragraphs: [
-          'Tous les paiements en ligne, taxes/TVA applicables, reçus acheteurs et remboursements sont traités par Paddle.com Market Limited (Paddle.com) en tant que Merchant of Record autorisé.',
+          paddleMerchant.fr,
         ],
       },
       {
@@ -800,7 +823,7 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
     ],
   },
   es: {
-    eyebrow: 'Última actualización: 24 de diciembre de 2026',
+    eyebrow: 'Última actualización: 30 de diciembre de 2026',
     title: 'Política de reembolso',
     intro: 'Esta Política de reembolso se aplica a todos los pases digitales de pago único vendidos en Study in China Atlas (studyinchinaatlas.com), operado por Hanyu Yang (Henry Yang).',
     sections: [
@@ -812,9 +835,9 @@ const refundBase: Record<LaunchLocale, RefundPageCopy> = {
         ],
       },
       {
-        title: '2. Merchant of Record autorizado',
+        title: '2. Vendedor (Merchant of Record)',
         paragraphs: [
-          'Todos los pagos en línea, impuestos/IVA aplicables, recibos y reembolsos son procesados por Paddle.com Market Limited (Paddle.com) como Merchant of Record autorizado.',
+          paddleMerchant.es,
         ],
       },
       {

@@ -90,13 +90,13 @@ describe('wave O live enrichment & expansion integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(751)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1107)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(851)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1207)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1107)
+    expect(merged).toHaveLength(1207)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -153,8 +153,8 @@ describe('wave O live enrichment & expansion integration', () => {
 
   it('exposes 60 source countries including netherlands, sweden, argentina, chile and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(105)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(105)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')
@@ -215,7 +215,7 @@ describe('wave O live enrichment & expansion integration', () => {
       }))
       .filter((entry) => entry.baseline !== null)
 
-    expect(resolved).toHaveLength(135)
+    expect(resolved).toHaveLength(154)
     for (const entry of resolved) {
       expect(entry.baseline!.trim().length).toBeGreaterThan(0)
       expect(entry.baseline!).not.toContain('`')
@@ -224,7 +224,7 @@ describe('wave O live enrichment & expansion integration', () => {
 
   it('keeps 143 ranking supplements (164 ranked unis), full program coverage and the mbbs-sjtu verification flag', () => {
     const supplementSlugs = Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)
-    expect(supplementSlugs).toHaveLength(159)
+    expect(supplementSlugs).toHaveLength(185)
     for (const slug of supplementSlugs) {
       expect(universitySlugs.has(slug), `Unknown ranking supplement slug: ${slug}`).toBe(true)
     }
@@ -232,7 +232,7 @@ describe('wave O live enrichment & expansion integration', () => {
     const totalRanked = typedUniversities.filter(
       (uni) => effectiveUniversityRankings(uni).length > 0,
     ).length
-    expect(totalRanked).toBe(180)
+    expect(totalRanked).toBe(206)
 
     expect(rawPrograms).toHaveLength(EXPECTED_PROGRAM_COUNT)
     expect(Object.keys(ENRICHED_PROGRAM_DETAILS)).toHaveLength(EXPECTED_ENRICHED_COUNT)

@@ -85,13 +85,13 @@ describe('wave N 1,000 scholarships & 52 countries integration', () => {
       expect(isIndexableScholarship(item), `${item.slug} should be indexable`).toBe(true)
     }
 
-    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(751)
-    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1107)
+    expect(EXPANDED_SCHOLARSHIPS).toHaveLength(851)
+    expect(Object.keys(SHARD_SCHOLARSHIP_ENRICHMENT)).toHaveLength(1207)
 
     const unified = await getUnifiedCatalogData(TODAY)
     expect(unified.universities).toHaveLength(296)
     const merged = getMergedCatalogScholarships(unified.scholarships)
-    expect(merged).toHaveLength(1107)
+    expect(merged).toHaveLength(1207)
 
     const ids = new Set<string>()
     const slugs = new Set<string>()
@@ -146,7 +146,7 @@ describe('wave N 1,000 scholarships & 52 countries integration', () => {
 
   it('UNIVERSITY_RANKINGS_SUPPLEMENT has 143 entries and 164 union ranked universities total', () => {
     const supplementSlugs = Object.keys(UNIVERSITY_RANKINGS_SUPPLEMENT)
-    expect(supplementSlugs).toHaveLength(159)
+    expect(supplementSlugs).toHaveLength(185)
     for (const slug of supplementSlugs) {
       expect(universitySlugs.has(slug), `Unknown ranking supplement slug: ${slug}`).toBe(true)
     }
@@ -154,13 +154,13 @@ describe('wave N 1,000 scholarships & 52 countries integration', () => {
     const totalRanked = typedUniversities.filter(
       (uni) => effectiveUniversityRankings(uni).length > 0,
     ).length
-    expect(totalRanked).toBe(180)
+    expect(totalRanked).toBe(206)
   })
 
   it('exposes 60 source countries including united-arab-emirates, mexico, colombia, poland and wires them into SEO & IndexNow routes', () => {
     expect(SEA_COUNTRY_SLUGS).toEqual(['thailand', 'vietnam', 'indonesia'])
-    expect(ALL_COUNTRY_SLUGS).toHaveLength(75)
-    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(75)
+    expect(ALL_COUNTRY_SLUGS).toHaveLength(105)
+    expect(new Set(ALL_COUNTRY_SLUGS).size).toBe(105)
 
     const sitemapSource = readFileSync(path.resolve(process.cwd(), 'src/app/sitemap.ts'), 'utf8')
     const llmsSource = readFileSync(path.resolve(process.cwd(), 'src/app/llms.txt/route.ts'), 'utf8')

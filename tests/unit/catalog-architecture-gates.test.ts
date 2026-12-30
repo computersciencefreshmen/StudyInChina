@@ -50,7 +50,7 @@ describe('Catalog architecture & referential integrity gates', () => {
     }
     expect(report.passed).toBe(true)
     expect(report.metrics).toMatchObject({
-      mergedScholarships: 1107,
+      mergedScholarships: 1207,
       unifiedUniversities: 296,
       uncoveredUniversities: 0,
       invalidScholarshipUniRefs: 0,
@@ -60,12 +60,12 @@ describe('Catalog architecture & referential integrity gates', () => {
       rawUniversities: 305,
       universitiesMissingSummaries: 0,
       enrichedProgramDetails: EXPECTED_ENRICHED_COUNT,
-      countryGuides: 75,
+      countryGuides: 105,
       placeholderContactHits: 0,
     })
     expect(report.metrics.universitiesWithRealityChecks).toBe(305)
     expect(report.metrics.universityTierTags).toBeGreaterThanOrEqual(154)
-    expect(report.metrics.universityRankingSupplements).toBeGreaterThanOrEqual(159)
+    expect(report.metrics.universityRankingSupplements).toBeGreaterThanOrEqual(185)
     expect(report.metrics.csc2027Deadlines).toBeGreaterThanOrEqual(274)
     expect(report.metrics.mbbs2027Records).toBeGreaterThanOrEqual(43)
   }, 20_000)
@@ -87,7 +87,7 @@ describe('Catalog architecture & referential integrity gates', () => {
       `[perf] queryScholarshipCatalog (1100 awards): default median=${defaultStats.medianMs}ms p95=${defaultStats.p95Ms}ms (min=${defaultStats.minMs}ms max=${defaultStats.maxMs}ms); filtered median=${filteredStats.medianMs}ms p95=${filteredStats.p95Ms}ms`,
     )
 
-    expect(lastTotal).toBe(1107)
+    expect(lastTotal).toBe(1207)
     expect(defaultStats.medianMs).toBeLessThan(WARM_MEDIAN_CEILING_MS)
     expect(filteredStats.medianMs).toBeLessThan(WARM_MEDIAN_CEILING_MS)
   })

@@ -546,7 +546,7 @@ export function PricingCheckoutClient({
               <div className={styles.selectorHeaderCopy}>
                 <p className={`${styles.tierEyebrow} ${styles.tierEyebrowVermilion}`}>{checkoutCopy.selectorEyebrow}</p>
                 <h2 id="pricing-selector-title">{checkoutCopy.selectorTitle}</h2>
-                <p className={styles.selectorSubtitle}>{checkoutCopy.selectorSubtitle}</p>
+                <p className={styles.selectorSubtitle}>{inquiryOnly ? plans.notice : checkoutCopy.selectorSubtitle}</p>
               </div>
               <button
                 type="button"
