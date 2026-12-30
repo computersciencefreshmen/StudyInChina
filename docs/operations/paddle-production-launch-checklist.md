@@ -1,6 +1,6 @@
 # Paddle Billing Production Launch Checklist
 
-Study in China Atlas (`https://studyinchinaatlas.com`) uses **Paddle Billing v2** (`Paddle.com Market Limited`) as its primary Merchant of Record (`BILLING_PROVIDER=paddle`) for one-time self-serve SaaS passes.
+Study in China Atlas (`https://studyinchinaatlas.com`) plans to use **Paddle Billing v2** (`BILLING_PROVIDER=paddle`) for one-time self-serve software passes. The [Paddle agreement](https://www.paddle.com/legal/terms) identifies the seller for each transaction. Keep production in inquiry mode until live sales are approved and ready.
 
 Provider resolution precedence in `src/lib/billing/provider.ts` (`resolveActivePaymentProviderId`):
 1. Explicit `BILLING_PROVIDER` (`paddle` or `creem`, trimmed & case-insensitive)
@@ -30,22 +30,25 @@ Provider resolution precedence in `src/lib/billing/provider.ts` (`resolveActiveP
 
 Before submitting `studyinchinaatlas.com` for Paddle domain approval, confirm every item below against the **live production site**:
 
-### Verified on `/[locale]/pricing` (all 6 locales: `en`, `zh`, `ru`, `de`, `fr`, `es`)
-- [x] Clear self-serve SaaS software descriptions and prices:
-  - Free: `$0` Open Directory & Starter Match
-  - Tier 1: **Single-School Pack** (`$9.90 / ¥69`, one-time, 180-day access · 1 cycle)
-  - Tier 2: **180-Day Season Pass** (`$29.00 / ¥199`, one-time, 180-day access · up to 5 Playbook schools; regional PPP `$14.90–$19.00`)
-- [x] Zero automatic renewal / clear one-time payment disclosure (`billingFacts[0]`).
-- [x] Authorized Merchant of Record disclosure naming `Paddle.com Market Limited (Paddle.com)` (`billingFacts[1]`).
-- [x] Visible **14-day refund policy** (`billingFacts[2]`) with `support@studyinchinaatlas.com`.
-- [x] Clickable policy links directly on `/pricing`:
+### Verify public pricing in `en`, `zh`, `ru`, `de`, `fr` and `es`
+
+Run section 6D on the custom domain after promotion. [Paddle domain review](https://www.paddle.com/help/start/account-verification/what-is-domain-verification) covers product details, deliverables, pricing and access to policies.
+
+- [ ] Check all three plans and their features on `/[locale]/pricing`.
+  - Free directory and starter matching at `$0`
+  - Single-School Pack at `$9.90 / ¥69` for one admission cycle over 180 days
+  - Season Pass at `$29.00 / ¥199` for up to five admission cycles over 180 days, with regional pricing where eligible
+- [ ] Verify that single payments, no automatic renewal, the Paddle Merchant of Record and the 14-day refund request window are visible before checkout opens.
+- [ ] In inquiry mode, check both plan links and the school selector. Users can ask about coverage without being prompted to pay. Only the free offer appears in structured data.
+- [ ] Follow each support and policy link from `/pricing`.
   - `mailto:support@studyinchinaatlas.com`
   - `/[locale]/terms` (Terms of Service — names Hanyu Yang / Study in China Atlas, pricing, MoR, 14-day refunds, no guarantee)
   - `/[locale]/privacy` (Privacy Policy)
-  - `/[locale]/disclaimer` (Disclaimer & Refund Policy — 14-day refund terms)
+  - `/[locale]/refund` (14-day refund policy)
+  - `/[locale]/disclaimer` (Disclaimer)
   - `/[locale]/contact` (Contact Support)
-- [x] Zero placeholder phone numbers or WhatsApp numbers (`NEXT_PUBLIC_WHATSAPP_NUMBER` / `NEXT_PUBLIC_WHATSAPP_URL` stay hidden when unset).
-- [x] Zero human consulting, essay writing, admission guarantee, or agency lead-gen offers on `/pricing` or `PaywallPricingDrawer`.
+- [ ] Check that unset phone and WhatsApp numbers stay hidden.
+- [ ] Check that `/pricing` and `PaywallPricingDrawer` contain only self-serve software offers.
 
 ### Follow-Up Compliance Findings Outside Pricing Page (Fix Before Submitting Domain)
 Paddle reviewers frequently inspect linked pages beyond `/pricing`. Address these items before requesting Live domain approval:
@@ -97,7 +100,8 @@ In **Developer Tools → Notifications → New Destination**:
 - **Signature Header**: `paddle-signature` (`ts=<unix>;h1=<hmac-sha256-hex>` signed over `${ts}:${rawBody}`, verified with constant-time comparison and 300s replay window in `verifyPaddleWebhookSignature`)
 - **Required Events**:
   - `transaction.completed` — Grants `tier1_single` / `tier2_season` / `tier2_upgrade_from_t1` entitlements bound to `custom_data.subject`, marks upgrade credit consumed, or triggers automatic `POST /adjustments` full refund on concurrent duplicate-credit conflict.
-  - `adjustment.created` — Handles `refund`, `credit`, `chargeback`, and `chargeback_warning` actions; revokes entitlements and triggers `suspended_clawback` when a credited Tier 1 order is refunded/disputed (works even when Paddle omits `custom_data`).
+  - [`adjustment.created`](https://developer.paddle.com/webhooks/adjustments/adjustment-created/) reports new adjustments. A refund may already be approved or still pending.
+  - [`adjustment.updated`](https://developer.paddle.com/webhooks/adjustments/adjustment-updated/) reports approval or rejection of pending refunds. Before enabling sales, verify that the deployed handler processes both events and preserves access for pending and rejected refunds.
 - Copy the notification destination's signing secret (`pdl_ntfset_...`) into `PADDLE_WEBHOOK_SECRET`.
 
 ---
@@ -119,6 +123,7 @@ Set **Preview** to Sandbox credentials and **Production** to Live credentials. N
 | `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` | Preview & Production | Yes (or `NEON_HTTP_URL` / `DATABASE_URL`) | Durable ledger for orders, entitlements, and webhook idempotency |
 | `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Preview & Production | Yes | Student sessions, entitlement cache/locks, and distributed rate limiting |
 | `STUDENT_WORKSPACE_ENABLED` | Preview & Production | Yes | `true` |
+| `CV_MINIMAX_API_KEY` | Production | Yes | Server-side evaluation key. Sales stay closed without a configured evaluation service. |
 | `STUDENT_WORKSPACE_SECRET` | Preview & Production | Yes | Random secret (`>= 32` chars); used for AES-256-GCM email encryption in webhooks |
 | `RATE_LIMIT_SALT` | Preview & Production | Yes | Random secret (`>= 32` chars) |
 | `NEXT_PUBLIC_SITE_URL` | Production | Yes | `https://studyinchinaatlas.com` |
@@ -139,7 +144,8 @@ npm exec vitest run tests/unit/paddle-provider-precedence.test.ts tests/unit/cre
 ```powershell
 curl.exe -sS https://studyinchinaatlas.com/api/billing/entitlements | ConvertFrom-Json | ConvertTo-Json -Depth 5
 ```
-Expected in Production:
+Before launch, verify `billing.sales` is `inquiry` on the public domain, even if Sandbox credentials are present. After live cutover, verify all of the following.
+- `billing.sales` is `live` with at least one supported admission cycle.
 - `provider`: `"paddle"`
 - `billing.configured`: `true`
 - `billing.env`: `"production"` (`"sandbox"` on Preview)
@@ -154,17 +160,27 @@ curl.exe -i -sS -X POST https://studyinchinaatlas.com/api/billing/webhook/paddle
 ```
 Expected: `HTTP/1.1 401` with `{"error":"invalid_signature"}`.
 
-### D. Verify pricing page renders HTTP 200 across locales with Paddle compliance copy
+### D. Check the pre-launch pricing page across locales
 ```powershell
 foreach ($loc in 'en','zh','ru','de','fr','es') {
-  $status = (Invoke-WebRequest -UseBasicParsing "https://studyinchinaatlas.com/$loc/pricing").StatusCode
-  $body = (Invoke-WebRequest -UseBasicParsing "https://studyinchinaatlas.com/$loc/pricing").Content
-  $hasEmail = $body -match 'support@studyinchinaatlas\.com'
-  $hasPaddle = $body -match 'Paddle\.com'
-  Write-Host "$loc -> HTTP $status | email=$hasEmail | paddleMoR=$hasPaddle"
+  $page = Invoke-WebRequest -UseBasicParsing "https://studyinchinaatlas.com/$loc/pricing"
+  if ($page.StatusCode -ne 200) { throw "$loc pricing HTTP $($page.StatusCode)" }
+  $html = $page.Content -replace '(?is)<(script|style)\b[^>]*>.*?</\1>', ''
+  $checks = @(
+    '\$0', '\$9\.90|9,90 \$', '\$29\.00|29,00 \$', 'Paddle\.com Market Limited',
+    '14[- ]?(days?|天|дн|Tage|jours|días)', 'support@studyinchinaatlas\.com',
+    "/$loc/refund", 'plan-inquiry-single', 'plan-inquiry-season'
+  )
+  foreach ($pattern in $checks) {
+    if ($html -notmatch $pattern) { throw "$loc missing $pattern" }
+  }
+  if ($html -match 'pricing-(tier2-cta|tier1-confirm-checkout|checkout-link)') {
+    throw "$loc checkout unexpectedly available"
+  }
+  Write-Host "$loc HTTP $($page.StatusCode) inquiry pricing verified"
 }
 ```
-Expected: all 6 locales return `HTTP 200 | email=True | paddleMoR=True`.
+Run this check while sales are closed. After enabling live checkout, confirm that the paid buttons replace the inquiry links.
 
 ### E. End-to-end Sandbox smoke test before Live flip
 1. Deploy Preview with `PADDLE_ENV=sandbox` and test credentials.
@@ -173,8 +189,8 @@ Expected: all 6 locales return `HTTP 200 | email=True | paddleMoR=True`.
 4. Complete payment using Paddle test card (`4242...`).
 5. Confirm `transaction.completed` webhook returns `200` in Paddle Notification Logs and `/api/billing/entitlements` returns `tier: "tier1_single"`.
 6. Upgrade to **180-Day Season Pass** → confirm single-use flat discount (`-$9.90`) is applied automatically and webhook upgrades entitlement to `tier2_season`.
-7. Issue a Sandbox refund in Paddle Vendor Portal → confirm `adjustment.created` (`action: "refund"`) returns `200` and entitlement revokes (`suspended_clawback` / `otp_free`).
-8. Switch Production Vercel env vars to Live credentials (`PADDLE_ENV=production`, `BILLING_PROVIDER=paddle`), redeploy, re-run checks B–D, and execute one low-cost live verification + immediate refund if desired.
+7. Issue a full Sandbox refund. Confirm both notifications return HTTP 200, access remains during `pending_approval` and the approved refund removes the corresponding access exactly once. Test rejection separately with a simulated event.
+8. After approval and verification, switch Production Vercel env vars to Live credentials (`PADDLE_ENV=production`, `BILLING_PROVIDER=paddle`), redeploy, repeat checks B and C and verify the live prices and checkout buttons.
 
 ### F. Clean rollback
-- If Paddle Live experiences an outage during cutover, either set `BILLING_PROVIDER=creem` (only if an approved backup MoR exists) or remove `PADDLE_API_KEY` to return HTTP `503 billing_unavailable` cleanly (never enable `BILLING_MOCK_MODE=true` in Production).
+- To close checkout, keep `BILLING_PROVIDER=paddle` explicit, unset both `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` and its fallback `PADDLE_CLIENT_TOKEN` in production and redeploy. Check that `billing.sales` is `inquiry`, the pricing checks in section 6D pass and checkout returns `503 checkout_not_open`. Keep the webhook endpoint and its signing secret available for existing orders.

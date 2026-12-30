@@ -15,6 +15,12 @@ describe('Paddle compliance pages (6-locale pricing, terms & refund)', () => {
       const termsText = JSON.stringify(terms)
       const refundText = JSON.stringify(refund)
 
+      const merchant = pricing.billingFacts.find(fact => fact.body.includes('Paddle.com Market Limited'))
+      expect(merchant?.body).toContain('Merchant of Record')
+      for (const page of [terms, refund]) {
+        expect(page.sections.flatMap(section => section.paragraphs ?? [])).toContain(merchant?.body)
+      }
+
       expect(pricing.refundLabel.trim().length, `${locale} refundLabel`).toBeGreaterThan(0)
       expect(pricingText).toContain('Paddle.com')
       expect(pricingText).toContain('14')

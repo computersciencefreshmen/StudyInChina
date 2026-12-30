@@ -20,11 +20,13 @@ vi.mock('@/lib/billing/paddle-client', () => ({
 }))
 
 import PricingPage from '@/app/[locale]/pricing/page'
+import { PlanAvailability } from '@/components/features/PlanAvailability'
 import {
   PricingCheckoutClient,
   type PricingUniversityOption,
 } from '@/components/features/PricingCheckoutClient'
 import { launchLocales } from '@/i18n/config'
+import { planCopy } from '@/i18n/plan-interest'
 import { getPricingCheckoutCopy, getPricingPageCopy } from '@/i18n/pricing-terms'
 import { getUnifiedCatalogData } from '@/lib/data/load'
 import * as freshness from '@/lib/data/freshness'
@@ -108,6 +110,7 @@ describe('Milestone 3: Pricing copy, 305 universities & direct Paddle checkout',
   afterEach(() => {
     cleanup()
     vi.restoreAllMocks()
+    vi.unstubAllEnvs()
     vi.unstubAllGlobals()
     if (origNavigatorDescriptor) {
       Object.defineProperty(window, 'navigator', origNavigatorDescriptor)
@@ -154,6 +157,8 @@ describe('Milestone 3: Pricing copy, 305 universities & direct Paddle checkout',
     expect(markup).toContain('$9.90')
     expect(markup).toContain('$29.00')
     expect(markup).toContain('support@studyinchinaatlas.com')
+    expect(doc.body.textContent).toContain(getPricingPageCopy('en').billingFactsTitle)
+    expect(doc.body.textContent).not.toContain(getPricingPageCopy('en').billingPreviewTitle)
     expect(doc.querySelector('a[href="/en/refund"]')).not.toBeNull()
     expect(doc.querySelector('a[href="/en/match"]')).not.toBeNull()
 
@@ -162,6 +167,55 @@ describe('Milestone 3: Pricing copy, 305 universities & direct Paddle checkout',
     expect(tier1Cta?.tagName).toBe('BUTTON')
     expect(tier2Cta?.tagName).toBe('BUTTON')
   }, 20_000)
+
+  it.each(launchLocales)('publishes %s prices and billing terms without offering paid checkout in production sandbox', async (locale) => {
+    vi.stubEnv('VERCEL_ENV', 'production')
+    vi.stubEnv('BILLING_PROVIDER', 'paddle')
+    vi.stubEnv('PADDLE_ENV', 'sandbox')
+    const markup = renderToStaticMarkup(await PricingPage({ params: Promise.resolve({ locale }) }))
+    const doc = new DOMParser().parseFromString(markup, 'text/html')
+    const schema = JSON.parse(doc.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}')
+    expect(schema['@graph'][0].offers).toEqual([expect.objectContaining({ price: '0' })])
+    doc.querySelectorAll('script, style').forEach(node => node.remove())
+
+    const text = doc.body.textContent
+    const { freeTier, paywall, billingPreviewTitle, billingFacts } = getPricingPageCopy(locale)
+    expect(text).toContain(planCopy[locale].notice)
+    expect(text).toContain(billingPreviewTitle)
+    for (const price of [freeTier.price, paywall.tier1Price, paywall.tier2Price]) expect(text).toContain(price)
+    expect(text).toContain('Paddle.com Market Limited')
+    expect(text).toContain('Merchant of Record')
+    expect(text).toMatch(/14[- ]?(days?|天|дн|Tage|jours|días)/i)
+    for (const fact of billingFacts) expect(text).toContain(fact.body)
+    expect(doc.querySelector('a[href="mailto:support@studyinchinaatlas.com"]')).not.toBeNull()
+    for (const path of ['terms', 'privacy', 'refund', 'contact']) {
+      expect(doc.querySelector(`a[href="/${locale}/${path}"]`)).not.toBeNull()
+    }
+    for (const plan of ['single', 'season']) {
+      expect(doc.querySelector(`a[href="/${locale}/contact?plan=${plan}#plan-inquiry"]`)).not.toBeNull()
+    }
+    expect(doc.querySelector('[data-testid="pricing-tier1-cta"]')?.textContent).toContain(planCopy[locale].choose)
+    expect(doc.querySelector('[data-testid="pricing-tier2-cta"], [data-testid="pricing-checkout-link"]')).toBeNull()
+  }, 20_000)
+
+  it('keeps coverage browsing read-only even when the client receives a more permissive sales mode', async () => {
+    const fetcher = vi.fn(async () => Response.json({ billing: { sales: 'live' } }))
+    vi.stubGlobal('fetch', fetcher)
+    await act(async () => {
+      render(<PlanAvailability inquiryOnly>
+        <PricingCheckoutClient locale="en" universities={SAMPLE_UNIVERSITIES} />
+      </PlanAvailability>)
+    })
+    fireEvent.click(screen.getByTestId('pricing-tier1-cta'))
+    fireEvent.click(screen.getByText('Peking University'))
+    const selector = screen.getByTestId('pricing-school-selector')
+    expect(selector).toHaveTextContent(planCopy.en.notice)
+    expect(selector.querySelector('a[href="/en/contact?plan=single#plan-inquiry"]')).not.toBeNull()
+    expect(screen.queryByTestId('pricing-tier1-confirm-checkout')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('pricing-tier2-cta')).not.toBeInTheDocument()
+    expect(fetcher).not.toHaveBeenCalledWith('/api/billing/checkout', expect.anything())
+    expect(openPaddleMock).not.toHaveBeenCalled()
+  })
 
   it('initiates direct tier2_season_pass Paddle overlay without successUrl, polls entitlements, and shows pricing-checkout-success', async () => {
     let paid = false
