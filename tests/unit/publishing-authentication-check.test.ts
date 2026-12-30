@@ -65,4 +65,18 @@ describe('read-only publishing authentication', () => {
     const values = [{ id: project, accountId: team }, { projectId: project, deploymentId: 'dpl_testDeployment' }, { ...writer, controlEnabled: false }]
     await expect(checkPublishingAuthentication(environment, async () => Response.json(values.shift()))).rejects.toThrow('registry_or_live_alias_mismatch')
   })
+  it('identifies the failing service without logging the contents of an HTTP error', async () => {
+    const responses = [Response.json({ id: project, accountId: team }), Response.json({ projectId: project }),
+      new Response(environment.ADMIN_TELEMETRY_TOKEN, { status: 403 })]
+    const error = await checkPublishingAuthentication(environment, async () => responses.shift()!).catch(e => e)
+    expect(error.details).toEqual({ service: 'writer', httpStatus: 403 })
+    expect(JSON.stringify(error)).not.toContain(environment.ADMIN_TELEMETRY_TOKEN)
+  })
+  it('distinguishes a stale registry from a disabled writer without disclosing command data', async () => {
+    const state = { ...writer.state, command: { status: 'claimed', reason: 'private reason' } }
+    const values = [{ id: project, accountId: team }, { projectId: project, deploymentId: 'dpl_Other' }, { ...writer, state }]
+    const error = await checkPublishingAuthentication(environment, async () => Response.json(values.shift())).catch(e => e)
+    expect(error.details).toMatchObject({ controlEnabled: true, registryPresent: true, deploymentMatches: false, commandStatus: 'claimed' })
+    expect(JSON.stringify(error)).not.toContain('private reason')
+  })
 })
