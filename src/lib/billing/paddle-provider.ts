@@ -202,16 +202,15 @@ export class PaddlePaymentProvider implements PaymentProvider {
         apiKey,
       )
 
-      const resolvedCurrency = normalizeCurrency(payload.data?.currency_code ?? currency)
+      const resolvedCurrency = payload.data?.currency_code?.trim().toUpperCase() ?? currency
+      if (resolvedCurrency !== currency) throw new BillingUnavailableError('paddle_price_currency_mismatch')
       const lineTotal = payload.data?.details?.line_items?.[0]?.totals?.subtotal
         ?? payload.data?.details?.line_items?.[0]?.totals?.total
       const parsed = parseMinorUnits(lineTotal)
-      return {
-        amountCents: parsed > 0 ? parsed : TIER2_LIST_PRICE_CENTS[resolvedCurrency],
-        currency: resolvedCurrency,
-      }
+      if (!Number.isSafeInteger(parsed) || parsed <= 0) throw new BillingUnavailableError('paddle_price_unknown')
+      return { amountCents: parsed, currency }
     } catch {
-      return { amountCents: TIER2_LIST_PRICE_CENTS[currency], currency }
+      throw new BillingUnavailableError('paddle_price_unavailable')
     }
   }
 
@@ -279,6 +278,7 @@ export class PaddlePaymentProvider implements PaymentProvider {
           apiKey,
         )
         discountId = discountResp.data?.id?.trim() || undefined
+        if (!discountId) throw new BillingUnavailableError('paddle_discount_missing')
       }
     }
 
@@ -289,6 +289,7 @@ export class PaddlePaymentProvider implements PaymentProvider {
       {
         items: [{ price_id: priceId, quantity: 1 }],
         collection_mode: 'automatic',
+        currency_code: targetCurrency,
         ...(discountId ? { discount_id: discountId } : {}),
         custom_data: {
           subject: input.subject,
@@ -358,13 +359,16 @@ export class PaddlePaymentProvider implements PaymentProvider {
       const providerOrderId = typeof data.id === 'string' ? data.id.trim() : ''
       if (!subject || !providerOrderId) return null
 
-      const sku = normalizeSku(customData.sku) ?? 'tier1_single_eval'
+      const sku = normalizeSku(customData.sku)
+      if (!sku || sku === 'tier3_doc_polish' || sku === 'tier3_1v1_diagnosis') return null
       const details = (data.details && typeof data.details === 'object' ? data.details : {}) as Record<string, unknown>
       const totals = (details.totals && typeof details.totals === 'object' ? details.totals : {}) as Record<string, unknown>
       const customer = (data.customer && typeof data.customer === 'object' ? data.customer : {}) as Record<string, unknown>
       const address = (data.address && typeof data.address === 'object' ? data.address : {}) as Record<string, unknown>
 
-      const currency = normalizeCurrency(data.currency_code ?? totals.currency_code)
+      const currencyCode = data.currency_code ?? totals.currency_code
+      const currency = normalizeCurrency(currencyCode)
+      if (currencyCode !== currency) throw new BillingUnavailableError('paddle_currency_unsupported')
       const grossAmountCents = parseMinorUnits(totals.grand_total ?? totals.total ?? totals.subtotal)
       const taxAmountCents = parseMinorUnits(totals.tax)
       const buyerEmail = typeof customer.email === 'string' ? customer.email.trim().toLowerCase() : ''
@@ -379,6 +383,16 @@ export class PaddlePaymentProvider implements PaymentProvider {
         ? customData.appliedCreditOrderId.trim()
         : undefined
 
+      // The checkout selection lives in custom_data. Use the processor's
+      // actual line item as the independent record of what was paid for.
+      const expectedPrice = this.priceIdForSku(sku)
+      const items = data.items
+      if (!expectedPrice || !Array.isArray(items) || items.length !== 1
+        || items[0]?.price?.id !== expectedPrice || items[0]?.quantity !== 1
+        || (sku === 'tier2_upgrade_from_t1') !== Boolean(appliedCreditOrderId)
+        || (sku === 'tier1_single_eval' && cycleIds?.length !== 1)) {
+        throw new BillingUnavailableError('paddle_order_mismatch')
+      }
       return {
         provider: 'paddle',
         providerEventId,
@@ -396,11 +410,16 @@ export class PaddlePaymentProvider implements PaymentProvider {
       }
     }
 
-    if (eventType === 'adjustment.created') {
+    if (eventType === 'adjustment.created' || eventType === 'adjustment.updated') {
       const action = typeof data.action === 'string' ? data.action.trim().toLowerCase() : ''
       let normalizedType: NormalizedPaymentEvent['eventType'] | null = null
-      if (action === 'refund' || action === 'credit') {
-        normalizedType = 'payment.refunded'
+      if (action === 'refund') {
+        // Most live refunds start pending_approval. Credits are issued on
+        // unpaid invoices and must never revoke a paid checkout.
+        if (data.status === 'rejected') normalizedType = 'refund.rejected'
+        else if (data.status === 'approved' && (data.type === 'full' || data.type === 'partial')) {
+          normalizedType = 'payment.refunded'
+        } else return null
       } else if (action === 'chargeback' || action === 'chargeback_warning') {
         normalizedType = 'dispute.created'
       }
@@ -410,6 +429,17 @@ export class PaddlePaymentProvider implements PaymentProvider {
       if (!providerOrderId) return null
 
       const totals = (data.totals && typeof data.totals === 'object' ? data.totals : {}) as Record<string, unknown>
+      let grossAmountCents = parseMinorUnits(totals.total)
+      if (normalizedType === 'payment.refunded') {
+        if (!Number.isSafeInteger(grossAmountCents) || grossAmountCents <= 0) return null
+        if (data.type === 'partial') {
+          // Never add webhook amounts: created/updated can describe the same
+          // adjustment. Use the processor's cumulative post-adjustment balance.
+          const original = await this.fullyAdjustedAmount(providerOrderId, data.currency_code)
+          if (original === null) return null
+          grossAmountCents = original
+        }
+      }
       const subject = typeof customData.subject === 'string' ? customData.subject.trim() : ''
       const sku = normalizeSku(customData.sku) ?? 'tier1_single_eval'
 
@@ -420,7 +450,8 @@ export class PaddlePaymentProvider implements PaymentProvider {
         sku,
         subject,
         buyerEmail: '',
-        grossAmountCents: parseMinorUnits(totals.total ?? totals.subtotal),
+        grossAmountCents,
+        fullRefundConfirmed: normalizedType === 'payment.refunded',
         currency: normalizeCurrency(data.currency_code),
         taxAmountCents: parseMinorUnits(totals.tax),
         providerOrderId,
@@ -430,7 +461,31 @@ export class PaddlePaymentProvider implements PaymentProvider {
     return null
   }
 
-  async issueRefund(providerOrderId: string, amountCents?: number): Promise<{ refunded: boolean }> {
+  private async fullyAdjustedAmount(id: string, currency: unknown): Promise<number | null> {
+    const apiKey = this.env.PADDLE_API_KEY?.trim()
+    if (!apiKey) throw new BillingUnavailableError('paddle_transaction_unavailable')
+    const response = await this.fetcher(`${this.apiBaseUrl()}/transactions/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8_000),
+    })
+    if (!response.ok) throw new BillingUnavailableError('paddle_transaction_unavailable')
+    const { data } = await response.json() as {
+      data?: { id: string; currency_code: string; details?: {
+        totals?: { grand_total?: string }; adjusted_totals?: { grand_total?: string }
+      } }
+    }
+    const remaining = data?.details?.adjusted_totals?.grand_total
+    const original = parseMinorUnits(data?.details?.totals?.grand_total)
+    if (!data || data.id !== id || data.currency_code !== currency || !/^\d+$/.test(remaining ?? '')
+      || !Number.isSafeInteger(original) || original <= 0) {
+      throw new BillingUnavailableError('paddle_adjusted_total_unknown')
+    }
+    return Number(remaining) === 0 ? original : null
+  }
+
+  async issueRefund(providerOrderId: string, amountCents?: number): Promise<{ refunded: boolean; pending?: boolean }> {
+    if (amountCents !== undefined && (!Number.isSafeInteger(amountCents) || amountCents <= 0)) return { refunded: false }
     const apiKey = this.env.PADDLE_API_KEY?.trim()
     if (!apiKey) {
       if (this.isMockModeAllowed()) {
@@ -440,18 +495,18 @@ export class PaddlePaymentProvider implements PaymentProvider {
     }
 
     try {
-      await this.paddleRequest<Record<string, unknown>>(
+      const result = await this.paddleRequest<{ data?: { id?: string; status?: string } }>(
         '/adjustments',
         {
           action: 'refund',
           transaction_id: providerOrderId,
           reason: 'Automatic refund for duplicate upgrade credit conflict',
           type: 'full',
-          ...(amountCents !== undefined ? { custom_data: { requested_amount_cents: amountCents } } : {}),
         },
         apiKey,
       )
-      return { refunded: true }
+      if (!result.data?.id || result.data.status === 'rejected') return { refunded: false }
+      return result.data.status === 'approved' ? { refunded: true } : { refunded: false, pending: true }
     } catch {
       return { refunded: false }
     }

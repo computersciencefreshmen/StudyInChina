@@ -256,7 +256,8 @@ describe('payment attribution', () => {
     const ts = Math.floor(Date.now() / 1000)
     const body = JSON.stringify({
       event_id: 'evt_' + randomUUID(), event_type: 'transaction.completed',
-      data: { id: transaction, custom_data: { subject: 'private-student-id', sku: 'tier2_season_pass' },
+      data: { id: transaction, currency_code: 'USD', custom_data: { subject: 'private-student-id', sku: 'tier2_season_pass' },
+        items: [{ price: { id: 'price-fixture' }, quantity: 1 }],
         details: { totals: { grand_total: total } } },
     })
     const signature = createHmac('sha256', invalid ? 'bad' : secret).update(`${ts}:${body}`).digest('hex')
@@ -276,6 +277,11 @@ describe('payment attribution', () => {
     vi.stubGlobal('fetch', provider)
     expect((await start({ ...context, caseSlug: first })).status).toBe(200)
     expect(JSON.stringify(provider.mock.calls)).not.toContain(context.sessionId)
+    // The checkout fixture uses preview settings. Exercise the callback under
+    // explicit production settings so only its confirmed delivery counts.
+    vi.stubEnv('VERCEL_ENV', 'production')
+    vi.stubEnv('PADDLE_ENV', 'production')
+    vi.stubEnv('PADDLE_API_KEY', 'pdl_live_apikey_placeholder')
     expect((await completed(id, '2900', true)).status).toBe(401)
     expect((await growthReport(30)).totals.purchase).toBe(0)
     expect((await completed(id)).status).toBe(200)
@@ -297,13 +303,22 @@ describe('payment attribution', () => {
     expect((await start(context)).status).toBe(200)
     const body = JSON.stringify({
       id: 'evt_' + id, eventType: 'checkout.completed',
-      object: { id, transaction: { id: 'transaction_' + id }, order: { amount_paid: 2900 },
+      object: { id, product: { id: 'prod_fixture' }, transaction: { id: 'transaction_' + id }, order: { amount_paid: 2900, currency: 'USD' },
         metadata: { subject: 'private-student-id', sku: 'tier2_season_pass' } },
     })
     const signature = createHmac('sha256', secret).update(body).digest('hex')
     const callback = () => creem(request('/api/billing/webhook/creem', body, { 'creem-signature': signature }))
     expect((await callback()).status).toBe(200)
     expect(await (await callback()).json()).toMatchObject({ duplicate: true })
+    expect((await growthReport(30)).totals).toMatchObject({ purchase: 0, purchase_test: 1 })
+  })
+
+  it('never books a preview Paddle transaction as revenue when its environment is unspecified', async () => {
+    const id = 'txn_' + randomUUID()
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    vi.stubGlobal('fetch', async () => Response.json({ data: { id } }))
+    expect((await start(context)).status).toBe(200)
+    expect((await completed(id)).status).toBe(200)
     expect((await growthReport(30)).totals).toMatchObject({ purchase: 0, purchase_test: 1 })
   })
 
