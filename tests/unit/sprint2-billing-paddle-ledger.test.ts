@@ -94,6 +94,7 @@ function makePaddleTransactionCompletedPayload(overrides?: {
     event_type: 'transaction.completed',
     data: {
       id: overrides?.transactionId ?? 'txn_01abc',
+      items: [{ price: { id: overrides?.sku?.startsWith('tier2_') ? 'pri_season' : 'pri_single' }, quantity: 1 }],
       currency_code: overrides?.currency ?? 'USD',
       customer: {
         email: overrides?.buyerEmail ?? 'parent-card@example.com',
@@ -136,6 +137,8 @@ function makePaddleAdjustmentPayload(overrides: {
       id: 'adj_01xyz',
       transaction_id: overrides.transactionId,
       action: overrides.action,
+      status: 'approved',
+      type: 'full',
       currency_code: overrides.currency ?? 'USD',
       totals: {
         subtotal: overrides.total ?? '990',
@@ -188,8 +191,8 @@ beforeEach(() => {
   vi.stubEnv('RATE_LIMIT_SALT', 'r'.repeat(32))
   vi.stubEnv('PADDLE_WEBHOOK_SECRET', TEST_WEBHOOK_SECRET)
   vi.stubEnv('PADDLE_API_KEY', '')
-  vi.stubEnv('PADDLE_PRICE_TIER1', '')
-  vi.stubEnv('PADDLE_PRICE_TIER2', '')
+  vi.stubEnv('PADDLE_PRICE_TIER1', 'pri_single')
+  vi.stubEnv('PADDLE_PRICE_TIER2', 'pri_season')
   vi.stubEnv('BILLING_MOCK_MODE', '')
   vi.stubEnv('TURSO_DATABASE_URL', '')
   vi.stubEnv('TURSO_AUTH_TOKEN', '')
@@ -366,7 +369,7 @@ describe('1. Paddle PaymentProvider (paddle-provider.ts)', () => {
   it('verifies Paddle HMAC-SHA256 signatures, rejects tampered/stale payloads, binds subject via custom_data, and normalizes adjustment.created without custom_data', async () => {
     const fixedNow = 1_765_000_000
     const provider = new PaddlePaymentProvider({
-      env: { NODE_ENV: 'test', PADDLE_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET },
+      env: { NODE_ENV: 'test', PADDLE_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET, PADDLE_PRICE_TIER1: 'pri_single' },
       nowSeconds: () => fixedNow,
     })
 
@@ -487,7 +490,7 @@ describe('1. Paddle PaymentProvider (paddle-provider.ts)', () => {
           url: typeof input === 'string' ? input : input.toString(),
           body: JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>,
         })
-        return new Response(JSON.stringify({ data: { id: 'adj_refund_1' } }), { status: 201 })
+        return new Response(JSON.stringify({ data: { id: 'adj_refund_1', status: 'approved' } }), { status: 201 })
       },
     })
 
@@ -498,8 +501,8 @@ describe('1. Paddle PaymentProvider (paddle-provider.ts)', () => {
       action: 'refund',
       transaction_id: 'txn_live_1',
       type: 'full',
-      custom_data: { requested_amount_cents: 1910 },
     })
+    expect(refundCalls[0].body).not.toHaveProperty('custom_data')
 
     const failingLiveProvider = new PaddlePaymentProvider({
       env: { NODE_ENV: 'production', PADDLE_API_KEY: 'pdl_live_secret' },

@@ -60,7 +60,9 @@ export interface NormalizedPaymentEvent {
   providerEventId: string
   /** Creem uses distinct identifiers for the checkout and paid transaction. */
   providerSessionId?: string
-  eventType: 'checkout.completed' | 'payment.refunded' | 'dispute.created'
+  eventType: 'checkout.completed' | 'payment.refunded' | 'dispute.created' | 'refund.rejected'
+  /** Verified by the provider using the buyer's currency, possibly different from the catalog price. */
+  fullRefundConfirmed?: boolean
   sku: ProductSku
   subject: string
   buyerEmail: string
@@ -82,7 +84,7 @@ export interface PaymentProvider {
     headers: Headers,
     maxAgeSeconds?: number,
   ): Promise<NormalizedPaymentEvent | null>
-  issueRefund(providerOrderId: string, amountCents?: number): Promise<{ refunded: boolean }>
+  issueRefund(providerOrderId: string, amountCents?: number): Promise<{ refunded: boolean; pending?: boolean }>
 }
 
 export interface OrderRecord {

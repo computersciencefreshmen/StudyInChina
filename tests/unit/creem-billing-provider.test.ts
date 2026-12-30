@@ -78,7 +78,7 @@ function makeCreemCheckoutCompletedPayload(overrides?: {
         country: overrides?.country ?? 'PK',
       },
       product: {
-        id: 'prod_tier1_test',
+        id: overrides?.sku?.startsWith('tier2_') ? 'prod_tier2_test' : 'prod_tier1_test',
         name: 'Single-School Pack',
         price: overrides?.amountCents ?? 990,
         currency: overrides?.currency ?? 'USD',
@@ -374,7 +374,10 @@ describe('Creem PaymentProvider & webhook stack', () => {
       created_at: 1797471300000,
       object: {
         id: 'ref_1',
-        transaction: { id: 'tran_creem_t1_1', amount: 990, currency: 'USD' },
+        status: 'succeeded',
+        refund_amount: 990,
+        refund_currency: 'USD',
+        transaction: { id: 'tran_creem_t1_1', amount_paid: 990, refunded_amount: 990, currency: 'USD' },
         metadata: { subject: 'subj_creem_1', sku: 'tier1_single_eval' },
       },
     })
@@ -462,7 +465,8 @@ describe('Creem PaymentProvider & webhook stack', () => {
     expect(await up2Res.json()).toMatchObject({
       ok: true,
       conflictRefundTriggered: true,
-      refunded: true,
+      refunded: false,
+      status: 'refund_pending',
     })
     expect(refundCalls).toHaveLength(1)
     expect(refundCalls[0]?.url).toBe('https://test-api.creem.io/v1/refunds')
