@@ -8,6 +8,19 @@ function readWorkflow(name: string): string {
 }
 
 describe('production release workflow safety', () => {
+  it('limits reconciliation to verified main ancestors without fetching every branch', () => {
+    const workflow = readWorkflow('reconcile-release-registry.yml')
+    expect(workflow).toContain('workflow_dispatch:')
+    expect(workflow).toContain("if: github.ref == 'refs/heads/main'")
+    expect(workflow).toMatch(/fetch-depth: [1-9]\d+\s+filter: blob:none\s+persist-credentials: false/u)
+    const ancestry = workflow.indexOf('git merge-base --is-ancestor "$OBSERVED_COMMIT" HEAD')
+    const smoke = workflow.indexOf('check-release-smoke.mjs "$OBSERVED_COMMIT"')
+    expect(ancestry).toBeGreaterThan(-1)
+    expect(smoke).toBeGreaterThan(ancestry)
+    expect(workflow.indexOf('scripts/operations/reconcile-release-registry.ts')).toBeGreaterThan(smoke)
+    expect(workflow).not.toContain('assign-alias')
+  })
+
   it('promotes only a successful Production deployment whose SHA is current main', () => {
     const workflow = readWorkflow('vercel-production-alias.yml')
 

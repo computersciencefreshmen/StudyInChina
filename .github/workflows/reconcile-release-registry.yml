@@ -31,11 +31,14 @@ jobs:
   reconcile:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # Zero fetches every ref, including the multi-GB catalog feed.
+          # Only recent ancestors of the dispatched main SHA can be reconciled.
+          fetch-depth: 1024
+          filter: blob:none
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
