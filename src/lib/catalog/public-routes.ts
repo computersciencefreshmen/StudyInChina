@@ -14,6 +14,6 @@ export function visibleCatalogPath(pathname: string): string {
   if (!match) return pathname
   const [, locale, section] = match
   if (section === 'home') return `/${locale}`
-  if (/^programs-(?:v\d+|r\d+(?:-\d+)?)$/.test(section)) return `/${locale}/programs`
+  if (/^programs-(?:v\d+|r\d+(?:-\d+)?|r?s\d+)$/.test(section)) return `/${locale}/programs`
   return publicSection(section) ? `/${locale}/${section}` : pathname
 }

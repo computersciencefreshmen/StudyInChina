@@ -1,4 +1,11 @@
 import type { NextConfig } from 'next'
+import universities from './content/data/universities.json'
+
+// Inline just the approved public slugs in both router and renderer. Importing
+// university profiles in the proxy would load them on unrelated page visits.
+const programSchoolSlugs = universities
+  .filter(school => school.status === 'verified' && /^[a-z0-9-]+$/.test(school.slug))
+  .map(school => school.slug).sort()
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -17,6 +24,7 @@ const contentSecurityPolicy = [
 ].join('; ')
 
 const nextConfig: NextConfig = {
+  env: { ATLAS_PUBLIC_PROGRAM_SCHOOLS: programSchoolSlugs.join(',') },
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingIncludes: {

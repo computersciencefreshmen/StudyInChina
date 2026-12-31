@@ -95,13 +95,15 @@ export function queryUnifiedProgramData(
 
 function prepareMatches(
   data: DataBundle, captured: ThirdPartyProgram[], filters: ProgramCatalogFilters,
-  today: string, combined: ProgramProjection,
+  today: string, combined: ProgramProjection, shareMenus = false,
 ) {
   const universityResolver = buildCollectedUniversityResolver(data.universities)
   const universitiesById = new Map(universityResolver.officialAndExternalUniversities.map((u) => [u.id, u]))
   const citiesById = new Map(data.cities.map((c) => [c.id, c]))
 
-  const sourceSchool = captured.find(record => record.status === 'extracted' && record.schoolId === filters.institution)
+  const sourceSchool = filters.institution
+    ? captured.find(record => record.status === 'extracted' && record.schoolId === filters.institution)
+    : undefined
   const sourceUniversity = sourceSchool ? universityResolver.resolve(sourceSchool.schoolName) : undefined
   const effectiveFilters = sourceSchool
     ? { ...filters, institution: sourceUniversity?.slug || normalizeProgramIdentity(sourceSchool.schoolName) }
@@ -212,34 +214,87 @@ function prepareMatches(
 
   return {
     matching, partialCandidates, sourceConditionsUnknown, scholarshipFor,
-    ...directoryOptions(combined, data, sourceSchool?.schoolId),
+    ...directoryOptions(combined, data, sourceSchool?.schoolId, shareMenus),
   }
 }
 
 type DirectoryOptions = Pick<UnifiedProgramResult, 'universityOptions' | 'cityOptions'>
-const optionLists = new WeakMap<ProgramProjection, DirectoryOptions>()
+type SchoolOption = DirectoryOptions['universityOptions'][number]
+type Choice = { option: SchoolOption; first: number; last: number }
+const directories = new WeakMap<ProgramProjection, ReturnType<typeof buildDirectory>>()
 
-// The same school and city menus appear on every search. Only a source ID
-// selected via a legacy link needs the extra school-specific entry.
-function directoryOptions(combined: ProgramProjection, data: DataBundle, sourceId?: string): DirectoryOptions {
-  const shared = !sourceId && Object.isFrozen(data) && Object.isFrozen(combined.items)
-  const cached = shared && optionLists.get(combined)
-  if (cached) return structuredClone(cached)
-  const options = new Map<string, { value: string; name: { en?: string; zh?: string } }>()
+// Derive the allowlist exclusively from published rows. A legacy school ID
+// may add an option alongside a canonical slug, even when the labels tie.
+function buildDirectory(combined: ProgramProjection, data: DataBundle) {
+  const known = new Set<string>()
+  const schools = new Map<string, Choice>()
+  const legacy = new Map<string, Choice>()
   const cityIds = new Set<string>()
+  const normalizedNames = new Map<string, string>()
+  let position = 0
+  function remember(options: Map<string, Choice>, option: SchoolOption) {
+    const first = options.get(option.value)?.first ?? position
+    options.set(option.value, { option, first, last: position++ })
+  }
   for (const item of combined.items) {
     const university = item.university
-    const value = university?.slug || normalizeProgramIdentity(programSchoolName(item))
-    options.set(value, { value, name: university?.name || { en: programSchoolName(item) } })
-    if (university) cityIds.add(university.cityId)
-    if (sourceId && 'collected' in item && item.collected.schoolId === sourceId) options.set(sourceId, { value: sourceId, name: { en: item.collected.schoolName } })
+    const name = programSchoolName(item)
+    let normalized = normalizedNames.get(name)
+    if (normalized === undefined) {
+      normalized = normalizeProgramIdentity(name)
+      normalizedNames.set(name, normalized)
+    }
+    const value = university?.slug || normalized
+    known.add(value)
+    if (university) {
+      known.add(university.id)
+      cityIds.add(university.cityId)
+    }
+    remember(schools, { value, name: university?.name || { en: name } })
+    for (const source of item.sources ?? []) known.add(source.schoolId)
+    if ('collected' in item) {
+      known.add(normalized)
+      remember(legacy, { value: item.collected.schoolId, name: { en: item.collected.schoolName } })
+    }
   }
-  const result = {
-    universityOptions: [...options.values()].sort((a, b) => (a.name.en || '').localeCompare(b.name.en || '')),
+  const options = {
+    universityOptions: sortedOptions([...schools.values()]),
     cityOptions: data.cities.filter(city => cityIds.has(city.id)).map(city => ({ value: city.slug, name: city.name })),
   }
-  if (shared) optionLists.set(combined, structuredClone(result))
-  return result
+  return { known, schools, legacy, options }
+}
+
+function sortedOptions(choices: Choice[]) {
+  return choices.sort((a, b) => (a.option.name.en || '').localeCompare(b.option.name.en || '')
+    || a.first - b.first).map(entry => entry.option)
+}
+
+function directory(combined: ProgramProjection, data: DataBundle) {
+  if (!Object.isFrozen(data) || !Object.isFrozen(combined.items)) return buildDirectory(combined, data)
+  let index = directories.get(combined)
+  if (!index) {
+    index = buildDirectory(combined, data)
+    directories.set(combined, index)
+  }
+  return index
+}
+
+function directoryOptions(combined: ProgramProjection, data: DataBundle, sourceId: string | undefined, share: boolean): DirectoryOptions {
+  const { schools, legacy, options } = directory(combined, data)
+  let result = options
+  const extra = sourceId && legacy.get(sourceId)
+  if (extra) {
+    // Preserve Map insertion order and last-write wins on a slug/ID collision.
+    const existing = schools.get(extra.option.value)
+    const choices = [...schools.values()].filter(choice => choice !== existing)
+    choices.push(existing ? {
+      option: existing.last > extra.last ? existing.option : extra.option,
+      first: Math.min(existing.first, extra.first), last: Math.max(existing.last, extra.last),
+    } : extra)
+    result = { ...options, universityOptions: sortedOptions(choices) }
+  }
+  // Cached paths clone the complete page at the caller boundary.
+  return share ? result : structuredClone(result)
 }
 
 type ProgramMatches = ReturnType<typeof prepareMatches>
@@ -306,7 +361,7 @@ function selectPage(matches: ProgramMatches, filters: ProgramCatalogFilters, rev
 
 // A projection is replaced when the reviewed bundle, remote feed generation,
 // exclusion list or admission day changes. Share only its bounded, public
-// filter results. Never retain free text, opaque cursors or user-supplied IDs.
+// filter results. Never retain free text, opaque cursors or unknown schools.
 const publicMatches = new WeakMap<ProgramProjection, Map<string, ProgramMatches>>()
 // Typical quick-filter combinations exceed 16, but most match only a small
 // fraction of the directory. Bound both the number of lists and the total
@@ -328,7 +383,8 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
   const [data, feed] = await Promise.all([catalogData ?? loadDefaultCatalogData(today), getProgramFeedIndex()])
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
-  if (!Object.isFrozen(data) || filters.query || filters.institution || filters.city) {
+  if (!Object.isFrozen(data) || filters.query || filters.city
+    || (filters.institution && !directory(projection, data).known.has(filters.institution))) {
     return queryUnifiedProgramData(data, feed.programs, filters, today, revision, projection)
   }
   // Pagination only slices the two ordered result sets. Walking pages 1–1000
@@ -346,12 +402,8 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
     if (first) {
       pages.delete(key)
     } else {
-      const prepared = prepareMatches(data, feed.programs, criteria, today, projection)
+      const prepared = prepareMatches(data, feed.programs, criteria, today, projection, true)
       first = selectPage(prepared, criteria, revision)
-      // The caller receives a clone below. Internally share the projection's
-      // unmodified drop-down choices, never the entire prepared match set.
-      const options = optionLists.get(projection)
-      if (options) Object.assign(first, options)
       if (pages.size >= MAX_RESET_PAGES) pages.delete(pages.keys().next().value!)
     }
     pages.set(key, first)
@@ -361,7 +413,7 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
   if (matches) {
     sets.delete(key)
   } else {
-    matches = prepareMatches(data, feed.programs, criteria, today, projection)
+    matches = prepareMatches(data, feed.programs, criteria, today, projection, true)
     let rows = matchCount(matches)
     if (rows > MAX_PUBLIC_ROWS) return structuredClone(selectPage(matches, filters, revision))
     for (const retained of sets.values()) rows += matchCount(retained)

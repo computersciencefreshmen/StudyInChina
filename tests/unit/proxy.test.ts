@@ -138,6 +138,27 @@ describe('anonymous catalogue snapshots', () => {
     expect(proxy(new NextRequest('https://example.org/en/programs?degree=master', { method: 'POST' })).headers.get('x-middleware-rewrite')).toBeNull()
   })
 
+  it('only shares school landing pages from the public build list', async () => {
+    vi.stubEnv('ATLAS_PUBLIC_PROGRAM_SCHOOLS', 'school-a,school-b')
+    vi.resetModules()
+    const { programSection, programVariantParams } = await import('@/lib/catalog/program-variants')
+    const lookup = (query: string) => programSection(new URLSearchParams(query), '2027-01-01')
+    const base = 'institution=school-b'
+    const normal = lookup(base)!
+    const retired = lookup(base + '&revision=' + 'd'.repeat(64) + '&page=2&partialPage=8')!
+    expect(normal).toBe('programs-s1')
+    expect(retired).toBe('programs-rs1')
+    expect(programVariantParams(normal)).toEqual({ institution: 'school-b' })
+    expect(programVariantParams(retired)).toEqual({ institution: 'school-b', revision: 'expired' })
+    expect(programVariantParams('programs-s2')).toBeUndefined()
+    expect(visibleCatalogPath('/en/catalog-snapshot/2027-01-01/' + retired)).toBe('/en/programs')
+    for (const query of ['institution=other', base + '&institution=school-b', base + '&degree=master',
+      base + '&q=history', base + '&page=2', base + '&revision=2027-01-01.' + 'd'.repeat(64)]) {
+      expect(lookup(query)).toBeUndefined()
+    }
+    vi.resetModules()
+  })
+
   it('keeps preview, private sessions, actions and direct internal addresses out', () => {
     vi.useFakeTimers().setSystemTime(new Date('2026-12-31T09:00:00Z'))
     for (const cookie of ['__Host-studyin-student-session=a', 'studyin-student-session=a', '__prerender_bypass=1', '__next_preview_data=x']) {

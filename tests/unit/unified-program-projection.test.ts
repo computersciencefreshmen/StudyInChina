@@ -137,6 +137,52 @@ describe('bounded unified programme projection', () => {
     } finally { sort.mockRestore() }
   })
 
+  it('shares known school filters and preserves legacy menu options on reset and live pages', async () => {
+    const data = freezeSnapshot({ ...directory(), universities: [{
+      id: 'verified-school', slug: 'verified-slug', name: { en: 'Source University' }, cityId: 'city',
+      region: null, officialUrl: 'https://example.edu', admissionsUrl: null, summary: null, featured: false,
+      status: 'verified' as const, verifiedAt: today, reviewAfter: '2027-11-23', sourceIds: ['official'],
+    }] })
+    const programs = Array.from({ length: 26 }, (_, i) => ({ ...record('course-' + i), name: 'History ' + i }))
+    const feed = { programs, revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: programs.length, schoolCount: 1, sourceCount: 1 } }
+    const index = vi.mocked(getProgramFeedIndex).mockResolvedValue(feed)
+    const sort = vi.spyOn(sorting, 'sortUnifiedMatches')
+    const query = (institution: string, extra = {}) => queryUnifiedPrograms(
+      parseProgramCatalogFilters({ institution, ...extra }), today, data)
+    try {
+      for (const institution of ['source-school', 'verified-school', 'verified-slug', 'source university']) {
+        sort.mockClear()
+        const first = await query(institution, { revision: 'old', page: '3' })
+        expect(first).toMatchObject({ page: 1, total: 26, filters: { institution } })
+        expect(first.universityOptions.map(o => o.value)).toEqual(
+          institution === 'source-school' ? ['verified-slug', 'source-school'] : ['verified-slug'])
+        const expected = structuredClone(first)
+        first.universityOptions[0].name.en = 'corrupted'
+        first.items.length = 0
+        expect(await query(institution, { revision: 'older', page: '88' })).toEqual(expected)
+        expect(sort).toHaveBeenCalledTimes(1)
+        expect((await query(institution, { page: '2', revision: first.revision })).items).toHaveLength(2)
+        expect(await query(institution)).toEqual(expected)
+        expect(sort).toHaveBeenCalledTimes(2)
+      }
+      for (const extra of [{ q: 'history' }, { city: 'city' }]) {
+        sort.mockClear()
+        await query('source-school', extra)
+        await query('source-school', extra)
+        expect(sort).toHaveBeenCalledTimes(2)
+      }
+      // The new projection no longer publishes this school, so its ID is no
+      // longer eligible for either the reset-page or live filter cache.
+      index.mockResolvedValue({ ...feed, revision: 'b', programs: [] })
+      sort.mockClear()
+      for (const revision of ['old', 'old', '', '']) {
+        expect((await query('source-school', { revision })).universityOptions).toEqual([])
+      }
+      expect(sort).toHaveBeenCalledTimes(4)
+    } finally { sort.mockRestore() }
+  })
+
   it('slices exact and partial matches independently and isolates visible rows across requests', async () => {
     const data = freezeSnapshot(directory())
     const programs = Array.from({ length: 58 }, (_, i) => ({
@@ -166,6 +212,29 @@ describe('bounded unified programme projection', () => {
     expect(await query({ page: '2', partialPage: '2', cursor: 'old' })).toEqual(first)
     expect((await query({ institution: 'source-school' })).universityOptions.map(o => o.value)).toContain('source-school')
     expect((await query({ q: 'course' })).universityOptions).toEqual(first.universityOptions)
+  })
+
+  it('keeps the last label when a legacy ID collides with another published school option', async () => {
+    const data = freezeSnapshot(directory())
+    const programs = [
+      { ...record('course-b'), schoolId: 'alias' },
+      { ...record('course-c'), schoolId: 'other', schoolName: 'Alias' },
+    ]
+    const feed = { programs, revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: 2, schoolCount: 2, sourceCount: 2 } }
+    const index = vi.mocked(getProgramFeedIndex).mockResolvedValue(feed)
+    const labels = async (institution = '') => {
+      const filters = parseProgramCatalogFilters({ institution, revision: 'old' })
+      const page = await queryUnifiedPrograms(filters, today, data)
+      return page.universityOptions.map(option => [option.value, option.name.en])
+    }
+    const canonical = [['alias', 'Alias'], ['source university', 'Source University']]
+    expect(await labels('alias')).toEqual(canonical)
+    index.mockResolvedValue({ ...feed, revision: 'b', programs: [
+      programs[0], { ...programs[1], id: 'course-a' },
+    ] })
+    expect(await labels('alias')).toEqual([['alias', 'Source University'], ['source university', 'Source University']])
+    expect(await labels()).toEqual(canonical)
   })
 
   it('reuses only the same immutable directory, feed array, revision and day', () => {

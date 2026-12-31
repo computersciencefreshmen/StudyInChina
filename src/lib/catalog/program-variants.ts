@@ -29,6 +29,7 @@ const formKeys = new Set([...Object.keys(single), 'q', 'institution', 'city',
 const keys = new Map<string, string>()
 const variants = new Map<string, Readonly<Params>>()
 const quickFilters = new Set<string>()
+const schools = (process.env.ATLAS_PUBLIC_PROGRAM_SCHOOLS ?? '').split(',').filter(Boolean)
 const entryFilters = [
   ...single.degree.map(degree => ({ degree })),
   ...single.discipline.map(discipline => ({ discipline })),
@@ -73,6 +74,12 @@ for (const language of ['', 'English', 'Chinese']) {
 }
 
 export function programVariantParams(section: string) {
+  const school = /^programs-(s|rs)(\d+)$/.exec(section)
+  if (school) {
+    const institution = schools[Number(school[2])]
+    if (!institution) return
+    return school[1] === 'rs' ? { institution, revision: 'expired' } : { institution }
+  }
   const reset = /^programs-r(\d+)(?:-(\d+))?$/.exec(section)
   if (!reset) return variants.get(section)
   const id = 'programs-v' + reset[1]
@@ -124,11 +131,19 @@ export function programSection(params: URLSearchParams, today?: string): string 
       continue
     }
     // Reject active or ambiguous revisions, cursors, partial pages, unknown fields,
-    // and all non-empty user text or IDs. No client string becomes an ISR key.
+    // and all non-empty user text. No client string becomes an ISR key.
     if (!formKeys.has(key)) return
     if (!value || (key === 'sort' && value === 'default')) continue
-    if (!Object.hasOwn(single, key)) return
+    if (!Object.hasOwn(single, key) && key !== 'institution') return
     selected.set(key, value)
+  }
+  // Bound this to single-school landing pages. Never multiply the full
+  // institution list by degrees, quick filters or pagination.
+  if (selected.has('institution')) {
+    if (selected.size !== 1) return
+    const schoolIndex = schools.indexOf(selected.get('institution')!)
+    if (schoolIndex < 0) return
+    return (reset ? 'programs-rs' : 'programs-s') + schoolIndex
   }
   if (reset) return resetSection(selected)
   return submitted ? keys.get(canonical(selected)) : 'programs'

@@ -121,6 +121,17 @@ try {
   const mixed = await variant(expired + '&language=English&tuition=under-20000')
   assert.match(mixed, /data-catalog-reset/)
   assert.match(mixed, /href="\/en\/match\?degree=master&amp;language=English"/)
+  const school = '/en/programs?institution=tsinghua-university'
+  const schoolFirst = await variant(school)
+  assert.match(schoolFirst, /name="robots" content="noindex/)
+  assert.doesNotMatch(schoolFirst, /data-catalog-reset/)
+  assert.ok(slugs(schoolFirst).length > 0)
+  const schoolReset = await variant(school + '&page=30&revision=' + retired)
+  assert.match(schoolReset, /data-catalog-reset/)
+  assert.deepEqual(slugs(schoolReset), slugs(schoolFirst))
+  await privateResponse(school + '&page=2')
+  await privateResponse(school + '&degree=master')
+  await privateResponse(school, { headers: { cookie: 'studyin-student-session=test' } })
   for (const query of ['q=engineering', 'degree=master&degree=bachelor', 'page=5', 'institution=school', 'unknown=1']) {
     await privateResponse('/en/programs?' + query)
   }
