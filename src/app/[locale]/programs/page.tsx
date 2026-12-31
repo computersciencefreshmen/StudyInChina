@@ -12,6 +12,7 @@ import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { queryUnifiedPrograms } from '@/lib/unified-programs'
 import { observeProgramRender } from '@/lib/catalog/program-observations'
+import { programQueryRevision, programWebRevision } from '@/lib/catalog/program-web-revision'
 import {
   parseProgramCatalogFilters,
   type ProgramCatalogSearchParams,
@@ -42,10 +43,19 @@ export default async function ProgramsPage({
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
   const messages = getMessages(locale)
+  const raw = await searchParams
   const today = getTodayDate()
-  const filters = parseProgramCatalogFilters(await searchParams)
+  const filters = parseProgramCatalogFilters(raw)
+  if (filters.revision) {
+    // A trimmed or truncated value must not become a valid pagination token.
+    filters.revision = raw.revision === filters.revision ? programQueryRevision(filters.revision, today) : 'expired'
+  }
   const result = await queryUnifiedPrograms(filters, today)
   observeProgramRender(filters, result.revision)
+  const webResult = {
+    ...result,
+    filters: { ...result.filters, revision: programWebRevision(result.revision, today) },
+  }
   const matchParams = new URLSearchParams()
   if (filters.degree) matchParams.set('degree', filters.degree)
   if (filters.discipline && isProgramField(filters.discipline)) matchParams.set('field', filters.discipline)
@@ -76,7 +86,7 @@ export default async function ProgramsPage({
         <Link href={`/${locale}/visual-media`}>{locale === 'zh' ? 'Visual Media 硕士专题与英语优先申请简报' : 'Visual Media master’s collection and English-first applicant brief'} →</Link>
       </aside> : null}
       {result.total === 0 ? <div className="notice" data-testid="program-publication-note">{messages.programs.verificationNote}</div> : null}
-      <ProgramExplorerV2 result={result} locale={locale} messages={messages} today={today} />
+      <ProgramExplorerV2 result={webResult} locale={locale} messages={messages} today={today} />
     </section>
   </>
 }

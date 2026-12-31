@@ -80,7 +80,8 @@ try {
   const filtered = await variant('/en/programs?degree=master')
   assert.match(filtered, /name="robots" content="noindex/)
   assert.match(filtered, /href="\/en\/match\?degree=master"/)
-  const fields = await read('/en/programs?utm_source=campaign&q=&degree=master&sort=default')
+  const fields = await read('/en/programs?utm_source=google&q=&degree=master&sort=default')
+  await privateResponse('/en/programs?utm_source=unknown-campaign&degree=master')
   assert.equal(fields.cache, 'HIT')
   assert.equal(fields.body, filtered)
   const next = await variant('/en/programs?degree=master&page=2')
@@ -96,6 +97,30 @@ try {
   await variant('/en/programs?q=&sort=default')
   const reset = await privateResponse('/en/programs?degree=master&revision=old&page=2')
   assert.match(reset, /data-catalog-reset/)
+  const active = filtered.match(/revision=(\d{4}-\d{2}-\d{2}\.[a-f0-9]{64})/)?.[1]
+  assert.ok(active, 'The web pager needs a dated programme revision')
+  const liveNext = await privateResponse('/en/programs?degree=master&revision=' + active + '&page=2')
+  assert.deepEqual(slugs(liveNext), slugs(next))
+  assert.doesNotMatch(liveNext, /data-catalog-reset/)
+  const retired = '2000-01-01.' + active.split('.')[1]
+  const expired = '/en/programs?degree=master&revision=' + retired
+  const expiredFirst = await variant(expired + '&page=75&partialPage=8')
+  assert.deepEqual(slugs(expiredFirst), slugs(filtered))
+  assert.match(expiredFirst, /data-catalog-reset/)
+  assert.match(expiredFirst, /name="robots" content="noindex/)
+  assert.ok(expiredFirst.includes('revision=' + active))
+  // The Next router may embed its bootstrap URL in a script. All rendered
+  // links, forms, and content must refer only to the new admission day.
+  assert.ok(!expiredFirst.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').includes(retired))
+  const otherOld = await read('/en/programs?revision=2001-01-01.' + 'b'.repeat(64) + '&degree=master')
+  assert.equal(otherOld.cache, 'HIT')
+  assert.equal(otherOld.body, expiredFirst)
+  assert.doesNotMatch((await read('/en/programs?degree=master')).body, /data-catalog-reset/)
+  await privateResponse(expired, { headers: { cookie: '__Host-studyin-student-session=test' } })
+  await privateResponse(expired + '&q=computer')
+  const mixed = await variant(expired + '&language=English&tuition=under-20000')
+  assert.match(mixed, /data-catalog-reset/)
+  assert.match(mixed, /href="\/en\/match\?degree=master&amp;language=English"/)
   for (const query of ['q=engineering', 'degree=master&degree=bachelor', 'page=5', 'institution=school', 'unknown=1']) {
     await privateResponse('/en/programs?' + query)
   }

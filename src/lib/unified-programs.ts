@@ -308,7 +308,21 @@ function selectPage(matches: ProgramMatches, filters: ProgramCatalogFilters, rev
 // exclusion list or admission day changes. Share only its bounded, public
 // filter results. Never retain free text, opaque cursors or user-supplied IDs.
 const publicMatches = new WeakMap<ProgramProjection, Map<string, ProgramMatches>>()
-const MAX_PUBLIC_FILTERS = 16
+// Typical quick-filter combinations exceed 16, but most match only a small
+// fraction of the directory. Bound both the number of lists and the total
+// rows (including partial matches) to roughly 16 full 25k-record catalogues.
+const MAX_PUBLIC_FILTERS = 64
+const MAX_PUBLIC_ROWS = 400_000
+
+// Expired bookmarks can request thousands of pairs of offsets. They only
+// display the first page of each result set. Keep those slices separately
+// so expired traffic cannot evict active visitors' ordered lists.
+const resetPages = new WeakMap<ProgramProjection, Map<string, UnifiedProgramResult>>()
+const MAX_RESET_PAGES = 96
+
+function matchCount(matches: ProgramMatches) {
+  return matches.matching.length + matches.partialCandidates.length
+}
 
 export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today: string, catalogData?: DataBundle) {
   const [data, feed] = await Promise.all([catalogData ?? loadDefaultCatalogData(today), getProgramFeedIndex()])
@@ -326,11 +340,36 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
   const key = JSON.stringify(criteria)
   const sets = publicMatches.get(projection) ?? new Map<string, ProgramMatches>()
   let matches = sets.get(key)
+  if (!matches && !filters.cursor && filters.revision && filters.revision !== revision) {
+    const pages = resetPages.get(projection) ?? new Map<string, UnifiedProgramResult>()
+    let first = pages.get(key)
+    if (first) {
+      pages.delete(key)
+    } else {
+      const prepared = prepareMatches(data, feed.programs, criteria, today, projection)
+      first = selectPage(prepared, criteria, revision)
+      // The caller receives a clone below. Internally share the projection's
+      // unmodified drop-down choices, never the entire prepared match set.
+      const options = optionLists.get(projection)
+      if (options) Object.assign(first, options)
+      if (pages.size >= MAX_RESET_PAGES) pages.delete(pages.keys().next().value!)
+    }
+    pages.set(key, first)
+    resetPages.set(projection, pages)
+    return structuredClone(first)
+  }
   if (matches) {
     sets.delete(key)
   } else {
     matches = prepareMatches(data, feed.programs, criteria, today, projection)
-    if (sets.size >= MAX_PUBLIC_FILTERS) sets.delete(sets.keys().next().value!)
+    let rows = matchCount(matches)
+    if (rows > MAX_PUBLIC_ROWS) return structuredClone(selectPage(matches, filters, revision))
+    for (const retained of sets.values()) rows += matchCount(retained)
+    for (const [oldest, retained] of sets) {
+      if (sets.size < MAX_PUBLIC_FILTERS && rows <= MAX_PUBLIC_ROWS) break
+      sets.delete(oldest)
+      rows -= matchCount(retained)
+    }
   }
   sets.set(key, matches)
   publicMatches.set(projection, sets)

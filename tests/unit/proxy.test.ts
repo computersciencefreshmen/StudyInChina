@@ -63,6 +63,65 @@ describe('anonymous catalogue snapshots', () => {
     expect(programVariantParams('programs-v999999999')).toBeUndefined()
   })
 
+  it('collapses expired links from both pagers without sharing a normal first page', () => {
+    vi.useFakeTimers().setSystemTime(new Date('2026-12-31T15:58:00Z'))
+    const digest = 'a'.repeat(64)
+    const dated = '2026-12-31.' + digest
+    const path = '/en/programs?degree=master&language=English&tuition=under-20000&revision='
+    expect(rewrite(path + digest)).toBeNull()
+    expect(rewrite(path + dated)).toBeNull()
+    const past = '2026-12-30.' + digest
+    const first = rewrite(path + past)!
+    expect(first).toMatch(/\/2026-12-31\/programs-r\d+-\d+$/)
+    expect(visibleCatalogPath(new URL(first).pathname)).toBe('/en/programs')
+    expect(programVariantParams(new URL(first).pathname.split('/').at(-1)!)).toEqual({
+      degree: 'master', language: 'English', tuition: 'under-20000', revision: 'expired',
+    })
+    expect(rewrite(path + past + '&partialPage=38&page=341')).toBe(first)
+    expect(rewrite(path + past + '&_rsc=ok', { rsc: '1' })).toBe(first + '?_rsc=ok')
+    expect(rewrite(path + past + '&utm_source=google&sort=default')).toBe(first)
+    expect(rewrite(path + past + '&utm_campaign=private')).toBeNull()
+    expect(rewrite(path + past + '&utm_id=123')).toBeNull()
+    expect(rewrite(path.replace('master', 'bachelor') + past)).not.toBe(first)
+    expect(proxy(createRequest(new URL(first).pathname)).status).toBe(404)
+    vi.setSystemTime(new Date('2026-12-31T15:59:01Z'))
+    expect(rewrite(path + past)).toBeNull()
+    vi.setSystemTime(new Date('2026-12-31T16:00:00Z'))
+    const after = rewrite(path + digest + '&page=15')!
+    expect(after).toContain('/2027-01-01/programs-r')
+    expect(rewrite(path + dated + '&page=5&partialPage=2')).toBe(after)
+    expect(rewrite(path + '2027-01-01.' + digest)).toBeNull()
+    expect(rewrite(path + '2027-01-02.' + digest)).toBeNull()
+    for (const extra of ['q=free', 'page=2&page=3', 'partialPage=2.5', 'degree=master',
+      'institution=any', 'cursor=', 'revision=' + digest, 'city=beijing', 'other=x']) {
+      expect(rewrite(path + dated + '&' + extra), extra).toBeNull()
+    }
+    expect(rewrite(path + dated, { cookie: '__Host-studyin-student-session=test' })).toBeNull()
+    expect(rewrite(path + dated, { authorization: 'Bearer test' })).toBeNull()
+    expect(programVariantParams('programs-r0-9000')).toBeUndefined()
+    expect(programVariantParams('programs-r1')).toBeUndefined()
+  })
+
+  it('round-trips expired public entry filters without dropping any of them', () => {
+    const revision = '2026-12-01.' + 'b'.repeat(64)
+    const sections = new Set()
+    const entries: Record<string, string>[] = [{}, { degree: 'master' }, ...PROGRAM_FIELD_KEYS.map(discipline => ({ discipline }))]
+    const presets: Record<string, string>[] = [{}, { language: 'English', applicationState: 'open', scholarship: 'linked' }]
+    for (const filters of entries) {
+      for (const quick of presets) {
+        const selection = { ...filters, ...quick }
+        const query = new URLSearchParams({ ...selection, revision, page: '7' })
+        const target = programSection(query, '2026-12-31')!
+        expect(target).toMatch(/^programs-r/)
+        expect(sections.has(target)).toBe(false)
+        sections.add(target)
+        expect(programVariantParams(target)).toEqual({
+          ...(Object.keys(selection).length ? selection : { page: '1' }), revision: 'expired',
+        })
+      }
+    }
+  })
+
   it('rejects anything outside the finite public table, even with another cacheable filter', () => {
     vi.useFakeTimers().setSystemTime(new Date('2026-12-31T09:00:00Z'))
     for (const extra of ['degree=bachelor', 'page=2junk', 'page=4', 'partialPage=2', 'page=2&page=2',

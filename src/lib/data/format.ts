@@ -1,4 +1,4 @@
-import { isPublicLocale, localeIntlTag, type Locale } from '@/i18n/config'
+import { isPublicLocale, localeIntlTag, localeRegistry, type Locale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import type { AdmissionCycle, LocalizedText } from './types'
 import reviewedProgramLocalizations from '../../../content/data/program-localizations.json'
@@ -40,14 +40,25 @@ export function localize(value: LocalizedText | null | undefined, locale: Locale
   return fallback || unknown
 }
 
+// Only registered tags own a slot. Reuse the formatters, never the values or
+// fallback text, and avoid initializing unused locales on a cold start.
+type Formatters = { date?: Intl.DateTimeFormat; cny?: Intl.NumberFormat }
+const formatters = new Map<string, Formatters>(localeRegistry.map(({ intlLocale }) => [intlLocale, {}]))
+
 export function formatDate(value: string | null, locale: Locale, fallback: string): string {
   if (!value) return fallback
-  return new Intl.DateTimeFormat(localeIntlTag(locale), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`))
+  const tag = localeIntlTag(locale)
+  const entry = formatters.get(tag) ?? {}
+  entry.date ??= new Intl.DateTimeFormat(tag, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+  return entry.date.format(new Date(`${value}T00:00:00Z`))
 }
 
 export function formatCny(value: number | null, locale: Locale, fallback: string): string {
   if (value === null) return fallback
-  return new Intl.NumberFormat(localeIntlTag(locale), { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 }).format(value)
+  const tag = localeIntlTag(locale)
+  const entry = formatters.get(tag) ?? {}
+  entry.cny ??= new Intl.NumberFormat(tag, { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 })
+  return entry.cny.format(value)
 }
 
 export function formatTuition(cycle: AdmissionCycle, locale: Locale, periodLabel: string, fallback = ''): string {

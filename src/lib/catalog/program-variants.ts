@@ -1,5 +1,15 @@
 import { PROGRAM_FIELD_KEYS } from '../data/program-field-keys'
 import { campaignParameters } from './campaign-parameters'
+import { isExpiredProgramWebRevision } from './program-web-revision'
+import { growthCampaigns, growthMedia, growthSources } from '../growth/labels'
+
+// Next can include the initial browser URL in its router bootstrap even when
+// the rewrite target has no search string. Share only public campaign codes.
+const publicTags = new Map<string, ReadonlySet<string>>([
+  ['utm_source', new Set([...growthSources, 'twitter'])],
+  ['utm_medium', new Set(growthMedia)],
+  ['utm_campaign', new Set(growthCampaigns)],
+])
 
 // An explicit finite catalogue, not a hash of arbitrary URL input. Both proxy
 // and renderer derive the same internal ID from this deployment's table.
@@ -18,6 +28,11 @@ const formKeys = new Set([...Object.keys(single), 'q', 'institution', 'city',
   'qsRankMax', 'theRankMax', 'usNewsRankMax', 'arwuRankMax'])
 const keys = new Map<string, string>()
 const variants = new Map<string, Readonly<Params>>()
+const quickFilters = new Set<string>()
+const entryFilters = [
+  ...single.degree.map(degree => ({ degree })),
+  ...single.discipline.map(discipline => ({ discipline })),
+]
 
 function canonical(params: URLSearchParams) {
   params.sort()
@@ -49,36 +64,72 @@ for (const language of ['', 'English', 'Chinese']) {
     for (const tuition of ['', 'under-20000']) {
       for (const scholarship of ['', 'linked']) {
         const filters = Object.entries({ language, applicationState, tuition, scholarship })
-        register(Object.fromEntries(filters.filter(([, value]) => value)))
+        const selection = Object.fromEntries(filters.filter(([, value]) => value))
+        register(selection)
+        quickFilters.add(keys.get(canonical(new URLSearchParams(selection)))!)
       }
     }
   }
 }
 
 export function programVariantParams(section: string) {
-  return variants.get(section)
+  const reset = /^programs-r(\d+)(?:-(\d+))?$/.exec(section)
+  if (!reset) return variants.get(section)
+  const id = 'programs-v' + reset[1]
+  const values = variants.get(id)
+  if (!values || (values.page && values.page !== '1')) return
+  const entry = reset[2] === undefined ? undefined : entryFilters[Number(reset[2])]
+  if (reset[2] !== undefined && (!entry || !quickFilters.has(id))) return
+  // An expired link has the same first-page results as a new search, with
+  // its own reset notice. Neither the old digest nor either offset is used.
+  return { ...values, ...entry, revision: 'expired' }
 }
 
-export function programSection(params: URLSearchParams): string | undefined {
+function resetSection(selected: URLSearchParams) {
+  const direct = keys.get(canonical(selected))
+  if (direct) return direct.replace('programs-v', 'programs-r')
+  // Starting from a degree or field landing page, the same quick controls
+  // can be combined. Encode only a known entry index and known quick set.
+  const index = entryFilters.findIndex(entry => 'degree' in entry
+    ? entry.degree === selected.get('degree') : entry.discipline === selected.get('discipline'))
+  if (index < 0) return
+  selected.delete('degree' in entryFilters[index] ? 'degree' : 'discipline')
+  const quick = keys.get(canonical(selected))
+  if (quick && quickFilters.has(quick)) return quick.replace('programs-v', 'programs-r') + '-' + index
+}
+
+export function programSection(params: URLSearchParams, today?: string): string | undefined {
   const selected = new URLSearchParams()
   const seen = new Set<string>()
+  const revision = params.get('revision')
+  const reset = today && revision && isExpiredProgramWebRevision(revision, today)
   let submitted = false
   for (const [key, value] of params) {
     if (seen.has(key)) return
     seen.add(key)
-    if (key === '_rsc' || campaignParameters.has(key)) continue
+    if (key === '_rsc') continue
+    if (campaignParameters.has(key)) {
+      if (value && !publicTags.get(key)?.has(value)) return
+      continue
+    }
     submitted = true
+    if (reset && key === 'revision') continue
+    if (reset && (key === 'page' || key === 'partialPage')) {
+      if (!/^[1-9]\d{0,8}$/.test(value)) return
+      continue
+    }
     if (key === 'page') {
       if (!['1', '2', '3'].includes(value)) return
       if (value !== '1') selected.set(key, value)
       continue
     }
-    // Reject cursor/revision (even if empty), partial pages, unknown fields,
+    // Reject active or ambiguous revisions, cursors, partial pages, unknown fields,
     // and all non-empty user text or IDs. No client string becomes an ISR key.
     if (!formKeys.has(key)) return
     if (!value || (key === 'sort' && value === 'default')) continue
     if (!Object.hasOwn(single, key)) return
     selected.set(key, value)
   }
+  if (reset) return resetSection(selected)
   return submitted ? keys.get(canonical(selected)) : 'programs'
 }

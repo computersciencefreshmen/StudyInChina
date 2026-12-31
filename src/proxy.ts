@@ -31,9 +31,11 @@ function publicPage(request: NextRequest, locale: string) {
     if (section === 'programs') observeProgramRoute('bypass', request.headers)
     return NextResponse.next()
   }
+  const now = new Date()
+  const day = getTodayDate(now)
   let target: string = section
   if (section === 'programs') {
-    const variant = programSection(url.searchParams)
+    const variant = programSection(url.searchParams, day)
     if (!variant) {
       observeProgramRoute('dynamic', request.headers)
       return NextResponse.next()
@@ -44,8 +46,6 @@ function publicPage(request: NextRequest, locale: string) {
       if (key !== '_rsc') return NextResponse.next()
     }
   }
-  const now = new Date()
-  const day = getTodayDate(now)
   // Do not start an ISR render in the final minute of the admission day.
   if (getTodayDate(new Date(now.getTime() + 60_000)) !== day) {
     if (section === 'programs') observeProgramRoute('midnight', request.headers)
@@ -55,7 +55,8 @@ function publicPage(request: NextRequest, locale: string) {
   destination.pathname = `/${locale}/catalog-snapshot/${day}/${target}`
   if (section === 'programs') {
     const campaign = [...url.searchParams.keys()].some(key => key !== '_rsc')
-    observeProgramRoute(target !== section ? 'variant' : campaign ? 'campaign' : 'plain', request.headers)
+    observeProgramRoute(target.startsWith('programs-r') ? 'reset'
+      : target !== section ? 'variant' : campaign ? 'campaign' : 'plain', request.headers)
     // The visible URL retains its query. Never strip the navigation transport
     // discriminator when normalizing the internal destination.
     const transport = url.searchParams.get('_rsc')

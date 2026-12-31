@@ -92,12 +92,48 @@ describe('bounded unified programme projection', () => {
       }
       for (let i = 1; i <= 17; i++) await query({ page: String(i), partialPage: String(i), revision: first.revision })
       expect(sort).toHaveBeenCalledTimes(1)
-      for (const degree of ['master', 'bachelor', 'doctorate', 'language']) {
-        for (const order of ['default', 'name', 'tuition-asc', 'deadline']) await query({ degree, sort: order })
+      const degrees = ['master', 'bachelor', 'doctorate', 'language']
+      const orders = ['default', 'name', 'tuition-asc', 'deadline']
+      for (const language of ['', 'English', 'Chinese', 'Bilingual']) {
+        for (const degree of degrees) {
+          for (const sort of orders) await query({ degree, sort, language })
+        }
+        if (!language) {
+          await query({ page: '2', revision: 'outdated' })
+          expect(sort).toHaveBeenCalledTimes(17)
+        }
       }
-      expect(sort).toHaveBeenCalledTimes(17)
-      await query({ page: '1' })
-      expect(sort).toHaveBeenCalledTimes(18)
+      expect(sort).toHaveBeenCalledTimes(65)
+      await query({ page: '1' }) // accessed again after the first 16
+      expect(sort).toHaveBeenCalledTimes(65)
+      await query({ degree: 'master' }) // least recently used
+      expect(sort).toHaveBeenCalledTimes(66)
+    } finally { sort.mockRestore() }
+  })
+
+  it('keeps only reset slices across stale links and invalidates them with the public projection', async () => {
+    const data = freezeSnapshot(directory())
+    const programs = Array.from({ length: 58 }, (_, i) => ({
+      ...record(`program-${i}`), name: `Course ${i}`, ...(i >= 30 ? { fields: { language: 'English' } } : {}),
+    }))
+    const feed = { programs, revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: programs.length, schoolCount: 1, sourceCount: 1 } }
+    const index = vi.mocked(getProgramFeedIndex).mockResolvedValue(feed)
+    const sort = vi.spyOn(sorting, 'sortUnifiedMatches')
+    const query = (params = {}) => queryUnifiedPrograms(parseProgramCatalogFilters({ degree: 'bachelor', ...params }), today, data)
+    try {
+      const first = await query({ revision: 'old', page: '2', partialPage: '2' })
+      expect(first).toMatchObject({ page: 1, partialPage: 1, total: 30, partialTotal: 28 })
+      const expected = structuredClone(first)
+      first.items.length = first.partialItems.length = first.universityOptions.length = 0
+      expect(await query({ revision: 'older', page: '42', cursorHistory: 'old' })).toEqual(expected)
+      expect(sort).toHaveBeenCalledTimes(1)
+      expect((await query({ revision: first.revision, page: '2', partialPage: '2' })).items).toHaveLength(6)
+      expect(await query()).toEqual(expected)
+      expect(sort).toHaveBeenCalledTimes(2)
+      index.mockResolvedValue({ ...feed, programs: [], revision: 'b' })
+      expect((await query({ revision: 'old' })).total).toBe(0)
+      expect(sort).toHaveBeenCalledTimes(3)
     } finally { sort.mockRestore() }
   })
 
