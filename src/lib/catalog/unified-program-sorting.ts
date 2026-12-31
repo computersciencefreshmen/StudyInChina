@@ -46,79 +46,97 @@ function comparableDeadline(item: UnifiedProgramItem): string | null {
   return item.cycle?.closesOn ?? null
 }
 
-function compareByTierTitleSlug(a: UnifiedProgramItem, b: UnifiedProgramItem, today: string): number {
-  return verificationTierRank(a, today) - verificationTierRank(b, today)
-    || programTitle(a).localeCompare(programTitle(b), 'en')
-    || unifiedProgramSlug(a).localeCompare(unifiedProgramSlug(b))
+// Only keep keys for one sort. Admission dates, mutable test records and the
+// selected cycle can all change before the next call.
+type SortRow = { item: UnifiedProgramItem; tier: number; title: string; slug: string }
+
+function sortRow<T>(item: UnifiedProgramItem, today: string, key: T) {
+  return { item, tier: verificationTierRank(item, today), title: programTitle(item), slug: unifiedProgramSlug(item), key }
+}
+
+function compareTitleSlug(a: SortRow, b: SortRow) {
+  return a.title.localeCompare(b.title, 'en') || a.slug.localeCompare(b.slug)
+}
+
+function compareByTierTitleSlug(a: SortRow, b: SortRow) {
+  return a.tier - b.tier || compareTitleSlug(a, b)
+}
+
+function writeSorted(items: UnifiedProgramItem[], rows: SortRow[]) {
+  for (let i = 0; i < rows.length; i++) items[i] = rows[i].item
+  return items
 }
 
 export function sortUnifiedMatches(matching: UnifiedProgramItem[], sort: string, today: string): UnifiedProgramItem[] {
+  if (matching.length < 2) return matching
   if (sort === 'name') {
-    return matching.sort((a, b) =>
-      programTitle(a).localeCompare(programTitle(b), 'en')
-      || compareByTierTitleSlug(a, b, today),
-    )
+    const rows = matching.map(item => sortRow(item, today, null))
+    return writeSorted(matching, rows.sort((a, b) =>
+      a.title.localeCompare(b.title, 'en') || a.tier - b.tier || a.slug.localeCompare(b.slug),
+    ))
   }
 
   if (sort === 'tuition-asc' || sort === 'tuition-desc') {
     const direction = sort === 'tuition-desc' ? -1 : 1
-    return matching.sort((a, b) => {
-      const aVal = comparableAnnualTuitionCny(a)
-      const bVal = comparableAnnualTuitionCny(b)
-      const aKnown = aVal !== null
-      const bKnown = bVal !== null
-      if (aKnown !== bKnown) return aKnown ? -1 : 1
-      if (aKnown && bKnown && aVal !== bVal) return (aVal - bVal) * direction
-      return compareByTierTitleSlug(a, b, today)
-    })
+    const rows = matching.map(item => sortRow(item, today, comparableAnnualTuitionCny(item)))
+    return writeSorted(matching, rows.sort((a, b) => {
+      if (a.key === b.key) return compareByTierTitleSlug(a, b)
+      if (a.key === null) return 1
+      if (b.key === null) return -1
+      return (a.key - b.key) * direction
+    }))
   }
 
   if (sort === 'deadline') {
-    const bucketOf = (deadline: string | null) => {
-      if (!deadline) return 2
-      return deadline >= today ? 0 : 1
-    }
-    return matching.sort((a, b) => {
-      const aDate = comparableDeadline(a)
-      const bDate = comparableDeadline(b)
-      const aBucket = bucketOf(aDate)
-      const bBucket = bucketOf(bDate)
-      if (aBucket !== bBucket) return aBucket - bBucket
-      if (aDate && bDate && aDate !== bDate) {
-        return aBucket === 0 ? aDate.localeCompare(bDate) : bDate.localeCompare(aDate)
-      }
-      return compareByTierTitleSlug(a, b, today)
+    const rows = matching.map(item => {
+      const date = comparableDeadline(item)
+      const bucket = !date ? 2 : date >= today ? 0 : 1
+      return sortRow(item, today, { date, bucket })
     })
+    return writeSorted(matching, rows.sort((a, b) => {
+      if (a.key.bucket !== b.key.bucket) return a.key.bucket - b.key.bucket
+      if (a.key.date && b.key.date && a.key.date !== b.key.date) {
+        return a.key.bucket === 0 ? a.key.date.localeCompare(b.key.date) : b.key.date.localeCompare(a.key.date)
+      }
+      return compareByTierTitleSlug(a, b)
+    }))
   }
 
-  // Default order: strictly prioritize verification tier (fresh verified ->
-  // needsRefresh -> cycle_closed -> collected), interleaving institutions within
-  // each tier so one large school cannot monopolize the first page.
-  const ordered: UnifiedProgramItem[] = []
-  for (const tier of [0, 1, 2, 3]) {
-    const tierItems = matching
-      .filter((item) => verificationTierRank(item, today) === tier)
-      .sort((a, b) => programTitle(a).localeCompare(programTitle(b), 'en') || unifiedProgramSlug(a).localeCompare(unifiedProgramSlug(b)))
-    if (tierItems.length === 0) continue
+  // Preserve school order by first appearance in each title-sorted tier.
+  const tiers: SortRow[][] = [[], [], [], []]
+  for (const item of matching) {
+    const row = sortRow(item, today, null)
+    tiers[row.tier].push(row)
+  }
+  const schoolKeys = new Map<string, string>()
+  let next = 0
+  for (const tier of tiers) {
+    if (!tier.length) continue
+    tier.sort(compareTitleSlug)
     const groups = new Map<string, UnifiedProgramItem[]>()
-    for (const item of tierItems) {
-      const key = normalizeProgramIdentity(programSchoolName(item))
+    for (const { item } of tier) {
+      const school = programSchoolName(item)
+      let key = schoolKeys.get(school)
+      if (key === undefined) {
+        key = normalizeProgramIdentity(school)
+        schoolKeys.set(school, key)
+      }
       const group = groups.get(key)
       if (group) group.push(item)
       else groups.set(key, [item])
     }
-    const values = [...groups.values()]
-    let added = 0
-    for (let offset = 0; added < tierItems.length; offset++) {
-      for (const group of values) {
-        if (group[offset]) {
-          ordered.push(group[offset]!)
-          added++
-        }
+    // Remove exhausted groups each round. Even with one very large school,
+    // each programme is visited just once when interleaving.
+    const active = [...groups.values()]
+    for (let offset = 0; active.length; offset++) {
+      let remaining = 0
+      for (const group of active) {
+        matching[next++] = group[offset]
+        if (offset + 1 < group.length) active[remaining++] = group
       }
+      active.length = remaining
     }
   }
-  matching.splice(0, matching.length, ...ordered)
   return matching
 }
 
@@ -128,4 +146,10 @@ export function comparePartialCandidates(a: UnifiedProgramItem, b: UnifiedProgra
     || verificationTierRank(a, today) - verificationTierRank(b, today)
     || programTitle(a).localeCompare(programTitle(b), 'en')
     || unifiedProgramSlug(a).localeCompare(unifiedProgramSlug(b))
+}
+
+export function sortPartialCandidates(items: UnifiedProgramItem[], today: string): UnifiedProgramItem[] {
+  if (items.length < 2) return items
+  const rows = items.map(item => sortRow(item, today, partialEvidencePriority(item)))
+  return writeSorted(items, rows.sort((a, b) => a.key - b.key || compareByTierTitleSlug(a, b)))
 }

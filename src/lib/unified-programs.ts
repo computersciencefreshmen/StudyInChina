@@ -1,6 +1,7 @@
 import 'server-only'
 import { selectAdmissionCycle, selectLatestTuitionReference } from './data/admission'
 import { getTodayDate } from './data/freshness'
+import { rankingFilterKeys } from './data/rankings'
 import * as dataLoad from './data/load'
 import { isEligibleScholarship, scholarshipAppliesToProgram, scholarshipAppliesToUniversity } from './data/scholarship-scope'
 import type { AdmissionCycle, DataBundle } from './data/types'
@@ -20,7 +21,7 @@ import {
   countUnifiedUniversityPrograms,
   unifiedCatalogRevision,
 } from './catalog/unified-program-projection'
-import { comparePartialCandidates, sortUnifiedMatches } from './catalog/unified-program-sorting'
+import { sortPartialCandidates, sortUnifiedMatches } from './catalog/unified-program-sorting'
 import { loadExcludedCollectedIds } from './catalog/unified-program-state'
 import type { ProgramProjection, UnifiedProgramItem, UnifiedProgramResult } from './catalog/unified-program-types'
 import {
@@ -89,6 +90,13 @@ export function queryUnifiedProgramData(
   revision: string,
   combined = combineProgramRecords(data, captured, today, revision),
 ): UnifiedProgramResult {
+  return selectPage(prepareMatches(data, captured, filters, today, combined), filters, revision)
+}
+
+function prepareMatches(
+  data: DataBundle, captured: ThirdPartyProgram[], filters: ProgramCatalogFilters,
+  today: string, combined: ProgramProjection,
+) {
   const universityResolver = buildCollectedUniversityResolver(data.universities)
   const universitiesById = new Map(universityResolver.officialAndExternalUniversities.map((u) => [u.id, u]))
   const citiesById = new Map(data.cities.map((c) => [c.id, c]))
@@ -117,24 +125,23 @@ export function queryUnifiedProgramData(
     }
     : activeOfficialData
 
-  const reviewedMatches = new Map(selectProgramCatalogItems(reviewedData, effectiveFilters, today).map(item => [item.program.id, item]))
-  const hasNarrowingFilter = Boolean(
-    effectiveFilters.degree
-    || effectiveFilters.tuition
-    || effectiveFilters.intake
-    || effectiveFilters.applicationState,
-  )
-  const coreReviewedMatches = hasNarrowingFilter
+  // These maps only look up cycle facts by ID. Apply the requested sort once
+  // after merging both sources. Degree alone never changes cycle selection.
+  const reviewedFilters = { ...effectiveFilters, sort: 'default' }
+  const reviewedMatches = new Map(selectProgramCatalogItems(reviewedData, reviewedFilters, today).map(item => [item.program.id, item]))
+  const hasCycleFilter = Boolean(effectiveFilters.tuition || effectiveFilters.intake || effectiveFilters.applicationState)
+  const hasNarrowingFilter = Boolean(effectiveFilters.degree || hasCycleFilter)
+  const coreReviewedMatches = hasCycleFilter
     ? new Map(
       selectProgramCatalogItems(
         reviewedData,
-        { ...effectiveFilters, intake: '', tuition: '', applicationState: '' },
+        { ...reviewedFilters, intake: '', tuition: '', applicationState: '' },
         today,
       ).map(item => [item.program.id, item]),
     )
     : new Map<string, ProgramCatalogItem>()
   const cyclesByProgram = new Map<string, AdmissionCycle[]>()
-  if (hasNarrowingFilter) {
+  if (hasCycleFilter) {
     for (const cycle of data.admissionCycles) {
       const list = cyclesByProgram.get(cycle.programId) || []
       list.push(cycle)
@@ -145,11 +152,15 @@ export function queryUnifiedProgramData(
   let sourceConditionsUnknown = 0
   const partialCandidates: UnifiedProgramItem[] = []
   const queryTokens = normalizeProgramIdentity(effectiveFilters.query).split(' ').filter(Boolean)
+  const activeRankings = rankingFilterKeys.filter(key => Boolean(effectiveFilters[key]))
 
   // Reviewed eligibility was checked in reviewedData. Only collected records
   // need linkage during filtering, and only for the linked-scholarship filter.
   const scholarshipFor = (item: UnifiedProgramItem) =>
     computeScholarshipLinkage(item, eligibleScholarships, citiesById, universitiesById)
+  // Collected programmes only have school-level scholarship evidence. One
+  // lookup per distinct university suffices even if it has hundreds of rows.
+  const fundingBySchool = new Map<string, ReturnType<typeof scholarshipFor>>()
   const matching: UnifiedProgramItem[] = []
   for (const item of combined.items) {
     if (!('collected' in item)) {
@@ -158,7 +169,7 @@ export function queryUnifiedProgramData(
         matching.push({ ...item, ...exact })
         continue
       }
-      if (hasNarrowingFilter && coreReviewedMatches.has(item.program.id)) {
+      if (hasCycleFilter && coreReviewedMatches.has(item.program.id)) {
         const programCycles = cyclesByProgram.get(item.program.id) || []
         const trackCycles = programCycles.filter(c => !effectiveFilters.language || !c.teachingLanguage
           || (effectiveFilters.language !== 'Bilingual' && c.teachingLanguage === effectiveFilters.language))
@@ -179,8 +190,13 @@ export function queryUnifiedProgramData(
       continue
     }
 
-    const linkage = effectiveFilters.scholarship ? scholarshipFor(item) : undefined
-    const result = matchesCollected(item, effectiveFilters, citiesById, today, queryTokens, linkage)
+    let linkage
+    if (effectiveFilters.scholarship && item.university) {
+      const id = item.university.id
+      if (!fundingBySchool.has(id)) fundingBySchool.set(id, scholarshipFor(item))
+      linkage = fundingBySchool.get(id)
+    }
+    const result = matchesCollected(item, effectiveFilters, citiesById, today, queryTokens, linkage, activeRankings)
     if (result === 'unknown') {
       sourceConditionsUnknown++
       if (hasNarrowingFilter) {
@@ -192,15 +208,51 @@ export function queryUnifiedProgramData(
   }
 
   sortUnifiedMatches(matching, filters.sort, today)
+  if (partialCandidates.length) sortPartialCandidates(partialCandidates, today)
 
+  return {
+    matching, partialCandidates, sourceConditionsUnknown, scholarshipFor,
+    ...directoryOptions(combined, data, sourceSchool?.schoolId),
+  }
+}
+
+type DirectoryOptions = Pick<UnifiedProgramResult, 'universityOptions' | 'cityOptions'>
+const optionLists = new WeakMap<ProgramProjection, DirectoryOptions>()
+
+// The same school and city menus appear on every search. Only a source ID
+// selected via a legacy link needs the extra school-specific entry.
+function directoryOptions(combined: ProgramProjection, data: DataBundle, sourceId?: string): DirectoryOptions {
+  const shared = !sourceId && Object.isFrozen(data) && Object.isFrozen(combined.items)
+  const cached = shared && optionLists.get(combined)
+  if (cached) return structuredClone(cached)
+  const options = new Map<string, { value: string; name: { en?: string; zh?: string } }>()
+  const cityIds = new Set<string>()
+  for (const item of combined.items) {
+    const university = item.university
+    const value = university?.slug || normalizeProgramIdentity(programSchoolName(item))
+    options.set(value, { value, name: university?.name || { en: programSchoolName(item) } })
+    if (university) cityIds.add(university.cityId)
+    if (sourceId && 'collected' in item && item.collected.schoolId === sourceId) options.set(sourceId, { value: sourceId, name: { en: item.collected.schoolName } })
+  }
+  const result = {
+    universityOptions: [...options.values()].sort((a, b) => (a.name.en || '').localeCompare(b.name.en || '')),
+    cityOptions: data.cities.filter(city => cityIds.has(city.id)).map(city => ({ value: city.slug, name: city.name })),
+  }
+  if (shared) optionLists.set(combined, structuredClone(result))
+  return result
+}
+
+type ProgramMatches = ReturnType<typeof prepareMatches>
+
+function selectPage(matches: ProgramMatches, filters: ProgramCatalogFilters, revision: string): UnifiedProgramResult {
+  const { matching, partialCandidates, sourceConditionsUnknown, scholarshipFor, universityOptions, cityOptions } = matches
   const stale = Boolean(filters.cursor) || Boolean(filters.revision && filters.revision !== revision)
   const partialPageSize = PROGRAM_CATALOG_PAGE_SIZE
   let partialItems: UnifiedProgramItem[] = []
   let partialTotal = 0
   let partialPageCount = 0
   let partialPage = 1
-  if (hasNarrowingFilter && partialCandidates.length > 0) {
-    partialCandidates.sort((a, b) => comparePartialCandidates(a, b, today))
+  if (partialCandidates.length > 0) {
     partialTotal = partialCandidates.length
     partialPageCount = Math.ceil(partialTotal / partialPageSize)
     const requestedPartialPage = filters.partialPage && filters.partialPage > 0 ? filters.partialPage : 1
@@ -213,16 +265,6 @@ export function queryUnifiedProgramData(
 
   const pageCount = Math.ceil(matching.length / PROGRAM_CATALOG_PAGE_SIZE)
   const page = pageCount ? Math.min(stale ? 1 : filters.page, pageCount) : 1
-  const options = new Map<string, { value: string; name: { en?: string; zh?: string } }>()
-  const cityIds = new Set<string>()
-  for (const item of combined.items) {
-    const university = item.university
-    const value = university?.slug || normalizeProgramIdentity(programSchoolName(item))
-    options.set(value, { value, name: university?.name || { en: programSchoolName(item) } })
-    if (university) cityIds.add(university.cityId)
-    if ('collected' in item && item.collected.schoolId === filters.institution) options.set(filters.institution, { value: filters.institution, name: { en: item.collected.schoolName } })
-  }
-
   const nextFilters: ProgramCatalogFilters = {
     ...filters,
     page,
@@ -238,7 +280,7 @@ export function queryUnifiedProgramData(
   // Sorting and pagination do not use funding. Enrich only the visible rows,
   // without mutating the shared projection or repeating the eligibility lookup.
   const withScholarship = (item: UnifiedProgramItem) => {
-    if (effectiveFilters.scholarship && 'collected' in item) return item
+    if (filters.scholarship && 'collected' in item) return item
     const linkage = scholarshipFor(item)
     return linkage ? { ...item, scholarshipLinkage: linkage } : item
   }
@@ -257,36 +299,44 @@ export function queryUnifiedProgramData(
     revision,
     sourceConditionsUnknown,
     filters: nextFilters,
-    universityOptions: [...options.values()].sort((a, b) => (a.name.en || '').localeCompare(b.name.en || '')),
-    cityOptions: data.cities.filter(city => cityIds.has(city.id)).map(city => ({ value: city.slug, name: city.name })),
+    universityOptions,
+    cityOptions,
   }
 }
 
 // A projection is replaced when the reviewed bundle, remote feed generation,
 // exclusion list or admission day changes. Share only its bounded, public
 // filter results. Never retain free text, opaque cursors or user-supplied IDs.
-const publicPages = new WeakMap<ProgramProjection, Map<string, UnifiedProgramResult>>()
-const MAX_PUBLIC_PAGES = 16
+const publicMatches = new WeakMap<ProgramProjection, Map<string, ProgramMatches>>()
+const MAX_PUBLIC_FILTERS = 16
 
 export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today: string, catalogData?: DataBundle) {
   const [data, feed] = await Promise.all([catalogData ?? loadDefaultCatalogData(today), getProgramFeedIndex()])
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
-  const compute = () => queryUnifiedProgramData(data, feed.programs, filters, today, revision, projection)
-  if (!Object.isFrozen(data) || filters.query || filters.institution || filters.city || filters.cursor
-    || filters.cursorHistory.length || filters.nextCursor || (filters.revision && filters.revision !== revision)) {
-    return compute()
+  if (!Object.isFrozen(data) || filters.query || filters.institution || filters.city) {
+    return queryUnifiedProgramData(data, feed.programs, filters, today, revision, projection)
   }
-  const key = JSON.stringify(filters)
-  const pages = publicPages.get(projection) ?? new Map<string, UnifiedProgramResult>()
-  const hit = pages.get(key)
-  if (hit) return structuredClone(hit)
-  const result = compute()
-  // Callers can modify their result without changing the cached page.
-  if (pages.size >= MAX_PUBLIC_PAGES) pages.delete(pages.keys().next().value!)
-  pages.set(key, structuredClone(result))
-  publicPages.set(projection, pages)
-  return result
+  // Pagination only slices the two ordered result sets. Walking pages 1–1000
+  // must not sort the same directory a thousand times or grow the cache.
+  // Old bookmarked revisions and cursors still reset pagination in selectPage.
+  // Strip them before preparing or retaining any data, including closure state.
+  const criteria = { ...filters, page: 1, partialPage: undefined, revision: undefined,
+    cursor: '', cursorHistory: [], nextCursor: undefined, paginationMode: undefined }
+  const key = JSON.stringify(criteria)
+  const sets = publicMatches.get(projection) ?? new Map<string, ProgramMatches>()
+  let matches = sets.get(key)
+  if (matches) {
+    sets.delete(key)
+  } else {
+    matches = prepareMatches(data, feed.programs, criteria, today, projection)
+    if (sets.size >= MAX_PUBLIC_FILTERS) sets.delete(sets.keys().next().value!)
+  }
+  sets.set(key, matches)
+  publicMatches.set(projection, sets)
+  // Never give a caller mutable access to the shared results. Copy only the
+  // requested page and its metadata, never the full ordered set.
+  return structuredClone(selectPage(matches, filters, revision))
 }
 
 export async function resolveUnifiedProgram(

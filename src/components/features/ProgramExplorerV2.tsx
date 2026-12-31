@@ -237,12 +237,15 @@ export function ProgramExplorerV2({
 
   return <>
     <CatalogFreshnessNote locale={locale} today={today} />
+    {/* Facet combinations are transient. Keep programme details and normal
+        pagination discoverable without inviting crawlers into every permutation. */}
     <nav className={styles.quickFilters} aria-label={text.statusShortcuts}>
       <span>{messages.programs.statusFilter}</span>
       {(['', 'open', 'upcoming'] as const).map((state) => (
         <Link
           prefetch={false}
           key={state}
+          rel="nofollow"
           href={statusHref(state)}
           aria-current={filters.applicationState === state ? 'page' : undefined}
           className={`${styles.quickFilter} ${filters.applicationState === state ? styles.isActive : ''}`}
@@ -252,6 +255,7 @@ export function ProgramExplorerV2({
       ))}
       <Link
         prefetch={false}
+        rel="nofollow"
         href={presetHref({ language: filters.language === 'English' ? '' : 'English' })}
         className={`${styles.quickFilter} ${filters.language === 'English' ? styles.isActive : ''}`}
       >
@@ -259,6 +263,7 @@ export function ProgramExplorerV2({
       </Link>
       <Link
         prefetch={false}
+        rel="nofollow"
         href={presetHref({ language: filters.language === 'Chinese' ? '' : 'Chinese' })}
         className={`${styles.quickFilter} ${filters.language === 'Chinese' ? styles.isActive : ''}`}
       >
@@ -266,6 +271,7 @@ export function ProgramExplorerV2({
       </Link>
       <Link
         prefetch={false}
+        rel="nofollow"
         href={presetHref({ tuition: filters.tuition === 'under-20000' ? '' : 'under-20000' })}
         className={`${styles.quickFilter} ${filters.tuition === 'under-20000' ? styles.isActive : ''}`}
       >
@@ -273,6 +279,7 @@ export function ProgramExplorerV2({
       </Link>
       <Link
         prefetch={false}
+        rel="nofollow"
         href={presetHref({ scholarship: filters.scholarship === 'linked' ? '' : 'linked' })}
         className={`${styles.quickFilter} ${filters.scholarship === 'linked' ? styles.isActive : ''}`}
       >
@@ -505,7 +512,7 @@ export function ProgramExplorerV2({
                 <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
                   {messages.common.viewDetails}
                 </LinkButton>
-                <Link prefetch={false} className="text-link" href={programConsultationHref(locale, slug)}>
+                <Link prefetch={false} rel="nofollow" className="text-link" href={programConsultationHref(locale, slug)}>
                   {consultationLabels[locale]}
                 </Link>
               </div>
@@ -543,7 +550,7 @@ export function ProgramExplorerV2({
               <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
                 {messages.common.viewDetails}
               </LinkButton>
-              <Link prefetch={false} className="text-link" href={programConsultationHref(locale, slug)}>
+              <Link prefetch={false} rel="nofollow" className="text-link" href={programConsultationHref(locale, slug)}>
                 {consultationLabels[locale]}
               </Link>
             </div>

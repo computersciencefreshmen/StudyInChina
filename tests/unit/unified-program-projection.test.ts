@@ -70,26 +70,66 @@ describe('bounded unified programme projection', () => {
     } finally { sort.mockRestore() }
   })
 
-  it('skips arbitrary inputs and bounds the number of retained public pages', async () => {
+  it('skips arbitrary inputs, shares order across pages and bounds the retained filter sets', async () => {
     const data = freezeSnapshot(directory())
     vi.mocked(getProgramFeedIndex).mockResolvedValue({ programs: [record()], revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
       summary: { capturedCount: 1, schoolCount: 1, sourceCount: 1 } })
     const sort = vi.spyOn(sorting, 'sortUnifiedMatches')
     const query = (params: Record<string, string>) => queryUnifiedPrograms(parseProgramCatalogFilters(params), today, data)
     try {
-      for (const key of ['q', 'institution', 'city', 'cursor', 'cursorHistory', 'revision']) {
+      for (const key of ['q', 'institution', 'city']) {
         sort.mockClear()
         await query({ [key]: 'untrusted' })
         await query({ [key]: 'untrusted' })
         expect(sort).toHaveBeenCalledTimes(2)
       }
       sort.mockClear()
-      for (let i = 1; i <= 17; i++) await query({ page: String(i) })
-      await query({ page: '17' })
+      const first = await query({})
+      for (const key of ['cursor', 'cursorHistory', 'revision']) {
+        const result = await query({ [key]: 'untrusted' })
+        expect(result).toEqual(first)
+        expect(JSON.stringify(result)).not.toContain('untrusted')
+      }
+      for (let i = 1; i <= 17; i++) await query({ page: String(i), partialPage: String(i), revision: first.revision })
+      expect(sort).toHaveBeenCalledTimes(1)
+      for (const degree of ['master', 'bachelor', 'doctorate', 'language']) {
+        for (const order of ['default', 'name', 'tuition-asc', 'deadline']) await query({ degree, sort: order })
+      }
       expect(sort).toHaveBeenCalledTimes(17)
       await query({ page: '1' })
       expect(sort).toHaveBeenCalledTimes(18)
     } finally { sort.mockRestore() }
+  })
+
+  it('slices exact and partial matches independently and isolates visible rows across requests', async () => {
+    const data = freezeSnapshot(directory())
+    const programs = Array.from({ length: 58 }, (_, i) => ({
+      ...record(`program-${i}`), name: `Course ${i}`, ...(i >= 30 ? { fields: { language: 'English' } } : {}),
+    }))
+    vi.mocked(getProgramFeedIndex).mockResolvedValue({ programs, revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: programs.length, schoolCount: 1, sourceCount: 1 } })
+    const query = (params = {}) => queryUnifiedPrograms(parseProgramCatalogFilters({ degree: 'bachelor', ...params }), today, data)
+    const first = await query()
+    expect(first).toMatchObject({ total: 30, partialTotal: 28, page: 1, partialPage: 1 })
+    const next = await query({ page: '2', partialPage: '2', revision: first.revision })
+    expect(next.items).toHaveLength(6)
+    expect(next.partialItems).toHaveLength(4)
+    expect(next.filters).toMatchObject({ page: 2, partialPage: 2 })
+    expect(next.items.some(item => first.items.some(other => JSON.stringify(item) === JSON.stringify(other)))).toBe(false)
+    const partialOnly = await query({ partialPage: '2' })
+    expect(partialOnly.items).toEqual(first.items)
+    expect(partialOnly.partialItems).toEqual(next.partialItems)
+    next.universityOptions.length = 0
+    next.items.length = 0
+    const again = await query({ page: '99999' })
+    expect(again.items).toHaveLength(6)
+    expect(again.universityOptions).toEqual(first.universityOptions)
+    expect(again.partialItems).toEqual(first.partialItems)
+    const stale = await query({ page: '2', partialPage: '2', revision: 'old' })
+    expect(stale).toEqual(first)
+    expect(await query({ page: '2', partialPage: '2', cursor: 'old' })).toEqual(first)
+    expect((await query({ institution: 'source-school' })).universityOptions.map(o => o.value)).toContain('source-school')
+    expect((await query({ q: 'course' })).universityOptions).toEqual(first.universityOptions)
   })
 
   it('reuses only the same immutable directory, feed array, revision and day', () => {

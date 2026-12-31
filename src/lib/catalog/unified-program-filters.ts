@@ -62,6 +62,24 @@ export function computeScholarshipLinkage(
 // Each immutable public projection gets fresh items when its inputs change.
 // Index the published text lazily. The index never contains a visitor's query.
 const searchDocuments = new WeakMap<CollectedProgramItem, { city: DataBundle['cities'][number] | undefined; text: string }>()
+const schoolNames = new WeakMap<CollectedProgramItem, string>()
+const disciplines = new WeakMap<CollectedProgramItem, string>()
+
+function schoolName(item: CollectedProgramItem) {
+  const cached = schoolNames.get(item)
+  if (cached !== undefined) return cached
+  const name = normalizeProgramIdentity(item.collected.schoolName)
+  if (Object.isFrozen(item)) schoolNames.set(item, name)
+  return name
+}
+
+function discipline(item: CollectedProgramItem) {
+  const cached = disciplines.get(item)
+  if (cached !== undefined) return cached
+  const field = classifyProgramField({ name: { en: item.collected.name }, degreeLevel: item.degree || 'other', discipline: 'other' })
+  if (Object.isFrozen(item)) disciplines.set(item, field)
+  return field
+}
 
 function searchDocument(item: CollectedProgramItem, city: DataBundle['cities'][number] | undefined) {
   const cached = searchDocuments.get(item)
@@ -82,31 +100,29 @@ export function matchesCollected(
   today: string,
   queryTokens: string[],
   linkage: ScholarshipLinkage | undefined,
+  activeRankingKeys = rankingFilterKeys.filter(key => Boolean(filters[key])),
 ) {
   const record = item.collected, university = item.university
   const city = university ? citiesById.get(university.cityId) : undefined
+  let unknown = Boolean(filters.degree && !item.degree || filters.language && !item.languages.length)
+  if (filters.degree && item.degree && item.degree !== filters.degree) return false
+  if (filters.language && item.languages.length && !(filters.language === 'Bilingual' ? item.languages.length > 1 : item.languages.includes(filters.language))) return false
+  if (filters.city && city?.id !== filters.city && city?.slug !== filters.city) return false
+  if (filters.institution && record.schoolId !== filters.institution && university?.id !== filters.institution
+    && university?.slug !== filters.institution && schoolName(item) !== filters.institution) return false
+  if (filters.scholarship && !linkage) return false
+  if (filters.discipline && discipline(item) !== filters.discipline) return false
   if (queryTokens.length) {
     const search = searchDocument(item, city)
     if (queryTokens.some(token => !search.includes(token))) return false
   }
-  let unknown = Boolean(filters.degree && !item.degree || filters.language && !item.languages.length)
-  if (filters.degree && item.degree && item.degree !== filters.degree) return false
-  if (filters.language && item.languages.length && !(filters.language === 'Bilingual' ? item.languages.length > 1 : item.languages.includes(filters.language))) return false
-  if (filters.discipline && classifyProgramField({ name: { en: record.name }, degreeLevel: item.degree || 'other', discipline: 'other' }) !== filters.discipline) return false
-  if (filters.institution && ![record.schoolId, normalizeProgramIdentity(record.schoolName), university?.id, university?.slug].includes(filters.institution)) return false
-  if (filters.city && ![city?.id, city?.slug].includes(filters.city)) return false
 
-  const activeRankingKeys = rankingFilterKeys.filter((key) => Boolean(filters[key]))
   if (activeRankingKeys.length > 0) {
     if (!university) {
       if (activeRankingKeys.some((key) => filters[key] !== 'unverified')) return false
     } else if (!matchesUniversityRankings(university, filters, today)) {
       return false
     }
-  }
-
-  if (filters.scholarship) {
-    if (!linkage) return false
   }
 
   if (filters.intake) {
@@ -119,7 +135,8 @@ export function matchesCollected(
   }
 
   if (filters.applicationState) {
-    const state = parseCollectedApplicationState(record.fields.deadline, today)
+    // The projection re-parses these fields when the admission day changes.
+    const state = item.sourceDeclared?.applicationState ?? parseCollectedApplicationState(record.fields.deadline, today)
     if (filters.applicationState === 'open' || filters.applicationState === 'dates-published') {
       if (state === 'closed') return false
       if (state === 'not-announced') unknown = true
@@ -134,10 +151,12 @@ export function matchesCollected(
     }
   }
 
-  const hasTuition = Boolean(record.fields.tuition?.trim()) && !/^(unknown|not provided|n\/a|not available)$/i.test(record.fields.tuition!.trim())
-  if (filters.tuition === 'known' && !hasTuition || filters.tuition === 'unknown' && hasTuition) return false
-  if (filters.tuition && !['known', 'unknown'].includes(filters.tuition)) {
-    const annualTuition = parseAnnualTuitionCny(record.fields.tuition)
+  if (filters.tuition === 'known' || filters.tuition === 'unknown') {
+    const raw = record.fields.tuition?.trim()
+    const hasTuition = Boolean(raw) && !/^(unknown|not provided|n\/a|not available)$/i.test(raw!)
+    if ((filters.tuition === 'known') !== hasTuition) return false
+  } else if (filters.tuition) {
+    const annualTuition = item.sourceDeclared ? item.sourceDeclared.annualTuitionCny : parseAnnualTuitionCny(record.fields.tuition)
     if (annualTuition === null) {
       unknown = true
     } else if (!matchesTuitionBand(annualTuition, filters.tuition)) {

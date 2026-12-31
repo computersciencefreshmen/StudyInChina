@@ -6,7 +6,7 @@ import {
   type DirectoryFieldRecord,
 } from '@/lib/data/discovery-state'
 import { classifyProgramField, normalizeProgramField, programSearchKeywords } from '@/lib/data/fields'
-import { matchesUniversityRankings, parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/lib/data/rankings'
+import { hasRankingFilters, matchesUniversityRankings, parseRankingFilters, rankingFilterKeys, type RankingFilters } from '@/lib/data/rankings'
 import { programWithdrawalReason } from '@/lib/program-publication-policy.mjs'
 import type {
   AdmissionCycle,
@@ -163,9 +163,39 @@ function searchable(value: unknown): string {
   return ''
 }
 
-function includesQuery(values: unknown[], query: string): boolean {
-  const normalized = query.trim().toLocaleLowerCase()
-  return !normalized || searchable(values).toLocaleLowerCase().includes(normalized)
+// Index only immutable public facts. Neither the query nor the visitor's
+// filter choices are retained. A replacement name invalidates the document.
+const searchDocuments = new WeakMap<Program, {
+  universityName: LocalizedText
+  cityName: LocalizedText | undefined
+  text: string
+}>()
+const programFields = new WeakMap<Program, ReturnType<typeof classifyProgramField>>()
+
+function searchDocument(program: Program, universityName: LocalizedText, cityName?: LocalizedText): string {
+  const cached = searchDocuments.get(program)
+  if (cached && cached.universityName === universityName && cached.cityName === cityName) return cached.text
+  const text = searchable([
+    program.name,
+    program.discipline,
+    programSearchKeywords(program),
+    program.teachingLanguages,
+    universityName,
+    cityName,
+  ]).toLocaleLowerCase()
+  if (Object.isFrozen(program) && Object.isFrozen(program.name) && Object.isFrozen(program.teachingLanguages)
+    && Object.isFrozen(universityName) && Object.isFrozen(cityName)) {
+    searchDocuments.set(program, { universityName, cityName, text })
+  }
+  return text
+}
+
+function programField(program: Program) {
+  const cached = programFields.get(program)
+  if (cached) return cached
+  const field = classifyProgramField(program)
+  if (Object.isFrozen(program) && Object.isFrozen(program.name)) programFields.set(program, field)
+  return field
 }
 
 function matchesApplicationState(
@@ -254,6 +284,40 @@ function allowsDirectoryField(program: Program, fieldPath: string, today: string
   return hasCurrentDirectoryField(program, fieldPath, today)
 }
 
+const cycleIndexes = new WeakMap<AdmissionCycle[], Map<string, AdmissionCycle[]>>()
+
+function indexCycles(cycles: AdmissionCycle[]) {
+  const cached = cycleIndexes.get(cycles)
+  if (cached) return cached
+  const index = new Map<string, AdmissionCycle[]>()
+  for (const cycle of cycles) {
+    const group = index.get(cycle.programId)
+    if (group) group.push(cycle)
+    else index.set(cycle.programId, [cycle])
+  }
+  if (Object.isFrozen(cycles) && cycles.every(Object.isFrozen)) cycleIndexes.set(cycles, index)
+  return index
+}
+
+function matchesCycle(
+  program: Program,
+  cycle: AdmissionCycle | undefined,
+  filters: ProgramCatalogFilters,
+  today: string,
+): boolean {
+  // Separate language tracks cannot supply one bilingual intake's facts.
+  if (filters.language && cycle?.teachingLanguage
+    && (filters.language === 'Bilingual' || cycle.teachingLanguage !== filters.language)) return false
+  if (filters.intake && cycle?.intake !== filters.intake) return false
+  if (filters.applicationState && !((program.status === 'verified'
+    || 'discovery' in program && hasCurrentDirectoryCycleDates(cycle, today))
+    && matchesApplicationState(cycle, filters.applicationState, today))) return false
+  if (filters.tuition && !((program.status === 'verified'
+    || 'discovery' in program && hasCurrentDirectoryTuition(cycle, today))
+    && matchesTuition(cycle, filters.tuition))) return false
+  return true
+}
+
 /**
  * Server-side catalogue query used by the web page today and designed to map
  * directly to the D1 list endpoint later. Only the returned page is handed to
@@ -265,64 +329,54 @@ export function selectProgramCatalogItems(
   today: string,
 ): ProgramCatalogItem[] {
   const universitiesById = new Map(data.universities.map((item) => [item.id, item]))
-  const citiesById = new Map(data.cities.map((item) => [item.id, item]))
-  const cyclesByProgram = new Map<string, AdmissionCycle[]>()
-  for (const cycle of data.admissionCycles) {
-    const cycles = cyclesByProgram.get(cycle.programId) || []
-    cycles.push(cycle)
-    cyclesByProgram.set(cycle.programId, cycles)
-  }
-
-  const matching = data.programs.flatMap((program): ProgramCatalogItem[] => {
-    if (
-      program.status === 'archived'
-      || program.lifecycleState === 'archived'
-      || program.lifecycleState === 'withdrawn'
-      || Boolean(programWithdrawalReason({
-        id: program.id,
-        name: program.name.en || program.name.zh || '',
-        schoolId: program.universityId,
-        provider: 'official',
-      }))
-    ) {
-      return []
+  if (hasRankingFilters(filters)) {
+    for (const [id, university] of universitiesById) {
+      if (!matchesUniversityRankings(university, filters, today)) universitiesById.delete(id)
     }
+  }
+  const query = filters.query.trim().toLocaleLowerCase()
+  const citiesById = filters.city || query ? new Map(data.cities.map((item) => [item.id, item])) : undefined
+  const cyclesByProgram = indexCycles(data.admissionCycles)
+  const filterCycles = filters.language || filters.intake || filters.applicationState || filters.tuition
+
+  const matching: ProgramCatalogItem[] = []
+  for (const program of data.programs) {
+    if (program.status === 'archived' || program.lifecycleState === 'archived' || program.lifecycleState === 'withdrawn') continue
+    if (filters.degree && program.degreeLevel !== filters.degree) continue
     const university = universitiesById.get(program.universityId)
-    if (!university) return []
-    const city = citiesById.get(university.cityId)
-    const programCycles = cyclesByProgram.get(program.id) || []
-    // Bilingual is a catalogue choice for both actual languages, not a cycle language.
-    // Separate Chinese/English tracks cannot supply one bilingual intake's facts.
-    const trackCycles = programCycles.filter(item => !filters.language || !item.teachingLanguage
-      || filters.language !== 'Bilingual' && item.teachingLanguage === filters.language)
-    const cycleFiltersMatch = (item: AdmissionCycle | undefined) => (!filters.intake || item?.intake === filters.intake)
-      && (!filters.applicationState || ((program.status === 'verified' || 'discovery' in program && hasCurrentDirectoryCycleDates(item, today)) && matchesApplicationState(item, filters.applicationState, today)))
-      && (!filters.tuition || ((program.status === 'verified' || 'discovery' in program && hasCurrentDirectoryTuition(item, today)) && matchesTuition(item, filters.tuition)))
-    const matchingCycles = trackCycles.filter(cycleFiltersMatch)
-    const cycle = selectAdmissionCycle(matchingCycles, program.id, today)
+    if (!university) continue
+    if (filters.institution && university.slug !== filters.institution && university.id !== filters.institution) continue
+    const city = citiesById?.get(university.cityId)
+    if (filters.city && city?.slug !== filters.city && city?.id !== filters.city) continue
+    if (filters.language) {
+      if (!allowsDirectoryField(program, 'teachingLanguages', today)) continue
+      const languages = program.teachingLanguages
+      if (filters.language === 'Bilingual'
+        ? !languages.includes('Chinese') || !languages.includes('English')
+        : !languages.includes(filters.language)) continue
+    }
+    if (programWithdrawalReason({
+      id: program.id,
+      name: program.name.en || program.name.zh || '',
+      schoolId: program.universityId,
+      provider: 'official',
+    })) continue
+    if (filters.discipline && (!allowsDirectoryField(program, 'discipline', today)
+      || programField(program) !== filters.discipline)) continue
+    if (query && !searchDocument(program, university.name, city?.name).includes(query)) continue
 
-    const matches = includesQuery([
-      program.name,
-      program.discipline,
-      programSearchKeywords(program),
-      program.teachingLanguages,
-      university.name,
-      city?.name,
-    ], filters.query)
-      && (!filters.degree || program.degreeLevel === filters.degree)
-      && (!filters.discipline || (allowsDirectoryField(program, 'discipline', today) && classifyProgramField(program) === filters.discipline))
-      && (!filters.language || (allowsDirectoryField(program, 'teachingLanguages', today)
-        && (filters.language === 'Bilingual'
-          ? ['Chinese', 'English'].every(language => program.teachingLanguages.includes(language))
-          : program.teachingLanguages.includes(filters.language))))
-      && (!filters.institution
-        || university.slug === filters.institution
-        || university.id === filters.institution)
-      && (!filters.city || city?.slug === filters.city || city?.id === filters.city)
-      && (matchingCycles.length > 0 || (!programCycles.length && cycleFiltersMatch(undefined)))
-
-    return matches && matchesUniversityRankings(university, filters, today) ? [{ program, university, cycle }] : []
-  })
+    const cycles = cyclesByProgram.get(program.id)
+    if (!cycles) {
+      if (!filterCycles || matchesCycle(program, undefined, filters, today)) {
+        matching.push({ program, university, cycle: undefined })
+      }
+      continue
+    }
+    const candidates = filterCycles ? cycles.filter(cycle => matchesCycle(program, cycle, filters, today)) : cycles
+    if (!candidates.length) continue
+    const cycle = candidates.length === 1 ? candidates[0] : selectAdmissionCycle(candidates, program.id, today)
+    matching.push({ program, university, cycle })
+  }
 
   return sortEntries(matching, filters.sort)
 }

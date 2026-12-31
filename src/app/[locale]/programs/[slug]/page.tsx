@@ -379,7 +379,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
             </a>}
           <LinkButton href={fitHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
           <FavoriteButton programId={program.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
-          <a className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a></>}
+          <a rel="nofollow" className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a></>}
         meta={<VerificationBadge collection="programs" recordId={program.id}
           status={badgeStatus}
           verifiedAt={program.verifiedAt}
@@ -588,7 +588,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
           </a>}
         <LinkButton href={fitHref} variant="ghost" size="medium">{matchNavCopy(locale).checkFit} →</LinkButton>
         <FavoriteButton programId={program.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
-        <a className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a>
+        <a rel="nofollow" className="text-link" href={programConsultationHref(locale, program.slug)}>{consultationLabels[locale]}</a>
       </>}
       meta={<VerificationBadge collection="programs" recordId={program.id}
         status={badgeStatus}
