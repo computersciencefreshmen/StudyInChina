@@ -59,6 +59,22 @@ export function computeScholarshipLinkage(
   return undefined
 }
 
+// Each immutable public projection gets fresh items when its inputs change.
+// Index the published text lazily. The index never contains a visitor's query.
+const searchDocuments = new WeakMap<CollectedProgramItem, { city: DataBundle['cities'][number] | undefined; text: string }>()
+
+function searchDocument(item: CollectedProgramItem, city: DataBundle['cities'][number] | undefined) {
+  const cached = searchDocuments.get(item)
+  if (cached && cached.city === city) return cached.text
+  const { collected: record, university } = item
+  const text = normalizeProgramIdentity([
+    record.name, findReviewedProgramTranslation(record.name, 'en'), record.schoolName, record.fields.degree,
+    record.fields.language, university?.name.en, university?.name.zh, city?.name.en, city?.name.zh,
+  ].filter(Boolean).join(' '))
+  if (Object.isFrozen(item)) searchDocuments.set(item, { city, text })
+  return text
+}
+
 export function matchesCollected(
   item: CollectedProgramItem,
   filters: ProgramCatalogFilters,
@@ -70,8 +86,7 @@ export function matchesCollected(
   const record = item.collected, university = item.university
   const city = university ? citiesById.get(university.cityId) : undefined
   if (queryTokens.length) {
-    const search = normalizeProgramIdentity([record.name, findReviewedProgramTranslation(record.name, 'en'), record.schoolName, record.fields.degree, record.fields.language,
-      university?.name.en, university?.name.zh, city?.name.en, city?.name.zh].filter(Boolean).join(' '))
+    const search = searchDocument(item, city)
     if (queryTokens.some(token => !search.includes(token))) return false
   }
   let unknown = Boolean(filters.degree && !item.degree || filters.language && !item.languages.length)

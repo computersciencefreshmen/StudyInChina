@@ -7,6 +7,7 @@ import { getProgramFeedIndex, getProgramFeedRecord } from '@/lib/program-feed'
 import { combineProgramRecords, queryUnifiedPrograms, resolveUnifiedProgram } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
 import * as sorting from '@/lib/catalog/unified-program-sorting'
+import * as format from '@/lib/data/format'
 import { CatalogRepositoryError, ProgramFeedTransportError } from '@/lib/catalog/types'
 
 vi.mock('@/lib/data/load', () => ({ getCatalogData: vi.fn() }))
@@ -25,6 +26,27 @@ function record(id = 'source-a'): ThirdPartyProgram {
 beforeEach(() => vi.resetAllMocks())
 
 describe('bounded unified programme projection', () => {
+  it('shares published search text across different queries until the source generation changes', async () => {
+    const data = freezeSnapshot(directory())
+    const feed = { programs: [record()], revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: 1, schoolCount: 1, sourceCount: 1 } }
+    const index = vi.mocked(getProgramFeedIndex).mockResolvedValue(feed)
+    const translation = vi.spyOn(format, 'findReviewedProgramTranslation')
+    const search = (q: string) => queryUnifiedPrograms(parseProgramCatalogFilters({ q }), today, data)
+    try {
+      expect((await search('HISTORY')).total).toBe(1)
+      const firstReads = translation.mock.calls.length
+      expect(firstReads).toBeGreaterThan(0)
+      expect((await search('biology')).total).toBe(0)
+      expect((await search('source university')).total).toBe(1)
+      expect(translation).toHaveBeenCalledTimes(firstReads)
+      index.mockResolvedValue({ ...feed, revision: 'b', programs: [{ ...record(), name: 'Biology' }] })
+      expect((await search('history')).total).toBe(0)
+      expect((await search('biology')).total).toBe(1)
+      expect(translation.mock.calls.length).toBeGreaterThan(firstReads)
+    } finally { translation.mockRestore() }
+  })
+
   it('reuses public pages by projection, isolates callers and drops pages on same-day feed updates', async () => {
     const data = freezeSnapshot(directory())
     const feed = { programs: [record()], revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
