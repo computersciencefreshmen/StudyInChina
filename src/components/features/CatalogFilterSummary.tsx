@@ -71,6 +71,7 @@ export function CatalogFilterSummary({
         <ul className={styles.chipList}>
           {activeFilters.map((filter) => <li key={filter.key}>
             <Link
+              prefetch={false}
               className={styles.chip}
               href={filter.href}
               aria-label={`${text.removeFilter}: ${filter.label}, ${filter.value}`}
@@ -79,7 +80,7 @@ export function CatalogFilterSummary({
             </Link>
           </li>)}
         </ul>
-        <Link className={styles.clear} href={clearAllHref}>{clearAllLabel}</Link>
+        <Link prefetch={false} className={styles.clear} href={clearAllHref}>{clearAllLabel}</Link>
       </div>
     ) : null}
   </section>

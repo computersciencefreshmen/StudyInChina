@@ -1,10 +1,10 @@
 // Shared by proxy and navigation. Keep this module independent of server data.
-const directories = ['programs', 'universities', 'scholarships', 'cities'] as const
-export type PublicSection = 'home' | typeof directories[number]
+const publicPages = ['programs', 'universities', 'scholarships', 'cities', 'contact'] as const
+export type PublicSection = 'home' | typeof publicPages[number]
 
 export function publicSection(segment: string): PublicSection | undefined {
   if (!segment) return 'home'
-  return directories.find(section => section === segment)
+  return publicPages.find(section => section === segment)
 }
 
 // During pre-render the router knows the rewrite destination. During hydration

@@ -15,7 +15,7 @@ describe('anonymous catalogue snapshots', () => {
 
   it.each([
     ['/en', 'home'], ['/zh/programs', 'programs'], ['/de/cities', 'cities'],
-    ['/fr/universities', 'universities'], ['/ru/scholarships', 'scholarships'],
+    ['/fr/universities', 'universities'], ['/ru/scholarships', 'scholarships'], ['/en/contact', 'contact'],
   ])('serves %s under the Shanghai date with the public navigation path', (path, section) => {
     vi.useFakeTimers().setSystemTime(new Date('2026-12-31T15:58:59Z'))
     const target = new URL(rewrite(path)!)
@@ -32,6 +32,7 @@ describe('anonymous catalogue snapshots', () => {
     expect(rewrite('/es/programs?_rsc=abc', { rsc: '1' })).toContain('/programs?_rsc=abc')
     for (const path of ['/en/programs?q=arts', '/zh/programs?page=2&_rsc=x', '/en/universities?city=beijing',
       '/en/cities?unknown=', '/fr/scholarships?cursor=previous', '/de/programs?utm_source=x',
+      '/en/contact?program=example', '/en/contact?plan=single', '/zh/contact?service=application-writing',
       '/en/match', '/en/pricing', '/en/favorites', '/en/notifications', '/en/programs/some-course']) {
       expect(rewrite(path)).toBeNull()
     }

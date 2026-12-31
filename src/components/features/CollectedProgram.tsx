@@ -178,7 +178,7 @@ export async function CollectedProgramDetail({ item, locale, today = getTodayDat
       <PageHero variant="compact" title={localizeProgramText(record.name, locale)} description={schoolName}
         eyebrow={[record.fields.degree, record.fields.language].filter(Boolean).join(' · ')}
         actions={<><LinkButton href={matchHref(item, locale)} variant="ghost" size="small">{matchNavCopy(locale).checkFit} →</LinkButton>
-          <Link className="text-link" href={item.university ? schoolBrowseHref(locale, item.university) : `/${locale}/programs`}>← {t.back}</Link></>} />
+          <Link prefetch={false} className="text-link" href={item.university ? schoolBrowseHref(locale, item.university) : `/${locale}/programs`}>← {t.back}</Link></>} />
       <aside role="status" className="notice" data-nosnippet="">
         <p>{detailUnavailable[locale]}</p>
         {official?.startsWith('https://') && <a data-growth-event="official_open" href={official} target="_blank" rel="noreferrer">
@@ -216,10 +216,10 @@ export async function CollectedProgramDetail({ item, locale, today = getTodayDat
       meta={<><Badge tone="blue">{t.collected}</Badge>{hasSourceDeclaredTiming ? <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge> : null}<span>{record.provider}</span></>}
       actions={<><FavoriteButton programId={record.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
         <LinkButton href={matchHref(item, locale)} variant="ghost" size="small">{matchNavCopy(locale).checkFit} →</LinkButton>
-        {item.university && <Link className="text-link" href={schoolBrowseHref(locale, item.university)}>
+        {item.university && <Link prefetch={false} className="text-link" href={schoolBrowseHref(locale, item.university)}>
           {localize(item.university.name, locale)} →
         </Link>}
-        <Link className="text-link" href={programConsultationHref(locale, record.id)}>{consultationLabels[locale]}</Link>
+        <Link prefetch={false} className="text-link" href={programConsultationHref(locale, record.id)}>{consultationLabels[locale]}</Link>
         <Link className="text-link" href={`/${locale}/programs`}>← {t.back}</Link></>} />
     <section className={`atlas-container atlas-section ${styles.workspace}`} data-program-detail data-source-status="source-collected">
       {notice && <aside className="notice" data-program-official-note>

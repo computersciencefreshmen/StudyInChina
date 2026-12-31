@@ -2,7 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
-const origin = 'https://studyinchina.vercel.app'
+// The legacy alias redirects HTML. Verify pages and APIs on the same public
+// origin so redirect rejection remains a meaningful publication check.
+const origin = 'https://studyinchinaatlas.com'
 const publicId = /^[a-z0-9][a-z0-9-]{0,199}$/
 const revisionId = /^[a-f0-9]{64}$/
 

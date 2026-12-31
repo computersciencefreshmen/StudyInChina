@@ -1,4 +1,13 @@
 import { realpathSync, statSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+// Only the bundled directory in a deployed production function is read-only.
+// Local runs, previews and caller-provided directories still detect writes.
+export function isBundledCatalog(directory: string): boolean {
+  return process.env.NODE_ENV === 'production' && process.env.VERCEL === '1'
+    && process.env.VERCEL_ENV === 'production'
+    && resolve(directory) === resolve(process.cwd(), 'content', 'data')
+}
 
 /** JSON-compatible snapshots only; freeze nested objects before sharing across requests. */
 export function freezeSnapshot<T>(value: T): T {
@@ -29,9 +38,11 @@ export function createFileSnapshotCache<T>(maximumEntries = 4) {
   const snapshots = new Map<string, { dependencies: Map<string, string>; value: T }>()
   const unchanged = (dependencies: Map<string, string>) =>
     [...dependencies].every(([path, state]) => fileState(path) === state)
-  return (key: string, load: (depend: (path: string) => void) => T): T => {
+  return (key: string, load: (depend: (path: string) => void) => T, readOnlyBundle = false): T => {
     const cached = snapshots.get(key)
-    if (cached && unchanged(cached.dependencies)) return cached.value
+    // Still verify every dependency during initialisation. Each deployment
+    // starts with new instances, so warm reads need no filesystem round trips.
+    if (cached && (readOnlyBundle || unchanged(cached.dependencies))) return cached.value
     snapshots.delete(key)
     for (let attempt = 0; attempt < 3; attempt++) {
       const dependencies = new Map<string, string>()

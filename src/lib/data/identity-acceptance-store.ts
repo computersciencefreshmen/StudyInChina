@@ -2,7 +2,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { canonicalIdentityJson, hasRequiredProgramNameScope, identityAcceptanceLedgerSchema, scopedNameReceiptMatches, type IdentityAcceptance } from './identity-acceptance'
-import { createFileSnapshotCache } from './file-snapshot'
+import { createFileSnapshotCache, isBundledCatalog } from './file-snapshot'
 
 const cachedLedger = createFileSnapshotCache<IdentityAcceptance[]>()
 
@@ -44,7 +44,7 @@ export function readIdentityAcceptances(dataDirectory = join(process.cwd(), 'con
       }
     }
     return entries
-    })
+    }, isBundledCatalog(dataDirectory))
   } catch (error) {
     if (options.strictProjection) throw error // Never turn a corrupt scoped review into unrestricted current names.
     return []

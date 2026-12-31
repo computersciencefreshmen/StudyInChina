@@ -20,6 +20,20 @@ function fixture() {
 }
 const verify = pages => verifyPublishedPrograms(feedRevision, path => pages[path], () => timestamp)
 
+test('reads every production page and API directly from the canonical host', async t => {
+  const pages = fixture()
+  const requests = t.mock.method(globalThis, 'fetch', async (input, options) => {
+    const url = new URL(input)
+    assert.equal(url.origin, 'https://studyinchinaatlas.com')
+    assert.equal(options.redirect, 'error')
+    const result = pages[url.pathname + url.search]
+    return typeof result === 'string' ? new Response(result) : Response.json(result)
+  })
+  const receipt = await verifyPublishedPrograms(feedRevision)
+  assert.equal(receipt.revision, revision)
+  assert.equal(requests.mock.callCount(), Object.keys(pages).length)
+})
+
 test('records an exact-version receipt for a linked major and university', async () => {
   assert.deepEqual(await verify(fixture()), {
     verifiedAt: timestamp, revision, feedRevision, publicPrograms: 8, sampledProgram: program, sampledSchool: school,

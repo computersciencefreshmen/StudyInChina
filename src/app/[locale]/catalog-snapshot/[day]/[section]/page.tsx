@@ -7,10 +7,11 @@ import * as programs from '../../../programs/page'
 import * as universities from '../../../universities/page'
 import * as scholarships from '../../../scholarships/page'
 import * as cities from '../../../cities/page'
+import * as contact from '../../../contact/page'
 
 // Only these anonymous, unfiltered renderers can participate. Reuse the page
 // and metadata logic with explicit empty filters, never request searchParams.
-const pages = { home, programs, universities, scholarships, cities } satisfies Record<PublicSection, unknown>
+const pages = { home, programs, universities, scholarships, cities, contact } satisfies Record<PublicSection, unknown>
 type Props = { params: Promise<{ locale: string; day: string; section: string }> }
 
 // Generate on first use. The proxy changes the key at Shanghai midnight even

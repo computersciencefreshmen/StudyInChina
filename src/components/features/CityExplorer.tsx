@@ -186,7 +186,7 @@ export function CityExplorer({
           ? <CityMapWorkspace cities={visibleCities} locale={locale} universityCounts={universityCounts} universities={universities} />
           : <ul className="city-directory">
               {visibleCities.map((city) => <li key={city.id}>
-                <Link href={`/${locale}/cities/${city.slug}`}>
+                <Link prefetch={false} href={`/${locale}/cities/${city.slug}`}>
                   <span className="city-directory__place">
                     <strong>{localize(city.name, locale)}</strong>
                     <small>{localize(city.province, locale)} · {city.region ? labels[city.region] : messages.common.unknown}</small>

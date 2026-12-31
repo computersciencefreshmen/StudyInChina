@@ -23,6 +23,7 @@ function publicPage(request: NextRequest, locale: string) {
   if (!section || !['GET', 'HEAD'].includes(request.method)
     || isContentPreviewEnabled(process.env)
     || request.headers.has('authorization') || request.headers.has('next-action')
+    || request.headers.has('x-vercel-protection-bypass')
     || request.cookies.has('__prerender_bypass') || request.cookies.has('__next_preview_data')
     || request.cookies.has('__Host-studyin-student-session') || request.cookies.has('studyin-student-session')) {
     return NextResponse.next()
@@ -133,4 +134,19 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url)
 }
 
-export const config = { matcher: ['/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\..*).*)'] }
+// Localized pages without a rewrite or programme lifecycle check can go
+// directly to Next. Keep the legacy host redirect for every original page.
+// Next requires literal matchers so it can compile them at build time.
+export const config = {
+  matcher: [
+    '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*|(?:en|zh|ru|fr|es|de)/(?!programs(?:/|$)|catalog-snapshot(?:/|$)|(?:cities|universities|scholarships|contact)/?$).+).*)',
+    {
+      source: '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*).*)',
+      has: [{ type: 'host', value: 'studyinchina\\.vercel\\.app' }],
+    },
+    {
+      source: '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*).*)',
+      has: [{ type: 'header', key: 'x-forwarded-host', value: 'studyinchina\\.vercel\\.app' }],
+    },
+  ],
+}

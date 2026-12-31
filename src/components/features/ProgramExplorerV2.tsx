@@ -241,6 +241,7 @@ export function ProgramExplorerV2({
       <span>{messages.programs.statusFilter}</span>
       {(['', 'open', 'upcoming'] as const).map((state) => (
         <Link
+          prefetch={false}
           key={state}
           href={statusHref(state)}
           aria-current={filters.applicationState === state ? 'page' : undefined}
@@ -250,24 +251,28 @@ export function ProgramExplorerV2({
         </Link>
       ))}
       <Link
+        prefetch={false}
         href={presetHref({ language: filters.language === 'English' ? '' : 'English' })}
         className={`${styles.quickFilter} ${filters.language === 'English' ? styles.isActive : ''}`}
       >
         {presetLabels.english}
       </Link>
       <Link
+        prefetch={false}
         href={presetHref({ language: filters.language === 'Chinese' ? '' : 'Chinese' })}
         className={`${styles.quickFilter} ${filters.language === 'Chinese' ? styles.isActive : ''}`}
       >
         {presetLabels.chinese}
       </Link>
       <Link
+        prefetch={false}
         href={presetHref({ tuition: filters.tuition === 'under-20000' ? '' : 'under-20000' })}
         className={`${styles.quickFilter} ${filters.tuition === 'under-20000' ? styles.isActive : ''}`}
       >
         {presetLabels.budget}
       </Link>
       <Link
+        prefetch={false}
         href={presetHref({ scholarship: filters.scholarship === 'linked' ? '' : 'linked' })}
         className={`${styles.quickFilter} ${filters.scholarship === 'linked' ? styles.isActive : ''}`}
       >
@@ -500,7 +505,7 @@ export function ProgramExplorerV2({
                 <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
                   {messages.common.viewDetails}
                 </LinkButton>
-                <Link className="text-link" href={programConsultationHref(locale, slug)}>
+                <Link prefetch={false} className="text-link" href={programConsultationHref(locale, slug)}>
                   {consultationLabels[locale]}
                 </Link>
               </div>
@@ -538,7 +543,7 @@ export function ProgramExplorerV2({
               <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
                 {messages.common.viewDetails}
               </LinkButton>
-              <Link className="text-link" href={programConsultationHref(locale, slug)}>
+              <Link prefetch={false} className="text-link" href={programConsultationHref(locale, slug)}>
                 {consultationLabels[locale]}
               </Link>
             </div>

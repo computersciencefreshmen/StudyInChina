@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bundleSchema } from './schema'
 import type { DataBundle } from './types'
-import { createFileSnapshotCache } from './file-snapshot'
+import { createFileSnapshotCache, isBundledCatalog } from './file-snapshot'
 
 const cachedBundle = createFileSnapshotCache<DataBundle>()
 const files = { sources: 'sources', cities: 'cities', universities: 'universities', programs: 'programs',
@@ -16,5 +16,5 @@ export function readValidatedCatalogBundle(directory = join(process.cwd(), 'cont
       depend(file)
       return [collection, JSON.parse(readFileSync(file, 'utf8'))]
     }),
-  )))
+  )), isBundledCatalog(directory))
 }

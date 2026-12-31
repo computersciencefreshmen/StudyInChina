@@ -104,7 +104,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <span aria-hidden="true">　·　</span>
         <Link href={casesHref(locale)}>{caseNav[locale]} ↗</Link>
       </header>
-      <div className={`${styles.guideGrid} ${styles.guideGridFour}`}>{quickStarts.cards.map((card, index) => <Link className={styles.guideCard} href={`/${locale}/${card.href}`} key={card.href}><span className={styles.guideNumber}>0{index + 1}</span><h3>{card.title}</h3><p>{card.description}</p><span>{card.cta}<span aria-hidden="true">↗</span></span></Link>)}</div>
+      <div className={`${styles.guideGrid} ${styles.guideGridFour}`}>{quickStarts.cards.map((card, index) => <Link prefetch={false} className={styles.guideCard} href={`/${locale}/${card.href}`} key={card.href}><span className={styles.guideNumber}>0{index + 1}</span><h3>{card.title}</h3><p>{card.description}</p><span>{card.cta}<span aria-hidden="true">↗</span></span></Link>)}</div>
     </section>
 
     <section className={styles.section} aria-label={valueStrip.title}>
@@ -126,7 +126,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
     <section className={styles.section} aria-labelledby="study-fields-title">
       <header className={styles.sectionHeading}><span className={styles.eyebrow}>{messages.nav.programs}</span><h2 id="study-fields-title">{messages.home.disciplines}</h2></header>
-      {programs.total ? <div className={styles.fieldGrid}>{fields.map(({ key, label, description }) => <Link className={styles.field} href={`/${locale}/programs?discipline=${key}`} key={key}><b>{label}</b><small>{description}</small><span data-field-program-count={fieldCounts[key]}>{fieldCounts[key].toLocaleString(locale)} {messages.nav.programs}<span aria-hidden="true">↗</span></span></Link>)}</div> : <div className="notice" data-testid="program-publication-note">{messages.home.programVerificationNote}</div>}
+      {programs.total ? <div className={styles.fieldGrid}>{fields.map(({ key, label, description }) => <Link prefetch={false} className={styles.field} href={`/${locale}/programs?discipline=${key}`} key={key}><b>{label}</b><small>{description}</small><span data-field-program-count={fieldCounts[key]}>{fieldCounts[key].toLocaleString(locale)} {messages.nav.programs}<span aria-hidden="true">↗</span></span></Link>)}</div> : <div className="notice" data-testid="program-publication-note">{messages.home.programVerificationNote}</div>}
     </section>
 
     <section className={styles.section} aria-labelledby="student-cities-title">
@@ -136,7 +136,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
     <section className={styles.section} aria-labelledby="application-guides-title">
       <header className={styles.sectionHeading}><span className={styles.eyebrow}>{messages.nav.guides}</span><h2 id="application-guides-title">{messages.home.guideTitle}</h2><p>{messages.guide.intro}</p><Link href={`/${locale}/guides`}>{messages.common.explore} ↗</Link></header>
-      <div className={styles.guideGrid}>{guides.slice(0, 3).map((guide, index) => <Link className={styles.guideCard} href={`/${locale}/guides/${guide.slug}`} key={guide.slug}><span className={styles.guideNumber}>0{index + 1}</span><h3>{localize(guide.title, locale)}</h3><p>{localize(guide.summary, locale)}</p><span>{messages.common.viewDetails}<span aria-hidden="true">↗</span></span></Link>)}</div>
+      <div className={styles.guideGrid}>{guides.slice(0, 3).map((guide, index) => <Link prefetch={false} className={styles.guideCard} href={`/${locale}/guides/${guide.slug}`} key={guide.slug}><span className={styles.guideNumber}>0{index + 1}</span><h3>{localize(guide.title, locale)}</h3><p>{localize(guide.summary, locale)}</p><span>{messages.common.viewDetails}<span aria-hidden="true">↗</span></span></Link>)}</div>
     </section>
   </div>
 }

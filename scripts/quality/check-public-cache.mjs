@@ -45,7 +45,7 @@ async function privateResponse(path, options, status) {
 }
 
 try {
-  for (const path of ['/en', '/en/about', '/en/programs', '/zh/programs', '/ru/cities', '/fr/universities', '/es/scholarships', '/de/programs']) {
+  for (const path of ['/en', '/en/about', '/en/contact', '/en/programs', '/zh/programs', '/ru/cities', '/fr/universities', '/es/scholarships', '/de/programs']) {
     const first = await read(path)
     let second = await read(path)
     // A previous run can have left a stale entry revalidating in the background.
@@ -71,6 +71,7 @@ try {
   assert.match(filtered, /name="robots" content="noindex/)
   assert.match(filtered, /href="\/en\/match\?degree=master"/)
   await privateResponse('/en/programs?page=2')
+  await privateResponse('/en/contact?plan=single')
   await privateResponse('/en/programs?degree=master&_rsc=probe', { headers: { rsc: '1' } })
   await privateResponse('/en/programs', { headers: { cookie: '__Host-studyin-student-session=test' } })
   await privateResponse('/en', { headers: { authorization: 'Bearer test' } })

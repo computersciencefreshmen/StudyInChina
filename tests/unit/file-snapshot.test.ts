@@ -2,11 +2,44 @@ import { mkdtempSync, writeFileSync, rmSync, renameSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { createFileSnapshotCache } from '@/lib/data/file-snapshot'
+import { createFileSnapshotCache, isBundledCatalog } from '@/lib/data/file-snapshot'
 
 const roots: string[] = []
+afterEach(() => vi.unstubAllEnvs())
 afterEach(() => { roots.splice(0).forEach(root => rmSync(root, { recursive: true, force: true })) })
 function fixture() { const root = mkdtempSync(join(tmpdir(), 'study-cache-')); roots.push(root); return join(root, 'data.json') }
+
+it('restricts warm filesystem bypass to deployed, read-only catalogue files', () => {
+  const directory = join(process.cwd(), 'content', 'data')
+  vi.stubEnv('NODE_ENV', 'production')
+  vi.stubEnv('VERCEL', '1')
+  vi.stubEnv('VERCEL_ENV', 'production')
+  expect(isBundledCatalog(directory)).toBe(true)
+  expect(isBundledCatalog(tmpdir())).toBe(false)
+  vi.stubEnv('VERCEL_ENV', 'preview')
+  expect(isBundledCatalog(directory)).toBe(false)
+  vi.stubEnv('VERCEL_ENV', 'production')
+  vi.stubEnv('VERCEL', '')
+  expect(isBundledCatalog(directory)).toBe(false)
+})
+
+it('validates a read-only bundle at startup and cannot reuse it across deployments', () => {
+  const file = fixture()
+  const firstDeployment = createFileSnapshotCache<string>()
+  const load = vi.fn((depend: (path: string) => void) => {
+    depend(file)
+    return 'checked'
+  })
+  writeFileSync(file, 'first generation')
+  expect(() => firstDeployment('files', () => { throw Error('invalid') }, true)).toThrow('invalid')
+  expect(firstDeployment('files', load, true)).toBe('checked')
+  writeFileSync(file, 'second')
+  firstDeployment('files', load, true)
+  expect(load).toHaveBeenCalledTimes(1)
+  const nextDeployment = createFileSnapshotCache<string>()
+  nextDeployment('files', load, true)
+  expect(load).toHaveBeenCalledTimes(2)
+})
 
 it('reuses a deeply immutable snapshot and invalidates on same-size atomic writes and missing-file creation', () => {
   const file = fixture(), receipt = file + '.receipt', cache = createFileSnapshotCache<{ nested: { value: string } }>()

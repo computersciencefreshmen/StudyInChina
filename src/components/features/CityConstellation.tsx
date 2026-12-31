@@ -71,6 +71,7 @@ export function CityConstellation({
           : `${universityCount} ${messages.nav.universities}`
 
         return <Link
+          prefetch={false}
           aria-label={universityLabel ? `${cityName}: ${universityLabel}` : cityName}
           className="city-marker"
           href={`/${locale}/cities/${city.slug}`}

@@ -88,6 +88,7 @@ export function LinkButton({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={cx(
         'atlas-button',
         `atlas-button--${variant}`,

@@ -157,7 +157,7 @@ export function ScholarshipCard({ scholarship, locale, messages, today }: { scho
       <LinkButton href={`/${locale}/scholarships/${scholarship.slug}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
       {officialActionHref ? <a className="atlas-button atlas-button--secondary atlas-button--small" href={officialActionHref} data-growth-event="official_open" target="_blank" rel="noreferrer">
         {!referenceOnly && scholarship.status === 'verified' ? decisionCopy.officialApplicationRoute : messages.common.officialSource} ↗
-      </a> : <Link className="text-link" href={`/${locale}/collections/csc-2027-deadlines#deadline-alert`}>{alertCtaLabel[locale]} →</Link>}
+      </a> : <Link prefetch={false} className="text-link" href={`/${locale}/collections/csc-2027-deadlines#deadline-alert`}>{alertCtaLabel[locale]} →</Link>}
     </div>
     <div className={styles.footer}>
       {referenceOnly ? <Badge tone="neutral">{scholarshipReferenceLabel[locale]}</Badge> :

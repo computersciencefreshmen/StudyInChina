@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { connection } from 'next/server'
+import { cache } from 'react'
 import { ApplicationSummaryCard } from '@/components/features/ApplicationSummaryCard'
 import { DeadlineAlertCapture } from '@/components/features/DeadlineAlertCapture'
 import { DiscoveryNotice } from '@/components/features/DiscoveryNotice'
@@ -42,7 +43,7 @@ async function loadScholarshipBundle(today: string): Promise<DataBundle> {
   return dataLoad.getCatalogData()
 }
 
-async function scholarshipDetail(slug: string, today: string) {
+const scholarshipDetail = cache(async (slug: string, today: string) => {
   const data = await loadScholarshipBundle(today)
   const catalog = getMergedCatalogScholarships(data.scholarships)
   const item = catalog.find(entry => entry.slug === slug)
@@ -59,7 +60,7 @@ async function scholarshipDetail(slug: string, today: string) {
     ...item, status: 'stale' as const, deadline: null, applicationUrl: null, summary: null, eligibility: [],
     coverage: { tuition: 'unknown' as const, accommodation: 'unknown' as const, insurance: 'unknown' as const, stipendCnyPerMonth: null },
   } }
-}
+})
 
 export async function generateMetadata({
   params,

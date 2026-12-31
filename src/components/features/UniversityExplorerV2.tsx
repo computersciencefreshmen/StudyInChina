@@ -248,13 +248,13 @@ export function UniversityExplorerV2({
             <dl className="record-facts">
               <div><dt>{messages.universities.programs}</dt><dd data-program-count={programCount}>
                 {programCount > 0
-                  ? <Link href={`/${locale}/programs?institution=${encodeURIComponent(institution.slug)}`}>{programCount}</Link>
+                  ? <Link prefetch={false} href={`/${locale}/programs?institution=${encodeURIComponent(institution.slug)}`}>{programCount}</Link>
                   : <span data-testid="university-program-information-pending">{text.programsPending}</span>}
               </dd></div>
               <div><dt>{messages.universities.funding}</dt><dd data-scholarship-count={scholarshipCount}>
                 {scholarshipCount > 0
-                  ? <Link href={`/${locale}/scholarships?institution=${encodeURIComponent(institution.slug)}`}>{scholarshipCount}</Link>
-                  : <Link href={`/${locale}/collections/csc-2027-deadlines`}>{cscRoutesLabel[locale]}</Link>}
+                  ? <Link prefetch={false} href={`/${locale}/scholarships?institution=${encodeURIComponent(institution.slug)}`}>{scholarshipCount}</Link>
+                  : <Link prefetch={false} href={`/${locale}/collections/csc-2027-deadlines`}>{cscRoutesLabel[locale]}</Link>}
               </dd></div>
             </dl>
             <div className="record-card__actions">
