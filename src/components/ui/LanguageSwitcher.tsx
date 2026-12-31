@@ -44,6 +44,7 @@ export function LanguageSwitcher({
         {languages.map((language) => (
           <li key={language.code}>
             <Link
+              prefetch={false}
               href={language.href}
               hrefLang={language.code}
               lang={language.code}

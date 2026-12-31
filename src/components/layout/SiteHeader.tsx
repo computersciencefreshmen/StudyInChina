@@ -15,7 +15,7 @@ export interface HeaderNavItem {
 export interface SiteHeaderProps {
   locale: string
   navItems: HeaderNavItem[]
-  languages: LanguageOption[]
+  languages: LanguageOption[] | ((compact: boolean, label: string) => ReactNode)
   homeHref?: string
   brandName?: string
   brandTagline?: string
@@ -40,6 +40,7 @@ function Navigation({ items, label, mobile = false }: {
         {items.map((item) => (
           <li key={`${item.href}-${item.label}`}>
             <Link
+              prefetch={false}
               href={item.href}
               aria-current={item.active ? 'page' : undefined}
               className={cx(item.active && 'is-active')}
@@ -70,13 +71,16 @@ export function SiteHeader({
   actions,
   className,
 }: SiteHeaderProps) {
+  const languageMenu = (compact: boolean) => typeof languages === 'function'
+    ? languages(compact, languageLabel)
+    : <LanguageSwitcher languages={languages} label={languageLabel} compact={compact} />
   return (
     <>
       <a className="atlas-skip-link" href={`#${mainContentId}`}>{skipLinkLabel}</a>
       <header className={cx('atlas-site-header', className)} lang={locale}>
         <div className="atlas-site-header__rule" aria-hidden="true" />
         <div className="atlas-container atlas-site-header__inner">
-          <Link className="atlas-site-header__brand" href={homeHref} aria-label={brandName}>
+          <Link prefetch={false} className="atlas-site-header__brand" href={homeHref} aria-label={brandName}>
             <span className="atlas-site-header__seal" aria-hidden="true">{brandMark}</span>
             <span className="atlas-site-header__brand-copy">
               <strong>{brandName}</strong>
@@ -87,7 +91,7 @@ export function SiteHeader({
           <Navigation items={navItems} label={navLabel} />
 
           <div className="atlas-site-header__tools">
-            <LanguageSwitcher languages={languages} label={languageLabel} compact />
+            {languageMenu(true)}
             {actions ? <div className="atlas-site-header__actions">{actions}</div> : null}
           </div>
 
@@ -103,7 +107,7 @@ export function SiteHeader({
             <div className="atlas-site-header__mobile-panel">
               <Navigation items={navItems} label={navLabel} mobile />
               <div className="atlas-site-header__mobile-footer">
-                <LanguageSwitcher languages={languages} label={languageLabel} />
+                {languageMenu(false)}
                 {actions ? <div className="atlas-site-header__mobile-actions">{actions}</div> : null}
               </div>
             </div>

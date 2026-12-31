@@ -88,6 +88,7 @@ export function MobileBottomNav({ locale }: { locale: LaunchLocale }) {
           : pathname === tab.href || pathname.startsWith(`${tab.href}/`)
         return (
           <Link
+            prefetch={false}
             key={tab.id}
             href={tab.href}
             aria-current={isActive ? 'page' : undefined}

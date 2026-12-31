@@ -220,7 +220,7 @@ export async function CollectedProgramDetail({ item, locale, today = getTodayDat
           {localize(item.university.name, locale)} →
         </Link>}
         <Link prefetch={false} className="text-link" href={programConsultationHref(locale, record.id)}>{consultationLabels[locale]}</Link>
-        <Link className="text-link" href={`/${locale}/programs`}>← {t.back}</Link></>} />
+        <Link prefetch={false} className="text-link" href={`/${locale}/programs`}>← {t.back}</Link></>} />
     <section className={`atlas-container atlas-section ${styles.workspace}`} data-program-detail data-source-status="source-collected">
       {notice && <aside className="notice" data-program-official-note>
         <strong>{notice.title}</strong>

@@ -21,11 +21,11 @@ test('one Programs catalogue shows collected records, canonical details and sour
   expect(captured).toBeTruthy()
   expect(captured.official).toBe(false)
   expect(captured.admissionYear).toBeNull()
-  await page.goto('/zh/programs', { waitUntil: 'networkidle' })
+  await page.goto('/zh/programs', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[data-program-preview]')).toHaveCount(result.data.length)
   await expect(page.getByTestId('imported-program-directory-link')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: '第三方项目目录', exact: true })).toHaveCount(0)
-  await page.goto(`/zh/programs/${captured.slug}`, { waitUntil: 'networkidle' })
+  await page.goto(`/zh/programs/${captured.slug}`, { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(captured.name)
   await expect(page.getByRole('link', { name: '来源页面', exact: false }).first()).toHaveAttribute('href', captured.sourceUrl)
   const detailed = (await (await request.get(`/api/v1/programs/${captured.slug}?view=all`)).json()).data
@@ -35,8 +35,16 @@ test('one Programs catalogue shows collected records, canonical details and sour
     else await expect(heading).toHaveCount(0)
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
-  await page.goto(`/zh/programs/imported/${captured.id}`, { waitUntil: 'networkidle' })
+  // Verify the permanent redirect and the rendered destination explicitly.
+  // Background requests on the destination do not determine redirect success.
+  const legacy = `/zh/programs/imported/${captured.id}`
+  const redirect = await request.get(legacy, { maxRedirects: 0 })
+  expect(redirect.status()).toBe(308)
+  expect(new URL(redirect.headers().location, redirect.url()).href).toBe(new URL(`/zh/programs/${captured.slug}`, redirect.url()).href)
+  await page.goto(legacy, { waitUntil: 'domcontentloaded' })
   await expect(page).toHaveURL(new RegExp(`/zh/programs/${captured.slug}$`))
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(captured.name)
+  await expect(page.getByRole('link', { name: '来源页面', exact: false }).first()).toHaveAttribute('href', captured.sourceUrl)
   const links = (await (await request.get('/api/v1/imported-programs?view=links&provider=sicas')).json()).items
   expect((await request.get(`/en/programs/${links[0].id}`)).status()).toBe(404)
   expect((await request.get(`/en/programs/imported/${links[0].id}`)).status()).toBe(404)

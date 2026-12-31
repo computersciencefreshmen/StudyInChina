@@ -39,6 +39,7 @@ export interface SiteFooterProps {
 function FooterAnchor({ link }: { link: FooterLink }) {
   return (
     <Link
+      prefetch={false}
       href={link.href}
       target={link.external ? '_blank' : undefined}
       rel={link.external ? 'noreferrer' : undefined}
@@ -74,7 +75,7 @@ export function SiteFooter({
       </div>
       <div className="atlas-container atlas-footer__grid">
         <div className="atlas-footer__intro">
-          <Link className="atlas-footer__brand" href={homeHref}>
+          <Link prefetch={false} className="atlas-footer__brand" href={homeHref}>
             <span className="atlas-footer__seal" aria-hidden="true">{brandMark}</span>
             <strong>{brandName}</strong>
           </Link>

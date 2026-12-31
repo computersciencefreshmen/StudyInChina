@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { visibleCatalogPath } from '@/lib/catalog/public-routes'
 import { SiteHeader } from '@/components/layout'
+import { LanguageSwitcher, type LanguageOption } from '@/components/ui/LanguageSwitcher'
 import { CraftBrandMark } from '@/components/ui/CraftBrandMark'
 import { useFavorites } from '@/components/features/useFavorites'
 import { cx } from '@/components/ui/cx'
@@ -24,6 +25,7 @@ function ShortlistLink({ href, label, active }: { href: string; label: string; a
 
   return (
     <Link
+      prefetch={false}
       className={cx('atlas-site-header__shortlist', active && 'is-active')}
       data-header-action="saved"
       href={href}
@@ -42,6 +44,7 @@ function MatchLink({ locale, active }: { locale: LaunchLocale; active: boolean }
   const nav = matchNavCopy(locale)
   return (
     <Link
+      prefetch={false}
       className={cx('atlas-site-header__shortlist', active && 'is-active')}
       data-header-action="match"
       href={`/${locale}/match`}
@@ -59,22 +62,31 @@ function NotificationLink({ locale, active }: { locale: LaunchLocale; active: bo
   const { follows, events, readIds, now, ready } = useSiteNotifications()
   const navLabel = getSiteNotificationCopy(locale).nav
   const count = ready ? followedSiteUpdates(follows, events).filter(event => event.publishedAt >= now - 30 * 86_400_000 && !readIds.includes(event.eventId)).length : 0
-  return <Link className={cx('atlas-site-header__shortlist', active && 'is-active')} data-header-action="updates" href={`/${locale}/notifications`} title={count > 0 ? `${navLabel} (${count})` : navLabel} aria-label={count > 0 ? `${navLabel} (${count})` : navLabel} aria-current={active ? 'page' : undefined}>
+  return <Link prefetch={false} className={cx('atlas-site-header__shortlist', active && 'is-active')} data-header-action="updates" href={`/${locale}/notifications`} title={count > 0 ? `${navLabel} (${count})` : navLabel} aria-label={count > 0 ? `${navLabel} (${count})` : navLabel} aria-current={active ? 'page' : undefined}>
     <span aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
     <span>{navLabel}</span>{count > 0 ? <strong aria-label={`${count}`}>{count}</strong> : null}
   </Link>
 }
 
+// Only language links depend on the query. Keep the rest of the header
+// mounted when Next hydrates a prerendered page with the actual URL.
+function QueryAwareLanguages({ options, compact, label }: {
+  options: (params: URLSearchParams) => LanguageOption[]
+  compact: boolean
+  label: string
+}) {
+  const params = useSearchParams()
+  return <LanguageSwitcher languages={options(params)} compact={compact} label={label} />
+}
+
 function HeaderContent({
   locale,
   pathname,
-  searchParams,
   signedIn,
   onOpenAccount,
 }: {
   locale: LaunchLocale
   pathname: string
-  searchParams: URLSearchParams
   signedIn: boolean
   onOpenAccount: () => void
 }) {
@@ -96,6 +108,12 @@ function HeaderContent({
   })
   const showsCatalogData = ['universities', 'programs', 'scholarships', 'cities']
     .includes(routeSegment || '')
+  const options = (params: URLSearchParams) => availableLanguages.map(code => ({
+    code,
+    label: localeNames[code],
+    href: localizeNavigationHref(pathname, params, code),
+    active: code === locale,
+  }))
 
   return <>
     <SiteHeader
@@ -113,12 +131,11 @@ function HeaderContent({
         href: segment ? `/${locale}/${segment}` : `/${locale}`,
         active: segment ? pathname.startsWith(`/${locale}/${segment}`) : pathname === `/${locale}`,
       }))}
-      languages={availableLanguages.map((code) => ({
-        code,
-        label: localeNames[code],
-        href: localizeNavigationHref(pathname, searchParams, code),
-        active: code === locale,
-      }))}
+      languages={(compact, label) => (
+        <Suspense fallback={<LanguageSwitcher languages={options(new URLSearchParams())} compact={compact} label={label} />}>
+          <QueryAwareLanguages options={options} compact={compact} label={label} />
+        </Suspense>
+      )}
       actions={
         <>
           <MatchLink locale={locale} active={pathname.startsWith(`/${locale}/match`)} />
@@ -135,29 +152,6 @@ function HeaderContent({
       </div>
     ) : null}
   </>
-}
-
-function QueryAwareHeader({
-  locale,
-  pathname,
-  signedIn,
-  onOpenAccount,
-}: {
-  locale: LaunchLocale
-  pathname: string
-  signedIn: boolean
-  onOpenAccount: () => void
-}) {
-  const searchParams = useSearchParams()
-  return (
-    <HeaderContent
-      locale={locale}
-      pathname={pathname}
-      searchParams={new URLSearchParams(searchParams.toString())}
-      signedIn={signedIn}
-      onOpenAccount={onOpenAccount}
-    />
-  )
 }
 
 export function AppHeader({ locale }: { locale: LaunchLocale }) {
@@ -204,24 +198,12 @@ export function AppHeader({ locale }: { locale: LaunchLocale }) {
 
   return (
     <>
-      <Suspense
-        fallback={
-          <HeaderContent
-            locale={locale}
-            pathname={pathname}
-            searchParams={new URLSearchParams()}
-            signedIn={signedIn}
-            onOpenAccount={handleOpenAccount}
-          />
-        }
-      >
-        <QueryAwareHeader
-          locale={locale}
-          pathname={pathname}
-          signedIn={signedIn}
-          onOpenAccount={handleOpenAccount}
-        />
-      </Suspense>
+      <HeaderContent
+        locale={locale}
+        pathname={pathname}
+        signedIn={signedIn}
+        onOpenAccount={handleOpenAccount}
+      />
       <HeaderAccountModal
         open={accountModalOpen}
         locale={locale}
