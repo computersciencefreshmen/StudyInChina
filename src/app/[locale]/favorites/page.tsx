@@ -5,6 +5,8 @@ import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { getMessages } from '@/i18n/messages'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
+export const dynamic = 'force-dynamic'
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params).locale) || 'en'
   const messages = getMessages(locale)

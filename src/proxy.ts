@@ -8,6 +8,38 @@ import {
   pathnameLocale,
 } from './i18n/config'
 import { resolveProgramRouteLifecycle } from './lib/program-lifecycle-redirects'
+import { publicSection } from './lib/catalog/public-routes'
+import { getTodayDate } from './lib/data/freshness'
+import { isContentPreviewEnabled } from './lib/data/preview'
+
+function publicPage(request: NextRequest, locale: string) {
+  const url = request.nextUrl
+  const segment = url.pathname.slice(locale.length + 1).replace(/^\//, '')
+  // Visitors cannot select an old calendar date or create arbitrary ISR keys.
+  if (segment === 'catalog-snapshot' || segment.startsWith('catalog-snapshot/')) {
+    return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
+  }
+  const section = publicSection(segment)
+  if (!section || !['GET', 'HEAD'].includes(request.method)
+    || isContentPreviewEnabled(process.env)
+    || request.headers.has('authorization') || request.headers.has('next-action')
+    || request.cookies.has('__prerender_bypass') || request.cookies.has('__next_preview_data')
+    || request.cookies.has('__Host-studyin-student-session') || request.cookies.has('studyin-student-session')) {
+    return NextResponse.next()
+  }
+  // A real query needs the original renderer for sorting, pagination and SEO.
+  // _rsc is a Next.js navigation transport parameter, never a directory filter.
+  for (const key of url.searchParams.keys()) {
+    if (key !== '_rsc') return NextResponse.next()
+  }
+  const now = new Date()
+  const day = getTodayDate(now)
+  // Do not start an ISR render in the final minute of the admission day.
+  if (getTodayDate(new Date(now.getTime() + 60_000)) !== day) return NextResponse.next()
+  const destination = url.clone()
+  destination.pathname = `/${locale}/catalog-snapshot/${day}/${section}`
+  return NextResponse.rewrite(destination)
+}
 
 function preferredLocale(request: NextRequest) {
   const saved = request.cookies.get('studycn-locale')?.value
@@ -87,7 +119,7 @@ export function proxy(request: NextRequest) {
 
   const pathLocale = pathnameLocale(pathname)
 
-  if (pathLocale && isPublicLocale(pathLocale)) return NextResponse.next()
+  if (pathLocale && isPublicLocale(pathLocale)) return publicPage(request, pathLocale)
 
   const url = request.nextUrl.clone()
   // The public landing address always opens English, including returning visitors.

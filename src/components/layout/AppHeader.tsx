@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { visibleCatalogPath } from '@/lib/catalog/public-routes'
 import { SiteHeader } from '@/components/layout'
 import { CraftBrandMark } from '@/components/ui/CraftBrandMark'
 import { useFavorites } from '@/components/features/useFavorites'
@@ -160,7 +161,7 @@ function QueryAwareHeader({
 }
 
 export function AppHeader({ locale }: { locale: LaunchLocale }) {
-  const pathname = usePathname()
+  const pathname = visibleCatalogPath(usePathname())
   const [signedIn, setSignedIn] = useState(false)
   const [accountModalOpen, setAccountModalOpen] = useState(false)
   useSiteNotifications(true)

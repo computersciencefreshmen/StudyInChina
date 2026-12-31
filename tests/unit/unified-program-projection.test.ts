@@ -6,6 +6,7 @@ import { getCatalogData } from '@/lib/data/load'
 import { getProgramFeedIndex, getProgramFeedRecord } from '@/lib/program-feed'
 import { combineProgramRecords, queryUnifiedPrograms, resolveUnifiedProgram } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
+import * as sorting from '@/lib/catalog/unified-program-sorting'
 import { CatalogRepositoryError, ProgramFeedTransportError } from '@/lib/catalog/types'
 
 vi.mock('@/lib/data/load', () => ({ getCatalogData: vi.fn() }))
@@ -24,6 +25,51 @@ function record(id = 'source-a'): ThirdPartyProgram {
 beforeEach(() => vi.resetAllMocks())
 
 describe('bounded unified programme projection', () => {
+  it('reuses public pages by projection, isolates callers and drops pages on same-day feed updates', async () => {
+    const data = freezeSnapshot(directory())
+    const feed = { programs: [record()], revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: 1, schoolCount: 1, sourceCount: 1 } }
+    const index = vi.mocked(getProgramFeedIndex).mockResolvedValue(feed)
+    const sort = vi.spyOn(sorting, 'sortUnifiedMatches')
+    const query = (params = {}, day = today) => queryUnifiedPrograms(parseProgramCatalogFilters(params), day, data)
+    try {
+      const first = await query()
+      first.items.length = 0
+      expect((await query()).items).toHaveLength(1)
+      expect(sort).toHaveBeenCalledTimes(1)
+      expect((await query({ degree: 'master' })).total).toBe(0)
+      expect(sort).toHaveBeenCalledTimes(2)
+      index.mockResolvedValue({ ...feed, revision: 'b', programs: [] })
+      const changed = await query()
+      expect(changed.total).toBe(0)
+      expect(changed.revision).not.toBe(first.revision)
+      expect((await query({}, '2026-11-24')).revision).not.toBe(changed.revision)
+      expect(sort).toHaveBeenCalledTimes(4)
+    } finally { sort.mockRestore() }
+  })
+
+  it('skips arbitrary inputs and bounds the number of retained public pages', async () => {
+    const data = freezeSnapshot(directory())
+    vi.mocked(getProgramFeedIndex).mockResolvedValue({ programs: [record()], revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
+      summary: { capturedCount: 1, schoolCount: 1, sourceCount: 1 } })
+    const sort = vi.spyOn(sorting, 'sortUnifiedMatches')
+    const query = (params: Record<string, string>) => queryUnifiedPrograms(parseProgramCatalogFilters(params), today, data)
+    try {
+      for (const key of ['q', 'institution', 'city', 'cursor', 'cursorHistory', 'revision']) {
+        sort.mockClear()
+        await query({ [key]: 'untrusted' })
+        await query({ [key]: 'untrusted' })
+        expect(sort).toHaveBeenCalledTimes(2)
+      }
+      sort.mockClear()
+      for (let i = 1; i <= 17; i++) await query({ page: String(i) })
+      await query({ page: '17' })
+      expect(sort).toHaveBeenCalledTimes(17)
+      await query({ page: '1' })
+      expect(sort).toHaveBeenCalledTimes(18)
+    } finally { sort.mockRestore() }
+  })
+
   it('reuses only the same immutable directory, feed array, revision and day', () => {
     const data = freezeSnapshot(directory()), rows = [record()]
     const first = combineProgramRecords(data, rows, today, 'revision-a')

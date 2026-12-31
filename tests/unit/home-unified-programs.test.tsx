@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { connection } from 'next/server'
-import HomePage, { dynamic } from '@/app/[locale]/page'
+import HomePage from '@/app/[locale]/home'
 import { getUnifiedCatalogData } from '@/lib/data/load'
 import { getProgramFeedIndex } from '@/lib/program-feed'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
@@ -10,7 +9,6 @@ import { getHomeExperienceCopy } from '@/i18n/home-experience'
 import type { DataBundle } from '@/lib/data/types'
 import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 
-vi.mock('next/server', () => ({ connection: vi.fn(async () => undefined) }))
 vi.mock('@/lib/data/load', () => ({ getUnifiedCatalogData: vi.fn() }))
 vi.mock('@/lib/program-feed', () => ({ getProgramFeedIndex: vi.fn(), getProgramFeedRecord: vi.fn() }))
 vi.mock('@/lib/data/freshness', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/data/freshness')>(), getTodayDate: () => '2026-11-17' }))
@@ -56,8 +54,7 @@ describe('homepage uses the live unified programme snapshot', () => {
     expect(official?.nextElementSibling?.textContent).toBe('1')
     expect(getProgramFeedIndex).toHaveBeenCalledTimes(1)
     expect(getUnifiedCatalogData).toHaveBeenCalledTimes(1)
-    expect(connection).toHaveBeenCalledTimes(1)
-    expect(dynamic).toBe('force-dynamic')
+    expect(getUnifiedCatalogData).toHaveBeenCalledWith('2026-11-17')
   })
 
   it('previews actual reviewed and collected records with normal detail links and retained source attribution', async () => {

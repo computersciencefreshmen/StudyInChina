@@ -23,7 +23,11 @@ if (process.argv[2] === '--server') {
       const { port } = await receive()
       const universities = JSON.parse(readFileSync('content/data/universities.json', 'utf8'))
       const university = universities.find(item => item.status === 'verified')
-      const paths = ['/en/universities', '/zh/universities', `/en/universities/${university.slug}`, `/zh/universities/${university.slug}`,
+      const paths = [
+        ...(process.argv.includes('--public-pages') ? [
+          '/en', '/en/about', '/en/programs', '/en/programs?degree=master', '/en/cities', '/en/scholarships',
+        ] : []),
+        '/en/universities', '/zh/universities', `/en/universities/${university.slug}`, `/zh/universities/${university.slug}`,
         '/api/v1/directory/programs?limit=24', '/api/v1/releases/current']
       const results = []
       for (const path of paths) {
@@ -32,7 +36,8 @@ if (process.argv[2] === '--server') {
           const request = async () => {
             const start = performance.now(), response = await fetch(`http://127.0.0.1:${port}${path}`), body = await response.text()
             if (response.status !== 200 || (path.startsWith('/zh') && !body.includes('lang="zh"')) || (path.startsWith('/en') && !body.includes('lang="en"'))) throw Error(`Invalid response ${path}: ${response.status}`)
-            return { status: response.status, bytes: Buffer.byteLength(body), cacheControl: response.headers.get('cache-control'), wallMs: performance.now() - start }
+            return { status: response.status, bytes: Buffer.byteLength(body), cacheControl: response.headers.get('cache-control'),
+              nextCache: response.headers.get('x-nextjs-cache'), wallMs: performance.now() - start }
           }
           const responses = []
           if (concurrent) responses.push(...await Promise.all(Array.from({ length: count }, request)))

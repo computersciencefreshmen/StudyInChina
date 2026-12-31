@@ -61,7 +61,7 @@ const getRepositoryData = cache(async (today: string): Promise<DataBundle> => {
     activeCatalogRepository().mode === 'json' ? readFieldVerifications() : []), today, data)
 })
 
-async function getUnifiedRepositoryData(today: string): Promise<DataBundle> {
+const getUnifiedRepositoryData = cache(async (today: string): Promise<DataBundle> => {
   const data = await activeCatalogRepository().getBundle()
   const previewEnabled = isContentPreviewEnabled(process.env)
   if (previewEnabled) return data
@@ -71,7 +71,7 @@ async function getUnifiedRepositoryData(today: string): Promise<DataBundle> {
   const identities = rawIdentities.length ? rawIdentities : EMPTY_IDENTITIES
   const fieldEvidence = rawFieldEvidence.length ? rawFieldEvidence : EMPTY_FIELD_EVIDENCE
   return selectUnifiedOfficialBundle(data, today, identities, fieldEvidence)
-}
+})
 
 /** Runtime page loader used by json, shadow, and d1 deployments. */
 export function getCatalogData(): Promise<DataBundle> {

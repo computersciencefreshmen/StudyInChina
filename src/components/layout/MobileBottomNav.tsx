@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { visibleCatalogPath } from '@/lib/catalog/public-routes'
 import { useFavorites } from '@/components/features/useFavorites'
 import type { LaunchLocale } from '@/i18n/config'
 import { triggerHapticSelection } from '@/lib/mobile/native-bridge'
@@ -67,7 +68,7 @@ const LABELS: Record<LaunchLocale, MobileTabLabels> = {
 }
 
 export function MobileBottomNav({ locale }: { locale: LaunchLocale }) {
-  const pathname = usePathname() || `/${locale}`
+  const pathname = visibleCatalogPath(usePathname() || `/${locale}`)
   const { favorites, ready } = useFavorites()
   const t = LABELS[locale] ?? LABELS.en
 

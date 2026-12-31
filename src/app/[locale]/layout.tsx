@@ -18,6 +18,7 @@ import { getMessages } from '@/i18n/messages'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { formatDate } from '@/lib/data/format'
 import { getCatalogData } from '@/lib/data/load'
+import { isContentPreviewEnabled } from '@/lib/data/preview'
 import { getDataReleaseDate } from '@/lib/data/release'
 import { requireLocale, siteUrl } from '@/lib/site'
 import '../globals.css'
@@ -62,15 +63,16 @@ export const metadata: Metadata = {
   ...(verificationMetadata ? { verification: verificationMetadata } : {}),
 }
 
-export const revalidate = 86_400
+// Public information can share a shell. Pages with filters or personal
+// information opt out at the point where they read request state.
+export const revalidate = 300
 
 export function generateStaticParams() {
   return launchLocales.map((locale) => ({ locale }))
 }
 
 export default async function LocaleLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
-  // Publication reviews and application deadlines advance with China's calendar.
-  await connection()
+  if (isContentPreviewEnabled(process.env)) await connection()
   const locale = requireLocale((await params).locale)
   if (!locale) notFound()
   const messages = getMessages(locale)

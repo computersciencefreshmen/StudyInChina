@@ -1,7 +1,8 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import * as programFilters from '@/lib/catalog/unified-program-filters'
 import type { AdmissionCycle, DataBundle, Program, Scholarship, University } from '@/lib/data/types'
 import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 import {
@@ -24,6 +25,7 @@ const audit = { status: 'verified' as const, verifiedAt: '2026-11-16', reviewAft
 const university: University = { ...audit, id: 'alpha', slug: 'alpha-university', name: { en: 'Alpha University' }, cityId: 'city', region: null, officialUrl: 'https://alpha.edu.cn', admissionsUrl: null, summary: null, featured: false }
 const reviewed: Program = { ...audit, id: 'core-computing', slug: 'core-computing', universityId: university.id, name: { en: 'Computer Science' }, degreeLevel: 'bachelor', discipline: 'engineering', teachingLanguages: ['English'], durationMonths: 48, programUrl: 'https://alpha.edu.cn/computing', applyUrl: null, languageRequirements: [] }
 const data: DataBundle = { universities: [university], programs: [reviewed], admissionCycles: [], scholarships: [], cities: [], sources: [] }
+const scholarship: Scholarship = { ...audit, id: 'funding', slug: 'funding', name: { en: 'Program funding' }, providerType: 'university', universityIds: [university.id], programIds: [reviewed.id], coverage: { tuition: 'full', accommodation: 'none', insurance: false, stipendCnyPerMonth: null }, deadline: '2027-06-01', applicationUrl: 'https://alpha.edu.cn/funding', summary: null }
 function captured(id: string, name: string, overrides: Partial<ThirdPartyProgram> = {}): ThirdPartyProgram {
   return { id, sourceId: id, schoolId: 'cucas-alpha', schoolName: 'Alpha University', provider: 'CUCAS', name, sourceUrl: `https://alpha.cucas.cn/${id}`, fetchedAt: '2026-11-17T00:00:00Z', status: 'extracted', official: false, admissionYear: null, fields: { degree: 'Bachelor', language: 'English', tuition: '4000 CNY / course' }, ...overrides }
 }
@@ -202,11 +204,44 @@ describe('one program catalogue', () => {
     expect(result.items[0]).toMatchObject({ collected: { official: false, fields: { tuition: '4000 CNY / course' } } })
   })
 
+  it('resolves funding only for the displayed exact and partial pages unless it determines eligibility', () => {
+    const campus = { ...scholarship, id: 'campus', slug: 'campus', name: { en: 'Campus funding' }, programIds: [] }
+    const catalog = { ...data, scholarships: [scholarship, campus] }
+    const records = [
+      ...Array.from({ length: 27 }, (_, i) => captured(`exact-${i}`, `Design ${i}`)),
+      ...Array.from({ length: 26 }, (_, i) => captured(`partial-${i}`, `History ${i}`, { fields: { language: 'English' } })),
+      captured('unfunded', 'Biology', { schoolName: 'Independent College' }),
+    ]
+    const combined = combineProgramRecords(catalog, records, today)
+    const lookup = vi.spyOn(programFilters, 'computeScholarshipLinkage')
+    try {
+      const first = queryUnifiedProgramData(catalog, records, filters(), today, 'rev', combined)
+      expect(lookup).toHaveBeenCalledTimes(first.items.length)
+      expect(first.items[0]?.scholarshipLinkage).toEqual({ kind: 'program', scholarshipNames: ['Program funding', 'Campus funding'] })
+      lookup.mockClear()
+      const secondPage = { degree: 'bachelor', page: '2', partialPage: '2' }
+      const second = queryUnifiedProgramData(catalog, records, filters(secondPage), today, 'rev', combined)
+      expect(second).toMatchObject({ total: 29, partialTotal: 26, page: 2, partialPage: 2 })
+      expect(lookup).toHaveBeenCalledTimes(5 + 2)
+      expect(second.partialItems.map(item => item.scholarshipLinkage)).toEqual([
+        { kind: 'university_scope', scholarshipNames: ['Campus funding'] },
+        { kind: 'university_scope', scholarshipNames: ['Campus funding'] },
+      ])
+      const linked = queryUnifiedProgramData(catalog, records, filters({ ...secondPage, scholarship: 'linked' }), today, 'rev', combined)
+      expect(linked).toMatchObject({ total: 28, partialTotal: 26, page: 2, partialPage: 2 })
+      expect(linked.items).toHaveLength(4)
+      expect(linked.items.every(item => item.scholarshipLinkage?.kind === 'university_scope')).toBe(true)
+      expect(linked.partialItems).toEqual(second.partialItems)
+      expect(combined.items.every(item => !item.scholarshipLinkage)).toBe(true)
+    } finally {
+      lookup.mockRestore()
+    }
+  })
+
   it('restricts program-scoped funding strictly and enables university-scoped scholarship linkage for collected items', () => {
     const records = [captured('collected-also-at-alpha', 'Medicine')]
     const linked = filters({ scholarship: 'linked' })
     expect(queryUnifiedProgramData(data, records, linked, today, 'snapshot-one').items).toEqual([])
-    const scholarship: Scholarship = { ...audit, id: 'funding', slug: 'funding', name: { en: 'Program funding' }, providerType: 'university', universityIds: [university.id], programIds: [reviewed.id], coverage: { tuition: 'full', accommodation: 'none', insurance: false, stipendCnyPerMonth: null }, deadline: '2027-06-01', applicationUrl: 'https://alpha.edu.cn/funding', summary: null }
     const scopedData = { ...data, programs: [reviewed, { ...reviewed, id: 'outside-scope', slug: 'outside-scope', name: { en: 'Another program' } }], scholarships: [scholarship] }
     expect(queryUnifiedProgramData(scopedData, records, linked, today, 'snapshot-one').items.map(unifiedProgramSlug)).toEqual([reviewed.slug])
     // Expired deadline or draft/archived scholarships are excluded

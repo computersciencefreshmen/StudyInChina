@@ -4,6 +4,8 @@ import { PageHero } from '@/components/ui'
 import { getSiteNotificationCopy } from '@/lib/site-notifications'
 import { pageMetadata, requireLocale } from '@/lib/site'
 
+export const dynamic = 'force-dynamic'
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params).locale) || 'en'
   const copy = getSiteNotificationCopy(locale)

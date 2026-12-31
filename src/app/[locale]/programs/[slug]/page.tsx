@@ -68,7 +68,8 @@ async function loadProgramBundle(today: string): Promise<DataBundle> {
   return dataLoad.getCatalogData()
 }
 
-async function loadUnifiedDetail(slug: string, today: string): Promise<UnifiedProgramDetailResult | undefined> {
+// React shares this read between metadata and body only within one render.
+const loadUnifiedDetail = cache(async (slug: string, today: string): Promise<UnifiedProgramDetailResult | undefined> => {
   let getDetail: typeof dataLoad.getUnifiedProgramForDetail | undefined
   try {
     getDetail = dataLoad.getUnifiedProgramForDetail
@@ -78,7 +79,7 @@ async function loadUnifiedDetail(slug: string, today: string): Promise<UnifiedPr
   if (typeof getDetail === 'function') return getDetail(slug, today)
   const fallbackData = await loadProgramBundle(today)
   return selectUnifiedProgramForDetail(fallbackData, slug, today, fallbackData)
-}
+})
 
 export function generateStaticParams() {
   const data = dataLoad.getData()
