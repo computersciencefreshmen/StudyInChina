@@ -50,7 +50,7 @@ describe('locale registry', () => {
 
   it('keeps semantic filters and resets opaque pagination when changing language', () => {
     const searchParams = new URLSearchParams(
-      'degree=master&applicationState=open&page=3&cursor=opaque&cursorHistory=%7E%2Cprevious',
+      'degree=master&applicationState=open&page=3&partialPage=7&revision=old&cursor=opaque&cursorHistory=%7E%2Cprevious',
     )
 
     expect(localizeNavigationHref('/en/programs', searchParams, 'zh')).toBe(

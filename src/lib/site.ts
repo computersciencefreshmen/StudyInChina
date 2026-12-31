@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { campaignParameters } from './catalog/campaign-parameters'
 import { getLocaleConfig, indexedLocales, isBetaLocale, isPublicLocale, type LaunchLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 
@@ -24,18 +25,6 @@ export function requireLocale(value: string): LaunchLocale | null {
 }
 
 export type PageSearchParams = Record<string, string | string[] | undefined>
-
-// Campaign labels do not change catalogue content. Keep the list explicit so
-// unknown parameters and real filters still use the conservative noindex gate.
-const campaignParameters = new Set([
-  'utm_source',
-  'utm_medium',
-  'utm_campaign',
-  'utm_content',
-  'utm_term',
-  'utm_id',
-  'utm_source_platform',
-])
 
 export function hasSearchParameters(params: PageSearchParams): boolean {
   return Object.keys(params).some(key => !campaignParameters.has(key))

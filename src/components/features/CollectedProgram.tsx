@@ -8,7 +8,7 @@ import { collectedDisplayName } from '@/lib/program-display-name'
 import { containsHan, formatDate, localize, localizeProgramText } from '@/lib/data/format'
 import { collectedProgramNotice } from '@/lib/data/university-notices'
 import { getTodayDate } from '@/lib/data/freshness'
-import { Badge, Card, LinkButton, PageHero } from '@/components/ui'
+import { Badge, LinkButton, PageHero } from '@/components/ui'
 import { matchNavCopy } from '@/i18n/cv-match-entry'
 import { getLifecycleCopy } from '@/i18n/lifecycle'
 import { degreeLabels } from '@/lib/data/labels'
@@ -23,7 +23,7 @@ import { FavoriteButton } from './FavoriteButton'
 import { getMessages } from '@/i18n/messages'
 import { consultationLabels, programConsultationHref } from '@/i18n/program-consultation'
 import { publicSourceHref } from './ImportedPrograms'
-import cardStyles from './DecisionRecordCards.module.css'
+import { ProgramPreview } from './ProgramPreview'
 import styles from './ImportedPrograms.module.css'
 
 const englishSourceText = {
@@ -123,16 +123,19 @@ function CollectedCard({ item, locale, messages, title }: CollectedCardProps & {
       || item.sourceDeclared.applicationState !== 'not-announced'
     ),
   )
-  const facts = [
+  const facts: [string, string | undefined][] = [
     [t.language, record.fields.language],
     [t.duration, record.fields.duration],
     [t.tuition, record.fields.tuition],
     [t.startDate, record.fields.startDate],
     [t.deadline, record.fields.deadline],
-  ].filter(([, value]) => value)
-  return <Card className={`record-card ${cardStyles.card} ${cardStyles.programCard}`} data-program-preview data-source-status="source-collected">
-    <div className={cardStyles.identityRow}>
-      {degreeLabel ? <Badge tone="vermilion">{degreeLabel}</Badge> : null}
+  ]
+  return <ProgramPreview
+    programId={record.id}
+    title={title}
+    school={item.university ? localize(item.university.name, locale) : record.schoolName}
+    degree={degreeLabel}
+    badges={<>
       <Badge tone="blue">{t.collected}</Badge>
       {hasSourceDeclaredTiming ? (
         <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge>
@@ -140,19 +143,21 @@ function CollectedCard({ item, locale, messages, title }: CollectedCardProps & {
       {item.scholarshipLinkage?.kind === 'university_scope' ? (
         <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
       ) : null}
-    </div>
-    <div className={cardStyles.programIdentity}><h3 className={`record-card__title ${cardStyles.programTitle}`}>{title}</h3><p className="record-card__place">{item.university ? localize(item.university.name, locale) : record.schoolName}</p></div>
-    <dl className={`record-facts ${cardStyles.supportingFacts}`}>
-      {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>
-    <p className="record-card__place">{record.provider}{record.fetchedAt ? ` · ${t.captured}: ${record.fetchedAt.slice(0, 10)}` : ''}</p>
-    <div className="record-card__actions">
-      <LinkButton href={`/${locale}/programs/${encodeURIComponent(record.id)}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
-      <FavoriteButton programId={record.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
-      <Link className="text-link" prefetch={false} href={matchHref(item, locale)}>{matchNavCopy(locale).checkFit} →</Link>
-      {publicSourceHref(record.sourceUrl) ? <a className="text-link" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">{t.source} ↗</a> : null}
-    </div>
-  </Card>
+    </>}
+    facts={facts.filter(([, value]) => value)}
+    detailsHref={`/${locale}/programs/${encodeURIComponent(record.id)}`}
+    detailsLabel={messages.common.viewDetails}
+    source={{
+      provider: record.provider,
+      captured: record.fetchedAt ? ` · ${t.captured}: ${record.fetchedAt.slice(0, 10)}` : '',
+      matchHref: matchHref(item, locale),
+      matchLabel: matchNavCopy(locale).checkFit,
+      href: publicSourceHref(record.sourceUrl) ? record.sourceUrl : undefined,
+      label: t.source,
+    }}
+    saveLabel={messages.common.save}
+    savedLabel={messages.common.saved}
+  />
 }
 
 const detailUnavailable = {

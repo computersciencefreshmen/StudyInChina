@@ -1,0 +1,20 @@
+// Shared with request routing. Keep the translated taxonomy and server data out of the proxy.
+export const PROGRAM_FIELD_KEYS = [
+  'chinese-language',
+  'computing-data',
+  'engineering-technology',
+  'architecture-built-environment',
+  'natural-sciences',
+  'environment-earth',
+  'agriculture-veterinary',
+  'medicine-health',
+  'business-economics',
+  'law-public-policy',
+  'social-sciences',
+  'education',
+  'humanities-languages',
+  'media-communication',
+  'arts-design',
+  'sport-services',
+  'interdisciplinary',
+] as const

@@ -11,6 +11,7 @@ import { cvMatchEntry } from '@/i18n/cv-match-entry'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
 import { queryUnifiedPrograms } from '@/lib/unified-programs'
+import { observeProgramRender } from '@/lib/catalog/program-observations'
 import {
   parseProgramCatalogFilters,
   type ProgramCatalogSearchParams,
@@ -44,6 +45,7 @@ export default async function ProgramsPage({
   const today = getTodayDate()
   const filters = parseProgramCatalogFilters(await searchParams)
   const result = await queryUnifiedPrograms(filters, today)
+  observeProgramRender(filters, result.revision)
   const matchParams = new URLSearchParams()
   if (filters.degree) matchParams.set('degree', filters.degree)
   if (filters.discipline && isProgramField(filters.discipline)) matchParams.set('field', filters.discipline)

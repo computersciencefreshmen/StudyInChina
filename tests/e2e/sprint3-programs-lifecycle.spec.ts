@@ -28,6 +28,21 @@ test('degree, language, and computing-data filters return active and recovered p
   }
 })
 
+test('cached shortcuts keep semantic filters on navigation and language switches', async ({ page }) => {
+  await page.goto('/en/programs?degree=master', { waitUntil: 'domcontentloaded' })
+  const shortcut = page.locator('a[href="/en/programs?degree=master&language=English"]').first()
+  await expect(shortcut).toBeVisible()
+  await shortcut.click()
+  await expect(page).toHaveURL(/\/en\/programs\?degree=master&language=English$/)
+  await expect(page.locator('select[name="degree"]').first()).toHaveValue('master')
+  await expect(page.locator('select[name="language"]').first()).toHaveValue('English')
+  await expect(page.locator('.atlas-language-switcher a[hreflang="zh"]').first())
+    .toHaveAttribute('href', '/zh/programs?degree=master&language=English')
+  await expect(page.locator('a[href*="/catalog-snapshot/"]')).toHaveCount(0)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/programs$/)
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
+})
+
 test('scholarship=linked renders university-scoped scholarship badges in English and Chinese', async ({ page }) => {
   const enResponse = await page.goto('/en/programs?scholarship=linked', { waitUntil: 'domcontentloaded' })
   expect(enResponse?.status()).toBe(200)

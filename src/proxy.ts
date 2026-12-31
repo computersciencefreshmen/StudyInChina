@@ -9,6 +9,8 @@ import {
 } from './i18n/config'
 import { resolveProgramRouteLifecycle } from './lib/program-lifecycle-redirects'
 import { publicSection } from './lib/catalog/public-routes'
+import { programSection } from './lib/catalog/program-variants'
+import { observeProgramRoute } from './lib/catalog/program-observations'
 import { getTodayDate } from './lib/data/freshness'
 import { isContentPreviewEnabled } from './lib/data/preview'
 
@@ -26,19 +28,40 @@ function publicPage(request: NextRequest, locale: string) {
     || request.headers.has('x-vercel-protection-bypass')
     || request.cookies.has('__prerender_bypass') || request.cookies.has('__next_preview_data')
     || request.cookies.has('__Host-studyin-student-session') || request.cookies.has('studyin-student-session')) {
+    if (section === 'programs') observeProgramRoute('bypass', request.headers)
     return NextResponse.next()
   }
-  // A real query needs the original renderer for sorting, pagination and SEO.
-  // _rsc is a Next.js navigation transport parameter, never a directory filter.
-  for (const key of url.searchParams.keys()) {
-    if (key !== '_rsc') return NextResponse.next()
+  let target: string = section
+  if (section === 'programs') {
+    const variant = programSection(url.searchParams)
+    if (!variant) {
+      observeProgramRoute('dynamic', request.headers)
+      return NextResponse.next()
+    }
+    target = variant
+  } else {
+    for (const key of url.searchParams.keys()) {
+      if (key !== '_rsc') return NextResponse.next()
+    }
   }
   const now = new Date()
   const day = getTodayDate(now)
   // Do not start an ISR render in the final minute of the admission day.
-  if (getTodayDate(new Date(now.getTime() + 60_000)) !== day) return NextResponse.next()
+  if (getTodayDate(new Date(now.getTime() + 60_000)) !== day) {
+    if (section === 'programs') observeProgramRoute('midnight', request.headers)
+    return NextResponse.next()
+  }
   const destination = url.clone()
-  destination.pathname = `/${locale}/catalog-snapshot/${day}/${section}`
+  destination.pathname = `/${locale}/catalog-snapshot/${day}/${target}`
+  if (section === 'programs') {
+    const campaign = [...url.searchParams.keys()].some(key => key !== '_rsc')
+    observeProgramRoute(target !== section ? 'variant' : campaign ? 'campaign' : 'plain', request.headers)
+    // The visible URL retains its query. Never strip the navigation transport
+    // discriminator when normalizing the internal destination.
+    const transport = url.searchParams.get('_rsc')
+    destination.search = ''
+    if (transport !== null) destination.searchParams.set('_rsc', transport)
+  }
   return NextResponse.rewrite(destination)
 }
 

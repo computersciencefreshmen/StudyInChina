@@ -1,5 +1,7 @@
+import { cache } from 'react'
 import { LocalizedProgramCard } from '@/components/features/LocalizedProgramCard'
-import { RoundedSelect } from '@/components/ui/RoundedSelect'
+import { PartialProgramPreview } from './ProgramPreview'
+import { ProgramFilterSelect, type ProgramFilterOption } from './ProgramFilterSelect'
 import Link from 'next/link'
 import { Badge, Button, EmptyState, LinkButton } from '@/components/ui'
 import type { LaunchLocale } from '@/i18n/config'
@@ -29,6 +31,8 @@ import { CollectedProgramCard } from './CollectedProgram'
 import type { UnifiedProgramItem, UnifiedProgramResult } from '@/lib/unified-programs'
 import styles from './ProgramExplorerV2.module.css'
 
+const formatPartialTuition = cache(formatCny)
+
 const labels: Record<LaunchLocale, {
   apply: string
   defaultOrder: string
@@ -48,7 +52,6 @@ const labels: Record<LaunchLocale, {
   es: { apply: 'Aplicar filtros', defaultOrder: 'Orden predeterminado', next: 'Siguiente', pagination: 'Páginas del catálogo de programas', previous: 'Anterior', sortBy: 'Ordenar por', linkedScholarship: 'Beca vinculada', statusShortcuts: 'Filtros rápidos del estado de solicitud', resultsHeading: 'Resultados de programas' },
 }
 
-type SelectOption = { value: string; label: string }
 const incompleteMatch: Record<LaunchLocale, string> = {
   en: 'Additional listings have insufficient evidence for these filters',
   zh: '另有以下数量的项目缺少判断当前筛选条件的证据',
@@ -114,8 +117,8 @@ type ProgramFilterKey =
   | 'sort'
   | RankingFilterKey
 
-function selectedLabel(options: SelectOption[], value: string): string {
-  return options.find((option) => option.value === value)?.label ?? value
+function selectedLabel(options: ProgramFilterOption[], value: string): string {
+  return value ? options.find(([key]) => key === value)?.[1] ?? value : ''
 }
 
 export function ProgramExplorerV2({
@@ -134,51 +137,55 @@ export function ProgramExplorerV2({
   const filters = result.filters
   const controls = catalogExplorerText(locale)
   const degreeOptions = Object.entries(degreeLabels(locale))
-    .map(([value, label]) => ({ value, label }))
   const disciplineOptions = programFieldTaxonomy(locale)
-    .map(({ key, label }) => ({ value: key, label }))
+    .map<ProgramFilterOption>(({ key, label }) => [key, label])
   const languageOptions = ['Chinese', 'English', 'Bilingual']
-    .map((value) => ({ value, label: languageLabel(value, locale) }))
+    .map<ProgramFilterOption>((value) => [value, languageLabel(value, locale)])
   const universityOptions = result.universityOptions
-    .map((option) => ({ value: option.value, label: localize(option.name, locale) }))
+    .map<ProgramFilterOption>(({ value, name }) => [value, localize(name, locale)])
   const cityOptions = result.cityOptions
-    .map((option) => ({ value: option.value, label: localize(option.name, locale) }))
-  const intakeOptions: SelectOption[] = [
-    { value: 'spring', label: messages.programs.springIntake },
-    { value: 'autumn', label: messages.programs.autumnIntake },
-    { value: 'other', label: messages.programs.otherIntake },
+    .map<ProgramFilterOption>(({ value, name }) => [value, localize(name, locale)])
+  const intakeOptions: ProgramFilterOption[] = [
+    ['spring', messages.programs.springIntake],
+    ['autumn', messages.programs.autumnIntake],
+    ['other', messages.programs.otherIntake],
   ]
-  const statusOptions: SelectOption[] = [
-    { value: 'open', label: messages.common.openNow },
-    { value: 'upcoming', label: messages.programs.upcoming },
-    { value: 'closed', label: messages.programs.applicationsClosed },
-    { value: 'rolling', label: messages.programs.rolling },
-    { value: 'dates-published', label: messages.programs.datePublished },
-    { value: 'not-announced', label: messages.programs.notAnnounced },
+  const statusOptions: ProgramFilterOption[] = [
+    ['open', messages.common.openNow],
+    ['upcoming', messages.programs.upcoming],
+    ['closed', messages.programs.applicationsClosed],
+    ['rolling', messages.programs.rolling],
+    ['dates-published', messages.programs.datePublished],
+    ['not-announced', messages.programs.notAnnounced],
   ]
-  const tuitionOptions: SelectOption[] = [
-    { value: 'known', label: messages.programs.known },
-    { value: 'unknown', label: messages.programs.unannounced },
-    { value: 'under-20000', label: '≤ ¥20,000' },
-    { value: '20000-40000', label: '¥20,001–40,000' },
-    { value: 'over-40000', label: '> ¥40,000' },
+  const tuitionOptions: ProgramFilterOption[] = [
+    ['known', messages.programs.known],
+    ['unknown', messages.programs.unannounced],
+    ['under-20000', '≤ ¥20,000'],
+    ['20000-40000', '¥20,001–40,000'],
+    ['over-40000', '> ¥40,000'],
   ]
-  const sortOptions: SelectOption[] = [
-    { value: 'default', label: text.defaultOrder },
-    { value: 'name', label: `${messages.common.program} A–Z` },
-    { value: 'deadline', label: messages.common.deadline },
-    { value: 'tuition-asc', label: `${messages.common.tuition} ↑` },
-    { value: 'tuition-desc', label: `${messages.common.tuition} ↓` },
+  const sortOptions: ProgramFilterOption[] = [
+    ['default', text.defaultOrder],
+    ['name', `${messages.common.program} A–Z`],
+    ['deadline', messages.common.deadline],
+    ['tuition-asc', `${messages.common.tuition} ↑`],
+    ['tuition-desc', `${messages.common.tuition} ↓`],
   ]
-  const chipHref = (key: ProgramFilterKey) => programCatalogHref(locale, {
+
+  // Changing a filter starts a new search. Only pagination follows a snapshot.
+  const presetHref = (patch: Partial<typeof filters>) => programCatalogHref(locale, {
     ...filters,
-    [key]: key === 'sort' ? 'default' : '',
+    ...patch,
+    revision: undefined,
     page: 1,
     partialPage: undefined,
     cursor: '',
     cursorHistory: [],
     nextCursor: '',
   }, 1, 1)
+  const chipHref = (key: ProgramFilterKey) => presetHref({ [key]: key === 'sort' ? 'default' : '' })
+  const statusHref = (applicationState: '' | 'open' | 'upcoming') => presetHref({ applicationState })
   const activeFilters: CatalogFilterChip[] = []
   const addFilter = (key: ProgramFilterKey, label: string, value: string) => {
     if (value) activeFilters.push({ key, label, value, href: chipHref(key) })
@@ -193,7 +200,11 @@ export function ProgramExplorerV2({
   addFilter('applicationState', messages.programs.statusFilter, selectedLabel(statusOptions, filters.applicationState))
   addFilter('tuition', messages.programs.tuitionFilter, selectedLabel(tuitionOptions, filters.tuition))
   addFilter('scholarship', messages.nav.scholarships, filters.scholarship ? text.linkedScholarship : '')
-  for (const key of rankingFilterKeys) addFilter(key, rankingFilterLabel(key, locale), selectedLabel(rankingFilterOptions(locale), filters[key] ?? ''))
+  const rankingOptions = rankingFilterOptions(locale)
+  for (const key of rankingFilterKeys) {
+    const value = filters[key]
+    if (value) addFilter(key, rankingFilterLabel(key, locale), rankingOptions.find(option => option.value === value)?.label ?? value)
+  }
   if (filters.sort !== 'default') addFilter('sort', text.sortBy, selectedLabel(sortOptions, filters.sort))
   const advancedFilterCount = [
     filters.institution,
@@ -206,16 +217,6 @@ export function ProgramExplorerV2({
   ].filter(Boolean).length
   const drawerFilterCount = activeFilters.filter((filter) => filter.key !== 'query').length
 
-  const statusHref = (applicationState: '' | 'open' | 'upcoming') => programCatalogHref(locale, {
-    ...filters,
-    applicationState,
-    page: 1,
-    partialPage: undefined,
-    cursor: '',
-    cursorHistory: [],
-    nextCursor: '',
-  }, 1, 1)
-
   const presetLabels = {
     en: { english: 'English-taught', chinese: 'Chinese-taught (HSK)', budget: 'Tuition ≤ ¥20,000', scholarship: 'Scholarship linked' },
     zh: { english: '全英文授课', chinese: '中文授课 (HSK)', budget: '学费 ≤ ¥20,000', scholarship: '含关联奖学金' },
@@ -225,15 +226,18 @@ export function ProgramExplorerV2({
     es: { english: 'En inglés', chinese: 'En chino (HSK)', budget: '≤ ¥20 000', scholarship: 'Con beca' },
   }[locale]
 
-  const presetHref = (patch: Partial<typeof filters>) => programCatalogHref(locale, {
-    ...filters,
-    ...patch,
-    page: 1,
-    partialPage: undefined,
-    cursor: '',
-    cursorHistory: [],
-    nextCursor: '',
-  }, 1, 1)
+  const pagination = {
+    ariaLabel: text.pagination,
+    nextHref: result.page < result.pageCount ? programCatalogHref(locale, filters, result.page + 1) : undefined,
+    nextLabel: text.next,
+    page: result.page,
+    pageCount: result.pageCount,
+    previousHref: result.page > 1 && (filters.paginationMode === 'offset' || filters.cursorHistory.length > 0)
+      ? programCatalogHref(locale, filters, result.page - 1)
+      : undefined,
+    previousLabel: text.previous,
+    text: controls,
+  }
 
   return <>
     <CatalogFreshnessNote locale={locale} today={today} />
@@ -311,39 +315,11 @@ export function ProgramExplorerV2({
         }
       >
         <div className={styles.primaryGrid}>
-      <div className="field">
-        <label htmlFor="program-degree">{messages.programs.degree}</label>
-        <RoundedSelect id="program-degree" name="degree" defaultValue={filters.degree}>
-          <option value="">{messages.common.all}</option>
-          {Object.entries(degreeLabels(locale)).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-discipline">{messages.programs.discipline}</label>
-        <RoundedSelect id="program-discipline" name="discipline" defaultValue={filters.discipline}>
-          <option value="">{messages.common.all}</option>
-          {programFieldTaxonomy(locale).map(({ key, label }) => <option value={key} key={key}>{label}</option>)}
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-language">{messages.programs.languageFilter}</label>
-        <RoundedSelect id="program-language" name="language" defaultValue={filters.language}>
-          <option value="">{messages.common.all}</option>
-          {['Chinese', 'English', 'Bilingual'].map((value) => <option value={value} key={value}>{languageLabel(value, locale)}</option>)}
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-tuition">{messages.programs.tuitionFilter}</label>
-        <RoundedSelect id="program-tuition" name="tuition" defaultValue={filters.tuition}>
-          <option value="">{messages.common.all}</option>
-          <option value="known">{messages.programs.known}</option>
-          <option value="unknown">{messages.programs.unannounced}</option>
-          <option value="under-20000">≤ ¥20,000</option>
-          <option value="20000-40000">¥20,001–40,000</option>
-          <option value="over-40000">&gt; ¥40,000</option>
-        </RoundedSelect>
-      </div>
-      <RankingFilterFields filters={filters} locale={locale} prefix="program" allLabel={messages.common.all} />
+          <ProgramFilterSelect name="degree" label={messages.programs.degree} defaultValue={filters.degree} allLabel={messages.common.all} options={degreeOptions} />
+          <ProgramFilterSelect name="discipline" label={messages.programs.discipline} defaultValue={filters.discipline} allLabel={messages.common.all} options={disciplineOptions} />
+          <ProgramFilterSelect name="language" label={messages.programs.languageFilter} defaultValue={filters.language} allLabel={messages.common.all} options={languageOptions} />
+          <ProgramFilterSelect name="tuition" label={messages.programs.tuitionFilter} defaultValue={filters.tuition} allLabel={messages.common.all} options={tuitionOptions} />
+          <RankingFilterFields filters={filters} locale={locale} prefix="program" allLabel={messages.common.all} />
         </div>
         <div className={styles.rankingNotice}>
           <RankingNotice locale={locale} />
@@ -351,53 +327,12 @@ export function ProgramExplorerV2({
         <details className={styles.advanced} open={advancedFilterCount > 0}>
           <summary>{controls.advancedFilters}{advancedFilterCount ? ` (${advancedFilterCount})` : ''}</summary>
           <div className={styles.advancedGrid}>
-      <div className="field">
-        <label htmlFor="program-institution">{messages.programs.university}</label>
-        <RoundedSelect id="program-institution" name="institution" defaultValue={filters.institution}>
-          <option value="">{messages.common.all}</option>
-          {result.universityOptions.map((option) => <option value={option.value} key={option.value}>{localize(option.name, locale)}</option>)}
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-city">{messages.common.city}</label>
-        <RoundedSelect id="program-city" name="city" defaultValue={filters.city}>
-          <option value="">{messages.common.all}</option>
-          {result.cityOptions.map((option) => <option value={option.value} key={option.value}>{localize(option.name, locale)}</option>)}
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-intake">{messages.programs.intake}</label>
-        <RoundedSelect id="program-intake" name="intake" defaultValue={filters.intake}>
-          <option value="">{messages.common.all}</option>
-          <option value="spring">{messages.programs.springIntake}</option>
-          <option value="autumn">{messages.programs.autumnIntake}</option>
-          <option value="other">{messages.programs.otherIntake}</option>
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-status">{messages.programs.statusFilter}</label>
-        <RoundedSelect id="program-status" name="applicationState" defaultValue={filters.applicationState}>
-          <option value="">{messages.common.all}</option>
-          {statusOptions.map(option => <option value={option.value} key={option.value}>{option.label}</option>)}
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-scholarship">{messages.nav.scholarships}</label>
-        <RoundedSelect id="program-scholarship" name="scholarship" defaultValue={filters.scholarship}>
-          <option value="">{messages.common.all}</option>
-          <option value="linked">{text.linkedScholarship}</option>
-        </RoundedSelect>
-      </div>
-      <div className="field">
-        <label htmlFor="program-sort">{text.sortBy}</label>
-        <RoundedSelect id="program-sort" name="sort" defaultValue={filters.sort}>
-          <option value="default">{text.defaultOrder}</option>
-          <option value="name">{messages.common.program} A–Z</option>
-          <option value="deadline">{messages.common.deadline}</option>
-          <option value="tuition-asc">{messages.common.tuition} ↑</option>
-          <option value="tuition-desc">{messages.common.tuition} ↓</option>
-        </RoundedSelect>
-      </div>
+            <ProgramFilterSelect name="institution" label={messages.programs.university} defaultValue={filters.institution} allLabel={messages.common.all} options={universityOptions} />
+            <ProgramFilterSelect name="city" label={messages.common.city} defaultValue={filters.city} allLabel={messages.common.all} options={cityOptions} />
+            <ProgramFilterSelect name="intake" label={messages.programs.intake} defaultValue={filters.intake} allLabel={messages.common.all} options={intakeOptions} />
+            <ProgramFilterSelect name="applicationState" id="program-status" label={messages.programs.statusFilter} defaultValue={filters.applicationState} allLabel={messages.common.all} options={statusOptions} />
+            <ProgramFilterSelect name="scholarship" label={messages.nav.scholarships} defaultValue={filters.scholarship} allLabel={messages.common.all} options={[['linked', text.linkedScholarship]]} />
+            <ProgramFilterSelect name="sort" label={text.sortBy} defaultValue={filters.sort} options={sortOptions} />
           </div>
         </details>
         <div className={styles.actions}>
@@ -419,23 +354,9 @@ export function ProgramExplorerV2({
       total={result.total}
       totalExact={result.totalExact}
     />
-      {'sourceConditionsUnknown' in result && result.sourceConditionsUnknown > 0 ?
-        <p role="status">{incompleteMatch[locale]} · {result.sourceConditionsUnknown.toLocaleString(locale)}</p> : null}
-      <CatalogPagination
-      ariaLabel={text.pagination}
-      nextHref={result.page < result.pageCount
-        ? programCatalogHref(locale, filters, result.page + 1)
-        : undefined}
-      nextLabel={text.next}
-      page={result.page}
-      pageCount={result.pageCount}
-      position="top"
-      previousHref={result.page > 1 && (filters.paginationMode === 'offset' || filters.cursorHistory.length > 0)
-        ? programCatalogHref(locale, filters, result.page - 1)
-        : undefined}
-      previousLabel={text.previous}
-      text={controls}
-    />
+    {'sourceConditionsUnknown' in result && result.sourceConditionsUnknown > 0 ?
+      <p role="status">{incompleteMatch[locale]} · {result.sourceConditionsUnknown.toLocaleString(locale)}</p> : null}
+    <CatalogPagination {...pagination} position="top" />
     {result.items.length ? (
       <>
         <h2 className="atlas-sr-only">{text.resultsHeading}</h2>
@@ -447,21 +368,7 @@ export function ProgramExplorerV2({
       </>
     ) : <EmptyState title={messages.programs.noResults} action={<><LinkButton href={`/${locale}/programs`} variant="secondary" size="small">{messages.common.clear}</LinkButton><LinkButton href={`/${locale}/match${filters.degree || (filters.discipline && isProgramField(filters.discipline)) || filters.language === 'English' || filters.language === 'Chinese' ? `?${new URLSearchParams({ ...(filters.degree ? { degree: filters.degree } : {}), ...(filters.discipline && isProgramField(filters.discipline) ? { field: filters.discipline } : {}), ...(filters.language === 'English' || filters.language === 'Chinese' ? { language: filters.language } : {}) }).toString()}` : ''}`} size="small">{matchNavCopy(locale).tryAiMatch} →</LinkButton></>} />}
 
-    <CatalogPagination
-      ariaLabel={text.pagination}
-      nextHref={result.page < result.pageCount
-        ? programCatalogHref(locale, filters, result.page + 1)
-        : undefined}
-      nextLabel={text.next}
-      page={result.page}
-      pageCount={result.pageCount}
-      position="bottom"
-      previousHref={result.page > 1 && (filters.paginationMode === 'offset' || filters.cursorHistory.length > 0)
-        ? programCatalogHref(locale, filters, result.page - 1)
-        : undefined}
-      previousLabel={text.previous}
-      text={controls}
-    />
+    <CatalogPagination {...pagination} position="bottom" />
     {'partialItems' in result && result.partialItems.length > 0 ? (() => {
       const partialCopy = partialSectionCopy[locale]
       const partialTotal = result.partialTotal ?? result.partialItems.length
@@ -469,9 +376,18 @@ export function ProgramExplorerV2({
       const partialPageCount = result.partialPageCount ?? Math.ceil(partialTotal / (result.partialPageSize ?? 24))
       const degLabels = degreeLabels(locale)
       const renderPartialCard = (item: UnifiedProgramItem) => {
+        const slug = 'collected' in item ? item.collected.id : item.program.slug
+        const actions = {
+          detailsHref: `/${locale}/programs/${encodeURIComponent(slug)}`,
+          detailsLabel: messages.common.viewDetails,
+          consultationHref: programConsultationHref(locale, slug),
+          consultationLabel: consultationLabels[locale],
+        }
+        const scholarship = item.scholarshipLinkage?.kind === 'university_scope'
+          ? <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
+          : null
         if ('collected' in item) {
           const record = item.collected
-          const slug = record.id
           const programName = localizeProgramText(record.name, locale)
           const school = item.university ? localize(item.university.name, locale) : record.schoolName
           const degreeText = item.degree && item.degree !== 'other' ? degLabels[item.degree] : record.fields.degree
@@ -484,78 +400,52 @@ export function ProgramExplorerV2({
               || item.sourceDeclared.applicationState !== 'not-announced'
             ),
           )
-          return (
-            <article key={slug} className="atlas-card" data-testid="partial-evidence-card">
-              <div className="atlas-card__meta">
-                {isDegreePending ? (
-                  <Badge tone="warning" data-degree-pending="true">{lifecycleCopy.degreePendingVerification}</Badge>
-                ) : (
-                  <Badge tone="neutral">{partialCopy.collectedBadge} · {record.provider}</Badge>
-                )}
-                {degreeText ? <Badge tone="blue">{degreeText}</Badge> : null}
-                {hasSourceDeclaredTiming ? (
-                  <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge>
-                ) : null}
-                {item.scholarshipLinkage?.kind === 'university_scope' ? (
-                  <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
-                ) : null}
-              </div>
-              <h3 className="atlas-card__title">{programName}</h3>
-              <p className="atlas-card__description">{school}</p>
-              <dl className="record-facts">
-                {record.fields.language ? <div><dt>{messages.common.language}</dt><dd>{record.fields.language}</dd></div> : null}
-                {record.fields.tuition ? <div><dt>{messages.common.tuition}</dt><dd>{record.fields.tuition}</dd></div> : null}
-                {record.fields.startDate ? <div><dt>{messages.programs.intake}</dt><dd>{record.fields.startDate}</dd></div> : null}
-                {record.fields.deadline ? <div><dt>{messages.common.deadline}</dt><dd>{record.fields.deadline}</dd></div> : null}
-              </dl>
-              <div className="record-card__actions">
-                <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
-                  {messages.common.viewDetails}
-                </LinkButton>
-                <Link prefetch={false} rel="nofollow" className="text-link" href={programConsultationHref(locale, slug)}>
-                  {consultationLabels[locale]}
-                </Link>
-              </div>
-            </article>
-          )
+          const facts: [string, string | undefined][] = [
+            [messages.common.language, record.fields.language],
+            [messages.common.tuition, record.fields.tuition],
+            [messages.programs.intake, record.fields.startDate],
+            [messages.common.deadline, record.fields.deadline],
+          ]
+          return <PartialProgramPreview
+            key={slug}
+            title={programName}
+            school={school}
+            badges={<>
+              {isDegreePending ? (
+                <Badge tone="warning" data-degree-pending="true">{lifecycleCopy.degreePendingVerification}</Badge>
+              ) : (
+                <Badge tone="neutral">{partialCopy.collectedBadge} · {record.provider}</Badge>
+              )}
+              {degreeText ? <Badge tone="blue">{degreeText}</Badge> : null}
+              {hasSourceDeclaredTiming ? (
+                <Badge tone="neutral" data-source-declared="true">{lifecycleCopy.sourceDeclaredBadge}</Badge>
+              ) : null}
+              {scholarship}
+            </>}
+            facts={facts.filter(([, value]) => value)}
+            {...actions}
+          />
         }
-        const slug = item.program.slug
-        const programName = localize(item.program.name, locale)
-        const school = localize(item.university.name, locale)
         const refTuitionCny = item.cycle?.tuitionCny ?? item.latestTuitionReference?.tuitionCny ?? null
-        const tuitionText = refTuitionCny !== null ? formatCny(refTuitionCny, locale, messages.common.unknown) : null
         const officialNeedsRefresh = Boolean(item.program.needsRefresh || isNeedsRefreshRecord(item.program, today))
-        return (
-          <article key={item.program.id} className="atlas-card" data-testid="partial-evidence-card">
-            <div className="atlas-card__meta">
-              <Badge tone="gold">{partialCopy.officialBadge}</Badge>
-              <Badge tone="blue">{degLabels[item.program.degreeLevel]}</Badge>
-              {officialNeedsRefresh ? <Badge tone="warning" data-needs-refresh="true">{lifecycleCopy.needsRefreshBadge}</Badge> : null}
-              {item.scholarshipLinkage?.kind === 'university_scope' ? (
-                <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
-              ) : null}
-            </div>
-            <h3 className="atlas-card__title">{programName}</h3>
-            <p className="atlas-card__description">{school}</p>
-            <dl className="record-facts">
-              {item.program.teachingLanguages.length ? (
-                <div>
-                  <dt>{messages.common.language}</dt>
-                  <dd>{item.program.teachingLanguages.map(lang => languageLabel(lang, locale)).join(' · ')}</dd>
-                </div>
-              ) : null}
-              {tuitionText ? <div><dt>{messages.common.tuition}</dt><dd>{tuitionText}</dd></div> : null}
-            </dl>
-            <div className="record-card__actions">
-              <LinkButton href={`/${locale}/programs/${encodeURIComponent(slug)}`} variant="secondary" size="small">
-                {messages.common.viewDetails}
-              </LinkButton>
-              <Link prefetch={false} rel="nofollow" className="text-link" href={programConsultationHref(locale, slug)}>
-                {consultationLabels[locale]}
-              </Link>
-            </div>
-          </article>
-        )
+        const facts: [string, string][] = []
+        if (item.program.teachingLanguages.length) {
+          facts.push([messages.common.language, item.program.teachingLanguages.map(lang => languageLabel(lang, locale)).join(' · ')])
+        }
+        if (refTuitionCny !== null) facts.push([messages.common.tuition, formatPartialTuition(refTuitionCny, locale, messages.common.unknown)])
+        return <PartialProgramPreview
+          key={item.program.id}
+          title={localize(item.program.name, locale)}
+          school={localize(item.university.name, locale)}
+          badges={<>
+            <Badge tone="gold">{partialCopy.officialBadge}</Badge>
+            <Badge tone="blue">{degLabels[item.program.degreeLevel]}</Badge>
+            {officialNeedsRefresh ? <Badge tone="warning" data-needs-refresh="true">{lifecycleCopy.needsRefreshBadge}</Badge> : null}
+            {scholarship}
+          </>}
+          facts={facts}
+          {...actions}
+        />
       }
       return (
         <section

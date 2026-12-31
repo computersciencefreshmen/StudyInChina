@@ -129,6 +129,7 @@ export function localizeNavigationHref(
   const semanticParams = new URLSearchParams()
 
   searchParams.forEach((value, key) => {
+    if (localizedPath === `/${locale}/programs` && (key === 'partialPage' || key === 'revision')) return
     if (!transientNavigationParameters.has(key)) semanticParams.append(key, value)
   })
 

@@ -1,3 +1,4 @@
+import { cache, type ReactNode } from 'react'
 import { Badge, Card, LinkButton, VerificationBadge } from '@/components/ui'
 import { FactValue } from '@/components/ui/FactValue'
 import type { PublicLocale } from '@/i18n/config'
@@ -14,7 +15,9 @@ import { degreeLabels, disciplineLabels, languageLabel, regionLabels } from '@/l
 import type { FactStatus, FieldMeta } from '@/lib/catalog-api/types'
 import type { AdmissionCycle, City, Program, University } from '@/lib/data/types'
 import styles from './DecisionRecordCards.module.css'
-import { FavoriteButton } from './FavoriteButton'
+import { ProgramPreview } from './ProgramPreview'
+
+const formatCardDate = cache(formatDate)
 
 const checkCycleWindowLabel: Record<PublicLocale, string> = {
   en: 'Verify 2027 window',
@@ -141,40 +144,46 @@ export function ProgramCard({ program, displayName, university, cycle, latestTui
     ? getDeadlineUrgency(cycle.closesOn, today, locale)
     : null
 
-  return <Card className={`record-card ${styles.card} ${styles.programCard}`} data-program-preview>
-    <div className={styles.identityRow}>
-      <Badge tone="vermilion">{degreeLabels(locale)[program.degreeLevel]}</Badge>
+  const facts: [string, ReactNode][] = []
+  if (program.teachingLanguages.length) {
+    facts.push([messages.common.language, program.teachingLanguages.map(item => languageLabel(item, locale)).join(', ')])
+  }
+  if (durationValue !== undefined) {
+    facts.push([messages.common.duration, <FactValue key="duration" status={durationStatus} locale={locale} value={durationValue} />])
+  }
+  return <ProgramPreview
+    programId={program.id}
+    title={displayName || localize(program.name, locale)}
+    school={university ? localize(university.name, locale) : undefined}
+    degree={degreeLabels(locale)[program.degreeLevel]}
+    badges={<>
       <VerificationBadge status={program.status} locale={locale} showDate={false} labels={{ verified: messages.common.verified, stale: messages.common.stale, draft: messages.common.draft, archived: messages.common.archived }} />
       {needsRefresh ? (
         <>
           <Badge tone="warning" data-needs-refresh="true">{lifecycleCopy.needsRefreshBadge}</Badge>
           <Badge tone="neutral" data-last-verified={program.verifiedAt}>
-            {messages.common.lastVerified} <time dateTime={program.verifiedAt}>{formatDate(program.verifiedAt, locale, '—')}</time>
+            {messages.common.lastVerified} <time dateTime={program.verifiedAt}>{formatCardDate(program.verifiedAt, locale, '—')}</time>
           </Badge>
         </>
       ) : null}
       {scholarshipLinkage?.kind === 'university_scope' ? (
         <Badge tone="gold" data-scholarship-linkage="university_scope">{lifecycleCopy.universityScopedScholarship}</Badge>
       ) : null}
-    </div>
-    <div className={styles.programIdentity}><h3 className={`record-card__title ${styles.programTitle}`}>{displayName || localize(program.name, locale)}</h3>{university ? <p className="record-card__place">{localize(university.name, locale)}</p> : null}</div>
-    {dynamicFactsAreStale || applicationState !== 'not-announced' || cycle?.closesOn ? <dl className={styles.signal}>
+    </>}
+    signal={dynamicFactsAreStale || applicationState !== 'not-announced' || cycle?.closesOn ? <dl className={styles.signal}>
       {dynamicFactsAreStale || applicationState !== 'not-announced' ? <div><dt>{messages.programs.applicationStatus}</dt><dd><Badge tone={stateTone}>{stateLabel}</Badge></dd></div> : null}
       {cycle?.closesOn ? <div><dt>{messages.common.deadline}</dt><dd><FactValue status={deadlineStatus} locale={locale} value={cycle.closesOn
-        ? <><time dateTime={cycle.closesOn}>{formatDate(cycle.closesOn, locale, messages.common.unknown)}</time>{deadlineUrgency && deadlineUrgency.state !== 'unknown' ? <> <Badge tone={deadlineUrgency.tone}>{deadlineUrgency.label}</Badge></> : null}</>
+        ? <><time dateTime={cycle.closesOn}>{formatCardDate(cycle.closesOn, locale, messages.common.unknown)}</time>{deadlineUrgency && deadlineUrgency.state !== 'unknown' ? <> <Badge tone={deadlineUrgency.tone}>{deadlineUrgency.label}</Badge></> : null}</>
         : undefined} /></dd></div> : null}
     </dl> : null}
-    <dl className={`record-facts ${styles.supportingFacts}`}>
-      {tuitionValue !== undefined || tuitionReferenceValue ? <div className={styles.tuitionFact}><dt>{messages.common.tuition}</dt><dd>{tuitionReferenceValue
-        ? <span className={styles.referenceFact} data-fact-status="reference">{currentOfficialReference ? <><Badge tone="gold">{officialReferenceTuitionCopy(locale).label}</Badge>{' '}</> : null}{tuitionReferenceValue}</span>
-        : <FactValue status={tuitionStatus} locale={locale} value={tuitionValue} />}</dd></div> : null}
-      {program.teachingLanguages.length ? <div><dt>{messages.common.language}</dt><dd>{program.teachingLanguages.map((item) => languageLabel(item, locale)).join(', ')}</dd></div> : null}
-      {durationValue !== undefined ? <div><dt>{messages.common.duration}</dt><dd><FactValue status={durationStatus} locale={locale} value={durationValue} /></dd></div> : null}
-    </dl>
-    <div className={`record-card__actions ${styles.programActions}`}>
-      <LinkButton href={`/${locale}/programs/${program.slug}`} variant="secondary" size="small">{messages.common.viewDetails}</LinkButton>
-      {canApply && program.applyUrl ? <a className="atlas-button atlas-button--primary atlas-button--small" href={program.applyUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a> : null}
-      <FavoriteButton programId={program.id} saveLabel={messages.common.save} savedLabel={messages.common.saved} />
-    </div>
-  </Card>
+    tuition={tuitionValue !== undefined || tuitionReferenceValue ? <div className={styles.tuitionFact}><dt>{messages.common.tuition}</dt><dd>{tuitionReferenceValue
+      ? <span className={styles.referenceFact} data-fact-status="reference">{currentOfficialReference ? <><Badge tone="gold">{officialReferenceTuitionCopy(locale).label}</Badge>{' '}</> : null}{tuitionReferenceValue}</span>
+      : <FactValue status={tuitionStatus} locale={locale} value={tuitionValue} />}</dd></div> : null}
+    facts={facts}
+    detailsHref={`/${locale}/programs/${program.slug}`}
+    detailsLabel={messages.common.viewDetails}
+    apply={canApply && program.applyUrl ? <a className="atlas-button atlas-button--primary atlas-button--small" href={program.applyUrl} target="_blank" rel="noreferrer">{messages.common.applyOfficial} ↗</a> : null}
+    saveLabel={messages.common.save}
+    savedLabel={messages.common.saved}
+  />
 }

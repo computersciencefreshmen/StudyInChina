@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { getTodayDate } from '@/lib/data/freshness'
 import { isPublicLocale } from '@/i18n/config'
 import type { PublicSection } from '@/lib/catalog/public-routes'
+import { programVariantParams } from '@/lib/catalog/program-variants'
 import * as home from '../../../home'
 import * as programs from '../../../programs/page'
 import * as universities from '../../../universities/page'
@@ -9,8 +10,8 @@ import * as scholarships from '../../../scholarships/page'
 import * as cities from '../../../cities/page'
 import * as contact from '../../../contact/page'
 
-// Only these anonymous, unfiltered renderers can participate. Reuse the page
-// and metadata logic with explicit empty filters, never request searchParams.
+// Render only trusted values from the deployment's table. The query string
+// must never enter the shared HTML or metadata through request searchParams.
 const pages = { home, programs, universities, scholarships, cities, contact } satisfies Record<PublicSection, unknown>
 type Props = { params: Promise<{ locale: string; day: string; section: string }> }
 
@@ -21,10 +22,11 @@ export const revalidate = 60
 
 async function snapshot({ params }: Props) {
   const { locale, day, section } = await params
-  if (!isPublicLocale(locale) || day !== getTodayDate() || !Object.hasOwn(pages, section)) notFound()
+  const filters = programVariantParams(section)
+  if (!isPublicLocale(locale) || day !== getTodayDate() || (!filters && !Object.hasOwn(pages, section))) notFound()
   return {
-    page: pages[section as PublicSection],
-    props: { params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) },
+    page: filters ? programs : pages[section as PublicSection],
+    props: { params: Promise.resolve({ locale }), searchParams: Promise.resolve(filters ?? {}) },
   }
 }
 

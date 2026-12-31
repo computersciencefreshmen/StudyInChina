@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { proxy } from '@/proxy'
 import { visibleCatalogPath } from '@/lib/catalog/public-routes'
+import { programSection, programVariantParams } from '@/lib/catalog/program-variants'
+import { PROGRAM_FIELD_KEYS } from '@/lib/data/program-field-keys'
 
 function createRequest(path: string, headers: HeadersInit = {}) {
   return new NextRequest(`https://studyinchina.example${path}`, { headers })
@@ -30,12 +32,51 @@ describe('anonymous catalogue snapshots', () => {
   it('preserves navigation transport parameters but never ignores real filters', () => {
     vi.useFakeTimers().setSystemTime(new Date('2026-12-31T09:00:00Z'))
     expect(rewrite('/es/programs?_rsc=abc', { rsc: '1' })).toContain('/programs?_rsc=abc')
-    for (const path of ['/en/programs?q=arts', '/zh/programs?page=2&_rsc=x', '/en/universities?city=beijing',
-      '/en/cities?unknown=', '/fr/scholarships?cursor=previous', '/de/programs?utm_source=x',
+    for (const path of ['/en/programs?q=arts', '/zh/programs?page=4&_rsc=x', '/en/universities?city=beijing',
+      '/en/cities?unknown=', '/fr/scholarships?cursor=previous', '/de/programs?utm_source=x&revision=old',
       '/en/contact?program=example', '/en/contact?plan=single', '/zh/contact?service=application-writing',
       '/en/match', '/en/pricing', '/en/favorites', '/en/notifications', '/en/programs/some-course']) {
       expect(rewrite(path)).toBeNull()
     }
+  })
+
+  it('normalizes public variants without mixing languages, pages, metadata or RSC', () => {
+    vi.useFakeTimers().setSystemTime(new Date('2026-12-31T09:00:00Z'))
+    const standard = rewrite('/en/programs?degree=master')!
+    const second = rewrite('/en/programs?page=2&degree=master')!
+    expect(standard).toMatch(/\/programs-v\d+$/)
+    expect(rewrite('/en/programs?q=&degree=master&sort=default&institution=&page=1&utm_source=x')).toBe(standard)
+    expect(rewrite('/en/programs?degree=master&_rsc=abc', { rsc: '1' })).toBe(standard + '?_rsc=abc')
+    expect(rewrite('/en/programs?degree=master&page=2')).toBe(second)
+    expect(second).not.toBe(standard)
+    expect(rewrite('/en/programs?degree=bachelor')).not.toBe(standard)
+    expect(rewrite('/zh/programs?degree=master')).not.toBe(standard)
+    expect(rewrite('/de/programs?utm_source=x')).toBe(rewrite('/de/programs'))
+    expect(rewrite('/en/programs?q=')).not.toBe(rewrite('/en/programs'))
+    expect(visibleCatalogPath(new URL(second).pathname)).toBe('/en/programs')
+    expect(programVariantParams(new URL(second).pathname.split('/').at(-1)!)).toEqual({ degree: 'master', page: '2' })
+    expect(proxy(createRequest(new URL(second).pathname)).status).toBe(404)
+    for (const key of PROGRAM_FIELD_KEYS) {
+      const section = programSection(new URLSearchParams({ discipline: key }))!
+      expect(programVariantParams(section)).toEqual({ discipline: key })
+    }
+    expect(programVariantParams('programs-v999999999')).toBeUndefined()
+  })
+
+  it('rejects anything outside the finite public table, even with another cacheable filter', () => {
+    vi.useFakeTimers().setSystemTime(new Date('2026-12-31T09:00:00Z'))
+    for (const extra of ['degree=bachelor', 'page=2junk', 'page=4', 'partialPage=2', 'page=2&page=2',
+      'cursor=', 'cursorHistory=foo', 'nextCursor=foo', 'revision=a', 'revision=' + 'c'.repeat(64),
+      'q=finance', 'institution=school', 'city=beijing', 'rank=2', 'qsRankMax=500',
+      'unknown', 'dateStatus=open', 'sort=other', '__proto__=value', 'language=English&sort=deadline']) {
+      expect(rewrite('/en/programs?degree=master&' + extra), extra).toBeNull()
+    }
+    const privateHeaders: HeadersInit[] = [{ cookie: '__Host-studyin-student-session=a' }, { cookie: '__prerender_bypass=a' },
+      { 'x-vercel-protection-bypass': 'a' }, { authorization: 'Bearer a' }, { 'next-action': 'a' }]
+    for (const headers of privateHeaders) {
+      expect(rewrite('/en/programs?degree=master', headers)).toBeNull()
+    }
+    expect(proxy(new NextRequest('https://example.org/en/programs?degree=master', { method: 'POST' })).headers.get('x-middleware-rewrite')).toBeNull()
   })
 
   it('keeps preview, private sessions, actions and direct internal addresses out', () => {
