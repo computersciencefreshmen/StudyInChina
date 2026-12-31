@@ -1,4 +1,4 @@
-import { getCatalogData } from '@/lib/data/load'
+import { getCatalogData, getUnifiedCatalogData } from '@/lib/data/load'
 import { getTodayDate } from '@/lib/data/freshness'
 import { getApplicationState } from '@/lib/data/admission'
 import { completeScholarship } from '@/lib/data/decision-evidence'
@@ -11,13 +11,24 @@ export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const today = getTodayDate()
-  const [data, feed, receipts] = await Promise.all([getCatalogData(), getProgramFeedIndex(), readProgrammeReceipts()])
-  const combined = combineProgramRecords(data, feed.programs, today)
+  const [data, directory, feed, receipts] = await Promise.all([
+    getCatalogData(), getUnifiedCatalogData(today), getProgramFeedIndex(), readProgrammeReceipts(),
+  ])
+  // Publication readback compares these two fields with the unfiltered public
+  // list. Keep all decision-readiness metrics on the stricter admissions data.
+  const revision = unifiedCatalogRevision(directory, feed.revision, today)
+  const combined = combineProgramRecords(directory, feed.programs, today, revision)
+  const programsBySchool = new Map<string, typeof data.programs>()
+  for (const program of data.programs) {
+    const rows = programsBySchool.get(program.universityId)
+    if (rows) rows.push(program)
+    else programsBySchool.set(program.universityId, [program])
+  }
   const bands = [0, 0, 0, 0]
   let decisionReadyMajors = 0
   for (const school of data.universities) {
     // getCatalogData applies the official public admissions gate to every core row.
-    const count = distinctPrograms(data.programs.filter(p => p.universityId === school.id)).length
+    const count = distinctPrograms(programsBySchool.get(school.id) ?? []).length
     bands[count === 0 ? 0 : count === 1 ? 1 : count < 5 ? 2 : 3]++
     decisionReadyMajors += count
   }
@@ -26,7 +37,7 @@ export async function GET() {
   const fundedSchools = new Set(awards.flatMap(award => award.universityIds.filter(id => schoolIds.has(id)))).size
   const openCycles = data.admissionCycles.filter(c => ['open', 'rolling'].includes(getApplicationState(c, today))).length
   return Response.json({
-    observedAt: new Date().toISOString(), revision: unifiedCatalogRevision(data, feed.revision, today), feedRevision: feed.revision, fedAt: feed.generatedAt,
+    observedAt: new Date().toISOString(), revision, feedRevision: feed.revision, fedAt: feed.generatedAt,
     captured: feed.summary.capturedCount, publicPrograms: combined.items.length, universities: data.universities.length,
     decisionReadyMajors, bands, openCycles, fundedSchools, currentScholarshipOpportunities: awards.length, missingDegree: feed.summary.quality?.missing.degree ?? null,
     archived: feed.summary.quality?.archived ?? null, withdrawals: feed.summary.quality?.withdrawn ?? null,
