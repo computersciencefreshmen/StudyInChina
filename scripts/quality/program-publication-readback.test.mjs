@@ -55,3 +55,34 @@ test('does not issue a receipt when the list only contains an unbound record', a
   pages['/api/v1/programs?view=all'].data = [{ university: { slug: school } }]
   await assert.rejects(verify(pages), /no_bound_university_sample/)
 })
+
+test('retry updates the homepage but skips the full list while either version is stale', async () => {
+  for (const stale of ['stats', 'home']) {
+    const pages = fixture(), calls = []
+    if (stale === 'stats') pages['/api/minimax/catalogue'].feedRevision = 'd'.repeat(64)
+    else pages['/en'] = html(7)
+    await assert.rejects(verifyPublishedPrograms(feedRevision, async path => {
+      calls.push(path)
+      return pages[path]
+    }, () => timestamp, true), /version_or_total_mismatch/)
+    assert.deepEqual(calls.sort(), ['/api/minimax/catalogue', '/en'])
+  }
+})
+
+test('a matching retry still checks all seven surfaces and rejects a stale list or school', async () => {
+  const pages = fixture(), calls = []
+  const retry = () => verifyPublishedPrograms(feedRevision, async path => {
+    calls.push(path)
+    return pages[path]
+  }, () => timestamp, true)
+  assert.deepEqual(await retry(), await verify(fixture()))
+  assert.deepEqual(calls.sort(), Object.keys(pages).sort())
+  pages['/api/v1/programs?view=all'].meta.revision = 'c'.repeat(64)
+  await assert.rejects(retry(), /list_mismatch/)
+  pages['/api/v1/programs?view=all'].meta.revision = revision
+  pages['/api/v1/programs?view=all'].meta.total = 7
+  await assert.rejects(retry(), /list_mismatch/)
+  pages['/api/v1/programs?view=all'].meta.total = 8
+  pages[`/en/universities/${school}`] = html(1)
+  await assert.rejects(retry(), /detail_or_school_mismatch/)
+})

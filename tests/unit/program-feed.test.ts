@@ -21,6 +21,7 @@ type Manifest = { schemaVersion: number; revision: string; generatedAt: string; 
   counts: { programCount: number; capturedCount: number; schoolCount: number; sourceCount: number }; indexShards: Descriptor[] }
 type Helpers = {
   writeProgramFeed(root: string, data: { records: unknown[]; generatedAt: string; publicIndex?: boolean }): Manifest
+  canonicalJson(value: unknown): string
   sha256(body: string | Uint8Array): string
   feedRevision(counts: Manifest['counts'], shards: Descriptor[]): string
 }
@@ -60,6 +61,12 @@ function replaceIndex(root: string, manifest: Manifest, data: unknown) {
   writeFileSync(join(root, descriptor.path), body)
   manifest.indexShards[0] = descriptor
   saveManifest(root, manifest)
+}
+function writeShard(root: string, programs: unknown[]): Descriptor {
+  const body = JSON.stringify({ schemaVersion: 1, programs }), sha256 = builder.sha256(body)
+  const path = `indexes/${sha256}.json`
+  writeFileSync(join(root, path), body)
+  return { path, sha256, bytes: Buffer.byteLength(body), count: programs.length }
 }
 
 beforeEach(() => {
@@ -134,6 +141,93 @@ describe('remote programme feed integrity and baseline preservation', () => {
     const retained = await feed.getProgramFeedIndex()
     expect(retained.revision).toBe(good.revision)
     expect(retained.programs.map(row => row.id)).toEqual(good.programs.map(row => row.id))
+  })
+
+  it('reuses immutable rows only from the last complete revision and still verifies details per publication', async () => {
+    const { root, manifest } = bundle(), network = networkFor(root)
+    const { programs } = JSON.parse(readFileSync(join(root, manifest.indexShards[0].path), 'utf8'))
+    const stable = writeShard(root, programs.slice(0, 2)), tail = writeShard(root, programs.slice(2))
+    manifest.indexShards = [stable, tail]
+    saveManifest(root, manifest)
+    vi.stubGlobal('fetch', network)
+    const feed = await import('@/lib/program-feed')
+    const first = await feed.getProgramFeedIndex(), row = first.programs[0]
+    expect(Reflect.set(row.fields, 'tuition', 'tampered')).toBe(false)
+    expect(Reflect.set(row, 'name', 'tampered')).toBe(false)
+    expect(Reflect.set(first.programs, '0', null)).toBe(false)
+    expect(Reflect.set(first, 'revision', 'tampered')).toBe(false)
+    await feed.getProgramFeedRecord(row.id)
+
+    const updated = writeShard(root, [{ ...programs[2], fields: { tuition: 'CNY 12,000' } }, programs[3]])
+    manifest.indexShards = [updated, stable]
+    saveManifest(root, manifest)
+    vi.setSystemTime(Date.now() + 61_000)
+    const next = await feed.getProgramFeedIndex()
+    expect(next.revision).toBe(manifest.revision)
+    expect(next.programs[0]).toBe(row)
+    expect(next.programs[2].fields.tuition).toBe('CNY 12,000')
+    expect((await feed.getProgramFeedRecord(row.id))?.name).toBe(row.name)
+    expect(network.mock.calls.filter(([url]) => String(url).includes('/details/'))).toHaveLength(2)
+
+    manifest.indexShards = [stable, tail]
+    saveManifest(root, manifest)
+    vi.setSystemTime(Date.now() + 61_000)
+    const rollback = await feed.getProgramFeedIndex()
+    expect(rollback.revision).toBe(first.revision)
+    expect(rollback.programs[2].fields.tuition).toBe(extra().fields.tuition)
+    expect(network.mock.calls.map(([url]) => String(url)).filter(url => url.includes('/indexes/')))
+      .toEqual([stable, tail, updated, tail].map(part => feedBase + part.path))
+  })
+
+  it.each(['path', 'bytes', 'sha256', 'count'] as const)('does not reuse a verified shard after its %s changes', async key => {
+    const { root, manifest } = bundle(), network = networkFor(root)
+    vi.stubGlobal('fetch', network)
+    const feed = await import('@/lib/program-feed'), first = await feed.getProgramFeedIndex()
+    const part = manifest.indexShards[0]
+    const changes = { path: `indexes/${'0'.repeat(64)}.json`, bytes: part.bytes + 1, sha256: '0'.repeat(64), count: part.count! + 1 }
+    Object.assign(part, { [key]: changes[key] })
+    saveManifest(root, manifest)
+    vi.setSystemTime(Date.now() + 61_000)
+    expect(await feed.getProgramFeedIndex()).toBe(first)
+    expect(network.mock.calls.map(([url]) => String(url)).slice(2)).toEqual([feedBase + 'manifest.json', feedBase + part.path])
+  })
+
+  it('rechecks duplicate IDs across reused and fresh shards and discards all uncommitted rows on failure', async () => {
+    const { root, manifest } = bundle([...fixture.baseline, extra()]), network = networkFor(root)
+    const { programs } = JSON.parse(readFileSync(join(root, manifest.indexShards[0].path), 'utf8'))
+    const stable = writeShard(root, programs.slice(0, 2)), changed = writeShard(root, programs.slice(1))
+    manifest.indexShards = [stable, writeShard(root, programs.slice(2))]
+    saveManifest(root, manifest)
+    vi.stubGlobal('fetch', network)
+    const feed = await import('@/lib/program-feed'), first = await feed.getProgramFeedIndex()
+    manifest.indexShards = [stable, changed]
+    manifest.counts.programCount = manifest.counts.capturedCount = 4
+    saveManifest(root, manifest)
+    vi.setSystemTime(Date.now() + 61_000)
+    expect(await feed.getProgramFeedIndex()).toBe(first)
+    expect((await feed.getProgramFeedRecord(extra().id))?.name).toBe(extra().name)
+
+    manifest.indexShards = [writeShard(root, programs.slice(0, 1)), changed]
+    manifest.counts.programCount = manifest.counts.capturedCount = 3
+    saveManifest(root, manifest)
+    vi.setSystemTime(Date.now() + 61_000)
+    expect((await feed.getProgramFeedIndex()).revision).toBe(manifest.revision)
+    expect(network.mock.calls.filter(([url]) => String(url) === feedBase + changed.path)).toHaveLength(2)
+  })
+
+  it('rejects a previously verified row withdrawn by the new publication, even when the shard is unchanged', async () => {
+    const { root, manifest } = bundle([...fixture.baseline, extra()]), network = networkFor(root)
+    vi.stubGlobal('fetch', network)
+    const feed = await import('@/lib/program-feed'), first = await feed.getProgramFeedIndex()
+    manifest.counts.programCount = manifest.counts.capturedCount = 4
+    saveManifest(root, manifest)
+    const publication = { version: 1, sourceRevision: manifest.revision, visibleCount: 3,
+      withdrawnIds: [extra().id], indexShards: manifest.indexShards }
+    writeFileSync(join(root, 'manifest.json'), JSON.stringify({ ...manifest,
+      publication: { ...publication, revision: builder.sha256(builder.canonicalJson(publication)) } }))
+    vi.setSystemTime(Date.now() + 61_000)
+    expect(await feed.getProgramFeedIndex()).toBe(first)
+    expect(network.mock.calls.filter(([url]) => String(url).includes('/indexes/'))).toHaveLength(1)
   })
 
   it('rejects a same-sized remote snapshot that drops even one baseline ID', async () => {

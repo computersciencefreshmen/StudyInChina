@@ -1,8 +1,10 @@
 import { expect, it, vi } from 'vitest'
 import { GET as readStats } from '@/app/api/minimax/catalogue/route'
 import { GET as readPrograms } from '@/app/api/v1/programs/route'
+import { getCatalogData } from '@/lib/data/load'
+import { readProgrammeReceipts } from '@/lib/minimax/programme-receipts'
 
-vi.mock('@/lib/minimax/programme-receipts', () => ({ readProgrammeReceipts: async () => ({}) }))
+vi.mock('@/lib/minimax/programme-receipts', () => ({ readProgrammeReceipts: vi.fn(async () => ({})) }))
 vi.mock('@/lib/program-feed', () => ({
   getProgramFeedIndex: async () => ({ programs: [], revision: 'f'.repeat(64), summary: { capturedCount: 0 } }),
 }))
@@ -17,8 +19,31 @@ vi.mock('@/lib/data/load', () => {
     programs: [program], universities: [school], scholarships: [], admissionCycles: [], cities: [], sources: [],
   }
   return {
-    getCatalogData: async () => ({ ...directory, programs: [] }),
+    getCatalogData: vi.fn(async () => ({ ...directory, programs: [] })),
     getUnifiedCatalogData: async () => directory,
+  }
+})
+
+it('reuses only immutable admissions counts and refreshes receipts, changed snapshots and dates', async () => {
+  const data = await getCatalogData()
+  const programs = vi.fn(() => data.programs)
+  const frozen = Object.freeze({ ...data, get programs() { return programs() } })
+  vi.mocked(getCatalogData).mockResolvedValueOnce(frozen).mockResolvedValueOnce(frozen)
+    .mockResolvedValueOnce(frozen).mockResolvedValueOnce(Object.freeze({ ...data, universities: [] }))
+  vi.mocked(readProgrammeReceipts).mockClear()
+  vi.useFakeTimers().setSystemTime(new Date('2027-01-01T15:58:00Z'))
+  try {
+    const first = await (await readStats()).json()
+    first.bands[0] = -1
+    expect((await (await readStats()).json()).bands).toEqual([1, 0, 0, 0])
+    expect(programs).toHaveBeenCalledTimes(1)
+    vi.setSystemTime(new Date('2027-01-01T16:00:00Z'))
+    await readStats()
+    expect(programs).toHaveBeenCalledTimes(2)
+    expect((await (await readStats()).json()).bands).toEqual([0, 0, 0, 0])
+    expect(readProgrammeReceipts).toHaveBeenCalledTimes(4)
+  } finally {
+    vi.useRealTimers()
   }
 })
 

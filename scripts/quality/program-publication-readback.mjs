@@ -14,13 +14,21 @@ async function get(path, json = true) {
   return json ? response.json() : response.text()
 }
 
-export async function verifyPublishedPrograms(expectedFeedRevision, read = get, now = () => new Date().toISOString()) {
+export async function verifyPublishedPrograms(expectedFeedRevision, read = get, now = () => new Date().toISOString(), checkVersionFirst = false) {
   if (!revisionId.test(expectedFeedRevision)) throw new Error('invalid_expected_feed_revision')
-  const [list, stats, home] = await Promise.all([read('/api/v1/programs?view=all'), read('/api/minimax/catalogue'), read('/en', false)])
-  const { revision, total } = list.meta
-  if (!revisionId.test(revision) || stats.feedRevision !== expectedFeedRevision || stats.revision !== revision || stats.publicPrograms !== total
+  // Always read the homepage so a stale snapshot can start revalidating.
+  // While versions disagree, another unfiltered catalogue cannot produce a
+  // receipt. Only defer it on retries, keeping the first and last probes parallel.
+  const readList = () => read('/api/v1/programs?view=all')
+  const [stats, home, initialList] = await Promise.all([
+    read('/api/minimax/catalogue'), read('/en', false), checkVersionFirst ? undefined : readList(),
+  ])
+  const { revision, publicPrograms: total } = stats
+  if (typeof revision !== 'string' || !revisionId.test(revision) || stats.feedRevision !== expectedFeedRevision
     || !Number.isSafeInteger(total) || total < 1 || !home.includes(`data-program-revision="${revision}"`)
     || !home.includes(`data-public-program-count="${total}"`)) throw new Error('readback_version_or_total_mismatch')
+  const list = checkVersionFirst ? await readList() : initialList
+  if (list.meta.revision !== revision || list.meta.total !== total) throw new Error('readback_list_mismatch')
   const first = list.data.find(row => typeof row.slug === 'string' && publicId.test(row.slug) && publicId.test(row.university?.slug || ''))
   if (!first) throw new Error('readback_has_no_bound_university_sample')
   const school = first.university.slug
@@ -39,7 +47,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const expected = JSON.parse(readFileSync(manifestPath, 'utf8')).publication?.revision
   for (let attempt = 1; ; attempt++) {
     try {
-      const receipt = await verifyPublishedPrograms(expected)
+      const receipt = await verifyPublishedPrograms(expected, get, undefined, attempt > 1 && attempt < 8)
       writeFileSync(outputPath, JSON.stringify(receipt) + '\n')
       console.log(JSON.stringify(receipt))
       break

@@ -5,6 +5,7 @@ import localManifest from '../../content/third-party/manifest.json'
 import type { ThirdPartyProgram } from './third-party-programs'
 import { programWithdrawalReason } from './program-publication-policy.mjs'
 import { CatalogRepositoryError, ProgramFeedTransportError } from './catalog/types'
+import { freezeSnapshot } from './data/file-snapshot'
 import { programFeedRequest } from './program-feed-origin'
 
 export type ProgramFeedSummary = {
@@ -55,6 +56,10 @@ const canonical = (value: unknown): string => {
 }
 let currentIndex = localIndex
 type DetailRef = { descriptor: Descriptor; expected: ThirdPartyProgram }
+// Keep only the committed generation. Captured rows share their normalized
+// records with the live index; discovery rows need only an ID for validation.
+type VerifiedShard = { descriptor: Descriptor; rows: (DetailRef | string)[] }
+let verifiedShards = new Map<string, VerifiedShard>()
 let references = new Map<string, DetailRef>()
 const inFlight = new WeakMap<DetailRef, Promise<ThirdPartyProgram>>()
 const compareIds = new Intl.Collator('en', { numeric: true }).compare
@@ -133,6 +138,18 @@ function sourceRecord(value: unknown): ThirdPartyProgram {
     ...(Object.keys(fieldSources).length ? { fieldSources } : {}) }
 }
 
+async function readIndexRows(descriptor: Descriptor): Promise<VerifiedShard['rows']> {
+  const shard = await readFeed(descriptor.path, descriptor) as { schemaVersion: number; programs: (ThirdPartyProgram & { detail: Descriptor | null })[] }
+  if (shard.schemaVersion !== 1 || !Array.isArray(shard.programs) || shard.programs.length !== descriptor.count) throw new Error('program_feed_index_invalid')
+  return shard.programs.map(row => {
+    if (typeof row.id !== 'string') throw new Error('program_feed_record_invalid')
+    if (row.status !== 'extracted') return row.id
+    const expected = sourceRecord(row)
+    if (!row.detail) throw new Error('program_feed_detail_missing')
+    return { descriptor: row.detail, expected }
+  })
+}
+
 async function refreshIndex(path = 'manifest.json'): Promise<ProgramFeedIndex> {
   const manifest = await readFeed(path) as FeedManifest
   if (manifest.schemaVersion !== 1 || manifest.official !== false || !Array.isArray(manifest.indexShards)
@@ -164,47 +181,53 @@ async function refreshIndex(path = 'manifest.json'): Promise<ProgramFeedIndex> {
     && (candidate.reason === null || typeof candidate.reason === 'string' && /^[a-z_]{1,60}$/.test(candidate.reason))
     ? { eligibleWindowsWithoutGrowth: candidate.eligibleWindowsWithoutGrowth, reason: candidate.reason } : undefined
   if (revision === currentIndex.revision) {
-    currentIndex = { ...currentIndex, generatedAt: manifest.generatedAt, monitor }
+    currentIndex = freezeSnapshot({ ...currentIndex, generatedAt: manifest.generatedAt, monitor })
     return currentIndex
   }
   const shards = published?.indexShards ?? manifest.indexShards
+  const previous = verifiedShards, candidateShards = new Map<string, VerifiedShard>()
   const withdrawn = new Set(published?.withdrawnIds || [])
   const programs: ThirdPartyProgram[] = [], refs = new Map<string, DetailRef>(), seen = new Set<string>()
   let offset = 0, indexed = 0, extracted = 0
   await Promise.all(Array.from({ length: Math.min(6, shards.length) }, async () => {
     while (offset < shards.length) {
       const descriptor = shards[offset++]
-      const shard = await readFeed(descriptor.path, descriptor) as { schemaVersion: number; programs: (ThirdPartyProgram & { detail: Descriptor | null })[] }
-      if (shard.schemaVersion !== 1 || !Array.isArray(shard.programs) || shard.programs.length !== descriptor.count) throw new Error('program_feed_index_invalid')
-      indexed += shard.programs.length
-      for (const row of shard.programs) {
-        if (seen.has(row.id)) throw new Error('program_feed_duplicate_identity')
-        seen.add(row.id)
-        if (row.status !== 'extracted') {
+      const prior = previous.get(descriptor.path)
+      // A fresh DetailRef per publication keeps concurrent detail loads isolated.
+      const rows = prior && prior.descriptor.bytes === descriptor.bytes && prior.descriptor.sha256 === descriptor.sha256
+        && prior.descriptor.count === descriptor.count
+        ? prior.rows.map(row => typeof row === 'string' ? row : { ...row })
+        : await readIndexRows(descriptor)
+      candidateShards.set(descriptor.path, { descriptor, rows })
+      indexed += rows.length
+      for (const row of rows) {
+        const id = typeof row === 'string' ? row : row.expected.id
+        if (seen.has(id)) throw new Error('program_feed_duplicate_identity')
+        seen.add(id)
+        if (typeof row === 'string') {
           if (published) throw new Error('program_publication_contains_discovery')
           continue
         }
         extracted++
-        const program = sourceRecord(row)
-        if (!row.detail) throw new Error('program_feed_detail_missing')
+        const program = row.expected
         if (withdrawn.has(program.id)) throw new Error('program_publication_contains_withdrawal')
         if (programWithdrawalReason(program)) {
           withdrawn.add(program.id)
           continue
         }
         programs.push(program)
-        refs.set(program.id, { descriptor: row.detail, expected: program })
+        refs.set(program.id, row)
       }
     }
   }))
   if (indexed !== (published?.visibleCount ?? manifest.counts.programCount) || extracted !== (published?.visibleCount ?? manifest.counts.capturedCount)
     || localVisible.some(record => !refs.has(record.id) && !withdrawn.has(record.id))) throw new Error('program_feed_count_mismatch')
   programs.sort((a, b) => compareIds(a.id, b.id))
-  const next = { revision, generatedAt: manifest.generatedAt, programs, monitor,
+  const next = freezeSnapshot({ revision, generatedAt: manifest.generatedAt, programs, monitor,
     summary: { capturedCount: manifest.counts.capturedCount, schoolCount: new Set(programs.map(row => row.schoolId)).size,
       ...(published?.quality ? { quality: published.quality } : {}),
-      sourceCount: new Set(programs.map(row => row.provider)).size } }
-  references = refs; currentIndex = next
+      sourceCount: new Set(programs.map(row => row.provider)).size } })
+  verifiedShards = candidateShards; references = refs; currentIndex = next
   return next
 }
 
