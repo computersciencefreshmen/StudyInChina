@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { directoryData as data } from './catalog-fixture'
+import { getTodayDate } from '../../src/lib/data/freshness'
 import { LATEST_RELEASE_ANNOUNCEMENT_ID, RELEASE_ANNOUNCEMENT_STORAGE_KEY } from '../../src/i18n/release-announcement'
 
 for (const collection of ['universities', 'programs', 'scholarships'] as const) {
@@ -9,10 +10,25 @@ for (const collection of ['universities', 'programs', 'scholarships'] as const) 
     })
     const record = [...data[collection]].find(item => item.status === 'verified') ?? data[collection][0]
     expect(record).toBeDefined()
-    const response = await page.goto(`/zh/${collection}/${record.slug}`, { waitUntil: 'networkidle' })
+    const path = `/zh/${collection}/${record.slug}`
+    const start = new Date()
+    const response = await page.goto(path, { waitUntil: 'networkidle' })
     expect(response?.status()).toBe(200)
-    // Date-sensitive details must never reuse yesterday's static HTML.
-    expect(response?.headers()['cache-control']).toContain('no-store')
+    // Only approved, anonymous details may share a dated snapshot. Check
+    // the day carried by the rendered page, not just a response header.
+    const control = response?.headers()['cache-control']
+    if (collection === 'scholarships' || record.status !== 'verified') {
+      expect(control).toContain('no-store')
+    } else if (control?.includes('no-store')) {
+      // The server can cross the last-minute cutoff while the browser loads.
+      expect(getTodayDate(start)).not.toBe(getTodayDate(new Date(Date.now() + 60_000)))
+    } else {
+      expect(control).toMatch(/(?:^|,\s*)s-maxage=60(?:,|$)/)
+      expect(await response!.text()).toContain(getTodayDate())
+      const privatePage = await page.request.get(path, { headers: { cookie: 'studyin-student-session=invalid' } })
+      expect(privatePage.status()).toBe(200)
+      expect(privatePage.headers()['cache-control']).toContain('no-store')
+    }
     const panel = page.getByRole('region', { name: '信息来源与时效' })
     await expect(panel).toBeVisible()
     await expect(panel.getByText('记录核验日期').first()).toBeVisible()

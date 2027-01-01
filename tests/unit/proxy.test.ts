@@ -37,8 +37,16 @@ describe('anonymous catalogue snapshots', () => {
     }
     expect(target('/en/programs/cucas-59613')).toBeNull()
     expect(target('/en/universities/unknown')).toBeNull()
-    vi.setSystemTime(new Date('2027-01-01T15:59:30Z'))
-    expect(target('/de/programs/public-degree')).toBeNull()
+    for (const path of ['/de/programs/public-degree', '/zh/universities/public-university']) {
+      vi.setSystemTime(new Date('2027-01-01T15:58:59Z'))
+      const beforeMidnight = new URL(target(path)!).pathname
+      expect(beforeMidnight).toContain('/catalog-snapshot/2027-01-01/')
+      vi.setSystemTime(new Date('2027-01-01T15:59:00Z'))
+      expect(target(path)).toBeNull()
+      vi.setSystemTime(new Date('2027-01-01T16:00:00Z'))
+      expect(new URL(target(path)!).pathname).toBe(beforeMidnight.replace('2027-01-01', '2027-01-02'))
+      expect(route(createRequest(beforeMidnight)).status).toBe(404)
+    }
     vi.resetModules()
   })
 

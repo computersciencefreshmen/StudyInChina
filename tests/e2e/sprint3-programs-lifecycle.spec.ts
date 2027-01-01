@@ -39,6 +39,7 @@ test('cached shortcuts keep semantic filters on navigation and language switches
   await expect(page.locator('.atlas-language-switcher a[hreflang="zh"]').first())
     .toHaveAttribute('href', '/zh/programs?degree=master&language=English')
   await expect(page.locator('a[href*="/catalog-snapshot/"]')).toHaveCount(0)
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/programs$/)
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
 })
