@@ -16,7 +16,11 @@ const port = String(reservation.address().port)
 await new Promise(done => reservation.close(done))
 
 const start = args => spawn(process.execPath, args, { env, stdio: 'inherit', windowsHide: true })
-const next = start([resolve('node_modules/next/dist/bin/next'), 'start', '-H', host, '-p', port])
+// NextURL normalizes 127.0.0.1 to localhost. Use that same server origin
+// so an internal cache rewrite doesn't become a second HTTP request to
+// the protected snapshot path. Keep the audit and listener on IPv4 loopback.
+const next = start(['--dns-result-order=ipv4first', resolve('node_modules/next/dist/bin/next'),
+  'start', '-H', 'localhost', '-p', port])
 let audit
 const stop = () => { audit?.kill(); next.kill() }
 process.once('SIGINT', stop)
