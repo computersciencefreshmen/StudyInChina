@@ -15,6 +15,33 @@ describe('anonymous catalogue snapshots', () => {
   const rewrite = (path: string, headers: HeadersInit = {}) =>
     proxy(createRequest(path, headers)).headers.get('x-middleware-rewrite')
 
+  it('limits public details to exact canonical records and keeps authentication out of snapshots', async () => {
+    vi.stubEnv('ATLAS_PUBLIC_PROGRAM_SCHOOLS', 'public-university')
+    vi.stubEnv('ATLAS_PUBLIC_PROGRAM_DETAILS', 'public-degree')
+    vi.resetModules()
+    const { proxy: route } = await import('@/proxy')
+    const target = (path: string, headers: HeadersInit = {}) =>
+      route(createRequest(path, headers)).headers.get('x-middleware-rewrite')
+    vi.useFakeTimers().setSystemTime(new Date('2027-01-01T09:55:00Z'))
+    for (const path of ['/de/programs/public-degree', '/zh/universities/public-university']) {
+      const internal = new URL(target(path)!).pathname
+      expect(internal).toContain('/catalog-snapshot/2027-01-01/')
+      expect(visibleCatalogPath(internal)).toBe(path)
+      expect(route(createRequest(internal)).status).toBe(404)
+      for (const cookie of ['__Host-studyin-student-session=token', 'studyin-student-session=token',
+        '__prerender_bypass=preview', '__next_preview_data=preview']) expect(target(path, { cookie })).toBeNull()
+      expect(target(path, { authorization: 'Bearer private' })).toBeNull()
+      expect(target(path, { 'next-action': 'private' })).toBeNull()
+      expect(target(path + '?draft=1')).toBeNull()
+      expect(target(path + '?_rsc=abc', { rsc: '1' })).toContain(internal + '?_rsc=abc')
+    }
+    expect(target('/en/programs/cucas-59613')).toBeNull()
+    expect(target('/en/universities/unknown')).toBeNull()
+    vi.setSystemTime(new Date('2027-01-01T15:59:30Z'))
+    expect(target('/de/programs/public-degree')).toBeNull()
+    vi.resetModules()
+  })
+
   it.each([
     ['/en', 'home'], ['/zh/programs', 'programs'], ['/de/cities', 'cities'],
     ['/fr/universities', 'universities'], ['/ru/scholarships', 'scholarships'], ['/en/contact', 'contact'],

@@ -1,7 +1,4 @@
 import { getCatalogApiService } from '@/lib/catalog-api/runtime'
-import { queryUnifiedPrograms } from '@/lib/unified-programs'
-import { publicUnifiedProgram } from '@/lib/unified-program-public'
-import { parseProgramCatalogFilters } from '@/lib/program-catalog'
 import { getTodayDate } from '@/lib/data/freshness'
 import { handleCatalogRequest, integerParam, numberParam, ok, rankingParams, stringParam } from '@/lib/catalog-api/http'
 
@@ -12,6 +9,11 @@ export function GET(request: Request) {
   return handleCatalogRequest(async () => {
     const params = new URL(request.url).searchParams
     if (params.get('view') === 'all') {
+      // The compatibility API never reads the third-party feed. Load its
+      // bundled fallback only for requests that explicitly select it.
+      const [{ queryUnifiedPrograms }, { publicUnifiedProgram }, { parseProgramCatalogFilters }] = await Promise.all([
+        import('@/lib/unified-programs'), import('@/lib/unified-program-public'), import('@/lib/program-catalog'),
+      ])
       const result = await queryUnifiedPrograms(parseProgramCatalogFilters(Object.fromEntries(params)), getTodayDate())
       const items = result.items.filter((item) => (
         'collected' in item

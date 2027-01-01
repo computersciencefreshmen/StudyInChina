@@ -73,7 +73,7 @@ try {
     assert.equal(entry.cache, 'HIT', path)
     assert.match(entry.control, /s-maxage=60\b/, path)
     assert.equal(entry.cookie, null, path)
-    assert.match(entry.body, /name="robots" content="noindex/, path)
+    if (path.includes('?')) assert.match(entry.body, /name="robots" content="noindex/, path)
     assert.doesNotMatch(entry.body, /(?:href|action)="[^"]*catalog-snapshot\//, path)
     return entry.body
   }
@@ -150,8 +150,29 @@ try {
   assert.match(clean.type, /text\/html/)
   assert.doesNotMatch(clean.body, /name="robots" content="noindex/)
   await read('/en/catalog-snapshot/2026-01-01/programs', undefined, 404)
+  for (const path of ['/en/universities/tsinghua-university', '/zh/universities/xiamen-university',
+    '/en/programs/fudan-university-chinese-language-program']) {
+    const shared = await variant(path)
+    const expected = new URL(path, base)
+    const canonical = shared.match(/rel="canonical" href="([^"]+)"/)?.[1]
+    assert.equal(new URL(canonical).pathname, expected.pathname)
+    assert.doesNotMatch(shared, /tier2Insights|(?:href|action)="[^"]*catalog-snapshot\//)
+    const privateBody = await privateResponse(path, { headers: { cookie: '__Host-studyin-student-session=invalid' } })
+    assert.doesNotMatch(privateBody, /tier2Insights/)
+    for (const pattern of [/<title>.*?<\/title>/g, /<link rel="(?:canonical|alternate)"[^>]+>/g,
+      /<meta name="robots"[^>]+>/g, /<script type="application\/ld\+json">.*?<\/script>/g,
+      /<h1\b[^>]*>.*?<\/h1>/g]) {
+      assert.deepEqual(shared.match(pattern), privateBody.match(pattern), path + ' ' + pattern)
+    }
+    await privateResponse(path, { headers: { authorization: 'Bearer test' } })
+    await privateResponse(path + '?unknown=1')
+    const navigation = await read(path + '?_rsc=probe', { headers: { rsc: '1' } })
+    assert.match(navigation.type, /text\/x-component/)
+    assert.doesNotMatch(navigation.body, /tier2Insights/)
+    assert.equal((await read(path)).cache, 'HIT')
+  }
   for (const path of ['/en/favorites', '/en/notifications', '/en/match', '/en/pricing',
-    '/en/universities/tsinghua-university', '/api/student/session', '/api/billing/entitlements']) {
+    '/en/programs/tsinghua-university-computer-science-bachelor', '/api/student/session', '/api/billing/entitlements']) {
     await privateResponse(path)
   }
   for (const path of ['/api/student-match', '/api/billing/checkout']) {

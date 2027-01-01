@@ -19,6 +19,7 @@ import { normalizeProgramIdentity, recoverCollectedDegree } from './catalog/unif
 import {
   combineProgramRecords,
   countUnifiedUniversityPrograms,
+  projectionForProgram,
   unifiedCatalogRevision,
 } from './catalog/unified-program-projection'
 import { sortPartialCandidates, sortUnifiedMatches } from './catalog/unified-program-sorting'
@@ -93,13 +94,32 @@ export function queryUnifiedProgramData(
   return selectPage(prepareMatches(data, captured, filters, today, combined), filters, revision)
 }
 
+// A long-tail detail visit is often the first ever request for that slug.
+// Reuse the directory's lookup tables even across different programmes.
+function buildLookups(data: DataBundle, today: string) {
+  const universityResolver = buildCollectedUniversityResolver(data.universities)
+  const universitiesById = new Map(universityResolver.officialAndExternalUniversities.map((u) => [u.id, u]))
+  const citiesById = new Map(data.cities.map((c) => [c.id, c]))
+  const eligibleScholarships = data.scholarships.filter((s) => isEligibleScholarship(s, today))
+  return { universityResolver, universitiesById, citiesById, eligibleScholarships, today }
+}
+
+const directoryLookups = new WeakMap<DataBundle, ReturnType<typeof buildLookups>>()
+
+function lookups(data: DataBundle, today: string) {
+  if (!Object.isFrozen(data)) return buildLookups(data, today)
+  const previous = directoryLookups.get(data)
+  if (previous?.today === today) return previous
+  const next = buildLookups(data, today)
+  directoryLookups.set(data, next)
+  return next
+}
+
 function prepareMatches(
   data: DataBundle, captured: ThirdPartyProgram[], filters: ProgramCatalogFilters,
   today: string, combined: ProgramProjection, shareMenus = false,
 ) {
-  const universityResolver = buildCollectedUniversityResolver(data.universities)
-  const universitiesById = new Map(universityResolver.officialAndExternalUniversities.map((u) => [u.id, u]))
-  const citiesById = new Map(data.cities.map((c) => [c.id, c]))
+  const { universityResolver, universitiesById, citiesById, eligibleScholarships } = lookups(data, today)
 
   const sourceSchool = filters.institution
     ? captured.find(record => record.status === 'extracted' && record.schoolId === filters.institution)
@@ -109,7 +129,6 @@ function prepareMatches(
     ? { ...filters, institution: sourceUniversity?.slug || normalizeProgramIdentity(sourceSchool.schoolName) }
     : filters
 
-  const eligibleScholarships = data.scholarships.filter((scholarship) => isEligibleScholarship(scholarship, today))
   const activeOfficialData: DataBundle = {
     ...data,
     programs: data.programs.filter((program) => !isExcludedOfficialProgram(program)),
@@ -430,12 +449,11 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
   return structuredClone(selectPage(matches, filters, revision))
 }
 
-export async function resolveUnifiedProgram(
-  slug: string, today: string, catalogData?: DataBundle, options?: { allowSummary?: boolean },
-) {
+async function findPublishedProgram(slug: string, today: string, catalogData?: DataBundle) {
   const [data, feed] = await Promise.all([catalogData ?? loadDefaultCatalogData(today), getProgramFeedIndex()])
   const revision = unifiedCatalogRevision(data, feed.revision, today)
-  const combined = combineProgramRecords(data, feed.programs, today, revision)
+  const combined = projectionForProgram(data, feed.programs, today, revision, slug)
+  if (!combined) return undefined
   let canonical = combined.aliases.get(slug) || slug
   let item = combined.bySlug.get(canonical)
   if (!item) {
@@ -446,12 +464,28 @@ export async function resolveUnifiedProgram(
       canonical = 'program' in item ? item.program.slug : item.collected.id
     }
   }
-  if (!item) return undefined
+  return item && { data, feed, revision, canonical, item }
+}
 
-  const universityResolver = buildCollectedUniversityResolver(data.universities)
-  const universitiesById = new Map(universityResolver.officialAndExternalUniversities.map((u) => [u.id, u]))
-  const citiesById = new Map(data.cities.map((c) => [c.id, c]))
-  const eligibleScholarships = data.scholarships.filter((s) => isEligibleScholarship(s, today))
+// A consultation needs only the identity and title (including translation
+// context) already present in the public index. Never fetch a full document
+// or attach scholarships just to prefill a contact form.
+export async function programForConsultation(slug: string, today: string) {
+  const entry = await findPublishedProgram(slug, today)
+  if (!entry) return undefined
+  const { item } = entry
+  return 'collected' in item
+    ? { collected: structuredClone(item.collected) }
+    : { program: item.program, university: item.university }
+}
+
+export async function resolveUnifiedProgram(
+  slug: string, today: string, catalogData?: DataBundle, options?: { allowSummary?: boolean },
+) {
+  const entry = await findPublishedProgram(slug, today, catalogData)
+  if (!entry) return undefined
+  const { data, feed, revision, canonical, item } = entry
+  const { universitiesById, citiesById, eligibleScholarships } = lookups(data, today)
   const linkage = computeScholarshipLinkage(item, eligibleScholarships, citiesById, universitiesById)
 
   if ('collected' in item) {

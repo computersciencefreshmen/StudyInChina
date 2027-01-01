@@ -10,6 +10,8 @@ export function publicSection(segment: string): PublicSection | undefined {
 // During pre-render the router knows the rewrite destination. During hydration
 // it knows the visible URL. Both must render the same links and active tab.
 export function visibleCatalogPath(pathname: string): string {
+  const detail = /^\/(\w+)\/catalog-snapshot\/\d{4}-\d{2}-\d{2}\/(programs|universities)\/([a-z0-9-]+)\/?$/.exec(pathname)
+  if (detail) return '/' + detail[1] + '/' + detail[2] + '/' + detail[3]
   const match = /^\/(\w+)\/catalog-snapshot\/\d{4}-\d{2}-\d{2}\/([^/]+)\/?$/.exec(pathname)
   if (!match) return pathname
   const [, locale, section] = match

@@ -89,7 +89,10 @@ describe('remote programme feed integrity and baseline preservation', () => {
     expect(index.programs.every(row => row.status === 'extracted' && row.official === false && row.admissionYear === null)).toBe(true)
     expect(index.programs.some(row => row.id === sourceLink().id)).toBe(false)
     expect(network.mock.calls.every(([url]) => !String(url).includes('/details/'))).toBe(true)
-    const detail = await feed.getProgramFeedRecord(extra().id)
+    const copies = await Promise.all(Array.from({ length: 6 }, () => feed.getProgramFeedRecord(extra().id)))
+    const detail = copies[0]
+    expect(copies.every(copy => copy === detail)).toBe(true)
+    expect(network.mock.calls.filter(([url]) => String(url).includes('/details/'))).toHaveLength(1)
     expect(detail?.fields.requirements).toBe(extra().fields.requirements)
     const countAfterDetail = network.mock.calls.length
     expect(await feed.getProgramFeedRecord(extra().id)).toEqual(detail)

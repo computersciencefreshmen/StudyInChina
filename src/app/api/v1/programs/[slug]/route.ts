@@ -1,9 +1,6 @@
 import { getCatalogApiService } from '@/lib/catalog-api/runtime'
-import { resolveUnifiedProgram } from '@/lib/unified-programs'
-import { publicUnifiedProgram } from '@/lib/unified-program-public'
 import { getTodayDate } from '@/lib/data/freshness'
 import { isWithdrawnProgramRouteSlug } from '@/lib/program-lifecycle-redirects'
-import { getOfficialTitleTranslation, getProgramTranslations, isProgramTranslationLocale } from '@/lib/program-translations'
 import { handleCatalogRequest, notFound, ok } from '@/lib/catalog-api/http'
 
 export const runtime = 'nodejs'
@@ -15,6 +12,10 @@ export function GET(request: Request, context: { params: Promise<{ slug: string 
     if (isWithdrawnProgramRouteSlug(slug)) return notFound('Program')
     const params = new URL(request.url).searchParams
     if (params.get('view') === 'all') {
+      const [{ resolveUnifiedProgram }, { publicUnifiedProgram }, translations] = await Promise.all([
+        import('@/lib/unified-programs'), import('@/lib/unified-program-public'), import('@/lib/program-translations'),
+      ])
+      const { getOfficialTitleTranslation, getProgramTranslations, isProgramTranslationLocale } = translations
       const result = await resolveUnifiedProgram(slug, getTodayDate())
       if (!result) return notFound('Program')
       if (

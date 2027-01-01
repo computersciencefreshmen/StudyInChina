@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { Badge, Card, LinkButton, PageHero, SectionHeading } from '@/components/ui'
 import { UniversityCard } from '@/components/features/RecordCards'
 import { RealityCheckCard } from '@/components/features/RealityCheckCard'
+import { publicRealityCheck } from '@/components/features/public-reality-check'
 import { indexedLocales, type PublicLocale } from '@/i18n/config'
 import { getMessages } from '@/i18n/messages'
 import { getEntitlements } from '@/lib/billing/entitlements'
@@ -156,7 +157,7 @@ export default async function CityDetail({
           <h2>{messages.cities.sights}</h2>
           <ul>{city.sights.map((item, index) => <li key={index}>{localize(item, locale)}</li>)}</ul>
         </div>
-        {realityCheck ? <RealityCheckCard locale={locale} summary={realityCheck} isTier2Unlocked={isTier2Unlocked} /> : null}
+        {realityCheck ? <RealityCheckCard locale={locale} summary={isTier2Unlocked ? realityCheck : publicRealityCheck(realityCheck)} isTier2Unlocked={isTier2Unlocked} /> : null}
         <div>
           <SectionHeading
             title={messages.cities.universities}

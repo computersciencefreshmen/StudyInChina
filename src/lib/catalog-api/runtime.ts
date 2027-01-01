@@ -1,7 +1,7 @@
 import 'server-only'
 import { createCatalogRepository, deriveCatalogRelease, getCatalogRecordCounts, type CatalogRepository } from '@/lib/catalog'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getUnifiedCatalogData } from '@/lib/data/load'
+import type { DataBundle } from '@/lib/data/types'
 import { discoveryCounts, selectDiscoveryData } from '@/lib/data/discovery'
 import { directoryRevision } from '@/lib/catalog/directory-revision'
 import { assertPublicProgramQualityBackend, getPublicCatalogSnapshot } from '@/lib/catalog/public-snapshot'
@@ -9,28 +9,57 @@ import { directoryCoverage } from '@/lib/data/directory-coverage'
 import { CatalogApiService, type InstitutionQuery, type ProgramQuery, type ScholarshipQuery } from './service'
 import { selectCatalogApiData } from './projection'
 import { AUTOMATED_COLLECTION_NOTICE, type ApiEnvelope, type ReleaseInfo } from './types'
-import schoolScope from '../../../content/maintenance/scope-295.v2.json'
-import { buildProgramCoverage } from '@/lib/data/school-program-coverage'
 import { readIdentityAcceptances } from '@/lib/data/identity-acceptance-store'
 import { readFieldVerifications } from '@/lib/data/field-verification-store'
 
 let repository: CatalogRepository | undefined
-let schedulingCoverage: { revision: string; value: Promise<{sha256: string; inputCatalogSha256: string; scopeRegistrySha256: string}> } | undefined
+let schedulingCoverage: { revision: string; value: ReturnType<typeof coverageDigests> } | undefined
+
+async function coverageDigests(bundle: DataBundle, today: string, revision: string) {
+  // Only the scheduling view needs the registry and per-school maintenance logic.
+  const [{ buildProgramCoverage }, { default: schoolScope }] = await Promise.all([
+    import('@/lib/data/school-program-coverage'), import('../../../content/maintenance/scope-295.v2.json'),
+  ])
+  const identities = readIdentityAcceptances(undefined, { strictProjection: true })
+  const fields = readFieldVerifications()
+  if (directoryRevision(bundle, today, identities, fields) !== revision) throw new Error('coverage_revision_changed')
+  const { sha256, inputCatalogSha256, scopeRegistrySha256 } =
+    await buildProgramCoverage(bundle, schoolScope, today, identities, fields)
+  return { sha256, inputCatalogSha256, scopeRegistrySha256 }
+}
 
 /** Only the digests are public. The authenticated scheduler receives the full per-school rows. */
 export async function getDeployedSchoolCoverage() {
-  const { data } = await getCurrentCatalogRelease()
-  if (!data.directoryRevision || !data.evaluatedForDate || data.catalogBackend !== 'json') throw new Error('public_coverage_unavailable')
-  if (schedulingCoverage?.revision !== data.directoryRevision) {
-    const bundle = await getRepository().getBundle()
-    const value = buildProgramCoverage(bundle, schoolScope, data.evaluatedForDate,
-      readIdentityAcceptances(undefined,{strictProjection:true}),readFieldVerifications())
-      .then(({sha256,inputCatalogSha256,scopeRegistrySha256}) => ({sha256,inputCatalogSha256,scopeRegistrySha256}))
-    schedulingCoverage = {revision: data.directoryRevision, value}
+  const activeRepository = getRepository()
+  if (activeRepository.mode !== 'json') throw new Error('public_coverage_unavailable')
+  const bundle = await activeRepository.getBundle()
+  const today = getTodayDate()
+  const { revision } = getPublicCatalogSnapshot(bundle, today)
+  // Install the promise before yielding so simultaneous requests for the same
+  // verified snapshot cannot each start a full maintenance calculation.
+  if (schedulingCoverage?.revision !== revision) {
+    const value = coverageDigests(bundle, today, revision)
+    schedulingCoverage = { revision, value }
     value.catch(() => { if (schedulingCoverage?.value === value) schedulingCoverage = undefined })
   }
-  return { data: {deploymentSha:data.deploymentSha, directoryRevision:data.directoryRevision, evaluatedForDate:data.evaluatedForDate,
-    catalogBackend:data.catalogBackend, coverage:await schedulingCoverage.value} }
+  const coverage = await schedulingCoverage.value
+  return { data: { deploymentSha: deploymentShaFromEnvironment(), directoryRevision: revision, evaluatedForDate: today,
+    catalogBackend: activeRepository.mode, coverage: { ...coverage } } }
+}
+
+const coverageByDirectory = new WeakMap<DataBundle, {
+  day: string; cohort: number; counts: ReturnType<typeof directoryCoverage>
+}>()
+
+function coverageCounts(directory: DataBundle, cohort: number, day: string) {
+  if (!Object.isFrozen(directory)) return directoryCoverage(directory, cohort, day)
+  let cached = coverageByDirectory.get(directory)
+  if (!cached || cached.day !== day || cached.cohort !== cohort) {
+    cached = { day, cohort, counts: directoryCoverage(directory, cohort, day) }
+    coverageByDirectory.set(directory, cached)
+  }
+  const { currentOpportunityCounts, schoolCoverageCounts } = cached.counts
+  return { currentOpportunityCounts: { ...currentOpportunityCounts }, schoolCoverageCounts: { ...schoolCoverageCounts } }
 }
 
 const DEPLOYMENT_SHA_PATTERN = /^[a-f0-9]{40}$/u
@@ -112,7 +141,7 @@ export async function getCatalogDirectoryService(): Promise<CatalogApiService> {
   const revision = snapshot?.revision ?? directoryRevision(rawBundle, today, [], [])
   const publicCounts = activeRepository.mode === 'json' ? getCatalogRecordCounts(current) : release.publicCounts
   return new DirectoryApiService(directory, { ...releaseInfo(release, activeRepository.mode), directoryRevision: revision,
-    ...directoryCoverage(directory, rawBundle.universities.length, today),
+    ...coverageCounts(directory, rawBundle.universities.length, today),
     rawCounts: activeRepository.mode === 'json' ? getCatalogRecordCounts(rawBundle) : release.rawCounts,
     publicCounts, recordCounts: publicCounts, directoryCounts: discoveryCounts(directory),
     currentFactsCounts: { universities: current.universities.length, programs: current.programs.length,
@@ -121,6 +150,7 @@ export async function getCatalogDirectoryService(): Promise<CatalogApiService> {
 }
 
 export async function getCatalogUnifiedService(): Promise<CatalogApiService> {
+  const { getUnifiedCatalogData } = await import('@/lib/data/load')
   const activeRepository = getRepository()
   const [rawBundle, release] = await bundleAndRelease(activeRepository)
   const today = getTodayDate()
@@ -156,7 +186,7 @@ export async function getCurrentCatalogRelease(): Promise<ApiEnvelope<ReleaseInf
       rawCounts,
       publicCounts,
       directoryCounts: discoveryCounts(directory),
-      ...directoryCoverage(directory, rawBundle.universities.length, evaluatedForDate),
+      ...coverageCounts(directory, rawBundle.universities.length, evaluatedForDate),
       directoryRevision: snapshot.revision,
       currentFactsCounts: { universities: publicBundle.universities.length, programs: publicBundle.programs.length,
         admissionCycles: publicBundle.admissionCycles.length, scholarships: publicBundle.scholarships.length },
@@ -177,4 +207,5 @@ export async function compareCatalogPrograms(ids: string[]) {
 
 export function resetCatalogApiRepositoryForTests() {
   repository = undefined
+  schedulingCoverage = undefined
 }

@@ -17,8 +17,8 @@ import {
 } from './unified-program-identity'
 import {
   collectedLanguages,
+  normalizeProgramIdentity,
   parseAnnualTuitionCny,
-  parseCollectedApplicationState,
   parseCollectedDeadline,
   parseCollectedIntake,
   recoverCollectedDegree,
@@ -36,6 +36,72 @@ import type {
 // Keep just the latest generation/day per immutable directory, never a global
 // fallback. Mutable injected catalogues deliberately recompute on every call.
 const projections = new WeakMap<DataBundle, ProjectionCacheEntry>()
+
+// Single-detail workers may never receive a catalogue query. Group published
+// identities once without parsing 25k dates, fees and match keys on first use.
+// The key is the same school component used by identity() below. All aliases,
+// including differently spelled names mapping to one university, stay together.
+type SchoolGroup = { programs: DataBundle['programs']; records: ThirdPartyProgram[]; subset?: DataBundle }
+function schoolDirectory(data: DataBundle, records: ThirdPartyProgram[]) {
+  const resolver = buildCollectedUniversityResolver(data.universities)
+  const schools = new Map<string, SchoolGroup>()
+  const byName = new Map<string, SchoolGroup>()
+  const routes = new Map<string, SchoolGroup>()
+  const school = (key: string) => {
+    let group = schools.get(key)
+    if (!group) {
+      group = { programs: [], records: [] }
+      schools.set(key, group)
+    }
+    return group
+  }
+  for (const program of data.programs) {
+    const group = school(normalizeProgramIdentity(program.universityId))
+    group.programs.push(program)
+    for (const key of [program.slug, program.id]) {
+      if (routes.has(key) && routes.get(key) !== group) return null
+      routes.set(key, group)
+    }
+  }
+  for (const row of records) {
+    let group = byName.get(row.schoolName)
+    if (!group) {
+      group = school(normalizeProgramIdentity(resolver.resolve(row.schoolName)?.id || row.schoolName))
+      byName.set(row.schoolName, group)
+    }
+    // Any namespace collision needs the full catalogue's precedence rules.
+    if (routes.has(row.id)) return null
+    routes.set(row.id, group)
+    group.records.push(row)
+  }
+  return routes
+}
+
+const detailDirectories = new WeakMap<DataBundle, {
+  captured: ThirdPartyProgram[]
+  routes: ReturnType<typeof schoolDirectory>
+}>()
+
+export function projectionForProgram(
+  data: DataBundle, captured: ThirdPartyProgram[], today: string, revision: string, slug: string,
+): ProgramProjection | undefined {
+  const full = projections.get(data)
+  if (!Object.isFrozen(data) || full?.captured === captured) {
+    return combineProgramRecords(data, captured, today, revision)
+  }
+  let directory = detailDirectories.get(data)
+  if (!directory || directory.captured !== captured) {
+    directory = { captured, routes: schoolDirectory(data, captured) }
+    detailDirectories.set(data, directory)
+  }
+  if (!directory.routes) return combineProgramRecords(data, captured, today, revision)
+  const group = directory.routes.get(slug)
+  if (!group) return undefined
+  // Give this school its own snapshot identity. Reuse all other immutable
+  // facts and run the standard publication, exclusion and merge algorithm.
+  group.subset ??= Object.freeze({ ...data, programs: group.programs })
+  return combineProgramRecords(group.subset, group.records, today, revision)
+}
 
 const directoryHashes = new WeakMap<DataBundle, string>()
 export function unifiedCatalogRevision(data: DataBundle, feedRevision: string, today: string) {
@@ -64,6 +130,9 @@ export function combineProgramRecords(data: DataBundle, captured: ThirdPartyProg
   const keys = new Map<string, CollectedProgramItem[]>(), aliases = new Map<string, string>()
   const reviewedByIdentity = new Map<string, ReviewedProgramItem[]>()
   const universityResolver = buildCollectedUniversityResolver(data.universities)
+  const schools = new Map<string, ReturnType<typeof universityResolver.resolve>>()
+  const deadlines = new Map<string | undefined, string | null>()
+  const tuitions = new Map<string | undefined, number | null>()
 
   for (const item of items) {
     if ('collected' in item) continue
@@ -79,7 +148,8 @@ export function combineProgramRecords(data: DataBundle, captured: ThirdPartyProg
     if (record.status !== 'extracted' || programWithdrawalReason(record) || excludedCollectedIds.has(record.id)) continue
     const degree = recoverCollectedDegree(record)
     const languages = collectedLanguages(record.fields.language)
-    const university = universityResolver.resolve(record.schoolName)
+    if (!schools.has(record.schoolName)) schools.set(record.schoolName, universityResolver.resolve(record.schoolName))
+    const university = schools.get(record.schoolName)
     const publicRecord = publicThirdPartyProgram(record) as ThirdPartyProgram
 
     let matchedOfficial: ReviewedProgramItem | undefined
@@ -113,7 +183,12 @@ export function combineProgramRecords(data: DataBundle, captured: ThirdPartyProg
       continue
     }
 
-    const deadline = parseCollectedDeadline(publicRecord.fields.deadline)
+    // Thousands of programmes carry identical official date/fee strings.
+    // Keep parser results only for the duration of this one projection.
+    const { deadline: rawDate, tuition: rawFee } = publicRecord.fields
+    if (!deadlines.has(rawDate)) deadlines.set(rawDate, parseCollectedDeadline(rawDate))
+    if (!tuitions.has(rawFee)) tuitions.set(rawFee, parseAnnualTuitionCny(rawFee))
+    const deadline = deadlines.get(rawDate) ?? null
     const item: CollectedProgramItem = {
       collected: publicRecord,
       degree,
@@ -123,8 +198,8 @@ export function combineProgramRecords(data: DataBundle, captured: ThirdPartyProg
       sourceDeclared: {
         intake: parseCollectedIntake(publicRecord.fields.startDate),
         deadline,
-        applicationState: parseCollectedApplicationState(publicRecord.fields.deadline, today),
-        annualTuitionCny: parseAnnualTuitionCny(publicRecord.fields.tuition),
+        applicationState: !deadline ? 'not-announced' : deadline >= today ? 'open' : 'closed',
+        annualTuitionCny: tuitions.get(rawFee) ?? null,
         degreePendingVerification: !degree,
       },
     }
@@ -152,6 +227,7 @@ export function combineProgramRecords(data: DataBundle, captured: ThirdPartyProg
     }
     Object.freeze(items)
     projections.set(data, { captured, today, revision, excludedKey, value })
+    detailDirectories.delete(data)
   }
   return value
 }

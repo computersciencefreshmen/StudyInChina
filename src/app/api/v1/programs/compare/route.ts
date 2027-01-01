@@ -1,8 +1,4 @@
-import { collectedDisplayName } from '@/lib/program-display-name'
-import { isProgramTranslationLocale } from '@/lib/program-translations'
 import { compareCatalogPrograms, getCatalogDirectoryService, getCatalogUnifiedService } from '@/lib/catalog-api/runtime'
-import { resolveUnifiedProgram } from '@/lib/unified-programs'
-import { publicThirdPartyProgram } from '@/lib/third-party-public'
 import { getTodayDate } from '@/lib/data/freshness'
 import { isPublicVerifiedRecord } from '@/lib/data/publication'
 import {
@@ -46,9 +42,14 @@ export function GET(request: Request) {
       const collectedItems = [], aliases: Record<string, string> = {}, missingIds = []
       let unifiedService: Awaited<ReturnType<typeof getCatalogUnifiedService>> | undefined
       for (const id of envelope.data.missingIds) {
+        // Fully resolved official comparisons need no external feed or translations.
+        const { resolveUnifiedProgram } = await import('@/lib/unified-programs')
         const resolved = await resolveUnifiedProgram(id, today)
         if (!resolved) { missingIds.push(id); continue }
         if ('collected' in resolved.item) {
+          const [{ publicThirdPartyProgram }, { collectedDisplayName }, { isProgramTranslationLocale }] = await Promise.all([
+            import('@/lib/third-party-public'), import('@/lib/program-display-name'), import('@/lib/program-translations'),
+          ])
           collectedItems.push({ savedId: id, record: publicThirdPartyProgram(resolved.item.collected),
             ...(isProgramTranslationLocale(locale) ? { displayName: await collectedDisplayName(resolved.item.collected, locale) } : {}) })
           continue

@@ -4,8 +4,9 @@ import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 import { freezeSnapshot } from '@/lib/data/file-snapshot'
 import { getCatalogData } from '@/lib/data/load'
 import { getProgramFeedIndex, getProgramFeedRecord } from '@/lib/program-feed'
-import { combineProgramRecords, queryUnifiedPrograms, resolveUnifiedProgram } from '@/lib/unified-programs'
+import { combineProgramRecords, programForConsultation, queryUnifiedPrograms, resolveUnifiedProgram } from '@/lib/unified-programs'
 import { parseProgramCatalogFilters } from '@/lib/program-catalog'
+import { projectionForProgram } from '@/lib/catalog/unified-program-projection'
 import * as sorting from '@/lib/catalog/unified-program-sorting'
 import * as format from '@/lib/data/format'
 import { CatalogRepositoryError, ProgramFeedTransportError } from '@/lib/catalog/types'
@@ -26,6 +27,29 @@ function record(id = 'source-a'): ThirdPartyProgram {
 beforeEach(() => vi.resetAllMocks())
 
 describe('bounded unified programme projection', () => {
+  it('uses one school on cold detail visits and switches to the complete projection after a list read', () => {
+    const data = freezeSnapshot(directory())
+    const rows = [
+      record('first'),
+      { ...record('alias'), schoolName: 'SOURCE-UNIVERSITY' },
+      { ...record('second'), schoolName: 'University B', schoolId: 'b' },
+    ]
+    const group = projectionForProgram(data, rows, today, 'v1', 'first')!
+    expect(group.items).toHaveLength(1)
+    expect(group.aliases.get('first')).toBe('alias')
+    expect(group.items[0].sources).toHaveLength(2)
+    expect(projectionForProgram(data, rows, today, 'v1', 'alias')).toBe(group)
+    expect(projectionForProgram(data, rows, today, 'v1', 'absent')).toBeUndefined()
+    expect(projectionForProgram(data, rows, '2026-11-24', 'v2', 'first')).not.toBe(group)
+    const other = projectionForProgram(data, rows, today, 'v1', 'second')!
+    const full = combineProgramRecords(data, rows, today, 'v1')
+    expect(full.items).toHaveLength(2)
+    expect(full.bySlug.get('alias')).toEqual(group.items[0])
+    expect(full.bySlug.get('second')).toEqual(other.items[0])
+    expect(projectionForProgram(data, rows, today, 'v1', 'alias')).toBe(full)
+    expect(projectionForProgram(data, [rows[2]], today, 'v3', 'alias')).toBeUndefined()
+  })
+
   it('shares published search text across different queries until the source generation changes', async () => {
     const data = freezeSnapshot(directory())
     const feed = { programs: [record()], revision: 'a', generatedAt: '2026-11-23T00:00:00Z',
@@ -305,6 +329,10 @@ describe('bounded unified programme projection', () => {
     vi.mocked(getProgramFeedRecord).mockResolvedValue(rows[0])
     const list = await queryUnifiedPrograms(parseProgramCatalogFilters({}), today)
     expect(list.total).toBe(1)
+    vi.mocked(getProgramFeedRecord).mockClear()
+    expect(await programForConsultation('source-b', today)).toMatchObject({ collected: { id: 'source-a' } })
+    expect(await programForConsultation('unknown', today)).toBeUndefined()
+    expect(getProgramFeedRecord).not.toHaveBeenCalled()
     const detail = await resolveUnifiedProgram('source-b', today)
     expect(detail?.canonical).toBe('source-a')
     expect(detail?.revision).toBe(list.revision)

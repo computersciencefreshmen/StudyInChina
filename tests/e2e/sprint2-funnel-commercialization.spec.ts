@@ -521,12 +521,16 @@ test('live session sync via studycn:student-session-changed refreshes workspace 
   authenticated = true
   await Promise.all([
     page.waitForResponse(res => new URL(res.url()).pathname === '/api/billing/entitlements' && res.status() === 200),
+    page.waitForResponse(res => new URL(res.url()).pathname === '/en/universities/tsinghua-university'
+      && res.request().headers().rsc === '1' && res.status() === 200),
     page.evaluate(() => window.dispatchEvent(new Event('studycn:student-session-changed'))),
   ])
   expect(entitlementsGets).toBe(entitlementsBeforeEvent + 1)
-  await uniPaywall.getByRole('button', { name: 'Close' }).click()
   await expect(uniPaywall).toBeHidden()
-  await expect(page.getByTestId('reality-check-tier2-unlocked')).toBeVisible()
+  // This fixture mocks only browser requests, not the server session. An
+  // event must refresh access but cannot unlock a public page by itself.
+  await expect(page.getByTestId('reality-check-unlock-cta')).toBeVisible()
+  await expect(page.getByTestId('reality-check-tier2-unlocked')).toHaveCount(0)
 })
 
 test('paywall drawer, Tier 1 credit (no Tier 3 waitlist), Tier 2 Playbook drafts, and PDF/.ics exports', async ({ page }) => {

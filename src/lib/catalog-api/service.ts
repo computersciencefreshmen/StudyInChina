@@ -12,6 +12,7 @@ import type {
   LocalizedText,
   Program,
   Scholarship,
+  University,
 } from '@/lib/data/types'
 import { fieldMetaMap, officialSourcesFor } from './field-meta'
 import { decodeCursor, encodeCursor, InvalidCursorError, paginateBySlug } from './cursor'
@@ -104,7 +105,11 @@ function matchesIdentity(value: { id: string; slug: string }, expected?: string)
   return !expected || value.id === expected || value.slug === expected
 }
 
-function institutionSortKey(record: InstitutionRecord, sort: InstitutionSort = 'default') {
+type InstitutionRow = Pick<InstitutionRecord, 'slug' | 'id' | 'programCount' | 'scholarshipCount'> & {
+  university: University
+}
+
+function institutionSortKey(record: InstitutionRow, sort: InstitutionSort = 'default') {
   if (sort === 'name') return record.slug
   if (sort === 'programs-desc') {
     return `${String(999_999_999_999_999 - record.programCount).padStart(15, '0')}:${record.slug}`
@@ -116,11 +121,11 @@ function institutionSortKey(record: InstitutionRecord, sort: InstitutionSort = '
 }
 
 function paginateInstitutions(
-  records: InstitutionRecord[],
+  records: InstitutionRow[],
   query: InstitutionQuery,
 ) {
   const limit = Math.min(Math.max(query.limit ?? 24, 1), 100)
-  const key = (record: InstitutionRecord) => institutionSortKey(record, query.sort)
+  const key = (record: InstitutionRow) => institutionSortKey(record, query.sort)
   const sorted = [...records].sort((left, right) =>
     institutionSortKey(left, query.sort).localeCompare(institutionSortKey(right, query.sort))
     || left.id.localeCompare(right.id),
@@ -139,6 +144,26 @@ function paginateInstitutions(
     nextCursor: hasMore && last ? encodeCursor('institutions', query, key(last), last.id) : null,
   }
 }
+
+// Build lookups once for each list operation. Preserve the old find() order
+// and avoid retaining a caller's search terms or a mutable injected bundle.
+function byId<T extends { id: string }>(records: T[]) {
+  const result = new Map<string, T>()
+  for (const row of records) if (!result.has(row.id)) result.set(row.id, row)
+  return result
+}
+
+function groupById<T>(records: T[], key: (row: T) => string) {
+  const groups = new Map<string, T[]>()
+  for (const row of records) {
+    const id = key(row)
+    const group = groups.get(id)
+    if (group) group.push(row)
+    else groups.set(id, [row])
+  }
+  return groups
+}
+
 function matchesProgramDiscipline(program: Program, expected?: string) {
   if (!expected) return true
   return isProgramField(expected)
@@ -206,15 +231,12 @@ export class CatalogApiService {
     }
   }
 
-  private institutionRecord(university: DataBundle['universities'][number]): InstitutionRecord {
+  private institutionRecord(university: University, programs?: Program[], scholarshipCount?: number): InstitutionRecord {
     const city = this.bundle.cities.find((item) => item.id === university.cityId) ?? null
-    const relatedPrograms = this.bundle.programs.filter((item) => item.universityId === university.id)
+    const relatedPrograms = programs ?? this.bundle.programs.filter((item) => item.universityId === university.id)
     const disciplines = [...new Set(relatedPrograms
       .filter((item) => hasCurrentFacts(item, this.today))
       .map((item) => classifyProgramField(item)))].sort()
-    const relatedScholarships = this.bundle.scholarships.filter((item) =>
-      item.universityIds.includes(university.id),
-    )
     const fallback = { url: university.admissionsUrl || university.officialUrl, title: 'Official university website' }
     const identityMeta = fieldMetaMap(university, this.bundle.sources, fallback, {
       id: university.id,
@@ -235,16 +257,16 @@ export class CatalogApiService {
       disciplines,
       city: city ? { id: city.id, slug: city.slug, name: city.name, province: city.province, region: city.region } : null,
       programCount: relatedPrograms.length,
-      scholarshipCount: relatedScholarships.length,
+      scholarshipCount: scholarshipCount ?? this.bundle.scholarships.filter(item => item.universityIds.includes(university.id)).length,
       officialSources: officialSourcesFor(university.sourceIds, this.bundle.sources),
       fieldMeta: { ...identityMeta, ...dynamicMeta },
     }
   }
 
-  private programRecord(program: Program): ProgramRecord | null {
-    const university = this.bundle.universities.find((item) => item.id === program.universityId)
+  private programRecord(program: Program, university = this.bundle.universities.find(item => item.id === program.universityId),
+    cycles = this.bundle.admissionCycles): ProgramRecord | null {
     if (!university) return null
-    const scopedConditions = program.teachingLanguages.length > 1 || this.bundle.admissionCycles.some(cycle => cycle.programId === program.id && (cycle.teachingLanguage || cycle.applicationRound))
+    const scopedConditions = program.teachingLanguages.length > 1 || cycles.some(cycle => cycle.programId === program.id && (cycle.teachingLanguage || cycle.applicationRound))
     const fallback = { url: program.programUrl, title: 'Official program page' }
     const identityMeta = fieldMetaMap(program, this.bundle.sources, fallback, {
       id: program.id,
@@ -392,25 +414,38 @@ export class CatalogApiService {
   }
 
   listInstitutions(query: InstitutionQuery = {}): ApiEnvelope<InstitutionRecord[]> {
+    const programs = groupById(this.bundle.programs, item => item.universityId)
+    const scholarshipCounts = new Map<string, number>()
+    for (const award of this.bundle.scholarships) {
+      // An award counts once per school, even if its ID was repeated.
+      for (const id of new Set(award.universityIds)) scholarshipCounts.set(id, (scholarshipCounts.get(id) ?? 0) + 1)
+    }
+    const citiesById = byId(this.bundle.cities)
     const filtered = this.bundle.universities.filter((university) => {
-      const city = this.bundle.cities.find((item) => item.id === university.cityId)
-      const programs = this.bundle.programs.filter((item) => item.universityId === university.id)
+      const city = citiesById.get(university.cityId)
       return matchesInstitutionName(university.name, query.q)
         && matchesUniversityRankings(university, query, this.today)
         && (!query.city || Boolean(city && matchesIdentity(city, query.city)))
         && (!query.region || university.region === query.region)
-        && (!query.discipline || programs.some((item) =>
+        && (!query.discipline || programs.get(university.id)?.some((item) =>
           hasCurrentFacts(item, this.today)
           && matchesProgramDiscipline(item, query.discipline)
         ))
-    }).map((item) => this.institutionRecord(item))
-    const cityIds = new Set(filtered.map((item) => item.city?.id).filter(Boolean))
+    }).map(university => ({
+      university, id: university.id, slug: university.slug,
+      programCount: programs.get(university.id)?.length ?? 0,
+      scholarshipCount: scholarshipCounts.get(university.id) ?? 0,
+    }))
+    // Facets cover every match; only the requested page needs field evidence.
+    const cityIds = new Set(filtered.map(item => item.university.cityId).filter(Boolean))
     const cities = this.bundle.cities
       .filter((city) => cityIds.has(city.id))
       .sort((left, right) => left.slug.localeCompare(right.slug) || left.id.localeCompare(right.id))
       .map((city) => ({ value: city.slug || city.id, name: city.name }))
     const page = paginateInstitutions(filtered, query)
-    return this.envelope(page.items, {
+    const items = page.items.map(({ university, scholarshipCount }) =>
+      this.institutionRecord(university, programs.get(university.id) ?? [], scholarshipCount))
+    return this.envelope(items, {
       pageSize: page.items.length,
       nextCursor: page.nextCursor,
       total: filtered.length,
@@ -425,20 +460,22 @@ export class CatalogApiService {
   }
 
   listPrograms(query: ProgramQuery = {}): ApiEnvelope<ProgramRecord[]> {
+    const universities = byId(this.bundle.universities)
+    const cities = query.city ? byId(this.bundle.cities) : undefined
+    const cyclesByProgram = groupById(this.bundle.admissionCycles, cycle => cycle.programId)
+    const hasCycleFilters = Boolean(
+      query.academicYear || query.intake || query.applicationState
+      || query.tuitionMin !== undefined || query.tuitionMax !== undefined,
+    )
+    const scholarships = query.scholarship
+      ? this.bundle.scholarships.filter(item => hasCurrentFacts(item, this.today)
+        && (query.scholarship === 'linked' || matchesIdentity(item, query.scholarship)))
+      : undefined
     const filtered = this.bundle.programs.filter((program) => {
-      const university = this.bundle.universities.find((item) => item.id === program.universityId)
-      const city = university ? this.bundle.cities.find((item) => item.id === university.cityId) : null
+      const university = universities.get(program.universityId)
       if (!university) return false
-      const cycles = this.bundle.admissionCycles.filter((item) => item.programId === program.id)
-      const scholarships = this.bundle.scholarships.filter((item) =>
-        hasCurrentFacts(item, this.today)
-          && scholarshipAppliesToProgram(item, program),
-      )
-      const hasCycleFilters = Boolean(
-        query.academicYear || query.intake || query.applicationState
-        || query.tuitionMin !== undefined || query.tuitionMax !== undefined,
-      )
-      const matchesCycle = !hasCycleFilters || cycles.some((cycle) => {
+      const city = cities?.get(university.cityId)
+      const matchesCycle = !hasCycleFilters || cyclesByProgram.get(program.id)?.some((cycle) => {
         if (!hasCurrentFacts(cycle, this.today) && !('discovery' in cycle)) return false
         const tuition = cycle.tuitionStatus === 'confirmed' && hasCurrentDirectoryTuition(cycle, this.today)
           ? cycle.tuitionCny
@@ -450,10 +487,8 @@ export class CatalogApiService {
           && (query.tuitionMin === undefined || (tuition !== null && tuition >= query.tuitionMin))
           && (query.tuitionMax === undefined || (tuition !== null && tuition <= query.tuitionMax))
       })
-      const programFacts = hasCurrentFacts(program, this.today)
-        ? [program.discipline, program.teachingLanguages]
-        : []
-      return matchesQuery([program.name, university.name, programSearchKeywords(program), programFacts], query.q)
+      return matchesCycle && (!query.q || matchesQuery([program.name, university.name, programSearchKeywords(program),
+        hasCurrentFacts(program, this.today) ? [program.discipline, program.teachingLanguages] : []], query.q))
         && matchesUniversityRankings(university, query, this.today)
         && (!query.institution || matchesIdentity(university, query.institution))
         && (!query.city || Boolean(city && matchesIdentity(city, query.city)))
@@ -463,16 +498,15 @@ export class CatalogApiService {
           && matchesProgramDiscipline(program, query.discipline)))
         && (!query.language || (hasCurrentDirectoryField(program, 'teachingLanguages', this.today)
           && program.teachingLanguages.some((item) => item.toLocaleLowerCase() === query.language?.toLocaleLowerCase())))
-        && (!query.scholarship
-          || (query.scholarship === 'linked' && scholarships.length > 0)
-          || scholarships.some((item) => matchesIdentity(item, query.scholarship)))
-        && matchesCycle
+        && (!scholarships || scholarships.some(item => scholarshipAppliesToProgram(item, program)))
     })
     // Filtering above has already required the owning university. Projection
     // preserves id/slug, so cursor order is identical without projecting every
     // matching record's field metadata before taking this page.
     const page = paginateBySlug(filtered, 'programs', query)
-    const items = page.items.map(item => this.programRecord(item)).filter((item): item is ProgramRecord => item !== null)
+    const items = page.items.map(item =>
+      this.programRecord(item, universities.get(item.universityId), cyclesByProgram.get(item.id) ?? []))
+      .filter((item): item is ProgramRecord => item !== null)
     return this.envelope(items, { pageSize: items.length, nextCursor: page.nextCursor })
   }
 

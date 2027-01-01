@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import type { LaunchLocale } from '@/i18n/config'
 import { getBillingPlaybookCopy } from '@/i18n/billing-playbook'
 import { localize } from '@/lib/data/format'
 import type { RealityCheckSummary } from '@/lib/data/types'
+import type { PublicRealityCheck } from './public-reality-check'
 import { Button } from '@/components/ui'
 import { InlineOtpModal } from './InlineOtpModal'
 import { useHideExternalWebCheckout } from './NativeComplianceGuards'
@@ -32,7 +34,7 @@ export function RealityCheckCard({
   onOpenPaywall,
 }: {
   locale: LaunchLocale
-  summary: RealityCheckSummary
+  summary: PublicRealityCheck | RealityCheckSummary
   isTier2Unlocked?: boolean
   activeCycleId?: string
   onOpenPaywall?: () => void
@@ -40,12 +42,9 @@ export function RealityCheckCard({
   const bp = getBillingPlaybookCopy(locale)
   const rc = bp.realityCheck
   const hideExternalCheckout = useHideExternalWebCheckout()
-  const [clientUnlockedKey, setClientUnlockedKey] = useState<string | null>(null)
   const [localPaywallOpen, setLocalPaywallOpen] = useState(false)
-  const [localOtpOpen, setLocalOtpOpen] = useState(false)
 
-  const summaryKey = `${summary.entityType}:${summary.slug}`
-  const unlocked = isTier2Unlocked || clientUnlockedKey === summaryKey
+  const insights = isTier2Unlocked && 'tier2Insights' in summary ? summary.tier2Insights : undefined
   const usdMin = approxUsd(summary.monthlyLivingCostCny.min)
   const usdMax = approxUsd(summary.monthlyLivingCostCny.max)
   const dormStars = `${'★'.repeat(summary.dormReality.rating)}${'☆'.repeat(5 - summary.dormReality.rating)}`
@@ -112,24 +111,24 @@ export function RealityCheckCard({
         </div>
       </dl>
 
-      {unlocked ? (
+      {insights ? (
         <div className={styles.realityCheckDeep} data-testid="reality-check-tier2-unlocked">
           <dl className={styles.realityCheckDeepList}>
             <div>
               <dt>{rc.dormWindowLabel}</dt>
-              <dd>{localize(summary.tier2Insights.dormBookingWindow, locale)}</dd>
+              <dd>{localize(insights.dormBookingWindow, locale)}</dd>
             </div>
             <div>
               <dt>{rc.supervisorNormsLabel}</dt>
-              <dd>{localize(summary.tier2Insights.supervisorOutreachNorms, locale)}</dd>
+              <dd>{localize(insights.supervisorOutreachNorms, locale)}</dd>
             </div>
             <div>
               <dt>{rc.scholarshipTrapLabel}</dt>
-              <dd>{localize(summary.tier2Insights.scholarshipRenewalTrap, locale)}</dd>
+              <dd>{localize(insights.scholarshipRenewalTrap, locale)}</dd>
             </div>
             <div>
               <dt>{rc.adminBottlenecksLabel}</dt>
-              <dd>{localize(summary.tier2Insights.adminBottlenecks, locale)}</dd>
+              <dd>{localize(insights.adminBottlenecks, locale)}</dd>
             </div>
           </dl>
         </div>
@@ -160,36 +159,43 @@ export function RealityCheckCard({
         {rc.communitySourcesNote(summary.communitySourcesCount, summary.updatedAt)}
       </p>
 
-      {!onOpenPaywall && localPaywallOpen && (
-        <PaywallPricingDrawer
-          open={localPaywallOpen}
-          locale={locale}
-          activeCycleId={activeCycleId}
-          onClose={() => setLocalPaywallOpen(false)}
-          onRequireOtp={() => {
-            setLocalPaywallOpen(false)
-            setLocalOtpOpen(true)
-          }}
-          onEntitlementChanged={(ent) => {
-            if (ent?.tier === 'tier2_season' && ent.status === 'active') {
-              setClientUnlockedKey(summaryKey)
-            }
-          }}
-        />
-      )}
-
-      {!onOpenPaywall && localOtpOpen && (
-        <InlineOtpModal
-          open={localOtpOpen}
-          locale={locale}
-          cycleIds={activeCycleId ? [activeCycleId] : []}
-          onClose={() => setLocalOtpOpen(false)}
-          onAuthenticated={() => {
-            setLocalOtpOpen(false)
-            setLocalPaywallOpen(true)
-          }}
-        />
+      {!insights && !onOpenPaywall && localPaywallOpen && (
+        <RealityCheckPaywall locale={locale} activeCycleId={activeCycleId} onClose={() => setLocalPaywallOpen(false)} />
       )}
     </section>
   )
+}
+
+function RealityCheckPaywall({ locale, activeCycleId, onClose }: {
+  locale: LaunchLocale
+  activeCycleId?: string
+  onClose: () => void
+}) {
+  const router = useRouter()
+  const [otp, setOtp] = useState(false)
+  // A new session may already have a pass. Refresh the server's entitlement
+  // check on login and activation, never unlock from a client event alone.
+  if (otp) return <InlineOtpModal
+    open
+    locale={locale}
+    cycleIds={activeCycleId ? [activeCycleId] : []}
+    onClose={onClose}
+    onAuthenticated={() => {
+      setOtp(false)
+      router.refresh()
+    }}
+  />
+  return <PaywallPricingDrawer
+    open
+    locale={locale}
+    activeCycleId={activeCycleId}
+    onClose={onClose}
+    onRequireOtp={() => setOtp(true)}
+    onEntitlementChanged={(ent) => {
+      if (ent?.tier === 'tier2_season' && ent.status === 'active') {
+        onClose()
+        router.refresh()
+      }
+    }}
+  />
 }

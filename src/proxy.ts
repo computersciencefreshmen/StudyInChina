@@ -9,6 +9,7 @@ import {
 } from './i18n/config'
 import { resolveProgramRouteLifecycle } from './lib/program-lifecycle-redirects'
 import { publicSection } from './lib/catalog/public-routes'
+import { isPublicDetail } from './lib/catalog/public-details'
 import { programSection } from './lib/catalog/program-variants'
 import { observeProgramRoute } from './lib/catalog/program-observations'
 import { getTodayDate } from './lib/data/freshness'
@@ -21,7 +22,8 @@ function publicPage(request: NextRequest, locale: string) {
   if (segment === 'catalog-snapshot' || segment.startsWith('catalog-snapshot/')) {
     return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
   }
-  const section = publicSection(segment)
+  const detail = /^(programs|universities)\/([^/]+)$/.exec(segment)
+  const section = detail && isPublicDetail(detail[1], detail[2]) ? segment : publicSection(segment)
   if (!section || !['GET', 'HEAD'].includes(request.method)
     || isContentPreviewEnabled(process.env)
     || request.headers.has('authorization') || request.headers.has('next-action')
@@ -163,7 +165,7 @@ export function proxy(request: NextRequest) {
 // Next requires literal matchers so it can compile them at build time.
 export const config = {
   matcher: [
-    '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*|(?:en|zh|ru|fr|es|de)/(?!programs(?:/|$)|catalog-snapshot(?:/|$)|(?:cities|universities|scholarships|contact)/?$).+).*)',
+    '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*|(?:en|zh|ru|fr|es|de)/(?!(?:programs|universities|catalog-snapshot)(?:/|$)|(?:cities|scholarships|contact)/?$).+).*)',
     {
       source: '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*).*)',
       has: [{ type: 'host', value: 'studyinchina\\.vercel\\.app' }],

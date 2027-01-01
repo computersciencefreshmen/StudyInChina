@@ -1,4 +1,4 @@
-import { resolveUnifiedProgram } from '@/lib/unified-programs'
+import { programForConsultation } from '@/lib/unified-programs'
 import { getTodayDate } from '@/lib/data/freshness'
 import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { applicationServices, consultationLabels } from '@/i18n/program-consultation'
@@ -37,11 +37,11 @@ export default async function ContactPage({ params, searchParams }: {
   let program: { id: string; name: string } | undefined
   if (ref !== undefined) {
     if (typeof ref !== 'string' || !/^[a-z0-9][a-z0-9:_-]{0,199}$/.test(ref)) notFound()
-    const result = await resolveUnifiedProgram(ref, getTodayDate())
+    const result = await programForConsultation(ref, getTodayDate())
     if (!result) notFound()
-    program = 'collected' in result.item
-      ? { id: result.item.collected.id, name: await collectedDisplayName(result.item.collected, locale) }
-      : { id: result.item.program.id, name: await officialDisplayName(result.item.program, result.item.university, locale) }
+    program = result.collected
+      ? { id: result.collected.id, name: await collectedDisplayName(result.collected, locale) }
+      : { id: result.program.id, name: await officialDisplayName(result.program, result.university, locale) }
   }
   const channels = getContactFallbackChannels(process.env, program?.name ?? service?.label ?? planTitle)
   const challengeSiteKey = feedbackChallengeSiteKey()

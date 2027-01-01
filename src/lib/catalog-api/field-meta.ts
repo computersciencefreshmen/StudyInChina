@@ -7,15 +7,40 @@ function isStale(record: RecordWithAudit, today: string) {
   return record.status === 'stale' || record.reviewAfter < today
 }
 
-export function officialSourcesFor(sourceIds: string[], sources: Source[]): OfficialSourceLink[] {
+// An immutable, publication-gated array defines source priority. Resolve each
+// record's source IDs once for identity metadata, current facts and links.
+// Only internal source references are shared; all outgoing links are fresh.
+const officialByRecord = new WeakMap<Source[], WeakMap<string[], Source[]>>()
+
+function officialSources(sourceIds: string[], sources: Source[]) {
+  const shared = Object.isFrozen(sourceIds) && Object.isFrozen(sources)
+  let cache = shared ? officialByRecord.get(sources) : undefined
+  const cached = cache?.get(sourceIds)
+  if (cached) return cached
   const wanted = new Set(sourceIds)
-  return sources
-    .filter((source) => source.official && wanted.has(source.id))
-    .map((source) => ({
-      url: source.url,
-      title: source.title,
-      checkedAt: source.accessedAt,
-    }))
+  const selected = sources.filter(source => source.official && wanted.has(source.id))
+  if (shared && (cache || sources.every(Object.isFrozen))) {
+    if (!cache) {
+      cache = new WeakMap()
+      officialByRecord.set(sources, cache)
+    }
+    cache.set(sourceIds, selected)
+  }
+  return selected
+}
+
+function primarySource(sourceIds: string[], sources: Source[]) {
+  return Object.isFrozen(sourceIds) && Object.isFrozen(sources)
+    ? officialSources(sourceIds, sources)[0]
+    : sources.find(source => source.official && sourceIds.includes(source.id))
+}
+
+export function officialSourcesFor(sourceIds: string[], sources: Source[]): OfficialSourceLink[] {
+  return officialSources(sourceIds, sources).map((source) => ({
+    url: source.url,
+    title: source.title,
+    checkedAt: source.accessedAt,
+  }))
 }
 
 export function fieldMetaFor(
@@ -28,9 +53,8 @@ export function fieldMetaFor(
   staleSensitive = true,
   fieldPath?: string,
 ): FieldMeta {
-  return fieldMetaWithSource(record, sources.find(
-    source => source.official && record.sourceIds.includes(source.id),
-  ), fallback, value, today, emptyStatus, staleSensitive, fieldPath)
+  return fieldMetaWithSource(record, primarySource(record.sourceIds, sources), fallback,
+    value, today, emptyStatus, staleSensitive, fieldPath)
 }
 
 function fieldMetaWithSource(
@@ -70,7 +94,7 @@ export function fieldMetaMap(
 ): Record<string, FieldMeta> {
   // Source precedence belongs to the record, not the individual field. Resolve
   // it once while retaining each field's independent receipt/freshness gate.
-  const officialSource = sources.find(source => source.official && record.sourceIds.includes(source.id))
+  const officialSource = primarySource(record.sourceIds, sources)
   return Object.fromEntries(
     Object.entries(fields).map(([field, value]) => [
       field,

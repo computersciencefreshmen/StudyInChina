@@ -54,7 +54,10 @@ const canonical = (value: unknown): string => {
   return JSON.stringify(value)
 }
 let currentIndex = localIndex
-let references = new Map<string, Descriptor>()
+type DetailRef = { descriptor: Descriptor; expected: ThirdPartyProgram }
+let references = new Map<string, DetailRef>()
+const inFlight = new WeakMap<DetailRef, Promise<ThirdPartyProgram>>()
+const compareIds = new Intl.Collator('en', { numeric: true }).compare
 let lastAttempt = 0
 let pending: Promise<ProgramFeedIndex> | undefined
 const detailCache = new Map<string, ThirdPartyProgram>()
@@ -166,7 +169,7 @@ async function refreshIndex(path = 'manifest.json'): Promise<ProgramFeedIndex> {
   }
   const shards = published?.indexShards ?? manifest.indexShards
   const withdrawn = new Set(published?.withdrawnIds || [])
-  const programs: ThirdPartyProgram[] = [], refs = new Map<string, Descriptor>(), seen = new Set<string>()
+  const programs: ThirdPartyProgram[] = [], refs = new Map<string, DetailRef>(), seen = new Set<string>()
   let offset = 0, indexed = 0, extracted = 0
   await Promise.all(Array.from({ length: Math.min(6, shards.length) }, async () => {
     while (offset < shards.length) {
@@ -189,13 +192,14 @@ async function refreshIndex(path = 'manifest.json'): Promise<ProgramFeedIndex> {
           withdrawn.add(program.id)
           continue
         }
-        programs.push(program); refs.set(program.id, row.detail)
+        programs.push(program)
+        refs.set(program.id, { descriptor: row.detail, expected: program })
       }
     }
   }))
   if (indexed !== (published?.visibleCount ?? manifest.counts.programCount) || extracted !== (published?.visibleCount ?? manifest.counts.capturedCount)
     || localVisible.some(record => !refs.has(record.id) && !withdrawn.has(record.id))) throw new Error('program_feed_count_mismatch')
-  programs.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+  programs.sort((a, b) => compareIds(a.id, b.id))
   const next = { revision, generatedAt: manifest.generatedAt, programs, monitor,
     summary: { capturedCount: manifest.counts.capturedCount, schoolCount: new Set(programs.map(row => row.schoolId)).size,
       ...(published?.quality ? { quality: published.quality } : {}),
@@ -223,12 +227,21 @@ export async function getProgramFeedIndex(): Promise<ProgramFeedIndex> {
 
 export async function getProgramFeedRecord(id: string): Promise<ThirdPartyProgram | undefined> {
   const index = await getProgramFeedIndex()
-  const descriptor = references.get(id)
-  if (!descriptor) return index === localIndex ? byId.get(id) : undefined
-  const expected = index.programs.find(record => record.id === id)
-  const key = `${id}:${descriptor.sha256}`
+  const entry = references.get(id)
+  if (!entry) return index === localIndex ? byId.get(id) : undefined
+  // Bind both the expected identity and concurrent read to this publication.
+  // No failed promise or previous identity can be reused by a new index.
+  const key = `${index.revision}:${id}:${entry.descriptor.sha256}`
   const cached = detailCache.get(key)
   if (cached) return cached
+  const loading = inFlight.get(entry)
+  if (loading) return loading
+  const request = loadDetail(id, entry, key).finally(() => inFlight.delete(entry))
+  inFlight.set(entry, request)
+  return request
+}
+
+async function loadDetail(id: string, { descriptor, expected }: DetailRef, key: string): Promise<ThirdPartyProgram> {
   try {
     const record = sourceRecord(await readFeed(descriptor.path, descriptor))
     if (!expected || record.id !== id || record.schoolId !== expected.schoolId || record.provider !== expected.provider
