@@ -8,6 +8,7 @@ import { parseProgramCatalogFilters } from '@/lib/program-catalog'
 import type { UnifiedProgramResult } from '@/lib/unified-programs'
 
 vi.mock('@/lib/growth/client', () => ({ trackGrowth: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 const revision = 'catalog-snapshot'
 const result: UnifiedProgramResult = {
@@ -81,7 +82,7 @@ describe('programme directory rendering', () => {
     localStorage.removeItem(FAVORITES_KEY)
   })
 
-  it('resets snapshot and page parameters on shortcuts and filter removal, but not either pager', () => {
+  it('resets shortcuts and keeps both pagers stable with the snapshot reserved for in-app navigation', () => {
     const { container } = render(
       <ProgramExplorerV2 result={result} locale="en" messages={getMessages('en')} today="2026-12-31" />,
     )
@@ -91,10 +92,12 @@ describe('programme directory rendering', () => {
       const params = new URL(link.href).searchParams
       for (const key of ['revision', 'page', 'partialPage']) expect(params.has(key)).toBe(false)
     }
-    const pages = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[rel="next"], a[rel="prev"]'),
-      link => new URL(link.href).searchParams)
+    const pages = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[rel="next"], a[rel="prev"]'), link => {
+      expect(link.dataset.pageRevision).toBe(revision)
+      return new URL(link.href).searchParams
+    })
     expect(pages).toHaveLength(6)
-    for (const params of pages) expect(params.get('revision')).toBe(revision)
+    for (const params of pages) expect(params.has('revision')).toBe(false)
     expect(pages.map(params => [params.get('page'), params.get('partialPage')]))
       .toEqual([[null, '2'], ['3', '2'], [null, '2'], ['3', '2'], ['2', null], ['2', '3']])
 
