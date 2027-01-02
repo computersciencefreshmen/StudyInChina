@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { proxy } from '@/proxy'
 import { visibleCatalogPath } from '@/lib/catalog/public-routes'
+import { createSnapshotAdmission } from '@/lib/catalog/snapshot-admission'
 import { programSection, programVariantParams } from '@/lib/catalog/program-variants'
 import { PROGRAM_FIELD_KEYS } from '@/lib/data/program-field-keys'
 
@@ -15,6 +16,20 @@ describe('anonymous catalogue snapshots', () => {
   const rewrite = (path: string, headers: HeadersInit = {}) =>
     proxy(createRequest(path, headers)).headers.get('x-middleware-rewrite')
 
+  it('persists sparse pages only on local repeat demand, bounded by time, size, day and language', () => {
+    for (const target of ['programs-s1', 'programs-s1-2', 'programs-f89-4', 'scholarships/public-award']) {
+      const admit = createSnapshotAdmission()
+      expect(admit('en', '2027-01-01', 'programs-v14', 0)).toBe(true)
+      expect(admit('en', '2027-01-01', target, 0)).toBe(false)
+      expect(admit('zh', '2027-01-01', target, 1)).toBe(false)
+      expect(admit('en', '2027-01-02', target, 1)).toBe(false)
+      expect(admit('en', '2027-01-01', target, 59_999)).toBe(true)
+      expect(admit('en', '2027-01-01', target, 119_999)).toBe(false)
+      for (let i = 10; i < 522; i++) admit('en', '2027-01-01', 'programs-s' + i, 120_000)
+      expect(admit('en', '2027-01-01', target, 120_001)).toBe(false)
+    }
+  })
+
   it('limits public details to exact canonical records and keeps authentication out of snapshots', async () => {
     vi.stubEnv('ATLAS_PUBLIC_PROGRAM_SCHOOLS', 'public-university')
     vi.stubEnv('ATLAS_PUBLIC_PROGRAM_DETAILS', 'public-degree')
@@ -25,6 +40,10 @@ describe('anonymous catalogue snapshots', () => {
       route(createRequest(path, headers)).headers.get('x-middleware-rewrite')
     vi.useFakeTimers().setSystemTime(new Date('2027-01-01T09:55:00Z'))
     for (const path of ['/de/programs/public-degree', '/zh/universities/public-university', '/fr/scholarships/public-award']) {
+      if (path.includes('scholarships/')) {
+        expect(target(path, { cookie: 'studyin-student-session=token' })).toBeNull()
+        expect(target(path)).toBeNull()
+      }
       const internal = new URL(target(path)!).pathname
       expect(internal).toContain('/catalog-snapshot/2027-01-01/')
       expect(visibleCatalogPath(internal)).toBe(path)

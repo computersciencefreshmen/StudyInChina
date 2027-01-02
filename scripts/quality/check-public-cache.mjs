@@ -105,7 +105,7 @@ try {
   assert.doesNotMatch(liveNext, /data-catalog-reset/)
   const retired = '2000-01-01.' + active.split('.')[1]
   const expired = '/en/programs?degree=master&revision=' + retired
-  async function redirected(path) {
+  async function redirected(path, cold = false) {
     const response = await fetch(base + path, { redirect: 'manual' })
     assert.equal(response.status, 308, path)
     const destination = new URL(response.headers.get('location'), base)
@@ -113,7 +113,9 @@ try {
     assert.equal(destination.hash, '#catalog-reset')
     assert.equal(destination.pathname, '/en/programs')
     for (const key of ['revision', 'partialPage']) assert.equal(destination.searchParams.has(key), false)
-    return variant(destination.pathname + destination.search)
+    const landing = destination.pathname + destination.search
+    if (cold) await privateResponse(landing)
+    return variant(landing)
   }
   const expiredFirst = await redirected(expired + '&page=75&partialPage=8')
   assert.deepEqual(slugs(expiredFirst), slugs(filtered))
@@ -128,11 +130,13 @@ try {
   assert.doesNotMatch((await read('/en/programs?degree=master')).body, /data-catalog-reset/)
   await privateResponse(expired, { headers: { cookie: '__Host-studyin-student-session=test' } })
   await privateResponse(expired + '&q=computer')
-  const mixed = await redirected(expired + '&language=English&tuition=under-20000')
+  const mixed = await redirected(expired + '&language=English&tuition=under-20000', true)
   assert.match(mixed, /id="catalog-reset"/)
   assert.match(mixed, /href="\/en\/match\?degree=master&amp;language=English"/)
   const school = '/en/programs?institution=tsinghua-university'
+  const firstVisit = await privateResponse(school)
   const schoolFirst = await variant(school)
+  assert.deepEqual(slugs(firstVisit), slugs(schoolFirst))
   assert.match(schoolFirst, /name="robots" content="noindex/)
   assert.doesNotMatch(schoolFirst, /data-catalog-reset/)
   assert.ok(slugs(schoolFirst).length > 0)
@@ -140,7 +144,9 @@ try {
   assert.match(schoolReset, /id="catalog-reset"/)
   assert.deepEqual(slugs(schoolReset), slugs(schoolFirst))
   await privateResponse(school + '&page=2')
+  await privateResponse(school + '&degree=master')
   await variant(school + '&degree=master')
+  await privateResponse('/en/scholarships/exp-csc-type-a-bilateral')
   await variant('/en/scholarships/exp-csc-type-a-bilateral')
   await privateResponse('/en/scholarships/exp-csc-type-a-bilateral', { headers: { cookie: 'studyin-student-session=test' } })
   await privateResponse(school, { headers: { cookie: 'studyin-student-session=test' } })

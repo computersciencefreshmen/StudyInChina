@@ -12,8 +12,11 @@ import { publicSection } from './lib/catalog/public-routes'
 import { isPublicDetail } from './lib/catalog/public-details'
 import { expiredProgramDestination, programSection } from './lib/catalog/program-variants'
 import { observeProgramRoute } from './lib/catalog/program-observations'
+import { createSnapshotAdmission } from './lib/catalog/snapshot-admission'
 import { getTodayDate } from './lib/data/freshness'
 import { isContentPreviewEnabled } from './lib/data/preview'
+
+const admitSnapshot = createSnapshotAdmission()
 
 function publicPage(request: NextRequest, locale: string) {
   const url = request.nextUrl
@@ -61,6 +64,10 @@ function publicPage(request: NextRequest, locale: string) {
   // Do not start an ISR render in the final minute of the admission day.
   if (getTodayDate(new Date(now.getTime() + 60_000)) !== day) {
     if (section === 'programs') observeProgramRoute('midnight', request.headers)
+    return NextResponse.next()
+  }
+  if (!admitSnapshot(locale, day, target, now.getTime())) {
+    if (section === 'programs') observeProgramRoute('sparse', request.headers)
     return NextResponse.next()
   }
   const destination = url.clone()
