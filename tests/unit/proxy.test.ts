@@ -18,12 +18,13 @@ describe('anonymous catalogue snapshots', () => {
   it('limits public details to exact canonical records and keeps authentication out of snapshots', async () => {
     vi.stubEnv('ATLAS_PUBLIC_PROGRAM_SCHOOLS', 'public-university')
     vi.stubEnv('ATLAS_PUBLIC_PROGRAM_DETAILS', 'public-degree')
+    vi.stubEnv('ATLAS_PUBLIC_SCHOLARSHIP_DETAILS', 'public-award:2027-01-01')
     vi.resetModules()
     const { proxy: route } = await import('@/proxy')
     const target = (path: string, headers: HeadersInit = {}) =>
       route(createRequest(path, headers)).headers.get('x-middleware-rewrite')
     vi.useFakeTimers().setSystemTime(new Date('2027-01-01T09:55:00Z'))
-    for (const path of ['/de/programs/public-degree', '/zh/universities/public-university']) {
+    for (const path of ['/de/programs/public-degree', '/zh/universities/public-university', '/fr/scholarships/public-award']) {
       const internal = new URL(target(path)!).pathname
       expect(internal).toContain('/catalog-snapshot/2027-01-01/')
       expect(visibleCatalogPath(internal)).toBe(path)
@@ -37,6 +38,7 @@ describe('anonymous catalogue snapshots', () => {
     }
     expect(target('/en/programs/cucas-59613')).toBeNull()
     expect(target('/en/universities/unknown')).toBeNull()
+    expect(target('/en/scholarships/exp-unknown')).toBeNull()
     for (const path of ['/de/programs/public-degree', '/zh/universities/public-university']) {
       vi.setSystemTime(new Date('2027-01-01T15:58:59Z'))
       const beforeMidnight = new URL(target(path)!).pathname
@@ -47,6 +49,7 @@ describe('anonymous catalogue snapshots', () => {
       expect(new URL(target(path)!).pathname).toBe(beforeMidnight.replace('2027-01-01', '2027-01-02'))
       expect(route(createRequest(beforeMidnight)).status).toBe(404)
     }
+    expect(target('/fr/scholarships/public-award')).toBeNull()
     vi.resetModules()
   })
 
@@ -98,7 +101,36 @@ describe('anonymous catalogue snapshots', () => {
     expect(programVariantParams('programs-v999999999')).toBeUndefined()
   })
 
-  it('collapses expired links from both pagers without sharing a normal first page', () => {
+  it('redirects retired public offsets to a stable first page without starting a render', () => {
+    vi.useFakeTimers().setSystemTime(new Date('2027-01-02T09:00:00Z'))
+    const base = '/en/programs?revision=' + 'a'.repeat(64)
+    const location = (url: string, headers: HeadersInit = {}) => proxy(createRequest(url, headers)).headers.get('location')
+    expect(location(base + '&page=200')).toBe('https://studyinchina.example/en/programs?page=1#catalog-reset')
+    const full = base + '&page=3&degree=master&partialPage=9&institution=school&language=English'
+    expect(proxy(createRequest(full)).status).toBe(308)
+    const destination = location(full)!
+    expect(destination).toBe('https://studyinchina.example/en/programs?degree=master&institution=school&language=English#catalog-reset')
+    expect(location(new URL(destination).pathname + new URL(destination).search)).toBeNull()
+    expect(location(base + '&utm_source=google')).toContain('utm_source=google')
+    for (const school of ['university of science', '北京大学', 'cucas:123']) {
+      const result = new URL(location(base + '&institution=' + encodeURIComponent(school))!)
+      expect(result.searchParams.get('institution')).toBe(school)
+      expect(result.searchParams.has('revision')).toBe(false)
+      expect(programSection(result.searchParams)).toBeUndefined()
+    }
+    expect(location(base.replace('a'.repeat(64), '2027-01-02.' + 'a'.repeat(64)))).toBeNull()
+    for (const extra of ['q=private', 'unknown=x', 'page=1&page=2', 'revision=x', 'cursor=x', 'page=2.5', '_rsc=a']) {
+      expect(location(base + '&' + extra)).toBeNull()
+    }
+    const bypassHeaders: HeadersInit[] = [{ authorization: 'Bearer session' }, { cookie: 'studyin-student-session=private' }, { rsc: '1' }]
+    for (const headers of bypassHeaders) {
+      expect(location(base, headers)).toBeNull()
+    }
+  })
+
+  it('collapses expired RSC navigations without redirecting the transport request', () => {
+    const rewrite = (path: string, headers: HeadersInit = {}) =>
+      proxy(createRequest(path, { rsc: '1', ...headers })).headers.get('x-middleware-rewrite')
     vi.useFakeTimers().setSystemTime(new Date('2026-12-31T15:58:00Z'))
     const digest = 'a'.repeat(64)
     const dated = '2026-12-31.' + digest
@@ -187,7 +219,10 @@ describe('anonymous catalogue snapshots', () => {
     expect(programVariantParams(retired)).toEqual({ institution: 'school-b', revision: 'expired' })
     expect(programVariantParams('programs-s2')).toBeUndefined()
     expect(visibleCatalogPath('/en/catalog-snapshot/2027-01-01/' + retired)).toBe('/en/programs')
-    for (const query of ['institution=other', base + '&institution=school-b', base + '&degree=master',
+    const combined = lookup(base + '&degree=master')!
+    expect(programVariantParams(combined)).toEqual({ institution: 'school-b', degree: 'master' })
+    expect(visibleCatalogPath('/en/catalog-snapshot/2027-01-01/' + combined)).toBe('/en/programs')
+    for (const query of ['institution=other', base + '&institution=school-b', base + '&degree=bad',
       base + '&q=history', base + '&page=2', base + '&revision=2027-01-01.' + 'd'.repeat(64)]) {
       expect(lookup(query)).toBeUndefined()
     }

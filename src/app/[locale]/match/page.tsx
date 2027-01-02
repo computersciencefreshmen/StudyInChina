@@ -9,16 +9,13 @@ import { schoolProgramSubject } from '@/lib/cases/program-intent'
 import { universityMatchContext, type UniversityMatchContext } from '@/lib/university-admissions'
 import { isProgramField } from '@/lib/data/fields'
 import { getTodayDate } from '@/lib/data/freshness'
-import { getUnifiedCatalogData } from '@/lib/data/load'
 import { interactiveChallengeSiteKey } from '@/lib/feedback/security'
-import { getProgramFeedIndex } from '@/lib/program-feed'
 import { buildMatchToolJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { pageMetadata, requireLocale } from '@/lib/site'
 import { studentWorkspaceConfigured } from '@/lib/student-account'
 import { evaluationConfigured, evaluationOnSale, salesMode } from '@/lib/billing/availability'
 import type { StudentProfile } from '@/lib/student-matching'
-import { getEvaluationCatalog } from '@/lib/billing/evaluation-catalog'
-import { combineProgramRecords, unifiedCatalogRevision } from '@/lib/unified-programs'
+import { matchDirectory, publicMatchCounts } from './public-match-counts'
 
 const allowedDegrees = new Set(['bachelor', 'master', 'doctorate', 'language', 'foundation', 'other'])
 const allowedLanguages = new Set(['English', 'Chinese'])
@@ -66,25 +63,13 @@ export default async function MatchPage({
   let poolStats: PoolBannerCounts | undefined
   let school: UniversityMatchContext | undefined
   try {
-    const data = await getUnifiedCatalogData(today)
-    if (!caseContext) school = universityMatchContext(query?.school, data.universities, locale)
-    const { byCycle } = await getEvaluationCatalog(locale, today)
-    const activeRows = [...byCycle.values()]
-    const activeCycles = activeRows.length
-    const activePrograms = new Set(activeRows.map(row => row.id)).size
-    const activeUniversities = new Set(activeRows.map(row => row.universitySlug ?? row.university)).size
-    let fullCatalogTotal = data.programs.length
-    let evaluatedTotal = Math.max(0, fullCatalogTotal - activePrograms)
-    try {
-      const feed = await getProgramFeedIndex()
-      const revision = unifiedCatalogRevision(data, feed.revision, today)
-      fullCatalogTotal = combineProgramRecords(data, feed.programs, today, revision).items.length
-      evaluatedTotal = Math.max(0, fullCatalogTotal - activePrograms)
-    } catch {
-      fullCatalogTotal = combineProgramRecords(data, [], today).items.length
-      evaluatedTotal = Math.max(0, fullCatalogTotal - activePrograms)
+    if (!caseContext && typeof query?.school === 'string' && query.school) {
+      const data = await matchDirectory(today)
+      school = universityMatchContext(query.school, data.universities, locale)
     }
-    poolStats = { activeCycles, activePrograms, activeUniversities, fullCatalogTotal, evaluatedTotal }
+    // Next includes the requesting URL in Data Cache diagnostics. Keep search
+    // and checkout parameters out of those diagnostics as well as cache keys.
+    poolStats = await publicMatchCounts(locale, today, !query || Object.keys(query).length === 0)
   } catch {
     poolStats = undefined
   }

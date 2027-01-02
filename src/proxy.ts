@@ -10,7 +10,7 @@ import {
 import { resolveProgramRouteLifecycle } from './lib/program-lifecycle-redirects'
 import { publicSection } from './lib/catalog/public-routes'
 import { isPublicDetail } from './lib/catalog/public-details'
-import { programSection } from './lib/catalog/program-variants'
+import { expiredProgramDestination, programSection } from './lib/catalog/program-variants'
 import { observeProgramRoute } from './lib/catalog/program-observations'
 import { getTodayDate } from './lib/data/freshness'
 import { isContentPreviewEnabled } from './lib/data/preview'
@@ -22,8 +22,10 @@ function publicPage(request: NextRequest, locale: string) {
   if (segment === 'catalog-snapshot' || segment.startsWith('catalog-snapshot/')) {
     return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } })
   }
-  const detail = /^(programs|universities)\/([^/]+)$/.exec(segment)
-  const section = detail && isPublicDetail(detail[1], detail[2]) ? segment : publicSection(segment)
+  const detail = /^(programs|universities|scholarships)\/([^/]+)$/.exec(segment)
+  const now = new Date()
+  const day = getTodayDate(now)
+  const section = detail && isPublicDetail(detail[1], detail[2], day) ? segment : publicSection(segment)
   if (!section || !['GET', 'HEAD'].includes(request.method)
     || isContentPreviewEnabled(process.env)
     || request.headers.has('authorization') || request.headers.has('next-action')
@@ -33,10 +35,18 @@ function publicPage(request: NextRequest, locale: string) {
     if (section === 'programs') observeProgramRoute('bypass', request.headers)
     return NextResponse.next()
   }
-  const now = new Date()
-  const day = getTodayDate(now)
   let target: string = section
   if (section === 'programs') {
+    if (!request.headers.has('rsc') && !url.searchParams.has('_rsc')) {
+      const clean = expiredProgramDestination(url.searchParams, day)
+      if (clean) {
+        const destination = url.clone()
+        destination.search = clean.toString()
+        destination.hash = 'catalog-reset'
+        observeProgramRoute('retired', request.headers)
+        return NextResponse.redirect(destination, 308)
+      }
+    }
     const variant = programSection(url.searchParams, day)
     if (!variant) {
       observeProgramRoute('dynamic', request.headers)
@@ -165,7 +175,7 @@ export function proxy(request: NextRequest) {
 // Next requires literal matchers so it can compile them at build time.
 export const config = {
   matcher: [
-    '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*|(?:en|zh|ru|fr|es|de)/(?!(?:programs|universities|catalog-snapshot)(?:/|$)|(?:cities|scholarships|contact)/?$).+).*)',
+    '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*|(?:en|zh|ru|fr|es|de)/(?!(?:programs|universities|scholarships|catalog-snapshot)(?:/|$)|(?:cities|contact)/?$).+).*)',
     {
       source: '/((?!api|admin(?:/|$)|minimax(?:/|$)|themes(?:/|$)|_next/static|_next/image|.*\\..*).*)',
       has: [{ type: 'host', value: 'studyinchina\\.vercel\\.app' }],

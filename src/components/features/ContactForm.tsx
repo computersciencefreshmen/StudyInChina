@@ -11,7 +11,6 @@ import type { Messages } from '@/i18n/messages'
 import type { ApplicationService } from '@/i18n/program-consultation'
 import type { LaunchLocale } from '@/i18n/config'
 import { getContactChannelCopy } from '@/i18n/contact-channels'
-import { cvFeatureCopy } from '@/i18n/student-match'
 import { getContactFallbackChannels, type ContactFallbackChannels } from '@/lib/feedback/channels'
 
 type FeedbackChallenge = {
@@ -40,12 +39,18 @@ export function ContactForm({
   locale = 'en',
   channels,
 }: {
-  messages: Messages
+  messages: Pick<Messages, 'contact'>
   siteKey?: string
   challengeSiteKey?: string
   program?: { id: string; name: string }
   plan?: PlanId
-  service?: { category: ApplicationService; label: string }
+  service?: {
+    category: ApplicationService
+    label: string
+    requestConsent: string
+    requestSubmit: string
+    requestSent: string
+  }
   locale?: LaunchLocale
   channels?: ContactFallbackChannels
 }) {
@@ -76,7 +81,6 @@ export function ContactForm({
       api.remove(widget)
     }
   }, [ready, activeSiteKey, challengeVersion])
-  const copy = service ? cvFeatureCopy(locale) : null
   const channelCopy = getContactChannelCopy(locale)
   const fallbackChannels = channels ?? getContactFallbackChannels(undefined, program?.name ?? service?.label)
 
@@ -172,7 +176,7 @@ export function ContactForm({
       <p>{planCopy[locale].inbox}</p>
       <label className="checkbox-field">
         <input name="consent" type="checkbox" required />
-        <span>{plan ? planCopy[locale].consent : copy?.requestConsent ?? messages.contact.consent}</span>
+        <span>{plan ? planCopy[locale].consent : service?.requestConsent ?? messages.contact.consent}</span>
       </label>
       {hasTurnstile ? (
         <>
@@ -182,7 +186,7 @@ export function ContactForm({
         </>
       ) : null}
       <Button type="submit" disabled={hasTurnstile && !challenge} isLoading={state === 'sending'} loadingLabel={messages.contact.sending}>
-        {copy?.requestSubmit ?? messages.contact.submit}
+        {service?.requestSubmit ?? messages.contact.submit}
       </Button>
       {state === 'simulation' ? (
         <p className="form-status" role="status" data-testid="contact-preview-status">
@@ -191,12 +195,12 @@ export function ContactForm({
       ) : null}
       {state === 'success' ? (
         <p className="form-status form-status--success" role="status" data-testid="contact-form-status">
-          {plan ? planCopy[locale].sent : copy?.requestSent ?? messages.contact.success}
+          {plan ? planCopy[locale].sent : service?.requestSent ?? messages.contact.success}
         </p>
       ) : null}
       {state === 'stored' ? (
         <p className="form-status form-status--success" role="status" data-testid="contact-form-status">
-          {plan ? planCopy[locale].sent : copy?.requestSent ?? channelCopy.storedNotice}
+          {plan ? planCopy[locale].sent : service?.requestSent ?? channelCopy.storedNotice}
         </p>
       ) : null}
       {state === 'error' ? (

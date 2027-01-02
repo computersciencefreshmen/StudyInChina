@@ -1,6 +1,4 @@
-import { programForConsultation } from '@/lib/unified-programs'
 import { getTodayDate } from '@/lib/data/freshness'
-import { collectedDisplayName, officialDisplayName } from '@/lib/program-display-name'
 import { applicationServices, consultationLabels } from '@/i18n/program-consultation'
 import { getContactChannelCopy } from '@/i18n/contact-channels'
 import { planCopy } from '@/i18n/plan-interest'
@@ -27,21 +25,29 @@ export default async function ContactPage({ params, searchParams }: {
   if (!locale) notFound()
   const { program: ref, service: requestedService, plan } = await searchParams
   if (plan !== undefined && ((plan !== 'single' && plan !== 'season') || ref !== undefined || requestedService !== undefined)) notFound()
-  const planTitle = plan && planCopy[locale][plan]
-  const messages = getMessages(locale)
-  const copy = cvFeatureCopy(locale)
-  const channelCopy = getContactChannelCopy(locale)
   const category = applicationServices.find(service => service === requestedService)
   if (requestedService !== undefined && !category) notFound()
-  const service = category && { category, label: category === 'application-writing' ? copy.writing : copy.selection }
   let program: { id: string; name: string } | undefined
   if (ref !== undefined) {
     if (typeof ref !== 'string' || !/^[a-z0-9][a-z0-9:_-]{0,199}$/.test(ref)) notFound()
+    // General feedback, pricing and service-only enquiries need neither the
+    // programme feed nor the title translation infrastructure.
+    const [{ programForConsultation }, { collectedDisplayName, officialDisplayName }] = await Promise.all([
+      import('@/lib/unified-programs'), import('@/lib/program-display-name'),
+    ])
     const result = await programForConsultation(ref, getTodayDate())
     if (!result) notFound()
     program = result.collected
       ? { id: result.collected.id, name: await collectedDisplayName(result.collected, locale) }
       : { id: result.program.id, name: await officialDisplayName(result.program, result.university, locale) }
+  }
+  const planTitle = plan && planCopy[locale][plan]
+  const messages = getMessages(locale)
+  const channelCopy = getContactChannelCopy(locale)
+  const copy = category && cvFeatureCopy(locale)
+  const service = category && copy && {
+    category, label: category === 'application-writing' ? copy.writing : copy.selection,
+    requestConsent: copy.requestConsent, requestSubmit: copy.requestSubmit, requestSent: copy.requestSent,
   }
   const channels = getContactFallbackChannels(process.env, program?.name ?? service?.label ?? planTitle)
   const challengeSiteKey = feedbackChallengeSiteKey()
@@ -51,14 +57,14 @@ export default async function ContactPage({ params, searchParams }: {
       variant="compact"
       eyebrow={messages.nav.contact}
       title={planTitle ?? service?.label ?? (program ? consultationLabels[locale] : messages.contact.title)}
-      description={plan ? planCopy[locale].intro : service ? copy.serviceDetail : program?.name || messages.contact.intro}
+      description={plan ? planCopy[locale].intro : copy ? copy.serviceDetail : program?.name || messages.contact.intro}
     />
     <section className="atlas-container atlas-section contact-layout">
       <Card accent="vermilion">
         <ContactForm
           key={plan ?? program?.id ?? service?.category ?? 'general'}
           plan={plan}
-          messages={messages}
+          messages={{ contact: messages.contact }}
           program={program}
           service={service || undefined}
           locale={locale}

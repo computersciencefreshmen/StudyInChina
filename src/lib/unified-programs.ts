@@ -183,7 +183,12 @@ function prepareMatches(
   // lookup per distinct university suffices even if it has hundreds of rows.
   const fundingBySchool = new Map<string, ReturnType<typeof scholarshipFor>>()
   const matching: UnifiedProgramItem[] = []
-  for (const item of combined.items) {
+  // The index is built once alongside the existing menu. Keep the original
+  // order and reapply all predicates, including aliases and partial matches.
+  const candidates = effectiveFilters.institution
+    ? directory(combined, data).byInstitution.get(effectiveFilters.institution) ?? []
+    : combined.items
+  for (const item of candidates) {
     if (!('collected' in item)) {
       const exact = reviewedMatches.get(item.program.id)
       if (exact) {
@@ -246,6 +251,7 @@ const directories = new WeakMap<ProgramProjection, ReturnType<typeof buildDirect
 // may add an option alongside a canonical slug, even when the labels tie.
 function buildDirectory(combined: ProgramProjection, data: DataBundle) {
   const known = new Set<string>()
+  const byInstitution = new Map<string, UnifiedProgramItem[]>()
   const schools = new Map<string, Choice>()
   const legacy = new Map<string, Choice>()
   const cityIds = new Set<string>()
@@ -264,6 +270,17 @@ function buildDirectory(combined: ProgramProjection, data: DataBundle) {
       normalizedNames.set(name, normalized)
     }
     const value = university?.slug || normalized
+    const identities = new Set([university?.slug, university?.id])
+    if ('collected' in item) {
+      identities.add(normalized)
+      identities.add(item.collected.schoolId)
+    }
+    for (const key of identities) {
+      if (!key) continue
+      const list = byInstitution.get(key)
+      if (list) list.push(item)
+      else byInstitution.set(key, [item])
+    }
     known.add(value)
     if (university) {
       known.add(university.id)
@@ -280,7 +297,7 @@ function buildDirectory(combined: ProgramProjection, data: DataBundle) {
     universityOptions: sortedOptions([...schools.values()]),
     cityOptions: data.cities.filter(city => cityIds.has(city.id)).map(city => ({ value: city.slug, name: city.name })),
   }
-  return { known, schools, legacy, options }
+  return { known, schools, legacy, options, byInstitution }
 }
 
 function sortedOptions(choices: Choice[]) {
@@ -398,10 +415,17 @@ function matchCount(matches: ProgramMatches) {
   return matches.matching.length + matches.partialCandidates.length
 }
 
-export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today: string, catalogData?: DataBundle) {
+export async function queryUnifiedPrograms(
+  filters: ProgramCatalogFilters, today: string, catalogData?: DataBundle,
+  consumer: 'copy' | 'render' = 'copy',
+) {
   const [data, feed] = await Promise.all([catalogData ?? loadDefaultCatalogData(today), getProgramFeedIndex()])
   const revision = unifiedCatalogRevision(data, feed.revision, today)
   const projection = combineProgramRecords(data, feed.programs, today, revision)
+  // The server page only reads these options, and builds new localized
+  // tuples. Keep the normal defensive copy for API and application callers.
+  const deliver = (page: UnifiedProgramResult) => consumer === 'render'
+    ? { ...page, filters: { ...page.filters } } : structuredClone(page)
   if (!Object.isFrozen(data) || filters.query || filters.city
     || (filters.institution && !directory(projection, data).known.has(filters.institution))) {
     return queryUnifiedProgramData(data, feed.programs, filters, today, revision, projection)
@@ -427,14 +451,14 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
     }
     pages.set(key, first)
     resetPages.set(projection, pages)
-    return structuredClone(first)
+    return deliver(first)
   }
   if (matches) {
     sets.delete(key)
   } else {
     matches = prepareMatches(data, feed.programs, criteria, today, projection, true)
     let rows = matchCount(matches)
-    if (rows > MAX_PUBLIC_ROWS) return structuredClone(selectPage(matches, filters, revision))
+    if (rows > MAX_PUBLIC_ROWS) return deliver(selectPage(matches, filters, revision))
     for (const retained of sets.values()) rows += matchCount(retained)
     for (const [oldest, retained] of sets) {
       if (sets.size < MAX_PUBLIC_FILTERS && rows <= MAX_PUBLIC_ROWS) break
@@ -446,7 +470,7 @@ export async function queryUnifiedPrograms(filters: ProgramCatalogFilters, today
   publicMatches.set(projection, sets)
   // Never give a caller mutable access to the shared results. Copy only the
   // requested page and its metadata, never the full ordered set.
-  return structuredClone(selectPage(matches, filters, revision))
+  return deliver(selectPage(matches, filters, revision))
 }
 
 async function findPublishedProgram(slug: string, today: string, catalogData?: DataBundle) {

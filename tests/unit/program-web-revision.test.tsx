@@ -12,6 +12,7 @@ import type { ThirdPartyProgram } from '@/lib/third-party-programs'
 import { queryUnifiedPrograms, unifiedCatalogRevision } from '@/lib/unified-programs'
 
 vi.mock('@/lib/data/load', () => ({ getUnifiedCatalogData: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@/lib/program-feed', () => ({ getProgramFeedIndex: vi.fn() }))
 vi.mock('@/lib/catalog/program-observations', () => ({ observeProgramRender: vi.fn() }))
 
@@ -87,7 +88,10 @@ describe('programme web pagination revisions', () => {
       expect(page.querySelectorAll('[data-testid="partial-evidence-card"]')).toHaveLength(24)
       const next = page.querySelectorAll<HTMLAnchorElement>('a[rel~="next"]')
       expect(next).toHaveLength(3)
-      for (const link of next) expect(new URL(link.href).searchParams.get('revision')).toBe(token)
+      for (const link of next) {
+        expect(new URL(link.href).searchParams.has('revision')).toBe(false)
+        expect(link.dataset.pageRevision).toBe(token)
+      }
     }
     feed('b')
     expect((await render(token)).querySelector('[data-catalog-reset]')).toBeTruthy()

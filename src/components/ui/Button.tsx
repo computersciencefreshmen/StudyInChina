@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link, { type LinkProps } from 'next/link'
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -72,6 +72,7 @@ export interface LinkButtonProps
   extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>,
     SharedButtonProps {
   href: string
+  onNavigate?: LinkProps['onNavigate']
 }
 
 export function LinkButton({

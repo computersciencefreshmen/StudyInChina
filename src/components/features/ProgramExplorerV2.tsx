@@ -226,14 +226,17 @@ export function ProgramExplorerV2({
     es: { english: 'En inglés', chinese: 'En chino (HSK)', budget: '≤ ¥20 000', scholarship: 'Con beca' },
   }[locale]
 
+  const webRevision = filters.paginationMode === 'offset' ? filters.revision : undefined
+  const pageFilters = webRevision ? { ...filters, revision: undefined } : filters
   const pagination = {
+    webRevision,
     ariaLabel: text.pagination,
-    nextHref: result.page < result.pageCount ? programCatalogHref(locale, filters, result.page + 1) : undefined,
+    nextHref: result.page < result.pageCount ? programCatalogHref(locale, pageFilters, result.page + 1) : undefined,
     nextLabel: text.next,
     page: result.page,
     pageCount: result.pageCount,
     previousHref: result.page > 1 && (filters.paginationMode === 'offset' || filters.cursorHistory.length > 0)
-      ? programCatalogHref(locale, filters, result.page - 1)
+      ? programCatalogHref(locale, pageFilters, result.page - 1)
       : undefined,
     previousLabel: text.previous,
     text: controls,
@@ -463,15 +466,16 @@ export function ProgramExplorerV2({
           {partialPageCount > 1 ? (
             <CatalogPagination
               ariaLabel={lifecycleCopy.partialPaginationLabel}
+              webRevision={webRevision}
               nextHref={partialPage < partialPageCount
-                ? programCatalogHref(locale, filters, result.page, partialPage + 1)
+                ? programCatalogHref(locale, pageFilters, result.page, partialPage + 1)
                 : undefined}
               nextLabel={text.next}
               page={partialPage}
               pageCount={partialPageCount}
               position="bottom"
               previousHref={partialPage > 1
-                ? programCatalogHref(locale, filters, result.page, partialPage - 1)
+                ? programCatalogHref(locale, pageFilters, result.page, partialPage - 1)
                 : undefined}
               previousLabel={text.previous}
               text={controls}

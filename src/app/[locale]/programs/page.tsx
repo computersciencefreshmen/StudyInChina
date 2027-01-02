@@ -50,7 +50,7 @@ export default async function ProgramsPage({
     // A trimmed or truncated value must not become a valid pagination token.
     filters.revision = raw.revision === filters.revision ? programQueryRevision(filters.revision, today) : 'expired'
   }
-  const result = await queryUnifiedPrograms(filters, today)
+  const result = await queryUnifiedPrograms(filters, today, undefined, 'render')
   observeProgramRender(filters, result.revision)
   const webResult = {
     ...result,
@@ -75,8 +75,8 @@ export default async function ProgramsPage({
       meta={<><span>{messages.common.authoritativeNotice}</span></>}
     />
     <section className="atlas-container atlas-section catalog-top">
-      {(filters.cursor || (filters.revision && filters.revision !== result.filters.revision))
-        && result.page === 1 && <CatalogResetNotice locale={locale} />}
+      {result.page === 1 && <CatalogResetNotice locale={locale}
+        fragment={!filters.cursor && (!filters.revision || filters.revision === result.filters.revision)} />}
       <aside className="notice catalog-shortcut-notice" aria-label={mastersCollection.eyebrow} data-testid="english-masters-collection-shortcut" style={{ marginBlockEnd: '0.65rem', paddingBlock: '0.6rem' }}>
         <Link className="text-link" href={`/${locale}/collections/english-taught-masters`}>
           {collectionsNavLabel(locale)} · {mastersCollection.title} — {mastersCollection.ctaLabel} →

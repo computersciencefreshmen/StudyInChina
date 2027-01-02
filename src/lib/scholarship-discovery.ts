@@ -99,12 +99,23 @@ export function scholarshipSnippet(item: Scholarship, locale: LaunchLocale, toda
 
 // Adjacent alternatives stay in the same funding category. They are not
 // claims that every award applies to the current applicant or university.
+export function scholarshipComparisons(catalog: readonly Scholarship[], today: string) {
+  const groups = new Map<Scholarship['providerType'], Scholarship[]>()
+  return (item: Scholarship) => {
+    let group = groups.get(item.providerType)
+    if (!group) {
+      group = catalog.filter(other => other.providerType === item.providerType
+        && isCurrentVerifiedRecord(other, today) && other.verifiedAt <= today && isIndexableScholarship(other)
+        && (!other.deadline || other.deadline >= today))
+        .sort((a, b) => (a.universityIds[0] || '').localeCompare(b.universityIds[0] || '') || a.slug.localeCompare(b.slug))
+      groups.set(item.providerType, group)
+    }
+    const index = group.findIndex(other => other.id === item.id)
+    if (index < 0 || group.length < 2) return []
+    return Array.from(new Set([group[(index + group.length - 1) % group.length], group[(index + 1) % group.length]]))
+  }
+}
+
 export function comparableScholarships(item: Scholarship, catalog: Scholarship[], today: string) {
-  const group = catalog.filter(other => other.providerType === item.providerType
-    && isCurrentVerifiedRecord(other, today) && other.verifiedAt <= today && isIndexableScholarship(other)
-    && (!other.deadline || other.deadline >= today))
-    .sort((a, b) => (a.universityIds[0] || '').localeCompare(b.universityIds[0] || '') || a.slug.localeCompare(b.slug))
-  const index = group.findIndex(other => other.id === item.id)
-  if (index < 0 || group.length < 2) return []
-  return Array.from(new Set([group[(index + group.length - 1) % group.length], group[(index + 1) % group.length]]))
+  return scholarshipComparisons(catalog, today)(item)
 }

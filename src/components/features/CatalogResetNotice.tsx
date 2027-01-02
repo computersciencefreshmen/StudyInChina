@@ -1,4 +1,5 @@
 import type { LaunchLocale } from '@/i18n/config'
+import styles from './CatalogResetNotice.module.css'
 
 const message = {
   en: 'This page link is out of date. Your filters are still applied. Showing the first page of current results.',
@@ -9,6 +10,9 @@ const message = {
   es: 'El enlace ha caducado. Conservamos tus filtros y mostramos la primera página de los resultados actuales.',
 } satisfies Record<LaunchLocale, string>
 
-export function CatalogResetNotice({ locale }: { locale: LaunchLocale }) {
+export function CatalogResetNotice({ locale, fragment = false }: { locale: LaunchLocale; fragment?: boolean }) {
+  // A fragment never enters a CDN cache key. Direct visits and visitors
+  // redirected from old links get the same HTML, including without JS.
+  if (fragment) return <p id="catalog-reset" role="status" className={`notice ${styles.fromOldLink}`}>{message[locale]}</p>
   return <p role="status" className="notice" data-catalog-reset>{message[locale]}</p>
 }

@@ -12,12 +12,16 @@ type Props = { params: Promise<{ locale: string; day: string; section: string; s
 
 async function detail({ params }: Props) {
   const { locale, day, section, slug } = await params
-  if (!isPublicLocale(locale) || day !== getTodayDate() || !isPublicDetail(section, slug)) notFound()
+  if (!isPublicLocale(locale) || day !== getTodayDate() || !isPublicDetail(section, slug, day)) notFound()
   return { locale, day, section, slug }
 }
 
 export async function generateMetadata(input: Props) {
   const { locale, day, section, slug } = await detail(input)
+  if (section === 'scholarships') {
+    const { publicScholarshipMetadata } = await import('../../../../scholarships/[slug]/scholarship-detail')
+    return publicScholarshipMetadata(locale, slug, day)
+  }
   if (section === 'programs') {
     const { programDetailMetadata } = await import('../../../../programs/[slug]/_detail')
     return programDetailMetadata(locale, slug, day)
@@ -28,6 +32,10 @@ export async function generateMetadata(input: Props) {
 
 export default async function PublicDetail(input: Props) {
   const { locale, day, section, slug } = await detail(input)
+  if (section === 'scholarships') {
+    const { renderPublicScholarship } = await import('../../../../scholarships/[slug]/scholarship-detail')
+    return renderPublicScholarship(locale, slug, day)
+  }
   if (section === 'programs') {
     const { renderProgramDetail } = await import('../../../../programs/[slug]/_detail')
     return renderProgramDetail(locale, slug, day, true)

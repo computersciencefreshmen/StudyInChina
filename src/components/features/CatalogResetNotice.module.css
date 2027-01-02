@@ -1,0 +1,7 @@
+.fromOldLink:not(:target) {
+  display: none;
+}
+
+.fromOldLink:target {
+  scroll-margin-block-start: 7rem;
+}

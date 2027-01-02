@@ -44,6 +44,23 @@ test('cached shortcuts keep semantic filters on navigation and language switches
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
 })
 
+test('retired pagination resolves once, retains filters and exposes stable crawlable links', async ({ page }) => {
+  await page.goto('/en/programs?degree=master&page=9&partialPage=2&revision=2000-01-01.' + 'a'.repeat(64),
+    { waitUntil: 'networkidle' })
+  await expect(page).toHaveURL(/\/en\/programs\?degree=master#catalog-reset$/)
+  await expect(page.locator('#catalog-reset')).toBeVisible()
+  await expect(page.locator('select[name="degree"]').first()).toHaveValue('master')
+  await expect(page.locator('a[href*="revision="]')).toHaveCount(0)
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
+  const next = page.locator('a[rel="next"][data-page-revision]').first()
+  await expect(next).toHaveAttribute('href', '/en/programs?degree=master&page=2')
+  await next.click()
+  await expect(page).toHaveURL(/page=2&revision=\d{4}-\d{2}-\d{2}\.[a-f0-9]{64}/)
+  await expect(page.locator('[data-catalog-reset]')).toHaveCount(0)
+  await page.goto('/en/programs?degree=master')
+  await expect(page.locator('#catalog-reset')).toBeHidden()
+})
+
 test('scholarship=linked renders university-scoped scholarship badges in English and Chinese', async ({ page }) => {
   const enResponse = await page.goto('/en/programs?scholarship=linked', { waitUntil: 'domcontentloaded' })
   expect(enResponse?.status()).toBe(200)

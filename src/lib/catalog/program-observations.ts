@@ -19,7 +19,7 @@ const route = counter('atlas-list-route-v1')
 const render = counter('atlas-list-render-v1')
 
 export function observeProgramRoute(
-  mode: 'plain' | 'campaign' | 'variant' | 'reset' | 'dynamic' | 'bypass' | 'midnight',
+  mode: 'plain' | 'campaign' | 'variant' | 'reset' | 'retired' | 'dynamic' | 'bypass' | 'midnight',
   headers: Headers,
 ) {
   const transport = headers.has('next-router-prefetch') || headers.get('purpose') === 'prefetch'
